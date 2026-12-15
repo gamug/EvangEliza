@@ -160,7 +160,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-007 — Plan Phase 0 and Release 1 and define their acceptance criteria
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-017 — Record the Phase 0 and Release 1 plan
 
@@ -172,7 +172,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-018 — Write the Release 1 acceptance criteria
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-007
 - **Depends on:** TASK-017
 - **Acceptance criteria:** AC-FR001-03
@@ -180,7 +180,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-019 — Record the Phase 0 pass criteria
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-007
 - **Depends on:** TASK-018
 - **Acceptance criteria:** AC-FR001-03
@@ -236,7 +236,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-009
 - **Depends on:** TASK-022
 - **Acceptance criteria:** AC-FR013-04
-- **Action:** With the Python package the user approves in this task (Q6; default, pending user approval in WI-007/TASK-019: a Python tokenizer package), installed on the developer machine only and never in the hooks or CI (adr-005 test oracle), write `scripts/tokenizer_oracle.py`. It reads text lines and writes token IDs using the pinned export's tokenizer files. Commit a small hand-made fixture under `core/src/test/resources/tokenizer/` with its expected IDs. The fixture covers a few verses, queries with the "query: " and "passage: " prefixes, accents, ñ, punctuation, numbers, old spellings, and a verse longer than the maximum length. The full-corpus output stays in a git-ignored folder. Verify: two runs on the fixture produce identical output; `python -m unittest discover -s tests` and the gate pass.
+- **Action:** With the Python package the user approves in this task (Q6, approved by the user on 2026-12-15: a Python tokenizer package), installed on the developer machine only and never in the hooks or CI (adr-005 test oracle), write `scripts/tokenizer_oracle.py`. It reads text lines and writes token IDs using the pinned export's tokenizer files. Commit a small hand-made fixture under `core/src/test/resources/tokenizer/` with its expected IDs. The fixture covers a few verses, queries with the "query: " and "passage: " prefixes, accents, ñ, punctuation, numbers, old spellings, and a verse longer than the maximum length. The full-corpus output stays in a git-ignored folder. Verify: two runs on the fixture produce identical output; `python -m unittest discover -s tests` and the gate pass.
 
 ### TASK-024 — Implement the Kotlin tokenizer
 
@@ -285,7 +285,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-010
 - **Depends on:** TASK-027
 - **Acceptance criteria:** AC-FR013-05
-- **Action:** Run the harness on the reference device approved in TASK-019 (default, pending user approval there: a physical 4 GB phone of about 2021, Q2). Write `docs/spikes/rsk-001-search-latency.md` with the device, Android version, raw numbers, verdict, and a recommendation of heap or memory-mapped access for WI-021. On FAIL, stop: propose the section 4 switch trigger as an ADR and ask the user. Verify: the benchmark command passes on the device, and the gate passes.
+- **Action:** Run the harness on the reference device approved in TASK-019 on 2026-12-15 (Q2: a physical 4 GB phone of about 2021, whose model the user names before this task starts). Write `docs/spikes/rsk-001-search-latency.md` with the device, Android version, raw numbers, verdict, and a recommendation of heap or memory-mapped access for WI-021. On FAIL, stop: propose the section 4 switch trigger as an ADR and ask the user. Verify: the benchmark command passes on the device, and the gate passes.
 
 ## WI-011 — Spike: Google Play install size (RSK-018)
 
@@ -893,7 +893,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-026
 - **Depends on:** TASK-082
 - **Acceptance criteria:** AC-FR013-02
-- **Action:** With the user, write the query set and its expected verse IDs, including "El perdón de los enemigos" and "Jesús lloró", and the pass threshold (Q19; no default, the user sets it here and in TASK-019). Commit it as `index-builder/src/test/resources/eval/search-queries-es.tsv` (queries and verse IDs only, no Bible text). Verify: the file parses in a unit test; the gate passes.
+- **Action:** With the user, write the query set and its expected verse IDs, including "El perdón de los enemigos" and "Jesús lloró", and the pass threshold (Q19: the assistant drafts about 30 queries, the user approves the set here, and the threshold is 100% of the set, decided on 2026-12-15). Commit it as `index-builder/src/test/resources/eval/search-queries-es.tsv` (queries and verse IDs only, no Bible text). Verify: the file parses in a unit test; the gate passes.
 
 ### TASK-090 — Write the evaluation harness
 
@@ -1029,7 +1029,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-030
 - **Depends on:** TASK-103
 - **Acceptance criteria:** AC-FR020-02
-- **Action:** Add hermetic fixtures of provider answers: valid tags, invented tags, malformed tags, tags outside the sent set, and tags valid in another version. Add a test asserting that 100% of the rendered citations were sent. One manual live run per provider is recorded in the release report of TASK-115 (default, pending user approval in WI-007/TASK-018, Q23). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Add hermetic fixtures of provider answers: valid tags, invented tags, malformed tags, tags outside the sent set, and tags valid in another version. Add a test asserting that 100% of the rendered citations were sent. One manual live run per provider is recorded in the release report of TASK-115 (Q23, approved by the user on 2026-12-15). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ## WI-031 — Argumentar screen
 
@@ -1140,7 +1140,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-034
 - **Depends on:** TASK-114
 - **Acceptance criteria:** AC-FR003-01, AC-FR013-01, AC-FR013-02, AC-FR020-02, AC-FR027-02
-- **Action:** On the reference device and an API 26 emulator, measure the chapter render (1 s) and search (2 s), rerun the top-5 evaluation and the citation integrity test, do one manual live citation run per provider (Q23; default, pending user approval in WI-007/TASK-018), and run the smoke path. Write `docs/releases/release-1.md`. Verify: `./gradlew ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug && gitleaks detect`; `./gradlew connectedDebugAndroidTest`; `./gradlew :index-builder:evaluateSearch`.
+- **Action:** On the reference device and an API 26 emulator, measure the chapter render (1 s) and search (2 s), rerun the top-5 evaluation and the citation integrity test, do one manual live citation run per provider (Q23, approved by the user on 2026-12-15), and run the smoke path. Write `docs/releases/release-1.md`. Verify: `./gradlew ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug && gitleaks detect`; `./gradlew connectedDebugAndroidTest`; `./gradlew :index-builder:evaluateSearch`.
 
 ## WI-035 — Google Play listing and Release 1 launch
 

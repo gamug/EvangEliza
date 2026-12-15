@@ -156,7 +156,7 @@ Each criterion uses the constitution's executable GIVEN-WHEN-THEN form. A criter
 
 ### Product acceptance criteria (Phase 0 and Release 1)
 
-Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is the requirement a criterion checks, and a Work Item may implement criteria of several requirements. A criterion either cites a user-story scenario of section 3 of `docs/PRODUCT.md`, which is not copied, or is a new scenario written only from the use-case flows of that document, with Spanish strings only where it gives them. The new scenarios and the Phase 0 thresholds are drafted with the defaults of the decisions table in [`PLAN.md`](./PLAN.md) and are approved in WI-007 (`TASK-018`, `TASK-019`). `AC-FR013-03` to `AC-FR013-06` are the Phase 0 pass criteria: each spike report in `docs/spikes/` carries a `Verdict: PASS` or `Verdict: FAIL` line.
+Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is the requirement a criterion checks, and a Work Item may implement criteria of several requirements. A criterion either cites a user-story scenario of section 3 of `docs/PRODUCT.md`, which is not copied, or is a new scenario written only from the use-case flows of that document, with Spanish strings only where it gives them. The new scenarios and the Phase 0 thresholds are drafted with the defaults of the decisions table in [`PLAN.md`](./PLAN.md) and were approved by the user on 2026-12-15 in WI-007 (`TASK-018`, `TASK-019`). `AC-FR013-03` to `AC-FR013-06` are the Phase 0 pass criteria: each spike report in `docs/spikes/` carries a `Verdict: PASS` or `Verdict: FAIL` line.
 
 - **AC-FR002-01:**
 
@@ -291,10 +291,10 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
   SCENARIO: Search quality on the Spanish test query set
     GIVEN the approved Spanish test query set
     WHEN the evaluation runs on each version
-    THEN the expected reference is in the top 5 for at least the approved share of the queries
+    THEN the expected reference is in the top 5 for every query of the approved set
   ```
 
-  The threshold, the size of the set, and who writes it are open (Q19): the design gave no recommendation, so the user sets them in WI-007/TASK-019 and WI-026/TASK-089.
+  Decided by the user on 2026-12-15 (Q19): the assistant drafts a small set of about 30 queries with expected verse IDs, the user approves it in WI-026/TASK-089, and the pass threshold is 100% of that set.
 
 - **AC-FR013-03:**
 
@@ -306,7 +306,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     AND the embedding returns a vector of the model dimension
   ```
 
-  Default, pending user approval in WI-007/TASK-019. The emulator uses a 16 KB page system image (Q2).
+  Approved by the user on 2026-12-15. The emulator uses a 16 KB page system image (Q2).
 
 - **AC-FR013-04:**
 
@@ -317,7 +317,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN there are 0 token-ID mismatches
   ```
 
-  Default, pending user approval in WI-007/TASK-019. Zero mismatches is the default tolerance (Q4).
+  Approved by the user on 2026-12-15. Zero mismatches is the approved tolerance (Q4).
 
 - **AC-FR013-05:**
 
@@ -330,7 +330,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     AND the cold first query is reported
   ```
 
-  Default, pending user approval in WI-007/TASK-019. The reference device is a physical 4 GB phone of about 2021 (Q2), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread (Q3).
+  Approved by the user on 2026-12-15. The reference device is a physical 4 GB phone of about 2021 (Q2), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread (Q3).
 
 - **AC-FR013-06:**
 
@@ -341,7 +341,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN it fits the documented Google Play limits for the chosen delivery
   ```
 
-  Default, pending user approval in WI-007/TASK-019. Only the documented hard limits count, with no extra download-size target (Q5).
+  Approved by the user on 2026-12-15. Only the documented hard limits count, with no extra download-size target (Q5).
 
 - **AC-FR014-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md` (the airplane-mode condition), as written.
 
@@ -400,7 +400,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN 100% of the rendered citations are among the sent verses
   ```
 
-  Default, pending user approval in WI-007/TASK-018: the hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
+  Approved by the user on 2026-12-15: the hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
 
 - **AC-FR021-01:** `US-005` SCENARIO 3 in section 3 of `docs/PRODUCT.md`, as written.
 
