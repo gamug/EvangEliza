@@ -79,7 +79,7 @@ Governing principles for **{{project.name}}** under a specification-driven devel
   - {{@key}}: {{this}} {{/each}}
 - Obtain approval for every item below: {{#each agent.scope_expansion_requires_approval}}
   - {{this}} {{/each}}
-- Every Work Item and task that changes code or configuration follows the staged agent workflow below. The main session orchestrates and delegates each stage to the matching subagent defined in `.claude/agents/`; no stage is done by another model.
+- Every Work Item and task that changes code or configuration follows the staged agent workflow below. The main session orchestrates and delegates the Read, Design, and Code stages to the matching subagent defined in `.claude/agents/`; the model named for a stage does that stage's work, and the orchestrating session runs Verify.
   - Read: `sdd-reader` (Haiku) reads the files and returns a summary that cites file paths and line numbers. It never edits files.
   - Design: `sdd-designer` (Opus) turns that summary and the Work Item into a written design (files to change, interfaces, tests, risks). It never edits files. A design that touches an item under the approval list above needs the user's approval before the next stage.
   - Code: `sdd-coder` (Sonnet) writes code and tests only from the approved design. If the design is incomplete or wrong, it stops and reports back instead of redesigning.
