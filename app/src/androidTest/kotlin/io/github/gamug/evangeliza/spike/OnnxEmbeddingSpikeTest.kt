@@ -47,9 +47,9 @@ class OnnxEmbeddingSpikeTest {
         assertEquals("Embedding dimension", DIMENSION, embedding.size)
         assertTrue("All values must be finite", embedding.all { it.isFinite() })
         assertEquals("L2 norm", 1f, norm, NORM_TOLERANCE)
-        REFERENCE_HEAD.forEachIndexed { index, expected ->
-            assertEquals("Value $index", expected, head[index], VALUE_TOLERANCE)
-        }
+        val cosine = cosineWithReference(embedding)
+        Log.i(TAG, "cosineWithReference=$cosine")
+        assertTrue("Cosine with the Python reference is $cosine", cosine >= COSINE_MINIMUM)
     }
 
     private fun embed(model: File): List<Float> = OrtEnvironment.getEnvironment().use { env ->
@@ -106,6 +106,17 @@ class OnnxEmbeddingSpikeTest {
         return FloatArray(DIMENSION) { pooled[it] / TOKEN_IDS.size }
     }
 
+    private fun cosineWithReference(embedding: List<Float>): Double {
+        val stream = checkNotNull(javaClass.classLoader?.getResourceAsStream(REFERENCE_RESOURCE)) {
+            "Missing resource $REFERENCE_RESOURCE"
+        }
+        val reference = stream.bufferedReader().use { reader ->
+            reader.readLines().filter { it.isNotBlank() }.map { it.trim().toFloat() }
+        }
+        assertEquals("Reference dimension", DIMENSION, reference.size)
+        return embedding.indices.sumOf { (embedding[it] * reference[it]).toDouble() }
+    }
+
     private fun normalize(vector: FloatArray): List<Float> {
         val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat()
         return vector.map { it / length }
@@ -120,7 +131,8 @@ class OnnxEmbeddingSpikeTest {
         const val DIMENSION = 384
         const val HEAD_SIZE = 4
         const val NORM_TOLERANCE = 1e-4f
-        const val VALUE_TOLERANCE = 1e-3f
+        const val COSINE_MINIMUM = 0.99
+        const val REFERENCE_RESOURCE = "rsk014/reference-embedding.txt"
         const val OUTPUT_NAME = "last_hidden_state"
         val INPUT_NAMES = listOf("input_ids", "attention_mask", "token_type_ids")
 
@@ -128,6 +140,5 @@ class OnnxEmbeddingSpikeTest {
         val TOKEN_IDS = listOf(
             0, 41, 1294, 12, 357, 88, 37004, 7359, 849, 39574, 388, 89871, 7, 113, 21, 75371, 2
         )
-        val REFERENCE_HEAD = listOf(0.05112698f, -0.01644846f, 0.00127543f, -0.05098253f)
     }
 }
