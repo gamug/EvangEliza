@@ -103,6 +103,13 @@ Governing principles for **Evangeliza** under a specification-driven development
   - changing architecture or an ADR 
   - changing data or schema (Room schema, index file format, verse identifier format) 
   - changing CI, hooks, or secrets handling 
+- Every Work Item and task that changes code or configuration follows the staged agent workflow below. The main session orchestrates and delegates the Read, Design, and Code stages to the matching subagent defined in `.claude/agents/`; the model named for a stage does that stage's work, and the orchestrating session runs Verify.
+  - Read: `sdd-reader` (Haiku) reads the files and returns a summary that cites file paths and line numbers. It never edits files.
+  - Design: `sdd-designer` (Opus) turns that summary and the Work Item into a written design (files to change, interfaces, tests, risks). It never edits files. A design that touches an item under the approval list above needs the user's approval before the next stage.
+  - Code: `sdd-coder` (Sonnet) writes code and tests only from the approved design. If the design is incomplete or wrong, it stops and reports back instead of redesigning.
+  - Verify: the orchestrating session runs `./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect` and reports the result; a failure returns to the Code stage, or to Design when the design was at fault.
+  - A typo, comment, or one-line fix may skip the Design stage; the commit or pull request says so.
+  - Changes to these stages, models, or subagent files are a constitution amendment.
 - Update all affected product, SDD, configuration, constitution, template, automation, CI, and contributor artifacts when implementation changes their documented state.
 - Never fabricate repository state, and never weaken, disable, or delete tests, static-analysis rules, checks, or SDD artifacts to obtain a passing result.
 
@@ -200,7 +207,7 @@ This constitution supersedes ad-hoc convention when the two conflict.
 - Reviewers cite the conflicting section when rejecting non-compliant work.
 - The rendered constitution records its version, effective date, and governance status from the approved project configuration.
 
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Ratified**: 2026-12-15  
 **Last Amended**: 2026-12-15  
 

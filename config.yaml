@@ -130,7 +130,7 @@ known_constraints:
 - Topic and person datasets (OpenBible, Nave's, TIPNR) are used only after their license and verse numbering are verified (RSK-011, RSK-012)
 - The command-line verification command must pass, not only the Android Studio build (RSK-019)
 governance:
-  version: 1.0.0
+  version: 1.1.0
   ratified: '2026-12-15'
   last_amended: '2026-12-15'
   amendment_log_source: .sdd/CHANGELOG.md
