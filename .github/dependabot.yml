@@ -10,3 +10,13 @@ updates:
     directory: /skills/sdd-init/scripts
     schedule:
       interval: weekly
+  # Gradle plugins and libraries in gradle/libs.versions.toml. Each update is an architecture change
+  # (constitution, Architecture decisions): it needs an ADR and approval before merge, and the
+  # *.lockfile files must be regenerated with --write-locks; CI fails until they match.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      gradle:
+        patterns: ["*"]
