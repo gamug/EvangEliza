@@ -188,7 +188,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-008 — Spike: ONNX Runtime Mobile on 16 KB pages (RSK-014)
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-020 — Pin the embedding model export and add ONNX Runtime Mobile
 
@@ -205,7 +205,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-021 — Check 16 KB page support and write the spike report
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-008
 - **Depends on:** TASK-020
 - **Acceptance criteria:** AC-FR013-03

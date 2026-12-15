@@ -1,6 +1,6 @@
 # Development environment
 
-This document explains how to reproduce the Evangeliza development environment from a clean checkout, what the Git hooks and continuous integration (CI) check, and how to recover when a step fails. It implements WI-006 (AC-FR001-06) and, for the embedding model download, WI-008/TASK-020 (AC-FR013-03) of `.sdd/PLAN.md`; the decisions behind it are in `docs/PRODUCT.md` sections 6 and 8.
+This document explains how to reproduce the Evangeliza development environment from a clean checkout, what the Git hooks and continuous integration (CI) check, and how to recover when a step fails. It implements WI-006 (AC-FR001-06) and, for the embedding model download, WI-008/TASK-020 (AC-FR013-03) and, for the 16 KB check, WI-008/TASK-021 of `.sdd/PLAN.md`; the decisions behind it are in `docs/PRODUCT.md` sections 6 and 8.
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ This document explains how to reproduce the Evangeliza development environment f
 | Android SDK | Accepted licenses | `D:\Android\Sdk` on the developer machine, found through `sdk.dir` in the git-ignored `local.properties` or through `ANDROID_HOME`. The Android Gradle Plugin downloads platform 37.1 and build-tools 36.0.0 on the first build. |
 | gitleaks | 8.x | The `GITLEAKS_VERSION` in `.github/workflows/validators.yml`. |
 | Network | Needed on the first run | Gradle distribution, dependencies, JDK and SDK packages. |
-| Python 3.10+ and uv | Only for the SDD tooling | Used by `skills/sdd-init`, not by the app. |
+| Python 3.10+ and uv | Only for the SDD tooling and the 16 KB check | Used by `skills/sdd-init` and by `scripts/check_16kb_alignment.py` (standard library only), not by the app. |
 
 ## Reproduce the environment
 
@@ -81,6 +81,56 @@ EOF
 
 Every line must print `OK`. Changing the revision or any file needs a new ADR.
 
+## Instrumented tests and the 16 KB check
+
+This section is not part of the quality gates, the Git hooks or CI. It needs an emulator with a 16 KB page size and the embedding model on the device, so you run it by hand.
+
+Create the emulator once:
+
+```bash
+sdkmanager "system-images;android-35;google_apis_ps16k;x86_64"
+avdmanager create avd --name evangeliza-16k --package "system-images;android-35;google_apis_ps16k;x86_64"
+emulator -avd evangeliza-16k
+```
+
+Hosts without KVM need `ANDROID_I_WANT_MY_TCG=yes` in the environment and `-accel off` on the `emulator` command; the emulator is then very slow.
+
+Check the page size, then push the model (see the Embedding model section for the download):
+
+```bash
+adb shell getconf PAGE_SIZE
+adb shell mkdir -p /data/local/tmp/evangeliza-models
+adb push models/multilingual-e5-small/intfloat-multilingual-e5-small_quantized.onnx /data/local/tmp/evangeliza-models/
+adb shell chmod 755 /data/local/tmp/evangeliza-models
+adb shell chmod 644 /data/local/tmp/evangeliza-models/intfloat-multilingual-e5-small_quantized.onnx
+adb shell sha256sum /data/local/tmp/evangeliza-models/intfloat-multilingual-e5-small_quantized.onnx
+```
+
+- `getconf PAGE_SIZE` must print `16384`.
+- The `sha256sum` output must match the model file hash pinned in adr-012 and listed above.
+
+Run the instrumented test and read the result:
+
+```bash
+./gradlew connectedDebugAndroidTest
+adb logcat -d -s Rsk014Spike
+```
+
+The log line carries the page size, the embedding dimension, the norm and the first four values.
+
+Then check the debug APK for 16 KB alignment:
+
+```bash
+./gradlew assembleDebug
+python3 scripts/check_16kb_alignment.py
+```
+
+The script runs `zipalign -c -P 16 -v 4` and an ELF check of every `lib/<abi>/*.so`, and always runs both. Exit codes:
+
+- 0: both checks pass.
+- 1: a check failed, or the APK has no `.so` file.
+- 2: a setup step failed (APK, SDK or zipalign missing, or zipalign did not run).
+
 ## Git hooks
 
 The hooks live in `.githooks/` and `scripts/init.sh` enables them.
@@ -149,3 +199,5 @@ All actions are pinned to commit SHAs. Dependabot proposes updates to the action
 - **gitleaks finding in the staged changes**: run `git restore --staged <file>` and remove the value. If the value was ever pushed, rotate the key at the provider. History is never rewritten or force-pushed without the owner's approval.
 - **CI-only failure**: run `sh scripts/init.sh --verify` locally, which runs the same gates in the same order.
 - **sha256sum FAILED or curl error 22 on a model file**: delete the file and download it again with the block above. A 404 means the URL does not match the pinned revision: report it, and do not switch revision without an approved ADR.
+- **Model not found or not readable at /data/local/tmp/...**: the instrumented test could not open the model. Push the file and set the permissions again with the commands in the section Instrumented tests and the 16 KB check, and confirm the `sha256sum` matches adr-012.
+- **MISSING zipalign**: install build-tools 36.0.0 (`sdkmanager "build-tools;36.0.0"`), or pass `--build-tools VERSION` for an installed version.
