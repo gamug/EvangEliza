@@ -1,2 +1,12 @@
 # detekt configuration (canonical location: constitution, Project structure).
-# Rules are added in WI-005 together with the detekt Gradle plugin; until then detekt's defaults apply.
+# Builds on detekt's default rules (buildUponDefaultConfig in app/build.gradle.kts); only overrides live here.
+config:
+  validation: true
+
+build:
+  maxIssues: 0
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable

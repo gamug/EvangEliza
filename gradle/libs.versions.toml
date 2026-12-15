@@ -1,8 +1,26 @@
 # Version catalog: the only place for Kotlin, Android Gradle Plugin, and library versions (constitution: Technological foundation).
-# Versions are pinned in WI-005; each new dependency needs approval first.
+# Exceptions: the Gradle version (gradle/wrapper/gradle-wrapper.properties) and the foojay settings plugin (settings.gradle.kts), which cannot read this catalog.
 
 [versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
+activityCompose = "1.13.0"
+junit = "4.13.2"
+ktlintGradle = "15.0.1"
+ktlint = "1.8.0"
+detekt = "1.23.8"
+jacoco = "0.8.16"
 
 [libraries]
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
