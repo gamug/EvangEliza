@@ -1,0 +1,313 @@
+# Architecture Decision Records (ADRs)
+
+Live ADR log. Rules: the constitution's Architecture decisions section. Discovery snapshot: `docs/PRODUCT.md` § 5.
+
+### `adr-001`: Build a native Android app with Kotlin and Jetpack Compose
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: The product is a Bible reader with custom typography, verse-level interaction, and interactive citation components, delivered as a free Android app on Google Play. The team knows Kotlin and Compose.
+- **Decision Drivers**:
+  - **Business goal**: Deliver a polished reading experience on Android only.
+  - **Technical constraint**: Min SDK 26 (Android 8.0); on-device ONNX inference and local storage.
+  - **Quality attribute**: Smooth rendering of long text and fast verse interaction.
+- **Considered Options**:
+  1. Kotlin with Jetpack Compose
+  2. Android Views (XML) with Kotlin
+  3. React Native with Expo
+- **Decision**: Use Kotlin with Jetpack Compose. It scored highest in the stack matrix (118 against 102 and 85) and matches the team's skills.
+- **Consequences (Positive)**: Direct access to Android APIs and ONNX Runtime; strong typography and custom components; team already productive.
+- **Consequences (Trade-offs)**: Android only; no iOS version.
+- **Mitigation**: iOS is out of scope; shared business logic can be separated later if needed.
+- **Rejected Options**: Android Views: mature but slower to build custom UI (score 102). React Native: cross-platform but weaker native inference and typography fit (score 85).
+- **Traceability**: `UC-001`, `UC-003`, `FR-004`, `FR-010`, `FR-027`
+- **External Docs**: Section 4 MCDM matrix, UI Framework
+
+### `adr-002`: Local-first architecture without an application server
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: The app must work in church services without connectivity, user data must stay private, and the product is free with no budget for servers. Only AI answers and AI outlines need the internet. A hosted backend would add cost, an account system, and a point of failure.
+- **Decision Drivers**:
+  - **Business goal**: Free app with no operating cost; privacy of notes and sermons.
+  - **Technical constraint**: No account or backend; calls to LLM providers go directly from the device.
+  - **Quality attribute**: Offline reading, search, notes, and sermon editing.
+- **Considered Options**:
+  1. Local-first app, direct provider calls, no accounts
+  2. FastAPI and PostgreSQL backend with accounts and sync
+  3. Local-first now, backend later for a key proxy
+- **Decision**: Run everything on the device. All user data (bookmarks, highlights, notes, chats, sermons, settings) is stored locally with no accounts. AI features call the selected provider directly. A key-hiding proxy remains a later phase.
+- **Consequences (Positive)**: No server cost or maintenance; works offline; user data stays on the device.
+- **Consequences (Trade-offs)**: No cross-device sync or backup; the default API key sits in the app and can be extracted; AI cannot be centrally rate-limited.
+- **Mitigation**: Provider-side spending cap and key rotation; user key override; planned proxy; export or backup can be added later.
+- **Rejected Options**: Backend with accounts: central control and sync, but cost, maintenance, and a conflict with the offline requirement. Proxy now: hides the key but adds the server the project avoids.
+- **Traceability**: `FR-002`, `FR-024`, `FR-026`, `UC-005`, `UC-006`
+- **External Docs**: Section 1 boundaries; risks `RSK-008`, `RSK-009`
+
+### `adr-003`: Store Bible text and user data in Room over SQLite
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: The app holds three Bible versions (about 31,000 verses each, one New Testament only) and user data, and needs exact-text search that ignores accents and old spellings, book and testament filters, and verse links for topics, people, and cross-references.
+- **Decision Drivers**:
+  - **Business goal**: Fast reading, search, and filtering with no extra dependency.
+  - **Technical constraint**: Android-native storage; text normalization for exact search.
+  - **Quality attribute**: Chapter render under 1 second; exact-text search without network.
+- **Considered Options**:
+  1. Room over SQLite with a normalized text column and verse-ordered rows
+  2. SQLDelight
+  3. ObjectBox
+- **Decision**: Use Room over SQLite. Each verse row also stores a normalized form (no accents, lowercase, modern spelling mapping) used for exact-text matching, and rows are ordered so a book or testament is a contiguous range for scope filters.
+- **Consequences (Positive)**: No dependency beyond Jetpack; simple filters and joins for topics, people, and cross-references; well-known tooling.
+- **Consequences (Trade-offs)**: Exact-text search quality depends on a hand-built normalization map for the old spellings.
+- **Mitigation**: Test the normalization with a list of spelling pairs from the 1858 and 1909 text.
+- **Rejected Options**: SQLDelight: good SQL typing but adds a library for no clear gain. ObjectBox: not needed for this relational data.
+- **Traceability**: `FR-002`, `FR-003`, `FR-011`, `FR-038`, `FR-040`, `UC-004`, `UC-014`
+- **External Docs**: Section 4 matrix, Local Data category
+
+### `adr-004`: Run semantic search on the device with e5-small, ONNX Runtime, and an in-memory vector scan
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: Semantic search is a Must Have and must work offline and send no queries to any service. Each version has about 31,000 verses (the 1858 version about 8,000). The product owner prefers no extra dependencies.
+- **Decision Drivers**:
+  - **Business goal**: Find a passage from an idea with no network and no extra dependency.
+  - **Technical constraint**: Spanish coverage; ONNX export available; Kotlin tokenizer; 4 GB RAM reference device.
+  - **Quality attribute**: Search within 2 seconds; top-5 relevance success metric.
+- **Considered Options**:
+  1. multilingual-e5-small (int8) with ONNX Runtime Mobile and an in-memory cosine scan
+  2. EmbeddingGemma with a vector database
+  3. Embeddings through the provider API (online search)
+- **Decision**: Embed the query on the device with multilingual-e5-small (int8) through ONNX Runtime Mobile and a Kotlin tokenizer. Keep one int8 index per Bible version in memory-mapped files and scan it with cosine similarity. Each index file carries a metadata header (model ID, dimension, preprocessing version) that the app checks.
+- **Consequences (Positive)**: Offline and private; exact nearest neighbours; no vector database; about 12 MB of vectors per full version.
+- **Consequences (Trade-offs)**: Linear scan cost, int8 accuracy loss, a roughly 113 to 118 MB model, uncalibrated scores, and the need to keep vectors and model in step (see the limitations table in section 4).
+- **Mitigation**: Spikes measure latency, memory, and quality. Switch triggers to an approximate index are defined in section 4. Metadata header and parity tests guard mismatches.
+- **Rejected Options**: EmbeddingGemma: stronger in general but larger, with an unverified on-device size. Provider embeddings: needs internet and sends queries out. Vector database: adds a native dependency for a scale not yet reached.
+- **Traceability**: `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `UC-004`
+- **External Docs**: Section 4 matrices and limitations; risks `RSK-001`, `RSK-003`, `RSK-004`, `RSK-005`
+
+### `adr-005`: Build the vector indexes offline with a Kotlin/JVM module
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: Vectors for each Bible version must be produced from the verse text before release, and the phone must tokenize queries in Kotlin. A build tokenizer that differs from the app's tokenizer would silently degrade search.
+- **Decision Drivers**:
+  - **Business goal**: No second language toolchain.
+  - **Technical constraint**: Same tokenizer and ONNX Runtime on both sides.
+  - **Quality attribute**: Identical tokenization in the build and in the app.
+- **Considered Options**:
+  1. Kotlin/JVM Gradle module reusing the app's tokenizer
+  2. Python script with sentence-transformers
+  3. Python build with a Kotlin app tokenizer and a parity test
+- **Decision**: Build the indexes with a Kotlin/JVM Gradle module that shares the app's tokenizer and ONNX Runtime code. Python is kept only as a test oracle for tokenizer parity and as a build fallback if the Kotlin tokenizer cannot match the reference.
+- **Consequences (Positive)**: One tokenizer to maintain; no Python in the toolchain; index build is repeatable.
+- **Consequences (Trade-offs)**: More effort on the Kotlin tokenizer; fewer ready-made evaluation tools than Python.
+- **Mitigation**: Parity test against the reference tokenizer early; Python fallback.
+- **Rejected Options**: Python only: easy build but a second toolchain and a second tokenizer implementation. Hybrid: tolerable, held as the fallback.
+- **Traceability**: `FR-013`, `FR-014`, `UC-004`
+- **External Docs**: Section 4 matrix, Index Build Tooling; risk `RSK-006`
+
+### `adr-006`: Ship the default version in the install and fetch other vectors on demand
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: Reina Valera Gómez 2004 is the default version. The embedding model and vectors are large, and the other versions are optional. A token inside the app can be extracted, and Google Drive is unreliable for app assets.
+- **Decision Drivers**:
+  - **Business goal**: A working offline search right after install; a modest install otherwise.
+  - **Technical constraint**: Google Play size limits; public hosting with no credentials in the app.
+  - **Quality attribute**: Search offline from first launch for the default version.
+- **Considered Options**:
+  1. Default version, model, and vectors in the Play install; other vectors downloaded on selection from Hugging Face
+  2. Everything downloaded on first run
+  3. Bundle all three versions' vectors
+- **Decision**: Include the Gómez 2004 text and vectors and the embedding model in the Google Play install (using an install-time asset pack if needed). Bundle the text of 1909 and 1858 and download their vectors from a public Hugging Face dataset repository when the Reader selects them. The Hugging Face token is for uploads only and never ships in the app.
+- **Consequences (Positive)**: Offline semantic search from the first launch; small downloads; no credentials in the app.
+- **Consequences (Trade-offs)**: A large install; semantic search for 1909 and 1858 depends on a download; reliance on a third-party host.
+- **Mitigation**: Resumable downloads with a metadata check, exact-text search and reading available meanwhile, and a check of the install against Play limits.
+- **Rejected Options**: First-run download: leaves search unavailable at first. Bundle all: simplest but a larger install for versions many users never select.
+- **Traceability**: `FR-006`, `FR-008`, `FR-045`, `FR-046`, `UC-002`
+- **External Docs**: Risks `RSK-007`, `RSK-008`, `RSK-010`, `RSK-018`
+
+### `adr-007`: Call LLM providers through one interface with an adapter per provider
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: The user can pick DeepSeek, OpenAI, Google Gemini, or Anthropic Claude. Their request formats differ, and the default API key comes from build configuration with a user override.
+- **Decision Drivers**:
+  - **Business goal**: Let the user choose a provider without the app depending on one.
+  - **Technical constraint**: Three providers expose OpenAI-compatible endpoints; Claude has its own format.
+  - **Quality attribute**: Provider changes need no UI changes; keys never leak into logs.
+- **Considered Options**:
+  1. OkHttp with kotlinx.serialization and a provider interface with adapters
+  2. Ktor Client
+  3. One SDK per provider
+- **Decision**: Define a provider interface with one adapter per provider and a preset table (URL and model) set when the user picks a provider. Use OkHttp with kotlinx.serialization. A user-entered key is stored encrypted and overrides the default key; keys are never logged.
+- **Consequences (Positive)**: Small dependency footprint; adding a provider is one adapter; the preset hides URL and model from the user.
+- **Consequences (Trade-offs)**: Adapters must follow provider API changes; streaming and error handling are written per adapter.
+- **Mitigation**: Contract tests per adapter with recorded responses; default model names in one preset table.
+- **Rejected Options**: Ktor Client: similar but a larger dependency. Provider SDKs: more dependencies and different versions to track.
+- **Traceability**: `FR-021`, `FR-023`, `FR-024`, `FR-025`, `UC-005`, `UC-006`
+- **External Docs**: Section 4 matrix, Provider HTTP Client
+
+### `adr-008`: Enforce citations with verse-ID tags validated by the app
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: AI answers must never show a Bible reference that is not in the loaded Bible. The four providers differ in structured-output support, so the mechanism cannot rely on JSON mode.
+- **Decision Drivers**:
+  - **Business goal**: Trust in AI answers; Scripture is never invented.
+  - **Technical constraint**: Works the same with all four providers.
+  - **Quality attribute**: 100% of rendered citations exist in the retrieved verses (success metric).
+- **Considered Options**:
+  1. Verse-ID tags in plain text, parsed and validated by the app
+  2. Provider JSON mode with a citations array
+  3. Parse written references after the answer
+- **Decision**: Send each retrieved verse with a tag such as `[v:19-23-1]` and instruct the model to cite only those tags. The app extracts tags from the answer, keeps only tags it sent, renders them as interactive references, and drops the rest. Interpretations are labeled under the Análisis bíblico rules.
+- **Consequences (Positive)**: Provider-independent; the check is deterministic and testable; invented references never become links.
+- **Consequences (Trade-offs)**: The model can still misuse a valid tag (cite a verse that does not support the claim); answers may omit citations.
+- **Mitigation**: The success metric counts only existence, so the limit is documented; the sermon reviewer (a later phase) can check support.
+- **Rejected Options**: JSON mode: cleaner but uneven across providers. Parsing written references: fragile with Spanish book names and ranges.
+- **Traceability**: `FR-018`, `FR-019`, `FR-020`, `FR-022`, `UC-005`, `UC-011`
+- **External Docs**: Section 1 success metrics; risks `RSK-004`
+
+### `adr-009`: Identify verses with a version-independent identifier
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: Bookmarks, highlights, notes, sermons, topic links, and citations must survive a change of Bible version, and the three CSV files share Book Number, Chapter, and Verse columns.
+- **Decision Drivers**:
+  - **Business goal**: Switching version does not lose the user's data.
+  - **Technical constraint**: The files carry Book Number (1 to 66), Chapter, and Verse; the 1858 file is New Testament only.
+  - **Quality attribute**: Stable references across versions.
+- **Considered Options**:
+  1. Identifier made of book number, chapter, and verse, for example 19-23-1
+  2. Per-version row IDs from the files
+  3. Reference text such as Salmos 23:1
+- **Decision**: Identify every verse as book number, chapter, and verse (for example 19-23-1) and store user data against it. Version-specific text is looked up by this identifier and a version code.
+- **Consequences (Positive)**: Data is portable across versions; the same identifier works for vectors, topic links, and citations.
+- **Consequences (Trade-offs)**: A verse missing in a version has no text there (for example, Old Testament verses in 1858); numbering differences between versions break the match.
+- **Mitigation**: Validate numbering across the three files and the link datasets; show how many linked verses are hidden (`FR-042`).
+- **Rejected Options**: Per-version IDs: tie data to one version. Reference text: depends on language and book names.
+- **Traceability**: `FR-011`, `FR-019`, `FR-042`, `UC-002`, `UC-003`
+- **External Docs**: Risk `RSK-012`
+
+### `adr-010`: Load topics, people, and cross-references as offline verse-link tables
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: Topics (Nave's Topical Bible), people (STEPBible TIPNR), and verified cross-references (OpenBible.info) are English datasets keyed by verse. The Spanish user needs Spanish names, and no curated Spanish source was found.
+- **Decision Drivers**:
+  - **Business goal**: Topic and people search and verified connections without a server.
+  - **Technical constraint**: Datasets are English; licenses need attribution or verification.
+  - **Quality attribute**: Browsing works offline; names marked when AI-translated.
+- **Considered Options**:
+  1. Convert the datasets offline into Room tables with AI-translated Spanish names labeled as such
+  2. Show English names only
+  3. Query an LLM at runtime for topics
+- **Decision**: Convert the datasets offline into Room tables of verse links. Translate topic and person names once at build time with an LLM, store the English name beside them, and label them "Traducido por IA". Show the required attributions in the app.
+- **Consequences (Positive)**: Works offline; no runtime AI cost; verified links stay separate from AI-suggested ones.
+- **Consequences (Trade-offs)**: Translation errors; dataset licenses and verse numbering must be verified; no curated Spanish names.
+- **Mitigation**: Spanish reviewer samples the translations; license checks and numbering validation before use.
+- **Rejected Options**: English names only: a weaker experience. Runtime LLM topics: unverified and needs internet.
+- **Traceability**: `FR-036`, `FR-039`, `FR-041`, `FR-042`, `FR-043`, `FR-044`, `UC-008`, `UC-015`
+- **External Docs**: Risks `RSK-011`, `RSK-012`, `RSK-013`
