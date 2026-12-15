@@ -97,6 +97,15 @@ tasks.register<JacocoCoverageVerification>("jacocoCoverageVerification") {
     description =
         "Fails when line coverage of domain and data code is below 80%. UI code is excluded."
     dependsOn("testDebugUnitTest")
+    // Guard: if AGP moves its class output, an empty file tree would pass silently.
+    val kotlinClassesDir =
+        layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
+    doFirst {
+        check(kotlinClassesDir.get().asFile.isDirectory) {
+            "Kotlin class directory not found: ${kotlinClassesDir.get().asFile}. " +
+                "Update the path in jacocoCoverageVerification."
+        }
+    }
     executionData.setFrom(
         layout.buildDirectory.file(
             "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"
