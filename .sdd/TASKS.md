@@ -192,7 +192,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-020 — Pin the embedding model export and add ONNX Runtime Mobile
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-008
 - **Depends on:** TASK-019
 - **Acceptance criteria:** AC-FR013-03

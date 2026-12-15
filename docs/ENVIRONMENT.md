@@ -1,6 +1,6 @@
 # Development environment
 
-This document explains how to reproduce the Evangeliza development environment from a clean checkout, what the Git hooks and continuous integration (CI) check, and how to recover when a step fails. It implements WI-006 (AC-FR001-06) of `.sdd/PLAN.md`; the decisions behind it are in `docs/PRODUCT.md` sections 6 and 8.
+This document explains how to reproduce the Evangeliza development environment from a clean checkout, what the Git hooks and continuous integration (CI) check, and how to recover when a step fails. It implements WI-006 (AC-FR001-06) and, for the embedding model download, WI-008/TASK-020 (AC-FR013-03) of `.sdd/PLAN.md`; the decisions behind it are in `docs/PRODUCT.md` sections 6 and 8.
 
 ## Prerequisites
 
@@ -45,6 +45,39 @@ Exit codes:
 - 64: usage error (unknown option).
 
 Rerunning the script is safe and changes nothing once the environment is ready.
+
+## Embedding model
+
+The embedding model is never committed. It is downloaded into the git-ignored `models/` folder, the app builds and every gate passes without it, and the files are pinned by revision and SHA-256 in adr-012.
+
+| Item | Value |
+| --- | --- |
+| Repository | `hotchpotch/vespa-onnx-intfloat-multilingual-e5-small` on Hugging Face |
+| Revision | `fae64dd042f95db0eaafb81a7ee69b23357a9095` |
+| Model file | `intfloat-multilingual-e5-small_quantized.onnx`, 118322512 bytes |
+| Tokenizer files | `tokenizer.json` (17082821 bytes), `sentencepiece.bpe.model` (5069051 bytes), `special_tokens_map.json` (280 bytes), `tokenizer_config.json` (1172 bytes), `config.json` (681 bytes) |
+| License | MIT |
+| Runtime | `onnxruntime-android` 1.32.0 |
+
+```bash
+mkdir -p models/multilingual-e5-small
+cd models/multilingual-e5-small
+base=https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small/resolve/fae64dd042f95db0eaafb81a7ee69b23357a9095
+for f in intfloat-multilingual-e5-small_quantized.onnx tokenizer.json sentencepiece.bpe.model special_tokens_map.json tokenizer_config.json config.json; do
+  curl --fail --location --retry 3 --connect-timeout 30 --output "$f" "$base/$f"
+done
+sha256sum -c <<'EOF'
+4a9854ba406d98231645c4b8df1525f6e21f03a2e13d56ffaea6d9e44b5e3d38  intfloat-multilingual-e5-small_quantized.onnx
+6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790  tokenizer.json
+cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865  sentencepiece.bpe.model
+06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f  special_tokens_map.json
+abb78061a3b9cc3aa7623520f08cc4c2d10942ca1531bdf8f303937b2e7a3b56  tokenizer_config.json
+c1f0a8bd380f3e760f49f1a5afc96bd19e1fa33327d993e78dedfdd4d2fce291  config.json
+EOF
+cd ../..
+```
+
+Every line must print `OK`. Changing the revision or any file needs a new ADR.
 
 ## Git hooks
 
@@ -113,3 +146,4 @@ All actions are pinned to commit SHAs. Dependabot proposes updates to the action
 - **pre-commit or pre-push gate failure**: fix the code the gate reports. Never suppress a rule, add a baseline or weaken a check.
 - **gitleaks finding in the staged changes**: run `git restore --staged <file>` and remove the value. If the value was ever pushed, rotate the key at the provider. History is never rewritten or force-pushed without the owner's approval.
 - **CI-only failure**: run `sh scripts/init.sh --verify` locally, which runs the same gates in the same order.
+- **sha256sum FAILED or curl error 22 on a model file**: delete the file and download it again with the block above. A 404 means the URL does not match the pinned revision: report it, and do not switch revision without an approved ADR.

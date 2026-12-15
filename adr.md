@@ -345,10 +345,10 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 
 ### `adr-012`: Pin the multilingual-e5-small int8 export, ONNX Runtime Android 1.32.0, and AndroidX Test for the Phase 0 spike
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Proposed on**: 2026-12-15
-- **Approved by**: N/A
-- **Approved on**: N/A
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
 - **Rejected by**: N/A
 - **Rejected on**: N/A
 - **Rejection reason**: N/A
