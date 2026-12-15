@@ -1,0 +1,16 @@
+#!/bin/sh
+# pre-push: the CI gates in CI order (constitution, Executable commands), so a push does not fail in CI.
+# Gradle reuses up-to-date results from the pre-commit run, so unchanged code is not rebuilt.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+fail() {
+  printf 'pre-push: %s\nSee docs/ENVIRONMENT.md (Recovery). Do not bypass the hook with --no-verify.\n' "$1" >&2
+  exit 1
+}
+
+command -v gitleaks > /dev/null 2>&1 || fail "gitleaks is not on PATH; install it, then run sh scripts/init.sh."
+gitleaks detect --redact --no-banner --config .gitleaks.toml \
+  || fail "gitleaks found a possible secret in the repository history (value redacted above)."
+./gradlew ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug < /dev/null \
+  || fail "a quality gate failed (output above)."
