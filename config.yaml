@@ -1,0 +1,136 @@
+project:
+  name: Evangeliza
+  kind: native Android app
+  excluded_components:
+  - character life summaries and AI-generated lessons
+  - passage comparison
+  - AI sermon review
+  - accounts and cloud sync
+  - a proxy server that hides the API key
+  - an English UI
+  - Reina Valera 1960
+  source_dir: app/src/main
+  tests_dir: app/src/test
+  integration_branch: master
+runtime:
+  language: Kotlin
+  version: pinned in gradle/libs.versions.toml, built with JDK 17
+  package_manager: Gradle
+  lockfile: gradle.lockfile
+  dependency_manifest: gradle/libs.versions.toml
+project_structure:
+  tests:
+    unit tests: src/test
+    instrumented tests: src/androidTest
+    fixtures: small hand-made excerpts under `src/test/resources`, never full Bible files or full vector files
+  config:
+    ktlint: .editorconfig
+    detekt: config/detekt/detekt.yml
+    Android Lint: lint.xml
+    dependency versions: gradle/libs.versions.toml
+    secret scanning: .gitleaks.toml
+naming:
+  mappings:
+    AI chat mode: Argumentar
+    search mode: Buscar
+    sermon preparation: Preparar Predicación
+    sermon delivery: Modo Predicación
+    AI answer rules: Análisis bíblico
+    verified citation label: Verificada
+    AI outline label: Sugerida por IA
+    AI translation label: Traducido por IA
+agent:
+  instruction_file: CLAUDE.md
+  must_exist: 'yes'
+  tracked: no (added to .gitignore during environment setup)
+  init_command_if_missing: /init
+  must_reference:
+  - docs/PRODUCT.md
+  - adr.md
+  - .sdd/constitution.md
+  - .sdd/SPEC.md
+  - .sdd/PLAN.md
+  - .sdd/TASKS.md
+  destructive_history_boundary:
+    force-push: no force-push
+    hard reset or discarding changes: no hard reset or discarding of changes
+    exception: without approval
+  scope_expansion_requires_approval:
+  - adding a dependency or library (including Gradle plugins and native libraries)
+  - changing architecture or an ADR
+  - changing data or schema (Room schema, index file format, verse identifier format)
+  - changing CI, hooks, or secrets handling
+  leave_on_pr_branch: 'yes'
+commands:
+  dependency_install: ./gradlew dependencies
+  test: ./gradlew testDebugUnitTest
+  ci_test: ./gradlew testDebugUnitTest jacocoCoverageVerification
+  lint: ./gradlew detekt lint
+  format_check: ./gradlew ktlintCheck
+  type_check: ./gradlew assembleDebug
+  pre_commit: ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect
+quality:
+  ci_file: .github/workflows/validators.yml
+  ci_gate_order:
+  - gitleaks
+  - ktlint
+  - detekt
+  - Android Lint
+  - unit tests with the JaCoCo coverage check
+  - debug APK build
+  commit_hook: a commit-msg hook kept in a committed `.githooks/` directory and enabled with `core.hooksPath`
+  secret_scanner: gitleaks
+code_git:
+  direct_commits_to_integration_branch: 'no'
+  unrelated_work_on_inflight_pr: it gets its own branch and pull request
+domain_sections:
+- title: Bible Text and Versions
+  rules:
+  - Verses are identified as book-chapter-verse, independent of the version (adr-009).
+  - Bible text comes only from the three bundled Reina Valera files; Reina Valera Gómez 2004 is the default version.
+  - 'Reina Valera Gómez 2004 is free for non-profit use only: the app stays free and shows each version''s license note.'
+  - Reina Valera 1960 is excluded until permission is granted.
+  - Reina Valera 1858 holds the New Testament only; the app shows only the available books.
+- title: Search and Embeddings
+  rules:
+  - Semantic search runs fully on the device with multilingual-e5-small (int8) through ONNX Runtime Mobile and needs no network (adr-005).
+  - There is one index per version, and every index file carries a metadata header (model, dimension, preprocessing version) that the app checks.
+  - The index build and the app use the same Kotlin tokenizer.
+  - Exact-text search ignores accents, capitalization, and old spellings.
+  - Search answers within 2 seconds on a 4 GB, 2021-era device.
+- title: AI Providers and Citations
+  rules:
+  - One provider interface with one adapter per provider; the URL and model come from a preset table (adr-007).
+  - Every citation is a verse-ID tag validated against the retrieved verses; an unverified citation is never rendered as a link (adr-008).
+  - API keys are never logged or shown in chat, and a key entered by the user is stored encrypted.
+  - HF_TOKEN is used for uploads only and never ships in the app.
+  - AI answers follow the Análisis bíblico rules.
+- title: User Data and Privacy
+  rules:
+  - Bookmarks, highlights, notes, chats, and sermons stay on the device, and no account is required.
+  - The user can turn chat saving off and delete saved chats.
+  - Only the question and the retrieved verse text are sent to the chosen provider.
+- title: Reference Datasets and Attribution
+  rules:
+  - Confirm each dataset's license and edition before using it.
+  - Show the required attributions in the app.
+  - AI-translated topic and person names are labeled Traducido por IA and keep the English name.
+- title: Android Platform and Performance
+  rules:
+  - The minimum supported Android version is 8.0 (API 26), and the user interface is in Spanish.
+  - Model loading, index scans, and downloads never block the UI thread.
+  - Release builds contain no secret except the capped default LLM key.
+known_constraints:
+- 'The app must stay free: Reina Valera Gómez 2004 is licensed for non-profit use only (RSK-010)'
+- Reina Valera 1960 is excluded until written permission is obtained
+- All user data stays on the device; there are no accounts and no backend server
+- HF_TOKEN is used only from the developer machine for uploads and never appears in an app build (RSK-008)
+- 'The default LLM API key inside the app can be extracted: it is provider-capped and rotated each release until a proxy exists (RSK-009)'
+- The Phase 0 spikes (16 KB page support, tokenizer parity, 2-second search, Play size) must pass before Release 1 building continues
+- Topic and person datasets (OpenBible, Nave's, TIPNR) are used only after their license and verse numbering are verified (RSK-011, RSK-012)
+- The command-line verification command must pass, not only the Android Studio build (RSK-019)
+governance:
+  version: 1.0.0
+  ratified: '2026-12-15'
+  last_amended: '2026-12-15'
+  amendment_log_source: .sdd/CHANGELOG.md
