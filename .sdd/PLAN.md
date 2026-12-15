@@ -131,11 +131,11 @@ The design left some decisions open. Each row below records the designer's recom
 | Question | Decision | Default | Status |
 | :--- | :--- | :--- | :--- |
 | Q1 | Numbering of the planning change | WI-007 is the planning Work Item under FR-001 and product Work Items start at WI-008 | Decided by the user |
-| Q2 | Reference device | A physical 4 GB phone of about 2021 (the user names the model), plus an emulator with a 16 KB page system image for the 16 KB check | Default, pending user approval in WI-007/TASK-019 |
-| Q3 | Latency pass rule | Warm p95 within 2 seconds with the model preloaded off the UI thread, and the cold first query reported | Default, pending user approval in WI-007/TASK-019 |
-| Q4 | Tokenizer parity tolerance | Zero token-ID mismatches over every verse and test query | Default, pending user approval in WI-007/TASK-019 |
-| Q5 | Play size pass rule | Google Play's documented hard limits only | Default, pending user approval in WI-007/TASK-019 |
-| Q6 | Tokenizer oracle | A Python tokenizer package installed on the developer machine only, never in CI or hooks, with small committed fixtures | Default, pending user approval in WI-007/TASK-019 |
+| Q2 | Reference device | A physical 4 GB phone of about 2021 (the user names the model before WI-010 starts), plus an emulator with a 16 KB page system image for the 16 KB check | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
+| Q3 | Latency pass rule | Warm p95 within 2 seconds with the model preloaded off the UI thread, and the cold first query reported | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
+| Q4 | Tokenizer parity tolerance | Zero token-ID mismatches over every verse and test query | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
+| Q5 | Play size pass rule | Google Play's documented hard limits only | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
+| Q6 | Tokenizer oracle | A Python tokenizer package installed on the developer machine only, never in CI or hooks, with small committed fixtures | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
 | Q7 | Shared code | A new pure Kotlin/JVM `core` module used by `app` and `index-builder` | Default, pending user approval in WI-009/TASK-022 |
 | Q8 | Bible text delivery | Copy the CSV files from the local `bible/` folder into the assets at build time and import them on first launch | Default, pending user approval in WI-015/TASK-047 |
 | Q9 | Settings storage | A Room table, with no new dependency | Default, pending user approval in WI-014/TASK-043 |
@@ -148,12 +148,12 @@ The design left some decisions open. Each row below records the designer's recom
 | Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Default, pending user approval in WI-027/TASK-092 |
 | Q17 | Argumentar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
 | Q18 | Normalization of ñ | ñ stays distinct from n | Default, pending user approval in WI-015/TASK-047 |
-| Q19 | Test query set and top-5 threshold | No default: the design gave no recommendation, so the user sets the author, the size, and the threshold | Open, to be set by the user in WI-007/TASK-019 and WI-026/TASK-089 |
+| Q19 | Test query set and top-5 threshold | The assistant drafts about 30 queries with expected verse IDs, the user approves the set in WI-026/TASK-089, and the threshold is 100% of the set with the expected reference in the top 5 | Approved by the user on 2026-12-15 (WI-007/TASK-019); the set itself is approved in WI-026/TASK-089 |
 | Q20 | Instrumented and UI tests in CI | Local only for Release 1, CI unchanged | Default, pending user approval in WI-014/TASK-043 |
 | Q21 | WI-013 during Phase 0 | Design only, with no code, starting once WI-007 is done | Decided by the user |
 | Q22 | Vector upload | The user uploads by hand and names the dataset repository, with no token handling code | Default, pending user approval in WI-025/TASK-086 |
-| Q23 | Citation integrity | A hermetic test set as the gate, plus one manual live run per provider recorded in the release report | Default, pending user approval in WI-007/TASK-018 |
-| Q24 | Old-spelling quality check | Measured in WI-026 before release, and not added to Phase 0 | Default, pending user approval in WI-007/TASK-019 |
+| Q23 | Citation integrity | A hermetic test set as the gate, plus one manual live run per provider recorded in the release report | Approved by the user on 2026-12-15 (WI-007/TASK-018) |
+| Q24 | Old-spelling quality check | Measured in WI-026 before release, and not added to Phase 0 | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
 
 ## Product Work Items
 
@@ -163,7 +163,7 @@ The design left some decisions open. Each row below records the designer's recom
 **Depends on:** WI-007  
 **Acceptance criteria:** AC-FR013-03
 
-Pin the multilingual-e5-small int8 ONNX export (repository, revision, file, SHA-256, license, tokenizer files) and the `onnxruntime-android` version. Check that every native library in the APK is 16 KB aligned, and run one embedding on an emulator with 16 KB pages. The model file is never committed. Report: `docs/spikes/rsk-014-onnx-16kb.md`. Default, pending user approval in WI-007/TASK-019: the 16 KB check runs on an emulator with a 16 KB page system image (Q2).
+Pin the multilingual-e5-small int8 ONNX export (repository, revision, file, SHA-256, license, tokenizer files) and the `onnxruntime-android` version. Check that every native library in the APK is 16 KB aligned, and run one embedding on an emulator with 16 KB pages. The model file is never committed. Report: `docs/spikes/rsk-014-onnx-16kb.md`. Approved by the user on 2026-12-15: the 16 KB check runs on an emulator with a 16 KB page system image (Q2).
 
 **Exit criteria:** The report records PASS against `AC-FR013-03`. On FAIL, an ADR that moves the runtime to LiteRT is `Proposed` and the user has decided it.
 
@@ -173,7 +173,7 @@ Pin the multilingual-e5-small int8 ONNX export (repository, revision, file, SHA-
 **Depends on:** WI-008 (the pinned export of TASK-020)  
 **Acceptance criteria:** AC-FR013-04
 
-Create the shared `core` module after its ADR is accepted, and wire its tests, lint, and 80% coverage into the existing gate command. Generate reference token IDs with the Python oracle that adr-005 allows, on the developer machine only. Implement the tokenizer in Kotlin as production code, and compare it with the oracle over every verse of the three versions and the test queries. Report: `docs/spikes/rsk-006-tokenizer-parity.md`. Defaults: the shared `core` module is a pure Kotlin/JVM module (Q7, pending user approval in TASK-022), and the Python oracle package is installed on the developer machine only and never in CI or hooks (Q6, pending user approval in WI-007/TASK-019 and named in TASK-023). Parity means zero token-ID mismatches over every verse and test query (Q4, default, pending user approval in WI-007/TASK-019).
+Create the shared `core` module after its ADR is accepted, and wire its tests, lint, and 80% coverage into the existing gate command. Generate reference token IDs with the Python oracle that adr-005 allows, on the developer machine only. Implement the tokenizer in Kotlin as production code, and compare it with the oracle over every verse of the three versions and the test queries. Report: `docs/spikes/rsk-006-tokenizer-parity.md`. Defaults: the shared `core` module is a pure Kotlin/JVM module (Q7, pending user approval in TASK-022), and the Python oracle package is installed on the developer machine only and never in CI or hooks (Q6, approved by the user on 2026-12-15 and named in TASK-023). Parity means zero token-ID mismatches over every verse and test query (Q4, default, pending user approval in WI-007/TASK-019).
 
 **Exit criteria:** The report records PASS against `AC-FR013-04`. On FAIL, the adr-005 Python build fallback is proposed and the user has decided it.
 
@@ -183,7 +183,7 @@ Create the shared `core` module after its ADR is accepted, and wire its tests, l
 **Depends on:** WI-008, WI-009  
 **Acceptance criteria:** AC-FR013-05
 
-Build the ONNX embedding wrapper in `app` and the int8 cosine top-k scan in `core`. Measure model load, tokenize plus embed, the scan over synthetic vectors of the RVG 2004 verse count (on the heap and memory-mapped), and peak memory on the reference device with an instrumented test. Report: `docs/spikes/rsk-001-search-latency.md`. Its heap-versus-memory-mapped results feed the index format decision in WI-021. Defaults, pending user approval in WI-007/TASK-019: the reference device is a physical 4 GB phone of about 2021, whose model the user names (Q2), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread, with the cold first query reported (Q3).
+Build the ONNX embedding wrapper in `app` and the int8 cosine top-k scan in `core`. Measure model load, tokenize plus embed, the scan over synthetic vectors of the RVG 2004 verse count (on the heap and memory-mapped), and peak memory on the reference device with an instrumented test. Report: `docs/spikes/rsk-001-search-latency.md`. Its heap-versus-memory-mapped results feed the index format decision in WI-021. Approved by the user on 2026-12-15: the reference device is a physical 4 GB phone of about 2021, whose model the user names (Q2), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread, with the cold first query reported (Q3).
 
 **Exit criteria:** The report records PASS against `AC-FR013-05`. On FAIL, the switch triggers of PRODUCT.md section 4 are proposed as an ADR and the user has decided it.
 
@@ -193,7 +193,7 @@ Build the ONNX embedding wrapper in `app` and the int8 cosine top-k scan in `cor
 **Depends on:** WI-008  
 **Acceptance criteria:** AC-FR013-06
 
-Record Google Play's current size limits from the official documentation, with URLs and the access date. Build a release bundle with the pinned model, the RVG 2004 text, and a vectors file of the expected size, then measure it with bundletool. Prototype an install-time asset pack only if the base module is over the limit. Report: `docs/spikes/rsk-018-play-size.md`. Default, pending user approval in WI-007/TASK-019: pass means fitting Google Play's documented hard limits, with no extra download-size target (Q5).
+Record Google Play's current size limits from the official documentation, with URLs and the access date. Build a release bundle with the pinned model, the RVG 2004 text, and a vectors file of the expected size, then measure it with bundletool. Prototype an install-time asset pack only if the base module is over the limit. Report: `docs/spikes/rsk-018-play-size.md`. Approved by the user on 2026-12-15: pass means fitting Google Play's documented hard limits, with no extra download-size target (Q5).
 
 **Exit criteria:** The report records PASS against `AC-FR013-06` and names the delivery to use (base module or install-time asset pack).
 
@@ -397,7 +397,7 @@ The user uploads the 1909 and 1858 index files to the public Hugging Face datase
 **Depends on:** WI-023  
 **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 
-The user approves the Spanish test query set, with expected verse IDs, and the pass threshold. A local JVM evaluation harness in `index-builder` reuses the `core` ranking. Tune the fusion and, if needed, the embedding preprocessing; a preprocessing change means a new index format version and a rebuild. Calibrate the relevance indicator in the form `docs/DESIGN.md` chose (`RSK-005`, `RSK-015`). Report: `docs/evaluation/search-quality.md`. Defaults, pending user approval in WI-007/TASK-019: the old-spelling quality check of `docs/PRODUCT.md` is measured here before release and is not added to Phase 0 (Q24). The test query set and its top-5 threshold have no default and are set by the user in TASK-089 (Q19).
+The user approves the Spanish test query set, with expected verse IDs, and the pass threshold. A local JVM evaluation harness in `index-builder` reuses the `core` ranking. Tune the fusion and, if needed, the embedding preprocessing; a preprocessing change means a new index format version and a rebuild. Calibrate the relevance indicator in the form `docs/DESIGN.md` chose (`RSK-005`, `RSK-015`). Report: `docs/evaluation/search-quality.md`. Approved by the user on 2026-12-15: the old-spelling quality check of `docs/PRODUCT.md` is measured here before release and is not added to Phase 0 (Q24). The test query set and its top-5 threshold are decided by the user on 2026-12-15 (Q19): the assistant drafts about 30 queries, the user approves the set in TASK-089, and the threshold is 100% of the set.
 
 **Exit criteria:** The report shows the top-5 metric met for all three versions.
 
@@ -437,7 +437,7 @@ Retrieval takes the top-K verses plus surrounding verses from the active version
 **Depends on:** WI-029  
 **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR020-02
 
-The app extracts tags from the answer, keeps only the tags it sent, and builds an answer model of text segments and verified citations. Every other tag is dropped (adr-008). A hermetic citation-integrity test set of recorded or synthetic answers proves that 100% of rendered citations were sent. Default, pending user approval in WI-007/TASK-018: a hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
+The app extracts tags from the answer, keeps only the tags it sent, and builds an answer model of text segments and verified citations. Every other tag is dropped (adr-008). A hermetic citation-integrity test set of recorded or synthetic answers proves that 100% of rendered citations were sent. Approved by the user on 2026-12-15: a hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
 
 **Exit criteria:** The integrity test set passes at 100% and coverage passes.
 
