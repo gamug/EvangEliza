@@ -311,3 +311,34 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Rejected Options**: English names only: a weaker experience. Runtime LLM topics: unverified and needs internet.
 - **Traceability**: `FR-036`, `FR-039`, `FR-041`, `FR-042`, `FR-043`, `FR-044`, `UC-008`, `UC-015`
 - **External Docs**: Risks `RSK-011`, `RSK-012`, `RSK-013`
+
+### `adr-011`: Run every development through a staged agent workflow with Haiku, Opus, and Sonnet
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: Development is done with a coding agent. Reading files, designing, and writing code need different strengths, and one model doing all three spends the most expensive model on bulk reading and the cheapest on design decisions.
+- **Decision Drivers**:
+  - **Business goal**: Reliable, reviewable changes at a controlled cost for a free app.
+  - **Technical constraint**: Subagents cannot start other subagents, so the main session must orchestrate; the constitution is rendered from a template.
+  - **Quality attribute**: Each stage has one owner and leaves a written output that can be reviewed.
+- **Considered Options**:
+  1. Staged workflow with committed subagents: Haiku reads, Opus designs, Sonnet codes, then the pre-commit gate verifies
+  2. The same workflow described in rules text only
+  3. One model for every stage
+- **Decision**: Adopt option 1. The constitution (Coding-agent conduct) requires every Work Item and task that changes code or configuration to follow Read, Design, Code, Verify. The subagents `sdd-reader` (Haiku), `sdd-designer` (Opus), and `sdd-coder` (Sonnet) live in `.claude/agents/` and are tracked in Git. A typo, comment, or one-line fix may skip Design and says so in the commit or pull request. `CLAUDE.md` repeats the workflow for the agent.
+- **Consequences (Positive)**: The model is fixed per stage; designs and read summaries can be reviewed; cheap reading keeps the expensive model's context small.
+- **Consequences (Trade-offs)**: More handoffs and tokens per small change; a poor read summary can mislead the design; the template of the constitution now differs from the upstream SDD template.
+- **Mitigation**: The tiny-fix exception; the designer may re-read files it names; the coder stops when the design is incomplete; the constitution version is 1.1.0.
+- **Rejected Options**: Rules text only: nothing fixes the model per stage. One model: no cost or role separation.
+- **Traceability**: `FR-001`
+- **External Docs**: Constitution 1.1.0, Coding-agent conduct

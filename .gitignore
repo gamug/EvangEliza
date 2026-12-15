@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local agent instruction file (constitution: tracked in Git = no)
+CLAUDE.md

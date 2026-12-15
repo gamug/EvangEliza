@@ -79,6 +79,13 @@ Governing principles for **{{project.name}}** under a specification-driven devel
   - {{@key}}: {{this}} {{/each}}
 - Obtain approval for every item below: {{#each agent.scope_expansion_requires_approval}}
   - {{this}} {{/each}}
+- Every Work Item and task that changes code or configuration follows the staged agent workflow below. The main session orchestrates and delegates each stage to the matching subagent defined in `.claude/agents/`; no stage is done by another model.
+  - Read: `sdd-reader` (Haiku) reads the files and returns a summary that cites file paths and line numbers. It never edits files.
+  - Design: `sdd-designer` (Opus) turns that summary and the Work Item into a written design (files to change, interfaces, tests, risks). It never edits files. A design that touches an item under the approval list above needs the user's approval before the next stage.
+  - Code: `sdd-coder` (Sonnet) writes code and tests only from the approved design. If the design is incomplete or wrong, it stops and reports back instead of redesigning.
+  - Verify: the orchestrating session runs `{{commands.pre_commit}}` and reports the result; a failure returns to the Code stage, or to Design when the design was at fault.
+  - A typo, comment, or one-line fix may skip the Design stage; the commit or pull request says so.
+  - Changes to these stages, models, or subagent files are a constitution amendment.
 - Update all affected product, SDD, configuration, constitution, template, automation, CI, and contributor artifacts when implementation changes their documented state.
 - Never fabricate repository state, and never weaken, disable, or delete tests, static-analysis rules, checks, or SDD artifacts to obtain a passing result.
 
