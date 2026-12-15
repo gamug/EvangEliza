@@ -60,6 +60,7 @@ The embedding model is never committed. It is downloaded into the git-ignored `m
 | Runtime | `onnxruntime-android` 1.32.0 |
 
 ```bash
+set -euo pipefail
 mkdir -p models/multilingual-e5-small
 cd models/multilingual-e5-small
 base=https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small/resolve/fae64dd042f95db0eaafb81a7ee69b23357a9095
