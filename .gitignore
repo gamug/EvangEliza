@@ -247,3 +247,6 @@ keystore.properties
 # Environment file variants: only the template is committed
 .env.*
 !.env.example
+
+# Embedding model files: downloaded per docs/ENVIRONMENT.md, never committed (WI-008)
+/models/

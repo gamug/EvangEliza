@@ -342,3 +342,45 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Rejected Options**: Rules text only: nothing fixes the model per stage. One model: no cost or role separation.
 - **Traceability**: `FR-001`
 - **External Docs**: Constitution 1.1.0, Coding-agent conduct
+
+### `adr-012`: Pin the multilingual-e5-small int8 export, ONNX Runtime Android 1.32.0, and AndroidX Test for the Phase 0 spike
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: adr-004 chose multilingual-e5-small int8 with ONNX Runtime Mobile but did not pin an export, a runtime version, or the instrumented-test tooling. WI-008 (RSK-014) needs fixed artifacts to check 16 KB page support.
+- **Decision Drivers**:
+  - **Business goal**: Reproducible spike results before Release 1 depends on the stack.
+  - **Technical constraint**: The model file is never committed; native libraries must be 16 KB aligned.
+  - **Quality attribute**: Every artifact is pinned by version, revision, and SHA-256.
+- **Considered Options**:
+  1. The hotchpotch/vespa-onnx export at a pinned revision with onnxruntime-android 1.32.0
+  2. Exporting and quantizing the model ourselves (adds a Python export toolchain)
+  3. LiteRT (the fallback if the 16 KB check in TASK-021 fails)
+- **Decision**: Adopt option 1.
+  - Model repository: `hotchpotch/vespa-onnx-intfloat-multilingual-e5-small` on Hugging Face, revision `fae64dd042f95db0eaafb81a7ee69b23357a9095`, MIT license.
+  - Model file: `intfloat-multilingual-e5-small_quantized.onnx`, 118322512 bytes, SHA-256 `4a9854ba406d98231645c4b8df1525f6e21f03a2e13d56ffaea6d9e44b5e3d38`.
+  - Tokenizer and config files at the same revision:
+    - `tokenizer.json`, 17082821 bytes, SHA-256 `6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790`
+    - `sentencepiece.bpe.model`, 5069051 bytes, SHA-256 `cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865`
+    - `special_tokens_map.json`, 280 bytes, SHA-256 `06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f`
+    - `tokenizer_config.json`, 1172 bytes, SHA-256 `abb78061a3b9cc3aa7623520f08cc4c2d10942ca1531bdf8f303937b2e7a3b56`
+    - `config.json`, 681 bytes, SHA-256 `c1f0a8bd380f3e760f49f1a5afc96bd19e1fa33327d993e78dedfdd4d2fce291`
+  - Libraries: `com.microsoft.onnxruntime:onnxruntime-android:1.32.0` (MIT), `androidx.test:runner:1.7.0`, and `androidx.test.ext:junit:1.3.0`, pinned in `gradle/libs.versions.toml`.
+  - The package `onnxruntime-android` is the "ONNX Runtime Mobile" of adr-004 and the constitution; no guarantee changes.
+  - The model files live in the git-ignored `/models/` folder and are downloaded as described in `docs/ENVIRONMENT.md`.
+- **Consequences (Positive)**: Reproducible downloads checked by checksum; nothing large enters the repository; the debug APK carries the real native libraries for the alignment check.
+- **Consequences (Trade-offs)**: The debug APK grows by the ONNX Runtime native libraries for four ABIs; the export comes from a third-party repository.
+- **Mitigation**: The revision and SHA-256 pins make the files immutable; a change of revision or file needs a new ADR and approval.
+- **Rejected Options**: Own export: needs a Python export toolchain. LiteRT: kept as the fallback if TASK-021 fails.
+- **Traceability**: `FR-013`, `WI-008`, `TASK-020`, `AC-FR013-03`, `RSK-014`
+- **External Docs**: https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small, https://central.sonatype.com/artifact/com.microsoft.onnxruntime/onnxruntime-android
