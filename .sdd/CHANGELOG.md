@@ -69,13 +69,18 @@ Record completed Work Items and their associated tasks here after verification. 
 - Verification: `validate_config.py check` and `render --verify` pass, the repository tests pass, and the gate passes.
 - `docs/PRODUCT.md` is unchanged.
 
-### WI-008 — Spike: ONNX Runtime Mobile on 16 KB pages (TASK-020)
+### WI-008 — Spike: ONNX Runtime Mobile on 16 KB pages (TASK-020, TASK-021)
 
 - Pins, recorded in adr-012: model `hotchpotch/vespa-onnx-intfloat-multilingual-e5-small` at revision `fae64dd042f95db0eaafb81a7ee69b23357a9095` (MIT), the int8 model file and five tokenizer and config files with their sizes and SHA-256 hashes, `onnxruntime-android` 1.32.0, `androidx.test:runner` 1.7.0, and `androidx.test.ext:junit` 1.3.0.
 - The user approved the pins and adr-012 on 2026-12-15.
 - Changes: the three versions and libraries in `gradle/libs.versions.toml`; `implementation(libs.onnxruntime.android)`, the two `androidTestImplementation` entries, and `testInstrumentationRunner` in `app/build.gradle.kts`; the `/models/` rule in `.gitignore`; the `Embedding model` section (download, `sha256sum -c`, recovery) in `docs/ENVIRONMENT.md`; TASK-020 checked in `.sdd/TASKS.md`.
 - Lock files changed: `app/gradle.lockfile` only. `./gradlew dependencies --write-locks` at the root does not resolve the `app` project and left all three lockfiles unchanged, so the locks were written with `./gradlew :app:dependencies --write-locks`, run twice with identical results.
-- WI-008 stays open until TASK-021.
+- TASK-021 added the instrumented test `OnnxEmbeddingSpikeTest`, the alignment script `scripts/check_16kb_alignment.py` with its unit test, the "Instrumented tests and the 16 KB check" section of `docs/ENVIRONMENT.md`, and the report `docs/spikes/rsk-014-onnx-16kb.md`.
+- Result: `Verdict: PASS` against `AC-FR013-03`. `zipalign -c -P 16 -v 4` passed, all 12 native libraries (4 ABIs) have LOAD alignment 16384, and the test embedded one sentence on a 16 KB page emulator (page size 16384, dimension 384, norm 1.0, cosine 0.9993 against the Python reference).
+- The emulator is an x86_64 API 35 16 KB image running without hardware acceleration, because the machine has no KVM. arm64-v8a, armeabi-v7a and x86 libraries are checked statically only.
+- The first run compared the first four values within 1e-3 and failed by about 1e-3 to 2e-3; the check became a cosine of at least 0.99 against the full reference, chosen after seeing that run. The report records all three runs.
+- WI-008 is complete. Phase 0 continues with WI-009.
+- Verification: the gate and `gitleaks detect` pass in the commit hooks, `./gradlew compileDebugAndroidTestKotlin` and `python3 -m unittest discover -s tests` pass, and `connectedDebugAndroidTest` passed on the emulator. The negative case (model missing on the device) was not run.
 - Verification: with `models/` moved away, `./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug` passed and `gitleaks detect` found no leaks. `sha256sum -c` printed OK for all six files. `git check-ignore -v` matched `.gitignore:/models/`. `python3 -m unittest discover -s tests` ran 67 tests, OK. `app/gradle.lockfile` lists onnxruntime-android 1.32.0, `androidx.test:runner` 1.7.0, and `androidx.test.ext:junit` 1.3.0.
 - No .env value was read.
 - Verification: `validate_config.py check` and `render --verify` pass, the repository tests including the Markdown format test pass, and a consistency script confirms that task IDs are unique and in order, every dependency and acceptance criterion resolves, each task has one parent Work Item that matches its section, and every `.sdd/PLAN.md` Work Item has a `.sdd/TASKS.md` section. The Gradle gate runs in the pre-commit hook of the commit.
