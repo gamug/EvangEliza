@@ -243,3 +243,7 @@ keystore.properties
 
 # Bible source files: licensed text, never committed (RVG 2004 is non-profit only)
 /bible/
+
+# Environment file variants: only the template is committed
+.env.*
+!.env.example
