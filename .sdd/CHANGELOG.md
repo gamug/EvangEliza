@@ -68,6 +68,7 @@ Record completed Work Items and their associated tasks here after verification. 
 - TASK-017 to TASK-019 are complete, so WI-007 is complete and Phase 0 may start.
 - Verification: `validate_config.py check` and `render --verify` pass, the repository tests pass, and the gate passes.
 - `docs/PRODUCT.md` is unchanged.
+- Verification: `validate_config.py check` and `render --verify` pass, the repository tests including the Markdown format test pass, and a consistency script confirms that task IDs are unique and in order, every dependency and acceptance criterion resolves, each task has one parent Work Item that matches its section, and every `.sdd/PLAN.md` Work Item has a `.sdd/TASKS.md` section. The Gradle gate runs in the pre-commit hook of the commit.
 
 ### WI-008 — Spike: ONNX Runtime Mobile on 16 KB pages (TASK-020)
 
@@ -78,4 +79,3 @@ Record completed Work Items and their associated tasks here after verification. 
 - WI-008 stays open until TASK-021.
 - Verification: with `models/` moved away, `./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug` passed and `gitleaks detect` found no leaks. `sha256sum -c` printed OK for all six files. `git check-ignore -v` matched `.gitignore:/models/`. `python3 -m unittest discover -s tests` ran 67 tests, OK. `app/gradle.lockfile` lists onnxruntime-android 1.32.0, `androidx.test:runner` 1.7.0, and `androidx.test.ext:junit` 1.3.0.
 - No .env value was read.
-- Verification: `validate_config.py check` and `render --verify` pass, the repository tests including the Markdown format test pass, and a consistency script confirms that task IDs are unique and in order, every dependency and acceptance criterion resolves, each task has one parent Work Item that matches its section, and every `.sdd/PLAN.md` Work Item has a `.sdd/TASKS.md` section. The Gradle gate runs in the pre-commit hook of the commit.
