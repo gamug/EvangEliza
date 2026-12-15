@@ -2,7 +2,7 @@
 
 ## FR-001 — Discover and initialize the project
 
-FR-001 is the only functional requirement. It is fulfilled by completing WI-001 through WI-006 in order. The project remains intentionally undefined until discovery produces `docs/PRODUCT.md`.
+FR-001 is the initialization requirement. WI-001 through WI-006 completed it in order, and WI-007 plans Phase 0 and Release 1 and defines their acceptance criteria. The project remained intentionally undefined until discovery produced `docs/PRODUCT.md`.
 
 ### Acceptance criteria
 
@@ -80,19 +80,416 @@ Create the automation needed to reproduce the environment setup from a clean che
 
 **Exit criteria:** Re-running the initialization automation produces the documented environment or reports actionable errors, the procedure is documented for contributors, and the pre-commit hook and CI run the project's quality gates.
 
+### WI-007 — Plan Phase 0 and Release 1 and define their acceptance criteria
+
+**Parent:** FR-001  
+**Depends on:** WI-006  
+**Acceptance criteria:** AC-FR001-03
+
+Add the Phase 0 and Release 1 Work Items and tasks to this plan and to `TASKS.md`, give every Release 1 requirement acceptance criteria with stable `AC-FRnnn-nn` IDs in `SPEC.md`, and record the Phase 0 pass criteria. Each criterion either cites a user-story scenario from section 3 of `docs/PRODUCT.md` or is a new GIVEN-WHEN-THEN scenario written only from the use-case flows and approved by the user. `docs/PRODUCT.md` is not edited. No product source code is written in this WI.
+
+**Exit criteria:** The user has approved the plan, the new acceptance scenarios, and the Phase 0 thresholds. Every AC ID referenced in `TASKS.md` is defined once in `SPEC.md`, and `validate_config.py render --verify` passes.
+
 ## Product delivery plan
 
-The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the delivery of the product requirements `FR-002` to `FR-046`. No product Work Item exists yet, because the hierarchy requires each one to belong to a requirement and to be planned with its tasks: the Work Items of a stage are added to this plan and to [`TASKS.md`](./TASKS.md) when that stage starts, numbered from `WI-007`. No product source code is written before then.
+The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the delivery of the product requirements `FR-002` to `FR-046`. Each product Work Item names one parent requirement. A Work Item that also serves other requirements lists their acceptance criteria. Work Items for Releases 2 to 4 are added when each release starts, continuing the WI and TASK numbering.
 
-| Stage | Scope | Requirements | Starts when |
+| Stage | Scope | Requirements | Work Items | Starts when |
+| :--- | :--- | :--- | :--- | :--- |
+| Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done |
+| Release 1, MVP | Reader, versions, notes, offline semantic and exact search, AI chat with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046` | WI-013 to WI-035 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
+| Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | planned when the stage starts | Release 1 is released |
+| Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
+| Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044` | planned when the stage starts | Release 3 is released, after the dataset license and numbering checks |
+
+Release 1 exit criteria: search meets the top-5 quality metric on the Spanish test query set (`AC-FR013-02`), citation integrity is 100% on the test set (`AC-FR020-02`), the verification command passes, and the app is released on Google Play with the license notes of `FR-008` (`AC-FR008-02`).
+
+### Release 1 architecture
+
+- Gradle modules: `app` (Android, packages `ui`, `domain`, `data`), `core` (pure Kotlin/JVM, no Android dependency: tokenizer, CSV parser, text normalizer, index file format, vector scan, hybrid ranking), and `index-builder` (Kotlin/JVM, offline, never shipped). `app` and `index-builder` depend on `core`. `ui` depends on `domain`, `data` implements the `domain` interfaces, and `domain` imports neither `android`, `androidx`, nor `data`. The `core` module and its placement need the ADR of TASK-022.
+- Storage: Room schema v1 holds the Bible text and every Release 1 user table (adr-003, adr-009), and the schema JSON is exported and committed. The vector index files follow the format ADR of WI-021 (adr-004). Model loading, index scans, imports, and downloads run off the UI thread.
+- Network: only the selected LLM provider (adr-007) and the public vector host (adr-006). Every call has explicit timeouts and bounded retries with exponential backoff.
+- Dependencies: no library is added without the approval and ADR named in its Work Item.
+
+### Release 1 verification
+
+- Every code task runs the gate `./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect`. Domain, data, and `core` tasks also run `./gradlew testDebugUnitTest jacocoCoverageVerification` (80% line coverage).
+- UI tasks add Compose previews for the light, dark, and sepia themes at the smallest and largest font size, Compose UI tests run locally with `./gradlew connectedDebugAndroidTest` on an emulator, and a manual check on an API 26 emulator and on a phone (`RSK-019`). The devices used are recorded in the CHANGELOG entry.
+- Instrumented and Compose UI tests stay out of CI, so CI is unchanged (default, pending user approval in WI-014/TASK-043, Q20).
+- Measurements that need the full Bible text or the full indexes (tokenizer parity, search quality, latency) run locally, because `bible/` is not in Git. Their reports live under `docs/spikes/` and `docs/evaluation/`. CI uses only the small hand-made fixtures.
+
+### Release 1 rollout and rollback
+
+- Rollout: Google Play internal testing, then production with a staged rollout at the percentage the user chooses.
+- Rollback: halt the staged rollout and ship a fix-forward release. Schema changes after v1 are migration-driven (constitution, Interfaces). A metadata mismatch disables semantic search for that version instead of failing the app.
+- Open risks tracked in this release: `RSK-003`, `RSK-004`, `RSK-007`, `RSK-009`, `RSK-010`, `RSK-015`, `RSK-017`.
+
+### Decisions and defaults
+
+The design left some decisions open. Each row below records the designer's recommended option as the default. A default is not approved until the user approves it in the task named in the last column, and no code uses a value before that task is done. Q1 and Q21 are decided by the user.
+
+| Question | Decision | Default | Status |
 | :--- | :--- | :--- | :--- |
-| Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions | WI-006 is done |
-| Release 1, MVP | Reader, versions, notes, offline semantic and exact search, AI chat with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046` | the spike gate passes |
-| Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | Release 1 is released |
-| Release 3 | Verse context explorer | `FR-033` | Release 2 is released |
-| Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044` | Release 3 is released, after the dataset license and numbering checks |
+| Q1 | Numbering of the planning change | WI-007 is the planning Work Item under FR-001 and product Work Items start at WI-008 | Decided by the user |
+| Q2 | Reference device | A physical 4 GB phone of about 2021 (the user names the model), plus an emulator with a 16 KB page system image for the 16 KB check | Default, pending user approval in WI-007/TASK-019 |
+| Q3 | Latency pass rule | Warm p95 within 2 seconds with the model preloaded off the UI thread, and the cold first query reported | Default, pending user approval in WI-007/TASK-019 |
+| Q4 | Tokenizer parity tolerance | Zero token-ID mismatches over every verse and test query | Default, pending user approval in WI-007/TASK-019 |
+| Q5 | Play size pass rule | Google Play's documented hard limits only | Default, pending user approval in WI-007/TASK-019 |
+| Q6 | Tokenizer oracle | A Python tokenizer package installed on the developer machine only, never in CI or hooks, with small committed fixtures | Default, pending user approval in WI-007/TASK-019 |
+| Q7 | Shared code | A new pure Kotlin/JVM `core` module used by `app` and `index-builder` | Default, pending user approval in WI-009/TASK-022 |
+| Q8 | Bible text delivery | Copy the CSV files from the local `bible/` folder into the assets at build time and import them on first launch | Default, pending user approval in WI-015/TASK-047 |
+| Q9 | Settings storage | A Room table, with no new dependency | Default, pending user approval in WI-014/TASK-043 |
+| Q10 | DAO tests under the 80% gate | Robolectric, a new dependency | Default, pending user approval in WI-014/TASK-043 |
+| Q11 | Añadir a sermón in Release 1 | Shown and disabled, with an explanation | Default, pending user approval in WI-020/TASK-068 |
+| Q12 | Bookmarks and notes list in Release 1 | Yes, a simple list | Default, pending user approval in WI-020/TASK-068 |
+| Q13 | In-app license note text | The license header of each CSV, verbatim | Default, pending user approval in WI-018/TASK-061 |
+| Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Default, pending user approval in WI-028/TASK-096 |
+| Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Default, pending user approval in WI-028/TASK-096 |
+| Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Default, pending user approval in WI-027/TASK-092 |
+| Q17 | Argumentar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
+| Q18 | Normalization of ñ | ñ stays distinct from n | Default, pending user approval in WI-015/TASK-047 |
+| Q19 | Test query set and top-5 threshold | No default: the design gave no recommendation, so the user sets the author, the size, and the threshold | Open, to be set by the user in WI-007/TASK-019 and WI-026/TASK-089 |
+| Q20 | Instrumented and UI tests in CI | Local only for Release 1, CI unchanged | Default, pending user approval in WI-014/TASK-043 |
+| Q21 | WI-013 during Phase 0 | Design only, with no code, starting once WI-007 is done | Decided by the user |
+| Q22 | Vector upload | The user uploads by hand and names the dataset repository, with no token handling code | Default, pending user approval in WI-025/TASK-086 |
+| Q23 | Citation integrity | A hermetic test set as the gate, plus one manual live run per provider recorded in the release report | Default, pending user approval in WI-007/TASK-018 |
+| Q24 | Old-spelling quality check | Measured in WI-026 before release, and not added to Phase 0 | Default, pending user approval in WI-007/TASK-019 |
 
-Release 1 exit criteria: search meets the top-5 quality metric on the Spanish test query set, citation integrity is 100% on the test set, the verification command passes, and the app is released on Google Play with the license notes of `FR-008`.
+## Product Work Items
+
+### WI-008 — Spike: ONNX Runtime Mobile on 16 KB pages (RSK-014)
+
+**Parent:** FR-013  
+**Depends on:** WI-007  
+**Acceptance criteria:** AC-FR013-03
+
+Pin the multilingual-e5-small int8 ONNX export (repository, revision, file, SHA-256, license, tokenizer files) and the `onnxruntime-android` version. Check that every native library in the APK is 16 KB aligned, and run one embedding on an emulator with 16 KB pages. The model file is never committed. Report: `docs/spikes/rsk-014-onnx-16kb.md`. Default, pending user approval in WI-007/TASK-019: the 16 KB check runs on an emulator with a 16 KB page system image (Q2).
+
+**Exit criteria:** The report records PASS against `AC-FR013-03`. On FAIL, an ADR that moves the runtime to LiteRT is `Proposed` and the user has decided it.
+
+### WI-009 — Spike: Kotlin tokenizer parity (RSK-006)
+
+**Parent:** FR-013  
+**Depends on:** WI-008 (the pinned export of TASK-020)  
+**Acceptance criteria:** AC-FR013-04
+
+Create the shared `core` module after its ADR is accepted, and wire its tests, lint, and 80% coverage into the existing gate command. Generate reference token IDs with the Python oracle that adr-005 allows, on the developer machine only. Implement the tokenizer in Kotlin as production code, and compare it with the oracle over every verse of the three versions and the test queries. Report: `docs/spikes/rsk-006-tokenizer-parity.md`. Defaults: the shared `core` module is a pure Kotlin/JVM module (Q7, pending user approval in TASK-022), and the Python oracle package is installed on the developer machine only and never in CI or hooks (Q6, pending user approval in WI-007/TASK-019 and named in TASK-023). Parity means zero token-ID mismatches over every verse and test query (Q4, default, pending user approval in WI-007/TASK-019).
+
+**Exit criteria:** The report records PASS against `AC-FR013-04`. On FAIL, the adr-005 Python build fallback is proposed and the user has decided it.
+
+### WI-010 — Spike: search latency and memory on a 4 GB device (RSK-001)
+
+**Parent:** FR-013  
+**Depends on:** WI-008, WI-009  
+**Acceptance criteria:** AC-FR013-05
+
+Build the ONNX embedding wrapper in `app` and the int8 cosine top-k scan in `core`. Measure model load, tokenize plus embed, the scan over synthetic vectors of the RVG 2004 verse count (on the heap and memory-mapped), and peak memory on the reference device with an instrumented test. Report: `docs/spikes/rsk-001-search-latency.md`. Its heap-versus-memory-mapped results feed the index format decision in WI-021. Defaults, pending user approval in WI-007/TASK-019: the reference device is a physical 4 GB phone of about 2021, whose model the user names (Q2), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread, with the cold first query reported (Q3).
+
+**Exit criteria:** The report records PASS against `AC-FR013-05`. On FAIL, the switch triggers of PRODUCT.md section 4 are proposed as an ADR and the user has decided it.
+
+### WI-011 — Spike: Google Play install size (RSK-018)
+
+**Parent:** FR-013  
+**Depends on:** WI-008  
+**Acceptance criteria:** AC-FR013-06
+
+Record Google Play's current size limits from the official documentation, with URLs and the access date. Build a release bundle with the pinned model, the RVG 2004 text, and a vectors file of the expected size, then measure it with bundletool. Prototype an install-time asset pack only if the base module is over the limit. Report: `docs/spikes/rsk-018-play-size.md`. Default, pending user approval in WI-007/TASK-019: pass means fitting Google Play's documented hard limits, with no extra download-size target (Q5).
+
+**Exit criteria:** The report records PASS against `AC-FR013-06` and names the delivery to use (base module or install-time asset pack).
+
+### WI-012 — Phase 0 gate review
+
+**Parent:** FR-013  
+**Depends on:** WI-008, WI-009, WI-010, WI-011  
+**Acceptance criteria:** AC-FR013-03, AC-FR013-04, AC-FR013-05, AC-FR013-06
+
+Consolidate the four verdicts, make sure every failure has a decided ADR, present the result to the user, and record the go or no-go. Apply the outcome to the affected Release 1 Work Items: index access mode in WI-021, asset delivery in WI-034.
+
+**Exit criteria:** The user's decision is recorded in this plan and in the CHANGELOG. No Release 1 Work Item other than WI-013 starts before it.
+
+### WI-013 — Design the Release 1 UX/UI
+
+**Parent:** FR-027  
+**Depends on:** WI-007  
+**Acceptance criteria:** AC-FR027-03
+
+Produce the approved UX/UI design for Release 1 in two parts: `docs/DESIGN.md`, and a set of very stylized, detailed, modern, and aesthetic HTML mockups under `docs/design/`. It is design only, so no product code is written, and it may run during Phase 0 (Q21, decided by the user).
+
+`docs/DESIGN.md` contains:
+- the screen inventory with screen IDs, their FR and AC IDs, and the mockup file of each view
+- the navigation map and the first-run flow
+- the visual system and theme tokens: light, dark, and sepia color roles with contrast ratios, typography, reader font-size steps, spacing, shapes, motion, and highlight colors
+- per-screen specifications: reader, picker, history, verse menu, note editor, bookmarks and notes list, Buscar, vector download, Argumentar and citation rendering, saved chats, and Settings with versions, license notes, reading, AI, and privacy
+- the loading, empty, error, and offline states of every screen
+- the Spanish copy inventory
+- the accessibility requirements
+- the mockup conventions and the mockup inventory
+
+The mockups are one self-contained HTML file per frontend view (screen or sheet) of the screen inventory, stored as `docs/design/<view>.html` (for example `reader.html`, `picker.html`, `buscar.html`, `argumentar.html`, and `settings-ai.html`), plus `docs/design/index.html` that links every mockup. They follow these rules:
+- static and offline: inline CSS, no external network request, no CDN, no web font, and no remote image; switching themes and states uses CSS only or a small inline script, and nothing is fetched
+- each file shows the light, dark, and sepia themes and the key states of its view (loading, empty, error, offline, and the view's own states), switchable inside the file or side by side as chosen in the brainstorming session
+- very stylized, detailed, modern, and aesthetic, in the visual direction the user decides in group M of the brainstorming session
+- the Spanish strings given in `SPEC.md` are used verbatim, and every other visible string is a proposal until the user approves it
+
+No design work starts before the brainstorming session with the user (TASK-032). The user approves the mockups and `docs/DESIGN.md` at the end (TASK-042). Every Release 1 UI Work Item depends on this WI, directly or through WI-014.
+
+Brainstorming questions (TASK-032), asked one group at a time with options and a recommendation:
+- (A) Tone and references: the tone of the app, and apps the user likes or dislikes.
+- (B) Navigation: the Spanish label of the Settings tab; where saved chats, reading history, and the bookmarks and notes list live; whether a bookmarks and notes list exists in Release 1 (Q12).
+- (C) Reader: the book picker style; verse-per-line or paragraph layout; verse-number style; chapter navigation by swipe or buttons; system font or a bundled font (a bundled font is a dependency with a license); font-size range and steps; line spacing; the sepia palette; highlight colors and how many; how bookmarks and notes show on a verse.
+- (D) Verse menu: bottom sheet or popup; single or multiple verse selection; the format of Copiar versículo; the Release 1 behavior of Añadir a sermón (Q11).
+- (E) Buscar: one query box for semantic, reference, and exact search; exact matches merged into the list or in a separate section; the form of the relevance indicator (bar, label, percentage, or rank); whether and where the maximum result count (default 15) can be changed; the vector download prompt and progress.
+- (F) Argumentar: message layout; the citation element; what the user sees when citations were dropped; how quotation, explanation, and interpretation are told apart; the preview sheet; failure and retry; a notice that the question and the verses are sent to the provider.
+- (G) Settings: section order; masking of the API key field; showing whether the default key is in use.
+- (H) First run: the import progress; whether there is a welcome screen.
+- (I) States and copy: snackbars or dialogs; tú or usted; neutral Latin American or Spain Spanish.
+- (J) Accessibility: the contrast target; TalkBack labels; the largest font scale; dynamic color (it conflicts with the sepia theme).
+- (K) Mockup conventions: how the three themes and the states are switched in each file (a toggle or side by side); the device frame and the width shown; how much annotation links elements to AC IDs; the file names.
+- (L) Brand: the app name as displayed and the launcher icon.
+- (M) Visual direction: how modern and aesthetic the app should look and feel; style references (apps, sites, or printed Bibles the user finds beautiful, with what to borrow and what to avoid); the overall mood (for example calm editorial, warm paper, or high-contrast minimal); the accent color and the character of each theme palette; typography (serif or sans for the reading text, system or bundled font, size contrast); shape language and elevation (corner radius, shadows, borders); iconography (outlined, filled, or custom); motion (screen and sheet transitions, micro-interactions, how much animation, reduced motion); density (airy or compact); and imagery or illustration such as empty-state art. Ask this group right after group A, because it frames the others.
+
+**Exit criteria:** `docs/DESIGN.md` records `Approved by`, `Approved on`, and the approved commit, and the user has approved the mockups. Every copy entry is approved, and every Release 1 FR maps to a screen or is marked non-visual. `docs/design/index.html` links one self-contained mockup for every screen in the inventory, each showing the three themes and its key states, and no mockup makes an external request.
+
+### WI-014 — App foundation: architecture skeleton, navigation shell, and theme tokens
+
+**Parent:** FR-027  
+**Depends on:** WI-012, WI-013  
+**Acceptance criteria:** AC-FR027-01, AC-FR004-01
+
+After the foundation ADR is accepted, add the UI and test libraries and set up the following:
+- the `ui`, `domain`, and `data` packages
+- an `AppContainer` for manual dependency injection
+- a domain error type with error codes and a logger that never prints secrets
+- a test that enforces the domain boundary
+- the theme tokens from `docs/DESIGN.md`
+- the tab shell with placeholder screens and Spanish string resources
+
+The ADR also records the settings storage (Q9) and the unit-test database runner (Q10). Defaults, pending user approval in TASK-043: settings are stored in a Room table with no new dependency (Q9), DAO tests that count toward the 80% gate use Robolectric, a new dependency (Q10), and instrumented and Compose UI tests run locally only with CI unchanged (Q20).
+
+**Exit criteria:** The gate and the coverage check pass, the shell runs on an API 26 emulator and on a phone, and the boundary test fails when `domain` imports `android`, `androidx`, or `data`.
+
+### WI-015 — Bible text storage and first-launch import
+
+**Parent:** FR-002  
+**Depends on:** WI-014  
+**Acceptance criteria:** AC-FR002-01, AC-FR009-01
+
+Propose and get approval for Room schema v1, which holds the Bible tables and every Release 1 user table keyed by the `b-c-v` verse ID (adr-009), and for the Bible text delivery (Q8). Then add:
+- Room, KSP, and the Room Gradle plugin
+- the CSV parser and text normalizer v1 in `core`
+- a transactional, idempotent first-launch importer that runs off the UI thread and leaves no partial version
+- the first-run import screen
+
+A build without the local `bible/` folder still passes. Defaults, pending user approval in TASK-047: the CSV files are copied from the local `bible/` folder into the assets at build time and imported on first launch (Q8), and ñ stays distinct from n in the normalized text (Q18).
+
+**Exit criteria:** The three versions import on an API 26 emulator, a failed import leaves no partial version, the schema JSON is committed, and the gate and coverage pass.
+
+### WI-016 — Reader: book, chapter, and verse navigation
+
+**Parent:** FR-003  
+**Depends on:** WI-015  
+**Acceptance criteria:** AC-FR003-01, AC-FR003-02, AC-FR002-01
+
+Add the domain reading repository and use cases, the chapter screen with verse numbers and previous and next chapter, the book, chapter, and verse picker, and the passage-not-available message (UC-001-EX1).
+
+**Exit criteria:** On the reference device a chapter displays within 1 second of selection, the reader works in airplane mode, and the gate passes.
+
+### WI-017 — Reading preferences, position, and history
+
+**Parent:** FR-004  
+**Depends on:** WI-016  
+**Acceptance criteria:** AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR005-02
+
+Theme and font-size settings apply immediately and persist. The reading position is recorded when the Reader leaves a passage and restored at launch, and the reading history opens a passage (UC-001-ALT1).
+
+**Exit criteria:** US-002 SCENARIO 1 and SCENARIO 2 pass manually on an emulator and the gate passes.
+
+### WI-018 — Bible versions, license notes, and load failures
+
+**Parent:** FR-006  
+**Depends on:** WI-017  
+**Acceptance criteria:** AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01
+
+The active version is a persisted setting that the reader uses now and that search and chat consume in their Work Items. The version list shows each license note. Selecting Reina Valera 1858 shows the New Testament alert and filters every book picker. If a version cannot be loaded, the previous version stays and "No se pudo cargar esta versión" is displayed. Default, pending user approval in TASK-061: each license note is the license header of its CSV, verbatim (Q13).
+
+**Exit criteria:** US-001 SCENARIO 1 and SCENARIO 2 pass, the load-failure fault injection passes, and the gate and coverage pass.
+
+### WI-019 — Bookmarks, highlights, and notes storage
+
+**Parent:** FR-011  
+**Depends on:** WI-015  
+**Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR012-01, AC-FR026-01
+
+Add the repository for bookmarks, highlights, and notes, keyed by verse ID and independent of the version. Each write is a single transaction, a failed write maps to a domain `SaveFailed` error with no partial row, and the module provides removal and list queries.
+
+**Exit criteria:** The failure-injection tests prove that no partial data remains, and coverage passes.
+
+### WI-020 — Verse menu and annotation UI
+
+**Parent:** FR-010  
+**Depends on:** WI-016, WI-019  
+**Acceptance criteria:** AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01
+
+The verse menu offers the seven FR-010 actions with their verbatim labels and opens within 200 ms. Copiar versículo works. Guardar, Resaltar, and Añadir nota show on the verse in every version, can be removed, and display "No se pudo guardar" on failure. Preguntar a la IA and Buscar pasajes relacionados are wired in WI-031 and WI-024. Defaults, pending user approval in TASK-068: Añadir a sermón is shown and disabled with an explanation until Release 2 (Q11), and a simple bookmarks and notes list is built (Q12).
+
+**Exit criteria:** US-003 SCENARIO 1 and SCENARIO 2 pass on an emulator and the gate passes.
+
+### WI-021 — Search core: index file format, index builder, and Release 1 indexes
+
+**Parent:** FR-013  
+**Depends on:** WI-012, WI-015  
+**Acceptance criteria:** AC-FR013-01, AC-FR045-02
+
+Propose index file format v1 as an ADR that clarifies the storage wording of adr-004 (memory-mapped or in memory, chosen from the WI-010 results). The header holds a magic value, format version, model ID, dimension, preprocessing version, vector count, the verse-ID table, and the int8 vectors with their scales. Then:
+- implement the reader, writer, and header check in `core`
+- include `index-builder` in Gradle with ONNX Runtime for the JVM
+- build the three indexes locally from `bible/`, with a determinism test on a fixture excerpt (`RSK-004`)
+
+**Exit criteria:** The ADR is Accepted, the three index files and their SHA-256 values are recorded, a header mismatch is rejected by a test, and the gate and coverage pass.
+
+### WI-022 — Exact-text search
+
+**Parent:** FR-038  
+**Depends on:** WI-015  
+**Acceptance criteria:** AC-FR038-01, AC-FR038-02
+
+Build the 1858 and 1909 old-spelling map from candidates found in the text, with the user reviewing the list. Normalizer v2 bumps the normalization version, and the app re-normalizes stored versions at launch. Add the exact-text query on the normalized column. The query mechanism, a scan or FTS, is chosen by measurement, and FTS needs schema approval.
+
+**Exit criteria:** The spelling-pair tests pass, "Jesús lloró" finds its verse, and coverage passes.
+
+### WI-023 — On-device semantic search and reference parsing
+
+**Parent:** FR-013  
+**Depends on:** WI-021, WI-022  
+**Acceptance criteria:** AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR016-01, AC-FR017-01
+
+Load the model and index off the UI thread, check the metadata, and show the unavailable state with "La búsqueda no está disponible" while reading keeps working. Add:
+- the search use case: "query: " prefix, top-N with N configurable (default 15), for the active version
+- a test proving that search makes no network call
+- the Spanish Bible reference parser, with an abbreviation list the user approves
+- hybrid ranking (reciprocal rank fusion in `core`) that carries the exact-match flag and a score for the relevance indicator
+
+**Exit criteria:** The use-case and parser tests pass, the unavailable path is tested, and coverage passes.
+
+### WI-024 — Buscar screen
+
+**Parent:** FR-015  
+**Depends on:** WI-020, WI-023  
+**Acceptance criteria:** AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR038-01, AC-FR013-01, AC-FR017-01
+
+Results show the reference, verse text, relevance indicator, an open-chapter button, and the "coincidencia exacta" mark, as designed. A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens this search.
+
+**Exit criteria:** US-004 SCENARIO 1 and SCENARIO 2 pass on the reference device in airplane mode, and the gate passes.
+
+### WI-025 — Vector downloads for Reina Valera 1909 and 1858
+
+**Parent:** FR-045  
+**Depends on:** WI-018, WI-024  
+**Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01
+
+The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand. HF_TOKEN never enters the repository or any script. A committed manifest records each file's URL, size, and SHA-256. The downloader uses OkHttp with Range resume, timeouts, and bounded exponential retries, and checks the SHA-256 and the header before an atomic move. The UI offers the download when a version without vectors is selected, shows progress and failure reasons, and keeps reading and exact search available. Default, pending user approval in TASK-086: the user uploads by hand and names the dataset repository (Q22).
+
+**Exit criteria:** The interruption, resume, checksum-mismatch, and header-mismatch tests pass, a real download works on a phone, and the gate passes.
+
+### WI-026 — Search quality evaluation and relevance calibration
+
+**Parent:** FR-013  
+**Depends on:** WI-023  
+**Acceptance criteria:** AC-FR013-02, AC-FR015-01
+
+The user approves the Spanish test query set, with expected verse IDs, and the pass threshold. A local JVM evaluation harness in `index-builder` reuses the `core` ranking. Tune the fusion and, if needed, the embedding preprocessing; a preprocessing change means a new index format version and a rebuild. Calibrate the relevance indicator in the form `docs/DESIGN.md` chose (`RSK-005`, `RSK-015`). Report: `docs/evaluation/search-quality.md`. Defaults, pending user approval in WI-007/TASK-019: the old-spelling quality check of `docs/PRODUCT.md` is measured here before release and is not added to Phase 0 (Q24). The test query set and its top-5 threshold have no default and are set by the user in TASK-089 (Q19).
+
+**Exit criteria:** The report shows the top-5 metric met for all three versions.
+
+### WI-027 — AI provider presets and adapters
+
+**Parent:** FR-023  
+**Depends on:** WI-025 (OkHttp)  
+**Acceptance criteria:** AC-FR023-01, AC-FR021-01
+
+Add the provider interface in `domain` and the preset table of URL, model, and adapter for DeepSeek, OpenAI, Google Gemini, and Anthropic Claude, with values the user approves. The OpenAI-compatible adapter serves DeepSeek, OpenAI, and Gemini; the Anthropic adapter is separate (adr-007). Requests time out after 60 s, and failures map to domain errors (offline, authentication, rate limit, timeout, server). Contract tests replay recorded responses that contain no key. Default, pending user approval in TASK-092: the user chooses the model of each provider from its current documentation (Q16).
+
+**Exit criteria:** The contract tests pass for the four presets and coverage passes.
+
+### WI-028 — API keys: encrypted storage, default key, and redaction
+
+**Parent:** FR-024  
+**Depends on:** WI-017, WI-027  
+**Acceptance criteria:** AC-FR024-01, AC-FR024-02, AC-FR025-01, AC-FR025-02
+
+An ADR for the security boundary covers the key encryption (Q14) and the default key injection (Q15). A user key overrides the default key, and a blank field falls back to the default. The key never appears in logs, exceptions, error messages, or the chat. The Settings AI screen holds the provider list and a masked key field, and an authentication error points the Reader back to it (UC-006-EX1). Defaults, pending user approval in TASK-096: Android Keystore AES-GCM for the key encryption (Q14), and Gradle reads `LLM_API_KEY` from the environment for release builds only, with an empty default for debug and CI builds (Q15).
+
+**Exit criteria:** The redaction tests pass, the Keystore round trip passes on an emulator, CI builds with an empty default key, and the gate passes.
+
+### WI-029 — Argumentar retrieval and Análisis bíblico instructions
+
+**Parent:** FR-018  
+**Depends on:** WI-023, WI-027  
+**Acceptance criteria:** AC-FR018-01, AC-FR022-01, AC-FR026-01
+
+Retrieval takes the top-K verses plus surrounding verses from the active version and tags each one `[v:b-c-v]` (adr-008), with K and the context window approved by the user. The user writes or approves the Análisis bíblico instructions in Spanish. The request builder sends only those instructions, the question, and the tagged verses. Default, pending user approval in TASK-100: the top-K and the context window are proposed from the token budget and the user approves them (Q17).
+
+**Exit criteria:** The request-content tests pass and coverage passes.
+
+### WI-030 — Citation verification and integrity test
+
+**Parent:** FR-019  
+**Depends on:** WI-029  
+**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR020-02
+
+The app extracts tags from the answer, keeps only the tags it sent, and builds an answer model of text segments and verified citations. Every other tag is dropped (adr-008). A hermetic citation-integrity test set of recorded or synthetic answers proves that 100% of rendered citations were sent. Default, pending user approval in WI-007/TASK-018: a hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
+
+**Exit criteria:** The integrity test set passes at 100% and coverage passes.
+
+### WI-031 — Argumentar screen
+
+**Parent:** FR-021  
+**Depends on:** WI-028, WI-030  
+**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03
+
+The chat shows the question and the answer, with verified citations as interactive elements and a preview that opens the chapter. Failures, including the 60-second timeout, show the reason in Spanish and keep the question for retry. Preguntar a la IA in the verse menu opens this screen.
+
+**Exit criteria:** US-005 SCENARIO 1 to SCENARIO 3 pass on a phone with a real provider and offline, and the gate passes.
+
+### WI-032 — Saved chats and history controls
+
+**Parent:** FR-034  
+**Depends on:** WI-031  
+**Acceptance criteria:** AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03
+
+Conversations are stored only while "Guardar historial" is on. The Reader can list, open, and delete one conversation, or use Borrar todo with confirmation. If deletion fails, the data is kept and an error is shown.
+
+**Exit criteria:** US-010 SCENARIO 1 and SCENARIO 2 pass, deletion completes in under 1 second on the reference device, and the gate and coverage pass.
+
+### WI-033 — Privacy, Spanish UI, and API 26 conformance
+
+**Parent:** FR-026  
+**Depends on:** WI-025, WI-032  
+**Acceptance criteria:** AC-FR026-01, AC-FR014-02, AC-FR027-01, AC-FR027-02
+
+Audit the app and add tests: the manifest permissions, no account, no analytics or crash SDK, network calls only to the provider and the vector host, the request payload, and search with no network. Then audit the Spanish UI and run an end-to-end smoke test on an API 26 emulator.
+
+**Exit criteria:** The audit checklist is recorded in the CHANGELOG and the tests pass.
+
+### WI-034 — Release build, signing, and install delivery
+
+**Parent:** FR-027  
+**Depends on:** WI-026, WI-033  
+**Acceptance criteria:** AC-FR027-02, AC-FR003-01, AC-FR013-01, AC-FR013-02, AC-FR020-02
+
+Configure the release build (R8 rules, version code, and the asset delivery chosen in WI-011) and add a check that HF_TOKEN is not in the bundle (`RSK-008`). Set up Play App Signing with an upload key kept outside the repository. Then verify the release candidate on the reference device and an API 26 emulator. Report: `docs/releases/release-1.md`.
+
+**Exit criteria:** A signed release bundle exists, and the release report records every Release 1 exit criterion except the Play release itself.
+
+### WI-035 — Google Play listing and Release 1 launch
+
+**Parent:** FR-008  
+**Depends on:** WI-034  
+**Acceptance criteria:** AC-FR008-01, AC-FR008-02
+
+Publish the Spanish store listing that the user approved, with the license note of each version. The user hosts the privacy policy and fills in the Data safety form. The user caps the provider's spending and issues a fresh default key (`RSK-009`) and confirms that the free, non-profit distribution complies (`RSK-010`). Release through internal testing, then production.
+
+**Exit criteria:** The app is live on Google Play, and this plan records Release 1 as released.
 
 ## Planning rules
 

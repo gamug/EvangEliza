@@ -16,7 +16,7 @@ FR-001 does not define the project's purpose, scope, product, stack, or architec
 
 ### Product requirements (FR-002 to FR-046)
 
-The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PRODUCT.md), which holds the authoritative EARS statements, and are numbered from `FR-002`. The table repeats them with their release from the roadmap in section 7. Their Work Items are created when each release starts (see [`PLAN.md`](./PLAN.md)).
+The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PRODUCT.md), which holds the authoritative EARS statements, and are numbered from `FR-002`. The table repeats them with their release from the roadmap in section 7. Their Work Items are planned in [`PLAN.md`](./PLAN.md): WI-008 to WI-035 cover Phase 0 and Release 1, and the Work Items of later releases are added when each release starts.
 
 | Requirement | Statement | Priority | Use case | Release | Acceptance scenarios |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -26,8 +26,8 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-005` | WHEN the Reader leaves a passage, the system shall record it in the reading history and restore the last position at the next launch. | Must Have | `UC-001` | Release 1 | `US-002` |
 | `FR-006` | WHEN the Reader selects a Bible version in Settings, the system shall apply it to the reader, search, chat citations, and sermon verses and keep it across restarts. | Must Have | `UC-002` | Release 1 | `US-001` |
 | `FR-007` | WHEN the Reader selects Reina Valera 1858, the system shall show an alert that it contains only the New Testament and list only the available books in every book picker. | Must Have | `UC-002` | Release 1 | `US-001` |
-| `FR-008` | The system shall display the license note of each Bible version in the app. | Must Have | `UC-002` | Release 1 | to be written at release planning |
-| `FR-009` | IF the data of a selected version cannot be loaded, THEN the system shall keep the previous version and display "No se pudo cargar esta versión". | Must Have | `UC-002` | Release 1 | to be written at release planning |
+| `FR-008` | The system shall display the license note of each Bible version in the app. | Must Have | `UC-002` | Release 1 | `AC-FR008-01`, `AC-FR008-02` |
+| `FR-009` | IF the data of a selected version cannot be loaded, THEN the system shall keep the previous version and display "No se pudo cargar esta versión". | Must Have | `UC-002` | Release 1 | `AC-FR009-01` |
 | `FR-010` | WHEN the Reader taps a verse, the system shall show a menu with Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón. | Must Have | `UC-003` | Release 1 | `US-003` |
 | `FR-011` | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against a verse identifier that does not depend on the version. | Must Have | `UC-003` | Release 1 | `US-003` |
 | `FR-012` | IF a local write fails, THEN the system shall display "No se pudo guardar" and leave no partial data. | Must Have | `UC-003` | Release 1 | `US-003` |
@@ -45,7 +45,7 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-024` | WHERE the Reader enters their own API key, the system shall use it instead of the default key and store it encrypted on the device. | Must Have | `UC-006` | Release 1 | `US-006` |
 | `FR-025` | The system shall never write an API key to logs or show it in chat. | Must Have | `UC-006` | Release 1 | `US-006` |
 | `FR-026` | The system shall keep bookmarks, highlights, notes, chats, sermons, and settings only on the device and shall not require an account. | Must Have | `UC-003` | Release 1 | `US-003` |
-| `FR-027` | The system shall provide its user interface in Spanish and run on Android 8.0 (API 26) or later. | Must Have | `UC-001` | Release 1 | to be written at release planning |
+| `FR-027` | The system shall provide its user interface in Spanish and run on Android 8.0 (API 26) or later. | Must Have | `UC-001` | Release 1 | `AC-FR027-01`, `AC-FR027-02`, `AC-FR027-03` |
 | `FR-028` | WHEN the Preacher creates a sermon from a theme, passage, or question, the system shall create a project with title, main text, theme, goal, type, and duration, using Settings defaults for type and duration. | Should Have | `UC-009` | Release 2 | `US-007` |
 | `FR-029` | The system shall store each sermon as separate editable sections so that editing one section does not alter the others. | Should Have | `UC-010` | Release 2 | `US-007` |
 | `FR-030` | WHEN the Preacher uses Añadir a sermón on a verse, the system shall add it to the chosen section of the active project. | Should Have | `UC-010` | Release 2 | `US-007` |
@@ -56,17 +56,17 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-035` | WHEN the Reader deletes one conversation or chooses Borrar todo, the system shall remove the selected data permanently after confirmation. | Should Have | `UC-013` | Release 1 | `US-010` |
 | `FR-036` | The system shall label every cross-reference as "Verificada" or "Sugerida por IA" and link only to verses in the loaded Bible. | Should Have | `UC-008` | Release 4 | `US-009` |
 | `FR-037` | WHEN the Preacher starts Modo Predicación, the system shall show the sermon in large high-contrast type with expandable supporting verses, notes, and a timer, keep the screen on, and work without network. | Should Have | `UC-012` | Release 4 | `US-011` |
-| `FR-038` | WHEN the query matches words in the text, the system shall list those verses marked "coincidencia exacta", ignoring accents, capitalization, and old spellings of the 1858 and 1909 versions. | Must Have | `UC-004` | Release 1 | to be written at release planning |
+| `FR-038` | WHEN the query matches words in the text, the system shall list those verses marked "coincidencia exacta", ignoring accents, capitalization, and old spellings of the 1858 and 1909 versions. | Must Have | `UC-004` | Release 1 | `AC-FR038-01`, `AC-FR038-02` |
 | `FR-039` | The system shall show the attribution "Referencias cruzadas de OpenBible.info, CC BY" wherever verified cross-references are displayed. | Should Have | `UC-008` | Release 4 | to be written at release planning |
 | `FR-040` | WHEN the Reader selects a scope (whole Bible, a testament, or a book), the system shall restrict semantic and exact-text results to that scope and offer only the books available in the selected version. | Should Have | `UC-014` | Release 4 | `US-012` |
 | `FR-041` | WHEN the Reader opens Temas y personajes, the system shall list topics from Nave's Topical Bible and people from STEPBible TIPNR with names in Spanish and searchable by Spanish or original English text. | Should Have | `UC-015` | Release 4 | `US-013` |
 | `FR-042` | WHEN the Reader opens a topic or person, the system shall list its linked verses from the selected version and state how many linked verses are not available in that version. | Should Have | `UC-015` | Release 4 | `US-013` |
 | `FR-043` | The system shall label every translated topic or person name "Traducido por IA" and keep the original English name available. | Should Have | `UC-015` | Release 4 | `US-013` |
 | `FR-044` | The system shall show the attribution required by the Nave's and STEPBible TIPNR datasets wherever their data is displayed. | Should Have | `UC-015` | Release 4 | `US-013` |
-| `FR-045` | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` | Release 1 | to be written at release planning |
-| `FR-046` | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` | Release 1 | to be written at release planning |
+| `FR-045` | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` | Release 1 | `AC-FR045-01`, `AC-FR045-02` |
+| `FR-046` | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` | Release 1 | `AC-FR046-01` |
 
-Acceptance scenarios for the product requirements are the GIVEN-WHEN-THEN scenarios of the user stories `US-001` to `US-013` in section 3 of `docs/PRODUCT.md`. These requirements have no user-story scenario yet and need one before their release is accepted: `FR-008`, `FR-009`, `FR-027`, `FR-038`, `FR-039`, `FR-045`, `FR-046`.
+Acceptance scenarios for the product requirements are the GIVEN-WHEN-THEN scenarios of the user stories `US-001` to `US-013` in section 3 of `docs/PRODUCT.md` and the `AC-FRnnn-nn` criteria defined below. `FR-039` (Release 4) has no scenario yet and needs one before its release is accepted.
 
 ## Acceptance criteria
 
@@ -154,12 +154,434 @@ Each criterion uses the constitution's executable GIVEN-WHEN-THEN form. A criter
     THEN it reports an actionable error
   ```
 
+### Product acceptance criteria (Phase 0 and Release 1)
+
+Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is the requirement a criterion checks, and a Work Item may implement criteria of several requirements. A criterion either cites a user-story scenario of section 3 of `docs/PRODUCT.md`, which is not copied, or is a new scenario written only from the use-case flows of that document, with Spanish strings only where it gives them. The new scenarios and the Phase 0 thresholds are drafted with the defaults of the decisions table in [`PLAN.md`](./PLAN.md) and are approved in WI-007 (`TASK-018`, `TASK-019`). `AC-FR013-03` to `AC-FR013-06` are the Phase 0 pass criteria: each spike report in `docs/spikes/` carries a `Verdict: PASS` or `Verdict: FAIL` line.
+
+- **AC-FR002-01:**
+
+  ```gherkin
+  SCENARIO: Reading works offline
+    GIVEN the app is installed and the device is offline
+    WHEN the Reader opens any chapter of an installed version
+    THEN the text is shown from the local database
+  ```
+
+- **AC-FR003-01:** `US-001` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR003-02:**
+
+  ```gherkin
+  SCENARIO: Passage not available
+    GIVEN a passage that does not exist in the selected version
+    WHEN the Reader chooses it
+    THEN a message and the available books or chapters are shown
+    AND the reading position is unchanged
+  ```
+
+- **AC-FR004-01:** `US-002` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR004-02:**
+
+  ```gherkin
+  SCENARIO: Font size applied
+    GIVEN the Reader is reading
+    WHEN they change the font size
+    THEN the reader uses it immediately and after a restart
+  ```
+
+- **AC-FR005-01:** `US-002` SCENARIO 2 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR005-02:**
+
+  ```gherkin
+  SCENARIO: History entry opens
+    GIVEN a reading history entry
+    WHEN the Reader picks it
+    THEN that passage is shown
+  ```
+
+- **AC-FR006-01:** `US-001` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR006-02:**
+
+  ```gherkin
+  SCENARIO: Version kept across restarts
+    GIVEN a selected version
+    WHEN the app restarts and the Reader searches or asks
+    THEN the version is still active
+    AND results and citations use it
+  ```
+
+- **AC-FR007-01:** `US-001` SCENARIO 2 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR007-02:**
+
+  ```gherkin
+  SCENARIO: Old Testament passage in a New Testament version
+    GIVEN the Reader is on an Old Testament passage
+    WHEN they confirm Reina Valera 1858
+    THEN the first available book opens
+  ```
+
+- **AC-FR008-01:**
+
+  ```gherkin
+  SCENARIO: License note in the version list
+    GIVEN the version list
+    WHEN it is opened
+    THEN each installed version shows its license note
+  ```
+
+- **AC-FR008-02:**
+
+  ```gherkin
+  SCENARIO: License note in the store listing
+    GIVEN the Google Play listing
+    WHEN it is published
+    THEN it carries the license note of each version
+  ```
+
+- **AC-FR009-01:**
+
+  ```gherkin
+  SCENARIO: Version load failure
+    GIVEN version A is active
+    WHEN the Reader selects version B whose data cannot be loaded
+    THEN version A stays active
+    AND "No se pudo cargar esta versión" is displayed
+  ```
+
+- **AC-FR010-01:**
+
+  ```gherkin
+  SCENARIO: Verse menu
+    GIVEN a visible verse
+    WHEN the Reader taps it
+    THEN the menu shows the seven actions of FR-010 within 200 ms
+  ```
+
+- **AC-FR010-02:**
+
+  ```gherkin
+  SCENARIO: Copy a verse
+    GIVEN the verse menu
+    WHEN the Reader picks Copiar versículo
+    THEN the verse is on the clipboard in the format of `docs/DESIGN.md`
+  ```
+
+- **AC-FR011-01:** `US-003` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR011-02:**
+
+  ```gherkin
+  SCENARIO: Remove a mark
+    GIVEN a marked verse
+    WHEN the Reader picks the applied action and confirms
+    THEN the mark is removed
+  ```
+
+- **AC-FR012-01:** `US-003` SCENARIO 2 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR013-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR013-02:**
+
+  ```gherkin
+  SCENARIO: Search quality on the Spanish test query set
+    GIVEN the approved Spanish test query set
+    WHEN the evaluation runs on each version
+    THEN the expected reference is in the top 5 for at least the approved share of the queries
+  ```
+
+  The threshold, the size of the set, and who writes it are open (Q19): the design gave no recommendation, so the user sets them in WI-007/TASK-019 and WI-026/TASK-089.
+
+- **AC-FR013-03:**
+
+  ```gherkin
+  SCENARIO: ONNX Runtime on 16 KB pages (Phase 0, RSK-014)
+    GIVEN the APK with ONNX Runtime and the pinned model
+    WHEN alignment is checked and one embedding runs on a 16 KB page emulator
+    THEN every native library is 16 KB aligned
+    AND the embedding returns a vector of the model dimension
+  ```
+
+  Default, pending user approval in WI-007/TASK-019. The emulator uses a 16 KB page system image (Q2).
+
+- **AC-FR013-04:**
+
+  ```gherkin
+  SCENARIO: Tokenizer parity (Phase 0, RSK-006)
+    GIVEN the oracle output
+    WHEN the Kotlin tokenizer encodes every verse of the three versions and every test query
+    THEN there are 0 token-ID mismatches
+  ```
+
+  Default, pending user approval in WI-007/TASK-019. Zero mismatches is the default tolerance (Q4).
+
+- **AC-FR013-05:**
+
+  ```gherkin
+  SCENARIO: Search latency on a 4 GB device (Phase 0, RSK-001)
+    GIVEN the reference device
+    WHEN the test queries run warm
+    THEN the p95 is within 2 seconds
+    AND model load and peak memory are reported
+    AND the cold first query is reported
+  ```
+
+  Default, pending user approval in WI-007/TASK-019. The reference device is a physical 4 GB phone of about 2021 (Q2), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread (Q3).
+
+- **AC-FR013-06:**
+
+  ```gherkin
+  SCENARIO: Google Play install size (Phase 0, RSK-018)
+    GIVEN the release bundle with the model, the Reina Valera Gómez 2004 text, and the vectors
+    WHEN bundletool measures it
+    THEN it fits the documented Google Play limits for the chosen delivery
+  ```
+
+  Default, pending user approval in WI-007/TASK-019. Only the documented hard limits count, with no extra download-size target (Q5).
+
+- **AC-FR014-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md` (the airplane-mode condition), as written.
+
+- **AC-FR014-02:**
+
+  ```gherkin
+  SCENARIO: Search makes no network request
+    GIVEN a search
+    WHEN it runs
+    THEN no network request is made
+  ```
+
+- **AC-FR015-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md` (reference, text, and relevance shown), as written.
+
+- **AC-FR015-02:**
+
+  ```gherkin
+  SCENARIO: Open the chapter from a result
+    GIVEN a search result
+    WHEN the Reader taps its open-chapter button
+    THEN the reader opens at that verse
+  ```
+
+- **AC-FR016-01:** `US-004` SCENARIO 2 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR017-01:**
+
+  ```gherkin
+  SCENARIO: Search unavailable
+    GIVEN the embedding model or the index cannot be loaded
+    WHEN the Reader searches
+    THEN "La búsqueda no está disponible" is displayed
+    AND reading keeps working
+  ```
+
+- **AC-FR018-01:**
+
+  ```gherkin
+  SCENARIO: Request content
+    GIVEN a question in Argumentar mode
+    WHEN it is submitted
+    THEN the request holds only the question and the retrieved verses with their context
+    AND each retrieved verse carries a verse-ID tag
+  ```
+
+- **AC-FR019-01:** `US-005` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR020-01:** `US-005` SCENARIO 2 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR020-02:**
+
+  ```gherkin
+  SCENARIO: Citation integrity
+    GIVEN the citation integrity test set
+    WHEN it runs
+    THEN 100% of the rendered citations are among the sent verses
+  ```
+
+  Default, pending user approval in WI-007/TASK-018: the hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
+
+- **AC-FR021-01:** `US-005` SCENARIO 3 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR021-02:**
+
+  ```gherkin
+  SCENARIO: Provider timeout
+    GIVEN the provider does not answer within 60 seconds
+    WHEN the timeout is reached
+    THEN the reason is shown in Spanish
+    AND the question stays for retry
+  ```
+
+- **AC-FR021-03:**
+
+  ```gherkin
+  SCENARIO: Authentication error
+    GIVEN the provider returns an authentication error
+    WHEN the answer fails
+    THEN the Reader is pointed to the AI settings
+  ```
+
+- **AC-FR022-01:**
+
+  ```gherkin
+  SCENARIO: Análisis bíblico instructions
+    GIVEN any question
+    WHEN the request is built
+    THEN it carries the approved Análisis bíblico instructions
+  ```
+
+- **AC-FR023-01:** `US-006` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR024-01:** `US-006` SCENARIO 2 in section 3 of `docs/PRODUCT.md` (the request uses their key), as written.
+
+- **AC-FR024-02:**
+
+  ```gherkin
+  SCENARIO: Key storage and default key
+    GIVEN a key entered or left blank
+    WHEN it is saved
+    THEN a key is stored only encrypted
+    AND a blank field uses the default key
+  ```
+
+- **AC-FR025-01:** `US-006` SCENARIO 2 in section 3 of `docs/PRODUCT.md` (the key is not written to logs), as written.
+
+- **AC-FR025-02:**
+
+  ```gherkin
+  SCENARIO: Key never shown
+    GIVEN any request or error
+    WHEN it is shown
+    THEN no key appears in the chat or in a message
+  ```
+
+- **AC-FR026-01:**
+
+  ```gherkin
+  SCENARIO: No account and local data
+    GIVEN the app in use
+    WHEN any feature runs
+    THEN no account is asked for
+    AND only provider and vector-host requests leave the device
+  ```
+
+- **AC-FR027-01:**
+
+  ```gherkin
+  SCENARIO: Spanish interface
+    GIVEN any screen
+    WHEN it is shown
+    THEN every visible string is Spanish and comes from the approved copy inventory
+  ```
+
+- **AC-FR027-02:**
+
+  ```gherkin
+  SCENARIO: API 26 smoke path
+    GIVEN an API 26 emulator
+    WHEN the smoke path runs
+    THEN install, import, read, search, annotate, and ask work
+  ```
+
+- **AC-FR027-03:**
+
+  ```gherkin
+  SCENARIO: UX/UI design approved (process gate for WI-013)
+    GIVEN the brainstorming decisions, `docs/DESIGN.md`, and the HTML mockups under `docs/design/`
+    WHEN they are presented to the user
+    THEN the user approves them
+    AND the approval is recorded in `docs/DESIGN.md`
+  ```
+
+- **AC-FR034-01:** `US-010` SCENARIO 2 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR034-02:**
+
+  ```gherkin
+  SCENARIO: Conversation stored
+    GIVEN "Guardar historial" is on
+    WHEN a conversation ends
+    THEN it is stored and listed
+  ```
+
+- **AC-FR035-01:** `US-010` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+
+- **AC-FR035-02:**
+
+  ```gherkin
+  SCENARIO: Delete one conversation
+    GIVEN saved conversations
+    WHEN the Reader deletes one and confirms
+    THEN only that one is removed
+  ```
+
+- **AC-FR035-03:**
+
+  ```gherkin
+  SCENARIO: Deletion fails
+    GIVEN a deletion fails
+    WHEN it is attempted
+    THEN the data is kept
+    AND an error is shown
+  ```
+
+- **AC-FR038-01:**
+
+  ```gherkin
+  SCENARIO: Exact match marked
+    GIVEN the Reader searches "Jesús lloró"
+    WHEN results are shown
+    THEN the matching verse carries "coincidencia exacta"
+  ```
+
+- **AC-FR038-02:**
+
+  ```gherkin
+  SCENARIO: Accents, case, and old spellings ignored
+    GIVEN queries that differ only in accents, capitalization, or the old spellings of the 1858 and 1909 versions ("fue" and "fué", "a" and "á")
+    WHEN they run
+    THEN they return the same exact matches
+  ```
+
+- **AC-FR045-01:**
+
+  ```gherkin
+  SCENARIO: Vector download offered
+    GIVEN Reina Valera 1909 is selected and its vectors are not installed
+    WHEN the Reader confirms the download
+    THEN semantic search for 1909 stays off until the file is downloaded and passes the metadata check
+  ```
+
+- **AC-FR045-02:**
+
+  ```gherkin
+  SCENARIO: Index header mismatch
+    GIVEN an index whose header does not match the model
+    WHEN it is loaded
+    THEN it is rejected
+    AND semantic search for that version stays off
+  ```
+
+- **AC-FR046-01:**
+
+  ```gherkin
+  SCENARIO: Download interrupted
+    GIVEN a vector download is interrupted
+    WHEN the failure occurs
+    THEN reading and exact search stay available
+    AND the reason is shown
+    AND the download can resume or retry
+  ```
+
 ## Traceability
 
-- FR-001 contains WI-001 through WI-006.
-- WI-001 through WI-006 implement `AC-FR001-01` through `AC-FR001-06`, respectively.
-- The product requirements `FR-002` to `FR-046` map to releases as in the table above; each is traced to a use case, and to user-story scenarios where they exist.
+- FR-001 contains WI-001 through WI-007.
+- WI-001 through WI-006 implement `AC-FR001-01` through `AC-FR001-06`, respectively, and WI-007 implements `AC-FR001-03` by planning Phase 0 and Release 1.
+- The product requirements `FR-002` to `FR-046` map to releases as in the table above; each is traced to a use case, and to user-story scenarios where they exist. Product acceptance criteria use `AC-FRnnn-nn` IDs, numbered per requirement.
 - Each WI contains its own implementation tasks in [`TASKS.md`](./TASKS.md).
 - Every task must identify exactly one parent WI.
 - Every task must reference the acceptance-criteria ID it implements.
-- No task may exist without a WI, and no WI may exist without FR-001.
+- Each product Work Item names one parent requirement in [`PLAN.md`](./PLAN.md).
+- No task may exist without a WI, and no WI without a parent FR.
