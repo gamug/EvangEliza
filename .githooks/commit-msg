@@ -1,0 +1,40 @@
+#!/bin/sh
+# commit-msg: enforces the commit convention (constitution, Code and Git):
+#   type(scope): imperative summary [FR-###][WI-###][TASK-###]
+# Git's default merge subjects are accepted as they are. Revert "<subject>" and
+# fixup!/squash!/amend! <subject> are unwrapped and the wrapped subject is checked.
+set -eu
+
+msg_file=${1:?commit-msg: missing message file argument}
+pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)\([a-z0-9][a-z0-9._/-]*\)!?: [^ ].* \[FR-[0-9]{3,}\]\[WI-[0-9]{3,}\]\[TASK-[0-9]{3,}\]$'
+
+# First line that is neither blank nor a Git comment; CR removed for Windows editors.
+subject=$(tr -d '\r' < "$msg_file" | grep -v '^#' | grep -v '^[[:space:]]*$' | head -n 1 || true)
+
+case $subject in
+  "Merge branch '"* | "Merge branches '"* | "Merge remote-tracking branch '"* | "Merge pull request #"* | "Merge tag '"* | "Merge commit '"*) exit 0 ;;
+esac
+
+core=$subject
+while :; do
+  case $core in
+    'fixup! '* | 'squash! '* | 'amend! '*) core=${core#*! } ;;
+    'Revert "'*'"') core=${core#'Revert "'}; core=${core%'"'} ;;
+    *) break ;;
+  esac
+done
+
+if printf '%s\n' "$core" | grep -Eq "$pattern"; then
+  exit 0
+fi
+
+cat >&2 <<EOF
+commit-msg: the commit subject does not follow the project convention.
+  Got:      $subject
+  Expected: type(scope): imperative summary [FR-###][WI-###][TASK-###]
+  Types:    build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test
+  Example:  fix(build): fail the coverage gate when classes are missing [FR-001][WI-005][TASK-013]
+Your message is saved in $msg_file; reuse it with: git commit -e -F "$msg_file"
+See docs/ENVIRONMENT.md (Git hooks).
+EOF
+exit 1

@@ -1,0 +1,19 @@
+#!/bin/sh
+# pre-commit: secret scan of the staged changes, then the quality gate exactly as configured
+# (config.yaml commands.pre_commit): ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect
+# Gradle checks the working tree, so unstaged edits are checked too; CI checks the committed tree.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+fail() {
+  printf 'pre-commit: %s\nSee docs/ENVIRONMENT.md (Recovery). Do not bypass the hook with --no-verify.\n' "$1" >&2
+  exit 1
+}
+
+command -v gitleaks > /dev/null 2>&1 || fail "gitleaks is not on PATH; install it, then run sh scripts/init.sh."
+gitleaks protect --staged --redact --no-banner --config .gitleaks.toml \
+  || fail "gitleaks found a possible secret in the staged changes (value redacted above). Unstage it with git restore --staged <file> and remove it."
+./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug < /dev/null \
+  || fail "a quality gate failed (output above)."
+gitleaks detect --redact --no-banner --config .gitleaks.toml \
+  || fail "gitleaks found a possible secret in the repository history (value redacted above)."

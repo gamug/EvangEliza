@@ -1,6 +1,23 @@
 # gitleaks configuration (canonical location: constitution, Project structure).
-# Extends the built-in rules. Rules for LLM_API_KEY and HF_TOKEN (docs/PRODUCT.md section 8) are added in WI-006 with the hooks and CI that run gitleaks.
+# Extends the built-in rules with the two project secrets of docs/PRODUCT.md section 8: LLM_API_KEY and HF_TOKEN.
+# No allowlist: .env.example holds empty placeholders, which these rules do not match, so a real value pasted there is still caught.
+# Regression cases: scripts/test-hooks.sh.
 title = "Evangeliza gitleaks configuration"
 
 [extend]
 useDefault = true
+
+[[rules]]
+id = "evangeliza-env-secret"
+description = "LLM_API_KEY or HF_TOKEN assigned a literal value (any provider's key format)"
+regex = '''(?i)(?:LLM_API_KEY|HF_TOKEN)["']?\s*[:=]{1,2}\s*["']?([A-Za-z0-9_.~+/=-]{16,})'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["llm_api_key", "hf_token"]
+
+[[rules]]
+id = "evangeliza-hf-token"
+description = "Hugging Face access token (hf_ prefix) anywhere"
+regex = '''\b(hf_[A-Za-z0-9]{30,})\b'''
+secretGroup = 1
+keywords = ["hf_"]
