@@ -1,0 +1,2 @@
+# detekt configuration (canonical location: constitution, Project structure).
+# Rules are added in WI-005 together with the detekt Gradle plugin; until then detekt's defaults apply.

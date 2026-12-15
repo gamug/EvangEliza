@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Android Lint configuration (canonical location). Issue overrides are added with the Android Gradle Plugin in WI-005. -->
+<lint>
+</lint>

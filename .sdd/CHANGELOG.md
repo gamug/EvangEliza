@@ -28,3 +28,8 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added the bullets to the SDD constitution template (`skills/sdd-init/memory/constitution.md`) because the section is fixed text there, re-rendered `.sdd/constitution.md`, raised `governance.version` to 1.1.0, accepted `adr-011`, and added the three subagent files and the local `CLAUDE.md`, which is not tracked.
 - `docs/PRODUCT.md` section 8 is unchanged and stays as approved; only its `Configuration Decisions` row for `governance.version` changed.
 - Verification: `validate_config.py check` and `render --verify` pass; the repository tests pass.
+
+### WI-004 — Create folders and non-programmatic dependencies (TASK-011, TASK-012)
+
+- Created the `app/` and `index-builder/` source and test folders with `.gitkeep` files only, the `.githooks/` folder (hooks come in WI-006), `.env.example` with placeholder values, and the canonical configuration files `config/detekt/detekt.yml`, `lint.xml`, `gradle/libs.versions.toml`, and `.gitleaks.toml` without versions or custom rules (filled in WI-005 and WI-006). Extended `.gitignore` for Android, Gradle, Android Studio (`.idea/`), signing files, the local `bible/` source files, and every `.env.*` variant except `.env.example`, and `.gitattributes` for line endings.
+- Verification: the TASK-012 path, ignore-rule and no-source-code checks pass; `validate_config.py check`, `render --verify`, and the repository tests pass. Gradle and gitleaks gates are not available until WI-005 and WI-006.

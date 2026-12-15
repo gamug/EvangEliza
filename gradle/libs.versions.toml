@@ -1,0 +1,8 @@
+# Version catalog: the only place for Kotlin, Android Gradle Plugin, and library versions (constitution: Technological foundation).
+# Versions are pinned in WI-005; each new dependency needs approval first.
+
+[versions]
+
+[libraries]
+
+[plugins]

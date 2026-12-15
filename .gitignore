@@ -221,3 +221,29 @@ __marimo__/
 
 # Local agent instruction file (constitution: tracked in Git = no)
 CLAUDE.md
+
+# Android, Gradle, and Android Studio (WI-004; docs/PRODUCT.md section 6)
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing material (never committed)
+*.jks
+*.keystore
+keystore.properties
+
+# Bible source files: licensed text, never committed (RVG 2004 is non-profit only)
+/bible/
+
+# Environment file variants: only the template is committed
+.env.*
+!.env.example
