@@ -111,7 +111,9 @@ arm64-v8a libonnxruntime.so
 The alignment column is `0x4000`, which is 2**14.
 
 The guide also asks that a GNU_RELRO segment sharing a writable LOAD segment end on a 16 KB boundary, or occupy the rest of its LOAD segment.
+
 In both libraries GNU_RELRO has the same start and the same memory size as the writable LOAD segment that contains it (x86_64: `0x2a210c0` + `0xbff40`; arm64-v8a: `0x21d98d0` + `0xc4730`), so no writable data follows it.
+
 The script does not check this rule; it was checked by hand for these two libraries only.
 
 ### Instrumented test
