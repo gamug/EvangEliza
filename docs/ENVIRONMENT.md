@@ -60,14 +60,15 @@ The embedding model is never committed. It is downloaded into the git-ignored `m
 | Runtime | `onnxruntime-android` 1.32.0 |
 
 ```bash
-set -euo pipefail
-mkdir -p models/multilingual-e5-small
-cd models/multilingual-e5-small
-base=https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small/resolve/fae64dd042f95db0eaafb81a7ee69b23357a9095
-for f in intfloat-multilingual-e5-small_quantized.onnx tokenizer.json sentencepiece.bpe.model special_tokens_map.json tokenizer_config.json config.json; do
-  curl --fail --location --retry 3 --connect-timeout 30 --output "$f" "$base/$f"
-done
-sha256sum -c <<'EOF'
+(
+  set -euo pipefail
+  mkdir -p models/multilingual-e5-small
+  cd models/multilingual-e5-small
+  base=https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small/resolve/fae64dd042f95db0eaafb81a7ee69b23357a9095
+  for f in intfloat-multilingual-e5-small_quantized.onnx tokenizer.json sentencepiece.bpe.model special_tokens_map.json tokenizer_config.json config.json; do
+    curl --fail --location --retry 3 --connect-timeout 30 --output "$f" "$base/$f"
+  done
+  sha256sum -c <<'EOF'
 4a9854ba406d98231645c4b8df1525f6e21f03a2e13d56ffaea6d9e44b5e3d38  intfloat-multilingual-e5-small_quantized.onnx
 6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790  tokenizer.json
 cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865  sentencepiece.bpe.model
@@ -75,7 +76,7 @@ cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865  sentencepiece.
 abb78061a3b9cc3aa7623520f08cc4c2d10942ca1531bdf8f303937b2e7a3b56  tokenizer_config.json
 c1f0a8bd380f3e760f49f1a5afc96bd19e1fa33327d993e78dedfdd4d2fce291  config.json
 EOF
-cd ../..
+)
 ```
 
 Every line must print `OK`. Changing the revision or any file needs a new ADR.
