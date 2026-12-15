@@ -1284,3 +1284,51 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 - **First approved on**: 2026-12-15
 - **Approved on**: 2026-12-15
 - **Approved content**: sha256:e9665066b8b1b5ffe7348e25f4ad32ad985387d4c870f0b7779dd8569485b3db
+
+## Configuration Decisions
+
+Source is `PRODUCT.md § <section>` (an existing heading, or its number, with no subsections and whose text contains the value) or `user, YYYY-MM-DD` for values the user decided or confirmed. Lists and maps are recorded as compact JSON; escape `|` as `\|`.
+
+| Key | Value | Source |
+| :--- | :--- | :--- |
+| `agent.destructive_history_boundary` | {"force-push":"no force-push","hard reset or discarding changes":"no hard reset or discarding of changes","exception":"without approval"} | PRODUCT.md § Governance & Workflow |
+| `agent.init_command_if_missing` | /init | PRODUCT.md § Governance & Workflow |
+| `agent.instruction_file` | CLAUDE.md | PRODUCT.md § Governance & Workflow |
+| `agent.leave_on_pr_branch` | yes | user, 2026-12-15 |
+| `agent.must_exist` | yes | user, 2026-12-15 |
+| `agent.must_reference` | ["docs/PRODUCT.md","adr.md",".sdd/constitution.md",".sdd/SPEC.md",".sdd/PLAN.md",".sdd/TASKS.md"] | PRODUCT.md § Governance & Workflow |
+| `agent.scope_expansion_requires_approval` | ["adding a dependency or library (including Gradle plugins and native libraries)","changing architecture or an ADR","changing data or schema (Room schema, index file format, verse identifier format)","changing CI, hooks, or secrets handling"] | PRODUCT.md § Governance & Workflow |
+| `agent.tracked` | no (added to .gitignore during environment setup) | user, 2026-12-15 |
+| `code_git.direct_commits_to_integration_branch` | no | user, 2026-12-15 |
+| `code_git.unrelated_work_on_inflight_pr` | it gets its own branch and pull request | PRODUCT.md § Governance & Workflow |
+| `commands.ci_test` | ./gradlew testDebugUnitTest jacocoCoverageVerification | user, 2026-12-15 |
+| `commands.dependency_install` | ./gradlew dependencies | user, 2026-12-15 |
+| `commands.format_check` | ./gradlew ktlintCheck | user, 2026-12-15 |
+| `commands.lint` | ./gradlew detekt lint | user, 2026-12-15 |
+| `commands.pre_commit` | ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect | user, 2026-12-15 |
+| `commands.test` | ./gradlew testDebugUnitTest | user, 2026-12-15 |
+| `commands.type_check` | ./gradlew assembleDebug | user, 2026-12-15 |
+| `domain_sections` | [{"title":"Bible Text and Versions","rules":["Verses are identified as book-chapter-verse, independent of the version (adr-009).","Bible text comes only from the three bundled Reina Valera files; Reina Valera Gómez 2004 is the default version.","Reina Valera Gómez 2004 is free for non-profit use only: the app stays free and shows each version's license note.","Reina Valera 1960 is excluded until permission is granted.","Reina Valera 1858 holds the New Testament only; the app shows only the available books."]},{"title":"Search and Embeddings","rules":["Semantic search runs fully on the device with multilingual-e5-small (int8) through ONNX Runtime Mobile and needs no network (adr-005).","There is one index per version, and every index file carries a metadata header (model, dimension, preprocessing version) that the app checks.","The index build and the app use the same Kotlin tokenizer.","Exact-text search ignores accents, capitalization, and old spellings.","Search answers within 2 seconds on a 4 GB, 2021-era device."]},{"title":"AI Providers and Citations","rules":["One provider interface with one adapter per provider; the URL and model come from a preset table (adr-007).","Every citation is a verse-ID tag validated against the retrieved verses; an unverified citation is never rendered as a link (adr-008).","API keys are never logged or shown in chat, and a key entered by the user is stored encrypted.","HF_TOKEN is used for uploads only and never ships in the app.","AI answers follow the Análisis bíblico rules."]},{"title":"User Data and Privacy","rules":["Bookmarks, highlights, notes, chats, and sermons stay on the device, and no account is required.","The user can turn chat saving off and delete saved chats.","Only the question and the retrieved verse text are sent to the chosen provider."]},{"title":"Reference Datasets and Attribution","rules":["Confirm each dataset's license and edition before using it.","Show the required attributions in the app.","AI-translated topic and person names are labeled Traducido por IA and keep the English name."]},{"title":"Android Platform and Performance","rules":["The minimum supported Android version is 8.0 (API 26), and the user interface is in Spanish.","Model loading, index scans, and downloads never block the UI thread.","Release builds contain no secret except the capped default LLM key."]}] | user, 2026-12-15 |
+| `governance.amendment_log_source` | .sdd/CHANGELOG.md | PRODUCT.md § Governance & Workflow |
+| `governance.last_amended` | 2026-12-15 | user, 2026-12-15 |
+| `governance.ratified` | 2026-12-15 | user, 2026-12-15 |
+| `governance.version` | 1.0.0 | PRODUCT.md § Governance & Workflow |
+| `known_constraints` | ["The app must stay free: Reina Valera Gómez 2004 is licensed for non-profit use only (RSK-010)","Reina Valera 1960 is excluded until written permission is obtained","All user data stays on the device; there are no accounts and no backend server","HF_TOKEN is used only from the developer machine for uploads and never appears in an app build (RSK-008)","The default LLM API key inside the app can be extracted: it is provider-capped and rotated each release until a proxy exists (RSK-009)","The Phase 0 spikes (16 KB page support, tokenizer parity, 2-second search, Play size) must pass before Release 1 building continues","Topic and person datasets (OpenBible, Nave's, TIPNR) are used only after their license and verse numbering are verified (RSK-011, RSK-012)","The command-line verification command must pass, not only the Android Studio build (RSK-019)"] | user, 2026-12-15 |
+| `naming.mappings` | {"AI chat mode":"Argumentar","search mode":"Buscar","sermon preparation":"Preparar Predicación","sermon delivery":"Modo Predicación","AI answer rules":"Análisis bíblico","verified citation label":"Verificada","AI outline label":"Sugerida por IA","AI translation label":"Traducido por IA"} | PRODUCT.md § Governance & Workflow |
+| `project.excluded_components` | ["character life summaries and AI-generated lessons","passage comparison","AI sermon review","accounts and cloud sync","a proxy server that hides the API key","an English UI","Reina Valera 1960"] | PRODUCT.md § 1 |
+| `project.integration_branch` | master | PRODUCT.md § Governance & Workflow |
+| `project.kind` | native Android app | PRODUCT.md § adr-001 |
+| `project.name` | Evangeliza | PRODUCT.md § Application: Evangeliza |
+| `project.source_dir` | app/src/main | user, 2026-12-15 |
+| `project.tests_dir` | app/src/test | user, 2026-12-15 |
+| `project_structure.config` | {"ktlint":".editorconfig","detekt":"config/detekt/detekt.yml","Android Lint":"lint.xml","dependency versions":"gradle/libs.versions.toml","secret scanning":".gitleaks.toml"} | PRODUCT.md § Governance & Workflow |
+| `project_structure.tests` | {"unit tests":"src/test","instrumented tests":"src/androidTest","fixtures":"small hand-made excerpts under `src/test/resources`, never full Bible files or full vector files"} | PRODUCT.md § Governance & Workflow |
+| `quality.ci_file` | .github/workflows/validators.yml | PRODUCT.md § Governance & Workflow |
+| `quality.ci_gate_order` | ["gitleaks","ktlint","detekt","Android Lint","unit tests with the JaCoCo coverage check","debug APK build"] | PRODUCT.md § Governance & Workflow |
+| `quality.commit_hook` | a commit-msg hook kept in a committed `.githooks/` directory and enabled with `core.hooksPath` | PRODUCT.md § Governance & Workflow |
+| `quality.secret_scanner` | gitleaks | PRODUCT.md § Governance & Workflow |
+| `runtime.dependency_manifest` | gradle/libs.versions.toml | PRODUCT.md § Development Environment Setup |
+| `runtime.language` | Kotlin | PRODUCT.md § Development Environment Setup |
+| `runtime.lockfile` | gradle.lockfile | user, 2026-12-15 |
+| `runtime.package_manager` | Gradle | PRODUCT.md § Development Environment Setup |
+| `runtime.version` | pinned in gradle/libs.versions.toml, built with JDK 17 | user, 2026-12-15 |
