@@ -82,6 +82,7 @@ org.glassfish.jaxb:jaxb-runtime:2.3.2=classpath
 org.glassfish.jaxb:txw2:2.3.2=classpath
 org.jdom:jdom2:2.0.6=classpath
 org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.5.0=classpath
+org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.5.0=classpath
 org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.5.0=classpath
 org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.5.0=classpath
 org.jetbrains.kotlin:fus-statistics-gradle-plugin:2.5.0=classpath

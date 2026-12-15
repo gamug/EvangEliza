@@ -30,7 +30,7 @@ Governing principles for **Evangeliza** under a specification-driven development
 
 ## Project structure
 
-- Source: `app/src/main/`; tests: `app/src/test/`; docs: `docs/`; SDD artifacts: `.sdd/` (fixed template conventions).
+- Source: `app/src/main/` and `core/src/main/`; tests: `app/src/test/` and `core/src/test/`; docs: `docs/`; SDD artifacts: `.sdd/` (fixed template conventions).
 - Tests follow this layout and hermetic fixture policy: 
   - unit tests: src/test 
   - instrumented tests: src/androidTest 
@@ -207,7 +207,7 @@ This constitution supersedes ad-hoc convention when the two conflict.
 - Reviewers cite the conflicting section when rejecting non-compliant work.
 - The rendered constitution records its version, effective date, and governance status from the approved project configuration.
 
-**Version**: 1.1.0  
+**Version**: 1.1.1  
 **Ratified**: 2026-12-15  
 **Last Amended**: 2026-12-15  
 

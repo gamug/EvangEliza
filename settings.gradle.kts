@@ -27,4 +27,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Evangeliza"
 include(":app")
+include(":core")
 // index-builder/ joins the build in its own Work Item (it needs ONNX Runtime).

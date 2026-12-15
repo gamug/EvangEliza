@@ -58,8 +58,8 @@ jobs:
         run: ./gradlew assembleDebug
       - name: Lockfiles match the resolved dependencies
         run: |
-          # :app is a separate project: the root task alone does not resolve its dependencies, so its lockfile would never be checked.
-          ./gradlew dependencies :app:dependencies --write-locks > /dev/null
+          # :app and :core are separate projects: the root task alone does not resolve their dependencies, so their lockfiles would never be checked.
+          ./gradlew dependencies :app:dependencies :core:dependencies --write-locks > /dev/null
           git diff --exit-code -- '*.lockfile'
           test -z "$(git status --porcelain -- '*.lockfile')"
       - name: Hook and secret-rule self-test

@@ -106,7 +106,7 @@ Release 1 exit criteria: search meets the top-5 quality metric on the Spanish te
 
 ### Release 1 architecture
 
-- Gradle modules: `app` (Android, packages `ui`, `domain`, `data`), `core` (pure Kotlin/JVM, no Android dependency: tokenizer, CSV parser, text normalizer, index file format, vector scan, hybrid ranking), and `index-builder` (Kotlin/JVM, offline, never shipped). `app` and `index-builder` depend on `core`. `ui` depends on `domain`, `data` implements the `domain` interfaces, and `domain` imports neither `android`, `androidx`, nor `data`. The `core` module and its placement need the ADR of TASK-022.
+- Gradle modules: `app` (Android, packages `ui`, `domain`, `data`), `core` (pure Kotlin/JVM, no Android dependency: tokenizer, CSV parser, text normalizer, index file format, vector scan, hybrid ranking), and `index-builder` (Kotlin/JVM, offline, never shipped). `app` and `index-builder` depend on `core`. `ui` depends on `domain`, `data` implements the `domain` interfaces, and `domain` imports neither `android`, `androidx`, nor `data`. The `core` module and its placement are decided by adr-013 (constitution 1.1.1, Project structure).
 - Storage: Room schema v1 holds the Bible text and every Release 1 user table (adr-003, adr-009), and the schema JSON is exported and committed. The vector index files follow the format ADR of WI-021 (adr-004). Model loading, index scans, imports, and downloads run off the UI thread.
 - Network: only the selected LLM provider (adr-007) and the public vector host (adr-006). Every call has explicit timeouts and bounded retries with exponential backoff.
 - Dependencies: no library is added without the approval and ADR named in its Work Item.
@@ -136,7 +136,7 @@ The design left some decisions open. Each row below records the designer's recom
 | Q4 | Tokenizer parity tolerance | Zero token-ID mismatches over every verse and test query | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
 | Q5 | Play size pass rule | Google Play's documented hard limits only | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
 | Q6 | Tokenizer oracle | A Python tokenizer package installed on the developer machine only, never in CI or hooks, with small committed fixtures | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
-| Q7 | Shared code | A new pure Kotlin/JVM `core` module used by `app` and `index-builder` | Default, pending user approval in WI-009/TASK-022 |
+| Q7 | Shared code | A new pure Kotlin/JVM `core` module used by `app` and `index-builder` | Approved by the user on 2026-12-15 (WI-009/TASK-022, adr-013) |
 | Q8 | Bible text delivery | Copy the CSV files from the local `bible/` folder into the assets at build time and import them on first launch | Default, pending user approval in WI-015/TASK-047 |
 | Q9 | Settings storage | A Room table, with no new dependency | Default, pending user approval in WI-014/TASK-043 |
 | Q10 | DAO tests under the 80% gate | Robolectric, a new dependency | Default, pending user approval in WI-014/TASK-043 |
@@ -173,7 +173,7 @@ Pin the multilingual-e5-small int8 ONNX export (repository, revision, file, SHA-
 **Depends on:** WI-008 (the pinned export of TASK-020)  
 **Acceptance criteria:** AC-FR013-04
 
-Create the shared `core` module after its ADR is accepted, and wire its tests, lint, and 80% coverage into the existing gate command. Generate reference token IDs with the Python oracle that adr-005 allows, on the developer machine only. Implement the tokenizer in Kotlin as production code, and compare it with the oracle over every verse of the three versions and the test queries. Report: `docs/spikes/rsk-006-tokenizer-parity.md`. Defaults: the shared `core` module is a pure Kotlin/JVM module (Q7, pending user approval in TASK-022), and the Python oracle package is installed on the developer machine only and never in CI or hooks (Q6, approved by the user on 2026-12-15 and named in TASK-023). Parity means zero token-ID mismatches over every verse and test query (Q4, default, pending user approval in WI-007/TASK-019).
+Create the shared `core` module after its ADR is accepted, and wire its tests, lint, and 80% coverage into the existing gate command. Generate reference token IDs with the Python oracle that adr-005 allows, on the developer machine only. Implement the tokenizer in Kotlin as production code, and compare it with the oracle over every verse of the three versions and the test queries. Report: `docs/spikes/rsk-006-tokenizer-parity.md`. Defaults: the shared `core` module is a pure Kotlin/JVM module (Q7, approved by the user on 2026-12-15 in TASK-022, adr-013), and the Python oracle package is installed on the developer machine only and never in CI or hooks (Q6, approved by the user on 2026-12-15 and named in TASK-023). Parity means zero token-ID mismatches over every verse and test query (Q4, default, pending user approval in WI-007/TASK-019).
 
 **Exit criteria:** The report records PASS against `AC-FR013-04`. On FAIL, the adr-005 Python build fallback is proposed and the user has decided it.
 

@@ -29,7 +29,7 @@ Governing principles for **{{project.name}}** under a specification-driven devel
 
 ## Project structure
 
-- Source: `{{project.source_dir}}/`; tests: `{{project.tests_dir}}/`; docs: `docs/`; SDD artifacts: `.sdd/` (fixed template conventions).
+- Source: `{{project.source_dir}}/` and `{{project.shared_source_dir}}/`; tests: `{{project.tests_dir}}/` and `{{project.shared_tests_dir}}/`; docs: `docs/`; SDD artifacts: `.sdd/` (fixed template conventions).
 - Tests follow this layout and hermetic fixture policy: {{#each project_structure.tests}}
   - {{@key}}: {{this}} {{/each}}
 - Each tool has one canonical configuration: {{#each project_structure.config}}

@@ -169,7 +169,7 @@ The `quality-gates` job runs on GitHub-hosted Ubuntu, in the order of the consti
 - Gate 2: ktlint. Gate 3: detekt. Gate 4: Android Lint.
 - Gate 5: unit tests with the JaCoCo coverage check.
 - Gate 6: the debug APK build.
-- The lockfile check: `./gradlew dependencies :app:dependencies --write-locks` must leave the three `*.lockfile` files unchanged. The `:app` task is needed because the root task does not resolve the app module.
+- The lockfile check: `./gradlew dependencies :app:dependencies :core:dependencies --write-locks` must leave the four `*.lockfile` files unchanged. The `:app` and `:core` tasks are needed because the root task does not resolve the module projects.
 - The hook and secret-rule self-test: `sh scripts/test-hooks.sh`.
 
 The `test` job stays from the SDD template. It validates the discovery sample and runs the regression tests, including the one-paragraph-per-line Markdown check. `docs/PRODUCT.md` section 8 keeps these checks; they are not app quality gates and never run in the hooks.
@@ -192,7 +192,7 @@ All actions are pinned to commit SHAs. Dependabot proposes updates to the action
 - **MISSING: gitleaks** and the version warning: install the version named in the message from the gitleaks GitHub releases page and put it on PATH, so local scans match CI.
 - **FAILED: core.hooksPath is already set**: this clone points at another hooks folder. If it is not needed, run `git config --local --unset core.hooksPath` and rerun the script.
 - **FAILED: the Gradle wrapper did not start**: check the network and proxy, and check for a checksum mismatch of the Gradle distribution. Do not edit `distributionSha256Sum`.
-- **FAILED: dependency resolution failed**: usually a lockfile mismatch. Lockfiles change only with an approved dependency change: run `./gradlew dependencies :app:dependencies --write-locks`, then commit all three `*.lockfile` files.
+- **FAILED: dependency resolution failed**: usually a lockfile mismatch. Lockfiles change only with an approved dependency change: run `./gradlew dependencies :app:dependencies :core:dependencies --write-locks`, then commit all four `*.lockfile` files.
 - **Daemon JDK provisioning failed offline**: install Eclipse Temurin 17 locally so Gradle finds it without the foojay download.
 - **commit-msg rejection**: fix the message, or use `git commit --amend` before pushing. The message is saved; reuse it with `git commit -e -F <file>` as the hook prints.
 - **pre-commit or pre-push gate failure**: fix the code the gate reports. Never suppress a rule, add a baseline or weaken a check.
