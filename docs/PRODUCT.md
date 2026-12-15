@@ -204,7 +204,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 3. The system gives each retrieved verse a stable identifier and sends the question and passages to the provider.
 4. The provider returns an answer with citations as verse identifiers.
 5. The system checks every citation against the retrieved records and discards unverified ones.
-6. The system shows the answer, distinguishing quotation, explanation, and interpretation, with each verified reference as an interactive element (preview, open chapter, add to sermon, find related).
+6. The system shows the answer, distinguishing quotation, explanation, and interpretation, with each verified reference as an interactive element (preview and open chapter in Release 1; add to sermon arrives with Release 2 and find related with Releases 3 and 4).
 7. The system saves the conversation locally.
 
 #### Alternate Flow `UC-005-ALT1`: Interpretation Differs Between Traditions
@@ -257,7 +257,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 
 #### Non-Functional Constraints
 - **Performance**: Changes apply immediately.
-- **Security**: The user's key is stored encrypted on the device. The default key is a provider-capped key, rotated with each release, and the Reader can override it; it can still be extracted from the app, so it is an accepted risk recorded in Phase 6. A proxy that hides it is planned for a later phase.
+- **Security**: The user's key is stored encrypted on the device. The default key is a provider-capped key, rotated with each release, and the Reader can override it; it can still be extracted from the app, so it is an accepted risk recorded as `RSK-009`. A proxy that hides it is planned for a later phase.
 
 ---
 
@@ -587,7 +587,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-030` | Event-Driven | WHEN the Preacher uses Añadir a sermón on a verse, the system shall add it to the chosen section of the active project. | Should Have | `UC-010` |
 | `FR-031` | Event-Driven | WHEN the Preacher requests a suggested outline, the system shall ask the provider for sections citing only retrieved verses, verify the citations, and show them as "Sugerido por IA" within 90 seconds. | Should Have | `UC-011` |
 | `FR-032` | Event-Driven | WHEN the Preacher accepts a suggested section, the system shall store only the accepted sections and leave the other sections unchanged. | Should Have | `UC-011` |
-| `FR-033` | Event-Driven | WHEN the Preacher selects Explorar contexto, the system shall show the surrounding verses and the full chapter from the local database and list related passages. | Should Have | `UC-007` |
+| `FR-033` | Event-Driven | WHEN the Preacher selects Explorar contexto, the system shall show the surrounding verses and the full chapter from the local database and list related passages found by semantic search (`FR-013`), with the curated cross-references added when they ship (`FR-036`). | Should Have | `UC-007` |
 | `FR-034` | State-Driven | WHILE "Guardar historial" is on, the system shall save each AI conversation locally. | Should Have | `UC-013` |
 | `FR-035` | Event-Driven | WHEN the Reader deletes one conversation or chooses Borrar todo, the system shall remove the selected data permanently after confirmation. | Should Have | `UC-013` |
 | `FR-036` | Ubiquitous | The system shall label every cross-reference as "Verificada" or "Sugerida por IA" and link only to verses in the loaded Bible. | Should Have | `UC-008` |
@@ -607,7 +607,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 
 - **Performance**: Chapter render under 1 s; semantic search under 2 s; AI answer timeout 60 s; outline timeout 90 s; measured on a mid-range device running Android 8.0 or later.
 - **Reliability & Availability**: Reading, search, notes, and sermon editing work with no internet. Only AI answers and AI outlines need a connection.
-- **Security**: User data stays on the device. A user-entered API key is stored encrypted and never logged. The default key can be extracted from the app (see risk planning in Phase 6).
+- **Security**: User data stays on the device. A user-entered API key is stored encrypted and never logged. The default key can be extracted from the app (see `RSK-009`).
 - **Maintainability**: Automated test coverage of at least 80% for domain and data code (UI code is excluded from the target).
 
 ### User Story `US-001`: Read the Bible in a chosen version
@@ -977,6 +977,7 @@ Weights (1-5) reflect project priorities: **5** critical to project success, **3
 ### Validation Spikes Required Before Build
 
 - Measure retrieval quality of multilingual-e5-small on Spanish test queries over the 1858 and 1909 old spellings, against the success metric in section 1.
+- Confirm that ONNX Runtime Mobile supports 16 KB page sizes, with LiteRT as the alternative (`RSK-014`).
 - Confirm the Kotlin tokenizer reproduces the reference tokenizer output.
 - Measure model load time, memory, and search latency on a 4 GB RAM, 2021-era device.
 - Validate OpenBible.info, Nave's, and TIPNR verse numbering against the three Reina Valera files.
@@ -1249,17 +1250,17 @@ Impact and Probability use 1 (Low) to 3 (High); Score = Impact × Probability. A
 
 ### Phased Roadmap
 
-Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement and nothing else. Each Should Have group becomes a later release. No calendar dates are set: each release ends when its exit criteria hold, and the order below can change only through a re-approval.
+Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus two Should Have requirements, `FR-034` and `FR-035` (save toggle and delete for AI conversations), which move into Release 1 because the AI chat saves conversations and the user must be able to delete them. They keep their Should Have priority. Nothing else is in the MVP. Each Should Have group becomes a later release. No calendar dates are set: each release ends when its exit criteria hold, and the order below can change only through a re-approval.
 
-- **Phase 0, Spike gate (before Release 1 building starts)**: Four validation spikes from section 4 run on a 4 GB, 2021-era device or an emulator set to match. Each has a pass condition; if one fails, its mitigation is applied and the plan is revisited before building continues.
+- **Phase 0, Spike gate (before Release 1 building starts)**: Four of the validation spikes in section 4 run on a 4 GB, 2021-era device or an emulator set to match. Each has a pass condition; if one fails, its mitigation is applied and the plan is revisited before building continues.
   - ONNX Runtime Mobile supports 16 KB page sizes, with LiteRT as the alternative (`RSK-014`).
   - The Kotlin tokenizer matches the reference tokenizer output (`RSK-006`).
   - Query embedding plus the vector scan answers within 2 seconds, with the model load and memory measured (`RSK-001`).
   - The Play install, with the model and default-version data, fits Google Play's size limits (`RSK-018`).
-- **MVP, Release 1 (Must Have, use cases `UC-001` to `UC-006`)**: Read and navigate, choose a Bible version, interact with a verse and notes, semantic and exact search, AI chat (Argumentar) with provider setup. Requirements: `FR-002` to `FR-027`, `FR-038`, `FR-045`, `FR-046`. Exit criteria: search meets the top-5 quality metric on the Spanish test query set, citation integrity is 100% on the test set, the verification command passes, and the app is released on Google Play with the license notes of `FR-008`. Open risks tracked here: `RSK-003`, `RSK-004`, `RSK-007`, `RSK-009`, `RSK-010`, `RSK-015`.
+- **MVP, Release 1 (use cases `UC-001` to `UC-006` and `UC-013`)**: Read and navigate, choose a Bible version, interact with a verse and notes, semantic and exact search, AI chat (Argumentar) with provider setup, and saved-chat controls. Requirements: `FR-002` to `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`. Exit criteria: search meets the top-5 quality metric on the Spanish test query set, citation integrity is 100% on the test set, the verification command passes, and the app is released on Google Play with the license notes of `FR-008`. Open risks tracked here: `RSK-003`, `RSK-004`, `RSK-007`, `RSK-009`, `RSK-010`, `RSK-015`.
 - **Release 2, Sermon workspace (Should Have, `UC-009` to `UC-011`)**: Create a sermon project, edit a structured outline with verses added from the reader or search, and generate an AI-suggested outline. Requirements: `FR-028` to `FR-032`. Gives the Preacher persona its main value.
-- **Release 3, Study depth (Should Have, `UC-007` and `UC-013`)**: Verse context explorer, saved chats and personal data management. Requirements: `FR-033` to `FR-035`.
-- **Release 4, Study data and delivery (Should Have, `UC-008`, `UC-012`, `UC-014`, `UC-015`)**: Cross-references and topics, preaching mode, search by scope, and browsing topics and people. Requirements: `FR-036`, `FR-037`, `FR-039` to `FR-044`. This release depends on the dataset license checks and the AI translation review (`RSK-011`, `RSK-012`, `RSK-013`).
+- **Release 3, Verse context (Should Have, `UC-007`)**: Verse context explorer with surrounding verses, the full chapter, and related passages found by semantic search. Requirement: `FR-033`.
+- **Release 4, Study data and delivery (Should Have, `UC-008`, `UC-012`, `UC-014`, `UC-015`)**: Cross-references and topics, preaching mode, search by scope, and browsing topics and people. Requirements: `FR-036`, `FR-037`, `FR-039` to `FR-044`. This release depends on the dataset license and numbering checks and the AI translation review (the section 4 spikes; `RSK-011`, `RSK-012`, `RSK-013`), which run before it starts.
 - **Not scheduled (outside this plan)**: a proxy server that hides the default API key (`RSK-009`), Reina Valera 1960 once permission is granted (`RSK-010`), an English user interface, and the other Won't Have items in section 3. Each needs its own decision and approval to enter a release.
 
 ---
@@ -1282,4 +1283,4 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement and no
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
 - **Approved on**: 2026-12-15
-- **Approved content**: sha256:4f3fc6fdda346300fbf7e3017d9433110f9d21de8e5545289f7ae8afa0f67551
+- **Approved content**: sha256:057a8d1ad9d5989ad73e2fb179a7ba44e75a14589273f2c0e5d1f175ecd5c65d
