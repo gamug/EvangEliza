@@ -1,0 +1,6 @@
+# gitleaks configuration (canonical location: constitution, Project structure).
+# Extends the built-in rules. Rules for LLM_API_KEY and HF_TOKEN (docs/PRODUCT.md section 8) are added in WI-006 with the hooks and CI that run gitleaks.
+title = "Evangeliza gitleaks configuration"
+
+[extend]
+useDefault = true
