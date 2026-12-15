@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Android Lint configuration (canonical location). Issue overrides are added with the Android Gradle Plugin in WI-005. -->
+<!-- Android Lint configuration (canonical location). Warnings fail the build (app/build.gradle.kts).
+     Ignored: issues that depend on releases published after the pin, not on the code. Versions change only through gradle/libs.versions.toml. -->
 <lint>
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="OldTargetApi" severity="ignore" />
 </lint>
