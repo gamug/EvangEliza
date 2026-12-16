@@ -289,7 +289,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-011 — Spike: Google Play install size (RSK-018)
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-029 — Measure the release bundle against Play limits
 
@@ -301,7 +301,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-030 — Prototype an asset pack if needed and write the spike report
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-011
 - **Depends on:** TASK-029
 - **Acceptance criteria:** AC-FR013-06
