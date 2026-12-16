@@ -341,7 +341,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-034 — Define the visual system and theme tokens
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-033
 - **Acceptance criteria:** AC-FR027-03, AC-FR004-01, AC-FR004-02
