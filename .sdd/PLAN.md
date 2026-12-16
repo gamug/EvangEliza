@@ -138,8 +138,8 @@ The design left some decisions open. Each row below records the designer's recom
 | Q6 | Tokenizer oracle | A Python tokenizer package installed on the developer machine only, never in CI or hooks, with small committed fixtures | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
 | Q7 | Shared code | A new pure Kotlin/JVM `core` module used by `app` and `index-builder` | Approved by the user on 2026-12-15 (WI-009/TASK-022, adr-013) |
 | Q8 | Bible text delivery | Copy the CSV files from the local `bible/` folder into the assets at build time and import them on first launch | Default, pending user approval in WI-015/TASK-047 |
-| Q9 | Settings storage | A Room table, with no new dependency | Default, pending user approval in WI-014/TASK-043 |
-| Q10 | DAO tests under the 80% gate | Robolectric, a new dependency | Default, pending user approval in WI-014/TASK-043 |
+| Q9 | Settings storage | A Room table, added with the Room library in WI-015; WI-014 uses a settings interface with an in-memory implementation and adds no dependency | Approved by the user on 2026-12-16 (WI-014/TASK-043, adr-015) |
+| Q10 | DAO tests under the 80% gate | Robolectric, a new dependency, added to the catalog in WI-015 together with Room | Approved by the user on 2026-12-16 (WI-014/TASK-043, adr-015) |
 | Q11 | Añadir a sermón in Release 1 | Shown and disabled, with an explanation | Default, pending user approval in WI-020/TASK-068 |
 | Q12 | Bookmarks and notes list in Release 1 | Yes, a simple list | Default, pending user approval in WI-020/TASK-068 |
 | Q13 | In-app license note text | The license header of each CSV, verbatim | Default, pending user approval in WI-018/TASK-061 |
@@ -149,7 +149,7 @@ The design left some decisions open. Each row below records the designer's recom
 | Q17 | Argumentar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
 | Q18 | Normalization of ñ | ñ stays distinct from n | Default, pending user approval in WI-015/TASK-047 |
 | Q19 | Test query set and top-5 threshold | The assistant drafts about 30 queries with expected verse IDs, the user approves the set in WI-026/TASK-089, and the threshold is 100% of the set with the expected reference in the top 5 | Approved by the user on 2026-12-15 (WI-007/TASK-019); the set itself is approved in WI-026/TASK-089 |
-| Q20 | Instrumented and UI tests in CI | Local only for Release 1, CI unchanged | Default, pending user approval in WI-014/TASK-043 |
+| Q20 | Instrumented and UI tests in CI | Local only for Release 1, CI unchanged | Approved by the user on 2026-12-16 (WI-014/TASK-043, adr-015) |
 | Q21 | WI-013 during Phase 0 | Design only, with no code, starting once WI-007 is done | Decided by the user |
 | Q22 | Vector upload | The user uploads by hand and names the dataset repository, with no token handling code | Default, pending user approval in WI-025/TASK-086 |
 | Q23 | Citation integrity | A hermetic test set as the gate, plus one manual live run per provider recorded in the release report | Approved by the user on 2026-12-15 (WI-007/TASK-018) |
