@@ -1,22 +1,13 @@
 package io.github.gamug.evangeliza.core.tokenizer
 
-import java.io.File
+import io.github.gamug.evangeliza.core.tokenizer.parity.checkModelFiles
+import io.github.gamug.evangeliza.core.tokenizer.parity.modelDir
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test
 
 private const val MAX_REPORTED = 5
 private const val WINDOW = 6
-private const val FIX = "Fix: download per docs/ENVIRONMENT.md (Tokenizer oracle)"
-
-// name: size in bytes (adr-012); the SHA-256 comes from the manifest.
-private val MODEL_FILE_SIZES =
-    mapOf(
-        "tokenizer.json" to 17082821L,
-        "tokenizer_config.json" to 1172L,
-        "config.json" to 681L,
-        "special_tokens_map.json" to 280L
-    )
 
 /**
  * LOCAL ONLY: compares the Kotlin tokenizer with the TASK-023 fixture on the real model files.
@@ -26,7 +17,7 @@ private val MODEL_FILE_SIZES =
 class TokenizerFixtureTest {
     @Test
     fun kotlinTokenizerMatchesTheOracleFixtures() {
-        val modelDir = modelDir()
+        val modelDir = modelDir("tokenizerFixture")
         checkModelFiles(modelDir)
         val tokenizer = E5TokenizerLoader.fromModelDir(modelDir)
         checkManifest(tokenizer)
@@ -63,35 +54,6 @@ class TokenizerFixtureTest {
             fail("${problems.size} of $total lines differ")
         }
         println("OK: $total lines match the oracle")
-    }
-
-    private fun modelDir(): File {
-        val path = System.getProperty("evangeliza.modelDir")
-        if (path.isNullOrBlank()) {
-            fail(
-                "MISSING: system property evangeliza.modelDir; run ./gradlew :core:tokenizerFixture"
-            )
-        }
-        return File(path)
-    }
-
-    private fun checkModelFiles(dir: File) {
-        val hashes = (FixtureData.manifest()["model_files"] as List<*>).associate { entry ->
-            val map = entry as Map<*, *>
-            map["file"] as String to map["sha256"] as String
-        }
-        for ((name, size) in MODEL_FILE_SIZES) {
-            val file = File(dir, name)
-            if (!file.isFile) fail("MISSING: $name at ${file.path}\n$FIX")
-            val data = file.readBytes()
-            val digest = FixtureData.sha256(data)
-            if (data.size.toLong() != size || digest != hashes[name]) {
-                fail(
-                    "MISMATCH: $name has ${data.size} bytes and SHA-256 $digest; " +
-                        "expected $size bytes and ${hashes[name]}\n$FIX"
-                )
-            }
-        }
     }
 
     private fun checkManifest(tokenizer: E5Tokenizer) {

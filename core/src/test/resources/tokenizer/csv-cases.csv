@@ -1,0 +1,14 @@
+"Hand-made CSV cases"
+
+Verse ID,Book Name,Book Number,Chapter,Verse,Text
+1,Uno,1,1,1,texto simple
+2,Dos,1,1,2,"con coma, dentro"
+3,Tres,1,1,3,"dice ""hola"""
+4,Cuatro,1,1,4,"dos
+lineas"
+007,Siete,1,1,5,ceros a la izquierda
+8,Ocho,1,1,6,"¿Qué dijo? ¡Ñandú!"
+9,Nueve,1,1,7,"tres
+lineas
+aqui, ""si"""
+10,Diez,1,1,8,sin salto final

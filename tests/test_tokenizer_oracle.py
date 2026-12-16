@@ -545,6 +545,15 @@ class CorpusModeTest(unittest.TestCase):
         manifest = json.loads(self.read("manifest.json"))
         self.assertEqual(manifest["files"]["b_two.jsonl"]["rows"], 1)
         self.assertEqual(manifest["files"]["queries.jsonl"]["rows"], 2)
+        one_csv = (PREAMBLE + HEADER + '1,Mt,40,1,1,"Uno"\n2,Mt,40,1,2,"Dós"\n').encode("utf-8")
+        one = manifest["files"]["a_one.jsonl"]
+        self.assertEqual(one["input_sha256"], hashlib.sha256(one_csv).hexdigest())
+        self.assertEqual(one["texts_sha256"],
+                         hashlib.sha256("Uno\nDós\n".encode("utf-8")).hexdigest())
+        self.assertEqual(one["source"], "a_one.csv")
+        queries_entry = manifest["files"]["queries.jsonl"]
+        self.assertEqual(queries_entry["input_sha256"], hashlib.sha256(b"hola\nadios\n").hexdigest())
+        self.assertNotIn("texts_sha256", queries_entry)
 
     def test_two_runs_are_identical(self):
         self.corpus("--queries", self.queries)
@@ -569,6 +578,19 @@ class CorpusModeTest(unittest.TestCase):
         with open(os.path.join(self.bible, "c_bad.csv"), "wb") as f:
             f.write((HEADER + "x,Mt,40,1,1,Uno\n").encode("utf-8"))
         self.assertEqual(self.corpus()[0], 2)
+
+
+class CsvCasesFixtureTest(unittest.TestCase):
+    """The hand-made CSV cases that the Kotlin BibleCsvTest also reads: both parsers must agree."""
+
+    def test_parser_gives_the_committed_expected_verses(self):
+        verses = oracle.parse_bible_csv(os.path.join(FIXTURE, "csv-cases.csv"))
+        with open(os.path.join(FIXTURE, "csv-cases-expected.jsonl"), "rb") as f:
+            lines = f.read().decode("utf-8").split("\n")
+        self.assertEqual(lines.pop(), "")
+        expected = [json.loads(line) for line in lines]
+        self.assertEqual(verses, [(item["verse_id"], item["text"]) for item in expected])
+        self.assertGreaterEqual(len(expected), 8)
 
 
 class CommittedFixtureTest(unittest.TestCase):

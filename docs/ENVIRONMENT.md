@@ -114,17 +114,25 @@ The three commands (the global option `--model-dir DIR` goes before the command)
 ```bash
 python scripts/tokenizer_oracle.py encode --input lines.txt --output ids.jsonl --prefix none
 python scripts/tokenizer_oracle.py fixture --check
-python scripts/tokenizer_oracle.py corpus --queries queries.txt
+python scripts/tokenizer_oracle.py corpus --queries core/src/test/resources/tokenizer/parity-queries.txt
 ```
 
 - `encode` reads strict UTF-8 lines (no byte order mark, no carriage return, no empty line) and writes one JSON array of token IDs per line. `--prefix` is `none` (the default), `query` or `passage`. `--input` and `--output` default to standard input and output.
 - `fixture` regenerates `expected.jsonl` and `manifest.json` in `core/src/test/resources/tokenizer/` from the hand-written `input.txt`. `fixture --check` writes nothing and exits 1 when the committed files differ. The fixture must contain a line longer than the maximum length; otherwise it exits 1.
-- `corpus` encodes every verse of every `*.csv` in `bible/` with the `passage: ` prefix, and with `--queries FILE` also the queries with the `query: ` prefix. Output goes to the git-ignored `tokenizer-oracle/` folder: one `<name>.jsonl` per CSV (lines `{"verse_id":1,"ids":[...]}`), `queries.jsonl`, and `manifest.json`. The text of `bible/` is licensed, so this output is never committed.
+- `corpus` encodes every verse of every `*.csv` in `bible/` with the `passage: ` prefix, and with `--queries FILE` also the queries with the `query: ` prefix. Output goes to the git-ignored `tokenizer-oracle/` folder: one `<name>.jsonl` per CSV (lines `{"verse_id":1,"ids":[...]}`), `queries.jsonl`, and `manifest.json`. The text of `bible/` is licensed, so this output is never committed. The manifest lists for each file the `rows`, the `sha256` of the output, the `source` file name, the `input_sha256` of the source file bytes and (for the CSV files) the `texts_sha256` of the verse texts without prefix, each followed by a line feed. Regenerate the folder after every change to `bible/` or to the queries file, because the Kotlin parity check below rejects output that does not match its inputs.
 - Padding is off, truncation is explicit (`longest_first`, right side, stride 0, at the `model_max_length` of `tokenizer_config.json`), and special tokens are added. The text is encoded as it is, with no trimming or normalization in the script.
 
 To regenerate the fixture after a deliberate change of `input.txt`, run `python scripts/tokenizer_oracle.py fixture`, review the diff, then run `python scripts/tokenizer_oracle.py fixture --check`. The fixture uses only public domain verses (Reina Valera 1858 and 1909).
 
 Kotlin tokenizer fixture check: `./gradlew :core:tokenizerFixture` (local only, never part of CI or the gate) runs `TokenizerFixtureTest`, which needs the four model files in `models/multilingual-e5-small/` (or another folder given with `-Pevangeliza.modelDir=DIR`), checks their size and SHA-256, loads the Kotlin tokenizer from them, and compares its token IDs line by line with `expected.jsonl` and with `edge-expected.jsonl` (the edge fixture, generated with `python scripts/tokenizer_oracle.py encode --input edge-input.txt --output edge-expected.jsonl`); it fails with `MISSING: ...` when a file or the folder is absent and prints the first mismatching lines otherwise.
+
+Kotlin tokenizer parity check: `./gradlew :core:tokenizerParity` (local only, not part of CI or the gate) runs `TokenizerParityTest`, which loads the Kotlin tokenizer, reads `bible/` and the queries file `core/src/test/resources/tokenizer/parity-queries.txt`, checks that the oracle output of the section above matches them, and compares the token IDs of every verse and query with the oracle output. The queries file is provisional until TASK-089 approves the final query set.
+
+The task reads five Gradle properties, each with a default: `-Pevangeliza.modelDir=DIR` (default `models/multilingual-e5-small`), `-Pevangeliza.bibleDir=DIR` (default `bible`), `-Pevangeliza.oracleDir=DIR` (default `tokenizer-oracle`), `-Pevangeliza.parityQueries=FILE` (default the queries file above) and `-Pevangeliza.parityReport=FILE` (default `core/build/reports/tokenizer-parity/parity.txt`).
+
+The task fails loudly with one of four messages: `MISSING:` (an input file or folder is absent), `STALE:` (the oracle manifest lacks a field or an entry, which means an older script version or another set of sources wrote it; regenerate with the `corpus` command above), `CORRUPT:` (an oracle file does not match the SHA-256 or the row count of the manifest) and `INPUT:` (a source file or its parsed texts no longer match the `input_sha256` or `texts_sha256` of the manifest, or the verse ids differ). Each message ends with a `Fix:` line.
+
+The console output and the report `core/build/reports/tokenizer-parity/parity.txt` end with `Verdict: PASS` or `Verdict: FAIL`. They hold hashes, labels, counts, indices and token IDs, never verse text. The report file replaces the ID windows of the licensed version RVG 2004 with `[redacted, licensed]`; the console output of a local run shows them.
 
 Exit codes:
 

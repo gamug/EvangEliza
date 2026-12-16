@@ -213,7 +213,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-009 — Spike: Kotlin tokenizer parity (RSK-006)
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-022 — Create the shared core module
 
@@ -232,21 +232,23 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-023 — Produce reference token IDs with the oracle
 
-- [x] **Done**- **Work Item:** WI-009
+- [x] **Done**
+- **Work Item:** WI-009
 - **Depends on:** TASK-022
 - **Acceptance criteria:** AC-FR013-04
 - **Action:** With the Python package `tokenizers` 0.23.3 (Q6; the user approved the pin on 2026-12-15, recorded in adr-014), installed on the developer machine only and never in the hooks or CI (adr-005 test oracle), write `scripts/tokenizer_oracle.py`. It reads text lines and writes token IDs using the pinned export's tokenizer files. Commit a small hand-made fixture under `core/src/test/resources/tokenizer/` with its expected IDs. The fixture covers a few verses, queries with the "query: " and "passage: " prefixes, accents, ñ, punctuation, numbers, old spellings, and a verse longer than the maximum length. The full-corpus output stays in a git-ignored folder. Verify: two runs on the fixture produce identical output; `python -m unittest discover -s tests` and the gate pass.
 
 ### TASK-024 — Implement the Kotlin tokenizer
 
-- [x] **Done**- **Work Item:** WI-009
+- [x] **Done**
+- **Work Item:** WI-009
 - **Depends on:** TASK-023
 - **Acceptance criteria:** AC-FR013-04
 - **Action:** In `core`, implement the tokenizer that the pinned tokenizer files define: normalization, pre-tokenization, model algorithm, special tokens, and truncation. The real vocabulary is loaded at runtime from the model folder. Unit tests use a tiny hand-made vocabulary to test the algorithm, plus the TASK-023 fixture. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass, and `./gradlew :core:tokenizerFixture` passes on the real model files (local only, not part of CI).
 
 ### TASK-025 — Run full parity and write the spike report
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-009
 - **Depends on:** TASK-024
 - **Acceptance criteria:** AC-FR013-04
@@ -891,7 +893,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-026
 - **Depends on:** TASK-082
 - **Acceptance criteria:** AC-FR013-02
-- **Action:** With the user, write the query set and its expected verse IDs, including "El perdón de los enemigos" and "Jesús lloró", and the pass threshold (Q19: the assistant drafts about 30 queries, the user approves the set here, and the threshold is 100% of the set, decided on 2026-12-15). Commit it as `index-builder/src/test/resources/eval/search-queries-es.tsv` (queries and verse IDs only, no Bible text). Verify: the file parses in a unit test; the gate passes.
+- **Action:** With the user, write the query set and its expected verse IDs, including "El perdón de los enemigos" and "Jesús lloró", and the pass threshold (Q19: the assistant drafts about 30 queries, the user approves the set here, and the threshold is 100% of the set, decided on 2026-12-15). Commit it as `index-builder/src/test/resources/eval/search-queries-es.tsv` (queries and verse IDs only, no Bible text). Then re-run `./gradlew :core:tokenizerParity` on the approved query set (regenerate the oracle output with `--queries` pointing at the approved queries first, see `docs/ENVIRONMENT.md`); it must report zero mismatches. Verify: the file parses in a unit test; `./gradlew :core:tokenizerParity` passes on the approved set; the gate passes.
 
 ### TASK-090 — Write the evaluation harness
 
