@@ -637,6 +637,7 @@ function setup(s) {
     M.ids = M.ids.filter(function (i) { return i !== sel; });
     if (M.open === sel) M.open = 0;
   }
+  if (s === 'confirm-delete-all' && lastState === 'deleted') M.ids = M.ids.filter(function (i) { return i !== sel; });
   if (s === 'empty') M.ids = [];
   if (s === 'saving-off') persistOn = false;
   else if (s === 'default' && lastState === 'saving-off') persistOn = true;
@@ -721,7 +722,8 @@ function render(s) {
   $('pmenu').hidden = !M.menu;
   $('pcatch').hidden = !M.menu;
   $('ddB').textContent = '«' + find(sel).title + '» se borrará de este dispositivo. No se puede deshacer.';
-  $('daB').textContent = 'Se borrarán ' + CH.length + ' chats de este dispositivo. No se puede deshacer.';
+  var cnt = M.ids.length;
+  $('daB').textContent = (cnt === 1 ? 'Se borrará 1 chat' : 'Se borrarán ' + cnt + ' chats') + ' de este dispositivo. No se puede deshacer.';
   $('live').textContent = s === 'deleted' ? 'Chat borrado' : '';
   var foot = $('dfoot');
   var big = $('phone').classList.contains('big');

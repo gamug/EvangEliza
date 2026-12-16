@@ -632,7 +632,7 @@ function render(s) {
   var inp = $('keyIn');
   inp.placeholder = own ? 'Escribe una clave nueva para reemplazarla' : 'Déjalo vacío para usar la clave incluida';
   if (s !== lastState) {
-    if (c.typed) { typed = typed || SAMPLE; inp.value = typed; } else { typed = ''; inp.value = ''; }
+    if (c.typed) { typed = (lastState === 'typing' || lastState === 'revealed') ? typed : (typed || SAMPLE); inp.value = typed; } else { typed = ''; inp.value = ''; }
     show = c.typed && carry !== null ? carry : !!c.show;
     carry = null;
     lastState = s;
