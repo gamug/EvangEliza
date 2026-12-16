@@ -92,7 +92,12 @@ ktlint {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    source.setFrom("src/main/kotlin", "src/test/kotlin", "src/androidTest/kotlin")
+    source.setFrom(
+        "src/main/kotlin",
+        "src/debug/kotlin",
+        "src/test/kotlin",
+        "src/androidTest/kotlin"
+    )
 }
 
 tasks.withType<Detekt>().configureEach {

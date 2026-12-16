@@ -391,7 +391,7 @@ The 75 rows below (25 pairs for each of 3 themes) are the output of a script tha
 
 ### Typography
 
-Font families are placeholders until TASK-042, and no font file is added. --font-ui is `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` (Compose FontFamily.Default; final, group M). --font-read is `Georgia, "Iowan Old Style", "Palatino Linotype", serif` (FontFamily.Serif; placeholder, approved in TASK-042). --font-black is `"UnifrakturCook", "Old English Text MT", "Blackadder ITC", Georgia, serif` (placeholder; the CSS name is used only if installed locally, and nothing is downloaded).
+--font-ui is `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` (Compose FontFamily.Default; final, group M). The app bundles Source Serif 4 as the reading serif and UnifrakturCook as the decorative initial (approved at the TASK-042 review, bundled by TASK-045, both SIL OFL 1.1). The mockups load no font file: their --font-read is `Georgia, "Iowan Old Style", "Palatino Linotype", serif` and their --font-black is `"UnifrakturCook", "Old English Text MT", "Blackadder ITC", Georgia, serif`, used only where installed locally.
 
 Candidates for TASK-042, not added now (each is a bundled dependency with a license, and the user decides): for the initial, UnifrakturCook, Pirata One and Grenze Gotisch; for the reading serif, Source Serif 4 and Literata. The expected license of each is the SIL Open Font License 1.1, but the license of each is to be verified in TASK-042. Each candidate must cover Spanish: á é í ó ú ü ñ, Á É Í Ó Ú Ñ, ¿ ¡ « ».
 

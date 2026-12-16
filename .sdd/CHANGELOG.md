@@ -205,3 +205,13 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - On 2026-12-16 the Play Console identity verification of the user's personal account was still pending, so no app could be created. The user paused TASK-119. The work is kept on `feat/wi-036-task-119` (PR #34, open): the signing config, the procedure and a signed bundle that was built and verified, not uploaded.
 - The user chose to test the app with the debug APK over USB meanwhile. `docs/ENVIRONMENT.md` describes it, and the local `CLAUDE.md` (git-ignored) records how to resume TASK-119.
+
+### WI-014 — TASK-045: theme tokens, bundled fonts and the debug theme sample
+
+- Added `ui/theme`: the light, dark and sepia palettes of `docs/DESIGN.md`, the Material 3 mapping (roles without a token reuse approved tokens, no dynamic color), the typography, the 7 reader font steps and 3 line heights, and `EvangelizaTheme`. `MainActivity` is unchanged until TASK-046.
+- Added a debug-only theme sample activity with its own launcher icon; the release manifest does not contain it.
+- Font license record. Both files come from github.com/google/fonts (main), are used unmodified and are SIL OFL 1.1; the license texts ship in `app/src/main/assets/licenses`.
+- Source Serif 4, upstream `SourceSerif4[opsz,wght].ttf`, 1,209,508 bytes, SHA-256 `97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b`. Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif).
+- UnifrakturCook, upstream `UnifrakturCook-Bold.ttf`, 42,688 bytes, SHA-256 `ea002fa9c65f1a612af100e00d87ab65f16381f450020ec3d021f3dbf79a6dcd`. Copyright (c) 2010, j. 'mach' wust, with Reserved Font Name UnifrakturCook. Copyright (c) 2009, Peter Wiegel.
+- The stale placeholder-font sentence of the Typography section of `docs/DESIGN.md` was updated (approved by the user with the merge of this task, 2026-12-16).
+- No new dependency. Verification: the gate with `jacocoCoverageVerification` passes (75 tests in `app`) and gitleaks finds no leaks. The user ran the device checklist over USB on the Galaxy S24 FE with the debug APK of commit `9cfc380` on 2026-12-16, and every item passed.
