@@ -1132,7 +1132,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-034
 - **Depends on:** TASK-113
 - **Acceptance criteria:** AC-FR027-02
-- **Action:** With approval of the secrets handling, enroll in Play App Signing. The upload keystore and its passwords stay outside the repository and are read from the environment. Document the procedure in `docs/ENVIRONMENT.md`. Verify: a signed `./gradlew bundleRelease` on the developer machine; `gitleaks detect`; the gate passes.
+- **Action:** The signing configuration and the procedure were set up in TASK-119. Verify them on the final release build (R8 rules, assets) and record any change in `docs/ENVIRONMENT.md`. Verify: a signed `./gradlew bundleRelease` on the developer machine; `gitleaks detect`; the gate passes.
 
 ### TASK-115 — Verify the release candidate
 
