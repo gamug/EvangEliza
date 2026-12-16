@@ -1,6 +1,6 @@
 # Development environment
 
-This document explains how to reproduce the Evangeliza development environment from a clean checkout, what the Git hooks and continuous integration (CI) check, and how to recover when a step fails. It implements WI-006 (AC-FR001-06) and, for the embedding model download, WI-008/TASK-020 (AC-FR013-03) and, for the 16 KB check, WI-008/TASK-021 and, for the tokenizer oracle, WI-009/TASK-023 of `.sdd/PLAN.md`; the decisions behind it are in `docs/PRODUCT.md` sections 6 and 8.
+This document explains how to reproduce the Evangeliza development environment from a clean checkout, what the Git hooks and continuous integration (CI) check, and how to recover when a step fails. It implements WI-006 (AC-FR001-06) and, for the embedding model download, WI-008/TASK-020 (AC-FR013-03) and, for the 16 KB check, WI-008/TASK-021 and, for the tokenizer oracle, WI-009/TASK-023 and, for the Play size measurement, WI-011/TASK-029 of `.sdd/PLAN.md`; the decisions behind it are in `docs/PRODUCT.md` sections 6 and 8.
 
 ## Prerequisites
 
@@ -12,6 +12,7 @@ This document explains how to reproduce the Evangeliza development environment f
 | gitleaks | 8.x | The `GITLEAKS_VERSION` in `.github/workflows/validators.yml`. |
 | Network | Needed on the first run | Gradle distribution, dependencies, JDK and SDK packages. |
 | Python 3.10+ and uv | Only for the SDD tooling, the 16 KB check and the tokenizer oracle | Used by `skills/sdd-init` and by `scripts/check_16kb_alignment.py` (standard library only), not by the app. `scripts/tokenizer_oracle.py` also needs the package `tokenizers` 0.23.3 on Python 3.10+, on the developer machine only and never in CI or the hooks (adr-014, Q6). |
+| bundletool | 1.18.3 | Only for the Play size measurement (WI-011), on the developer machine only, never in CI, the hooks or the app. Optional: the app builds and every gate passes without it. Needs the JDK above. See the section `Play size measurement (bundletool)`. |
 
 ## Reproduce the environment
 
@@ -190,6 +191,59 @@ The script runs `zipalign -c -P 16 -v 4` and an ELF check of every `lib/<abi>/*.
 - 1: a check failed, or the APK has no `.so` file.
 - 2: a setup step failed (APK, SDK or zipalign missing, or zipalign did not run).
 
+## Play size measurement (bundletool)
+
+This section is not part of the quality gates, the Git hooks or CI. It measures how large the release bundle is for Google Play (WI-011, FR-013, AC-FR013-06, RSK-018) and runs by hand on the developer machine only. The bundletool jar is git-ignored (`/tools/bundletool/`) and never committed. The user approved the version on 2026-12-15.
+
+| Item | Value |
+| --- | --- |
+| Release | bundletool 1.18.3 (GitHub `google/bundletool`, published 2025-12-15) |
+| Asset | `bundletool-all-1.18.3.jar`, 32520401 bytes |
+| SHA-256 | `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29` |
+| GitHub digest | `sha256:a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29` (`assets[].digest` of the release API), identical to the SHA-256 above |
+
+```bash
+(
+  set -euo pipefail
+  mkdir -p tools/bundletool
+  cd tools/bundletool
+  curl --fail --location --retry 3 --connect-timeout 30 --output bundletool-all-1.18.3.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+  sha256sum -c <<'EOF'
+a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  bundletool-all-1.18.3.jar
+EOF
+)
+```
+
+The line must print `OK`, and `java -jar tools/bundletool/bundletool-all-1.18.3.jar version` must print `1.18.3`.
+
+The procedure, with the experiment kept out of the repository tree:
+
+- Create a detached worktree outside the repository, for example `git worktree add --detach ../evangeliza-rsk018 master`, and copy `local.properties` into it (or set `ANDROID_HOME`).
+- Copy into its `app/src/main/assets/` the model and the four tokenizer files from `models/multilingual-e5-small/` (to `assets/models/multilingual-e5-small/`), the Bible texts from `bible/` (`bible/rvg_2004.csv`, `bible/rv_1909.csv`, `bible/rv_1858.csv`) and the vectors file `index/rvg_2004.vec`.
+- The vectors file is a pseudo-random stand-in of the upper-bound size, 12196080 bytes (31102 verses x 384 int8 = 11943168, scales 31102 x 4 = 124408, verse-id table 31102 x 4 = 124408, header reserve 4096). Random bytes do not compress, so the measured size is an upper bound. Create it with the command below, the SHA-256 of the result is `2b4c2733711d0ffa519ce259a6b5df11905adb0b108cdbb442cae44d419c6235`.
+- Run `./gradlew bundleRelease` in the worktree. A variant that disables compression of the model and vectors adds `androidResources { noCompress += listOf("onnx", "vec") }` to `app/build.gradle.kts` in the worktree only.
+- Measure, then remove the scratch files and the worktree (`git worktree remove --force ../evangeliza-rsk018`).
+
+```bash
+python -I -c "import random,sys; open(sys.argv[1],'wb').write(random.Random(20261215).randbytes(12196080))" app/src/main/assets/index/rvg_2004.vec
+BT="java -jar tools/bundletool/bundletool-all-1.18.3.jar"
+AAB=app/build/outputs/bundle/release/app-release.aab
+$BT help get-size
+$BT help build-apks
+$BT build-apks --bundle=$AAB --output=app.apks --overwrite
+$BT get-size total --apks=app.apks
+$BT get-size total --apks=app.apks --dimensions=ABI,SCREEN_DENSITY,LANGUAGE,SDK
+$BT get-size total --apks=app.apks --device-spec=arm64-4gb.json
+$BT build-apks --bundle=$AAB --output=universal.apks --mode=universal --overwrite
+```
+
+Notes:
+
+- `get-size total` takes `--apks` (an APK set from `build-apks`), not `--bundle`, so the `build-apks` step is needed first.
+- The device spec file is hand-written: `{"supportedAbis":["arm64-v8a"],"supportedLocales":["es-ES"],"screenDensity":420,"sdkVersion":34}`. The device spec has no RAM field.
+- `build-apks` without `--ks` uses the debug keystore if it exists, and prints a warning that the APKs are not signed otherwise. No release key is created.
+- The bundle holds the licensed Bible text. Never commit it, never upload it, and delete it and the APK sets after the measurement.
+
 ## Git hooks
 
 The hooks live in `.githooks/` and `scripts/init.sh` enables them.
@@ -263,3 +317,5 @@ All actions are pinned to commit SHAs. Dependabot proposes updates to the action
 - **MISSING: the Python package tokenizers**: run `python -m pip install tokenizers==0.23.3`. The package is for the developer machine only; do not add it to CI or the hooks.
 - **FAILED: tokenizers X is installed; the oracle is pinned to 0.23.3**: run `python -m pip install tokenizers==0.23.3`. Do not change the pin without an approved ADR.
 - **FAILED: the tokenizer files do not match adr-012**: delete the named files in `models/multilingual-e5-small/` and download them again with the block in the Tokenizer oracle section.
+- **sha256sum FAILED or curl error 22 on the bundletool jar**: delete `tools/bundletool/bundletool-all-1.18.3.jar` and download it again with the block in the section `Play size measurement (bundletool)`. A 404 means the URL does not match the pinned release. Do not change the pin without an approved change.
+- **`bundleRelease` fails in the measurement worktree**: check that `local.properties` or `ANDROID_HOME` is set in the worktree and that the assets are in `app/src/main/assets/`. If `lintVitalRelease` or the signing step fails for another reason, stop and report it; do not skip the task with `-x` and do not change the build files in `master`.

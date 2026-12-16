@@ -293,11 +293,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-029 — Measure the release bundle against Play limits
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-011
 - **Depends on:** TASK-021
 - **Acceptance criteria:** AC-FR013-06
-- **Action:** Record Google Play's current limits (base module, install-time asset packs, total) from the official documentation, with URLs and the access date. Build `./gradlew bundleRelease` with the pinned model, the RVG 2004 text, and a vectors file of the computed size, then measure it with `bundletool get-size total --bundle=app/build/outputs/bundle/release/app-release.aab` (the bundletool version is approved by the user). Keep the experiment's build changes out of `master` unless the user approves them. Verify: the measured sizes and commands are recorded; the gate passes.
+- **Action:** Record Google Play's current limits (base module, install-time asset packs, total) from the official documentation, with URLs and the access date. Build `./gradlew bundleRelease` with the pinned model, the RVG 2004 text, and a vectors file of the computed size, then build an APK set with `bundletool build-apks --bundle=app/build/outputs/bundle/release/app-release.aab --output=app.apks` and measure it with `bundletool get-size total --apks=app.apks` (the bundletool version is approved by the user; `get-size total` takes `--apks`, not `--bundle`). Keep the experiment's build changes out of `master` unless the user approves them. Verify: the measured sizes and commands are recorded; the gate passes.
 
 ### TASK-030 — Prototype an asset pack if needed and write the spike report
 

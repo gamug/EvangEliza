@@ -253,3 +253,6 @@ keystore.properties
 
 # Tokenizer oracle output from bible/: derived from licensed text, never committed (WI-009)
 /tokenizer-oracle/
+
+# bundletool jar: downloaded per docs/ENVIRONMENT.md, developer machine only, never committed (WI-011)
+/tools/bundletool/
