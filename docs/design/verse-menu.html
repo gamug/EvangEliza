@@ -273,7 +273,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <button class="arow" id="a-copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span class="arow-main" data-ann="4" data-ac="AC-FR010-02"><span class="arow-label">Copiar versículo</span></span></button>
 <button class="arow" id="a-save" type="button"><svg class="ic" id="a-save-ic" aria-hidden="true"><use href="#i-bookmark"/></svg><span class="arow-main" data-ann="6" data-ac="AC-FR011-02"><span class="arow-label">Guardar</span><span class="arow-sub" id="a-save-sub" hidden></span></span><svg class="ic" id="a-save-ck" aria-hidden="true" hidden><use href="#i-check"/></svg></button>
 <button class="arow" id="a-hl" type="button" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-highlight"/></svg><span class="arow-main"><span class="arow-label">Resaltar</span><span class="arow-sub" id="a-hl-sub" hidden></span></span></button>
-<div class="strip" id="strip" role="radiogroup" aria-label="Color de resaltado" data-ann="5" data-ac="AC-FR011-01" hidden></div>
+<div class="strip" id="strip" role="group" aria-label="Color de resaltado" data-ann="5" data-ac="AC-FR011-01" hidden></div>
 <button class="arow" id="a-note" type="button"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span class="arow-main"><span class="arow-label">Añadir nota</span><span class="arow-sub" id="a-note-sub" hidden></span></span></button>
 <div data-ann="11" data-ac="AC-FR010-01">
 <button class="arow" id="a-ai" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><span class="arow-main"><span class="arow-label">Preguntar a la IA</span></span></button>
@@ -735,7 +735,9 @@ function paintStrip(i) {
   st.hidden = !open;
   st.textContent = '';
   if (!open) return;
-  ['y', 'g', 'b', 'p'].forEach(function (c) { st.appendChild(swatch(c, i.same === c)); });
+  var rg = h('div', { role: 'radiogroup', 'aria-label': 'Color de resaltado', style: 'display:contents' });
+  ['y', 'g', 'b', 'p'].forEach(function (c) { rg.appendChild(swatch(c, i.same === c)); });
+  st.appendChild(rg);
   if (i.anyHl) {
     var q = h('button', { 'class': 'sw', type: 'button', 'aria-label': 'Quitar resaltado' });
     q.innerHTML = '<span class="sw-dot q" aria-hidden="true">' + icon('close') + '</span><span class="sw-name">Quitar</span>';
@@ -886,8 +888,8 @@ function afterAction(msg) {
 $('menuBtn').addEventListener('click', function () { MK.open('history.html'); });
 $('titleBtn').addEventListener('click', function () { MK.open('picker.html'); });
 $('aaBtn').addEventListener('click', function () { MK.hint('se abre Ajustes > Lectura (S-19, settings-reading.html).'); });
-$('prevBtn').addEventListener('click', function () { MK.hint('con el menú abierto, los botones de capítulo quedan tapados y no hacen nada.'); });
-$('nextBtn').addEventListener('click', function () { MK.hint('con el menú abierto, los botones de capítulo quedan tapados y no hacen nada.'); });
+$('prevBtn').addEventListener('click', function () { MK.hint(M.open ? 'con el menú abierto, los botones de capítulo quedan tapados y no hacen nada.' : 'con el menú cerrado, cambia de capítulo (en la maqueta no navega).'); });
+$('nextBtn').addEventListener('click', function () { MK.hint(M.open ? 'con el menú abierto, los botones de capítulo quedan tapados y no hacen nada.' : 'con el menú cerrado, cambia de capítulo (en la maqueta no navega).'); });
 $('vClose').addEventListener('click', closeSheet);
 $('a-copy').addEventListener('click', doCopy);
 $('a-save').addEventListener('click', doSave);

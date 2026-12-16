@@ -766,7 +766,7 @@ Estados:
 | id | Qué muestra | AC |
 | --- | --- | --- |
 | default | Génesis 1 with the base marks; 1:3 selected; header "Génesis 1:3", "Reina Valera 1909"; the eight actions; Añadir a sermón disabled with its explanation | AC-FR010-01 |
-| multi | 1:1 to 1:3 selected; header "Génesis 1:1-3", "Reina Valera 1909 · 3 versículos"; no swatch checked (mixed) | AC-FR010-01 |
+| multi | 1:1 to 1:3 selected; header "Génesis 1:1-3", "Reina Valera 1909 · 3 versículos"; the strip opens with Resaltar and no swatch is checked (mixed) | AC-FR010-01 |
 | non-contiguous (propuesta) | 1:1 and 1:3 selected; header "Génesis 1:1, 3"; Añadir nota disabled with its reason | AC-FR010-01 |
 | highlight | default with the strip open: four swatches, no Quitar | AC-FR011-01 |
 | applied | 1:6 selected (Rosa, bookmark and note), with the 2 dp --accent ring; Guardar "Guardado"; Resaltar "Rosa" with the strip open, Rosa checked and Quitar shown; Añadir nota "Tiene una nota" | AC-FR011-02 |
