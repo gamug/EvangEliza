@@ -84,3 +84,13 @@ Record completed Work Items and their associated tasks here after verification. 
 - Verification: the gate and `gitleaks detect` pass in the commit hooks, `./gradlew compileDebugAndroidTestKotlin` and `python3 -m unittest discover -s tests` pass, and `connectedDebugAndroidTest` passed on the emulator. The negative case (model missing on the device) was not run.
 - Verification: with `models/` moved away, `./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug` passed and `gitleaks detect` found no leaks. `sha256sum -c` printed OK for all six files. `git check-ignore -v` matched `.gitignore:/models/`. `python3 -m unittest discover -s tests` ran 67 tests, OK. `app/gradle.lockfile` lists onnxruntime-android 1.32.0, `androidx.test:runner` 1.7.0, and `androidx.test.ext:junit` 1.3.0.
 - No .env value was read.
+
+### Constitution amendment 1.1.1 — shared core module (adr-013)
+
+- Section: Project structure. Change: the source entry names `core/src/main/` next to `app/src/main/`, and the tests entry names `core/src/test/` next to `app/src/test/`. Rationale: the user approved the pure Kotlin/JVM `core` module (Q7) on 2026-12-15, recorded in adr-013; the tokenizer and the search core live there so the app and the index build share one implementation (adr-005). Migration: none for existing code; `app` keeps its layout, and core code, tests, and fixtures go under `core/src/`.
+- Added `project.shared_source_dir` and `project.shared_tests_dir` to the constitution template and to `config.yaml`, recorded both in the Configuration Decisions table of `docs/PRODUCT.md`, raised `governance.version` to 1.1.1 (PATCH, decided by the user), and re-rendered `.sdd/constitution.md`.
+- Verification: `validate_config.py check` (43 keys) and `render --verify` pass, and the 97 repository tests pass.
+
+### WI-009 — Spike: Kotlin tokenizer parity (from TASK-022)
+
+- TASK-022: added the module `core` (plugin `org.jetbrains.kotlin.jvm` 2.5.0 as the catalog alias `kotlin-jvm`, `core/gradle.lockfile`, one new line in `buildscript-gradle.lockfile`), `app` depends on it, and the CI lockfile step names `:core:dependencies`. Mutation checks: a broken core test fails `testDebugUnitTest`, an untested class fails `jacocoCoverageVerification` (ratio 0.66 against 0.80), a no-match package fails the guard, a trailing space fails ktlint, an unused private function fails detekt. The runtime classpath of `core` has no Android artifact. The full gate and gitleaks pass.

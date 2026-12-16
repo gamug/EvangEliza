@@ -217,12 +217,12 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-022 — Create the shared core module
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-009
 - **Depends on:** TASK-020
 - **Acceptance criteria:** AC-FR013-04
 - **Action:** Add an ADR with `Status: Proposed` covering:
-  - a pure Kotlin/JVM Gradle module `core` (Q7; default, pending user approval in this task), used by `app` and later by `index-builder`, holding the tokenizer and the search core
+  - a pure Kotlin/JVM Gradle module `core` (Q7, approved by the user on 2026-12-15, adr-013), used by `app` and later by `index-builder`, holding the tokenizer and the search core
   - its boundaries: no Android dependency
   - ktlint and detekt applied to it
   - its tests run by the unchanged gate command, through a `testDebugUnitTest` task in `core` that depends on `test`

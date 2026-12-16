@@ -1,5 +1,5 @@
 # detekt configuration (canonical location: constitution, Project structure).
-# Builds on detekt's default rules (buildUponDefaultConfig in app/build.gradle.kts); only overrides live here.
+# Builds on detekt's default rules (buildUponDefaultConfig in app/build.gradle.kts and core/build.gradle.kts); only overrides live here.
 config:
   validation: true
 

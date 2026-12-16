@@ -384,3 +384,43 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Rejected Options**: Own export: needs a Python export toolchain. LiteRT: kept as the fallback if TASK-021 fails.
 - **Traceability**: `FR-013`, `WI-008`, `TASK-020`, `AC-FR013-03`, `RSK-014`
 - **External Docs**: https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small, https://central.sonatype.com/artifact/com.microsoft.onnxruntime/onnxruntime-android
+
+### `adr-013`: Add a pure Kotlin/JVM `core` Gradle module for the tokenizer and the search core
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: adr-005 requires the index build and the app to share one Kotlin tokenizer, and the constitution (Search and Embeddings) repeats it. The Release 1 architecture in `.sdd/PLAN.md` places the tokenizer, CSV parser, text normalizer, index file format, vector scan, and hybrid ranking in a shared module that `app` and `index-builder` depend on, and leaves the module to this ADR (Q7). WI-009 (RSK-006) needs the module before the Kotlin tokenizer is written. The constitution's Project structure names only `app/src/main/` and `app/src/test/`, and the Android Gradle Plugin 9 compiles Kotlin only in Android modules (built-in Kotlin), so a JVM module needs its own Kotlin plugin.
+- **Decision Drivers**:
+  - **Business goal**: One tokenizer and one search core for the app and the offline index build, with no second toolchain.
+  - **Technical constraint**: `index-builder` runs on the desktop JVM and cannot use Android libraries; the gate command `./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect` stays unchanged.
+  - **Quality attribute**: The shared code passes the same ktlint, detekt, unit test, and 80% coverage gates as the app.
+- **Considered Options**:
+  1. A pure Kotlin/JVM Gradle module `core` built with the Kotlin JVM plugin
+  2. An Android library module (`com.android.library`) shared by both
+  3. A Kotlin Multiplatform module
+  4. The code in `app` with a copy in `index-builder`
+- **Decision**: Adopt option 1.
+  - Module: `core`, included in `settings.gradle.kts`, package root `io.github.gamug.evangeliza.core`; code in `core/src/main/kotlin`, tests in `core/src/test/kotlin`, fixtures in `core/src/test/resources`. It holds the tokenizer and the search core named in `.sdd/PLAN.md` (Release 1 architecture). `app` and later `index-builder` depend on it; `core` depends on neither.
+  - Boundary: no Android dependency. The module does not apply the Android Gradle Plugin, so Android APIs do not compile in it, and it adds no `android`, `androidx`, or `com.android` artifact. Any library it needs goes through the approval list and an ADR.
+  - Kotlin: the plugin `org.jetbrains.kotlin.jvm`, added to `gradle/libs.versions.toml` as `kotlin-jvm` with `version.ref = "kotlin"` (2.5.0, the Kotlin Gradle Plugin the root already pins) and declared `apply false` in the root `build.gradle.kts`. JVM toolchain 17 (Temurin), as in `app`.
+  - Static analysis: ktlint (canonical configuration `.editorconfig`) and detekt (`config/detekt/detekt.yml`, `buildUponDefaultConfig`, jvmTarget 17), applied as in `app`. Android Lint does not apply to a module without Android code.
+  - Tests: JUnit 4 from the catalog. A task `testDebugUnitTest` in `core` depends on `test`, so the unchanged gate command and CI gate 5 run the core tests.
+  - Coverage: a `jacocoCoverageVerification` task in `core` requires 80% line coverage of every class under `io/github/gamug/evangeliza/core/**`, with the catalog JaCoCo version. The whole module counts because it holds domain logic and no UI code (`docs/PRODUCT.md` section 6). The rule is per module: `core` passes on its own, independent of `app`. The task fails when no class matches, so a package move cannot pass silently.
+  - Locking: `lockAllConfigurations()` writes `core/gradle.lockfile`; the CI lockfile step and the documented `--write-locks` command name `:core:dependencies`.
+  - Constitution 1.1.1 (Project structure) names `core/src/main/` and `core/src/test/`.
+- **Consequences (Positive)**: One implementation of the tokenizer and the search core for the app and the index build; the code is tested on the JVM without an emulator; the unchanged gate command covers the module; Android APIs cannot compile in the shared code.
+- **Consequences (Trade-offs)**: One more Gradle module and lockfile; the Kotlin JVM plugin compiles Kotlin next to the built-in Kotlin of the Android Gradle Plugin, and both must stay on the catalog Kotlin version; `testDebugUnitTest` is a gate alias in a module without build variants.
+- **Mitigation**: Both Kotlin paths read `version.ref = "kotlin"`; the CI lockfile check catches drift; the coverage guard fails on an empty class set.
+- **Rejected Options**: Android library: the desktop index build cannot consume it without Android tooling, and it would admit Android dependencies into shared code. Kotlin Multiplatform: more plugins and configuration than a JVM-only target needs. A copy in each module: two tokenizers, against adr-005.
+- **Traceability**: `FR-013`, `WI-009`, `TASK-022`, `AC-FR013-04`, `RSK-006`, Q7
+- **External Docs**: `.sdd/PLAN.md` (Release 1 architecture; Decisions and defaults, Q7); constitution 1.1.1, Project structure

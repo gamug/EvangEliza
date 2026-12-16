@@ -1312,13 +1312,15 @@ Source is `PRODUCT.md § <section>` (an existing heading, or its number, with no
 | `governance.amendment_log_source` | .sdd/CHANGELOG.md | PRODUCT.md § Governance & Workflow |
 | `governance.last_amended` | 2026-12-15 | user, 2026-12-15 |
 | `governance.ratified` | 2026-12-15 | user, 2026-12-15 |
-| `governance.version` | 1.1.0 | user, 2026-12-15 |
+| `governance.version` | 1.1.1 | user, 2026-12-15 |
 | `known_constraints` | ["The app must stay free: Reina Valera Gómez 2004 is licensed for non-profit use only (RSK-010)","Reina Valera 1960 is excluded until written permission is obtained","All user data stays on the device; there are no accounts and no backend server","HF_TOKEN is used only from the developer machine for uploads and never appears in an app build (RSK-008)","The default LLM API key inside the app can be extracted: it is provider-capped and rotated each release until a proxy exists (RSK-009)","The Phase 0 spikes (16 KB page support, tokenizer parity, 2-second search, Play size) must pass before Release 1 building continues","Topic and person datasets (OpenBible, Nave's, TIPNR) are used only after their license and verse numbering are verified (RSK-011, RSK-012)","The command-line verification command must pass, not only the Android Studio build (RSK-019)"] | user, 2026-12-15 |
 | `naming.mappings` | {"AI chat mode":"Argumentar","search mode":"Buscar","sermon preparation":"Preparar Predicación","sermon delivery":"Modo Predicación","AI answer rules":"Análisis bíblico","verified citation label":"Verificada","AI outline label":"Sugerida por IA","AI translation label":"Traducido por IA"} | PRODUCT.md § Governance & Workflow |
 | `project.excluded_components` | ["character life summaries and AI-generated lessons","passage comparison","AI sermon review","accounts and cloud sync","a proxy server that hides the API key","an English UI","Reina Valera 1960"] | PRODUCT.md § 1 |
 | `project.integration_branch` | master | PRODUCT.md § Governance & Workflow |
 | `project.kind` | native Android app | PRODUCT.md § adr-001 |
 | `project.name` | Evangeliza | PRODUCT.md § Application: Evangeliza |
+| `project.shared_source_dir` | core/src/main | user, 2026-12-15 |
+| `project.shared_tests_dir` | core/src/test | user, 2026-12-15 |
 | `project.source_dir` | app/src/main | user, 2026-12-15 |
 | `project.tests_dir` | app/src/test | user, 2026-12-15 |
 | `project_structure.config` | {"ktlint":".editorconfig","detekt":"config/detekt/detekt.yml","Android Lint":"lint.xml","dependency versions":"gradle/libs.versions.toml","secret scanning":".gitleaks.toml"} | PRODUCT.md § Governance & Workflow |
