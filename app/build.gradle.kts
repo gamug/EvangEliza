@@ -115,10 +115,16 @@ tasks.register<JacocoCoverageVerification>("jacocoCoverageVerification") {
     // Guard: if AGP moves its class output, an empty file tree would pass silently.
     val kotlinClassesDir =
         layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
+    val coveredClassTree =
+        kotlinClassesDir.map { dir -> fileTree(dir) { include(coveredPackages) } }
     doFirst {
         check(kotlinClassesDir.get().asFile.isDirectory) {
             "Kotlin class directory not found: ${kotlinClassesDir.get().asFile}. " +
                 "Update the path in jacocoCoverageVerification."
+        }
+        check(!coveredClassTree.get().isEmpty) {
+            "No domain or data classes match $coveredPackages. " +
+                "Update coveredPackages in app/build.gradle.kts."
         }
     }
     executionData.setFrom(
@@ -126,13 +132,7 @@ tasks.register<JacocoCoverageVerification>("jacocoCoverageVerification") {
             "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"
         )
     )
-    classDirectories.setFrom(
-        layout.buildDirectory.dir(
-            "intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"
-        ).map { dir ->
-            fileTree(dir) { include(coveredPackages) }
-        }
-    )
+    classDirectories.setFrom(coveredClassTree)
     sourceDirectories.setFrom("src/main/kotlin")
     violationRules {
         rule {

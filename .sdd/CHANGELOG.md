@@ -186,3 +186,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - The user approved Q9 (the settings are behind an interface with an in-memory version in WI-014 and a Room table in WI-015, with no Room dependency now) and Q10 (Robolectric, added to the catalog in WI-015 together with Room). The Q9, Q10 and Q20 rows of `.sdd/PLAN.md` now say so.
 - The libraries are in `gradle/libs.versions.toml` and `app/build.gradle.kts` (`core` is unchanged). `app/gradle.lockfile` was rewritten; a second `--write-locks` run left it unchanged.
 - Verification: the lock is stable on a second run, the pre-commit gate passes, `validate_config.py check` and `render --verify` pass, and `python -m unittest discover -s tests` passes. The Code stage was done inline, because the change is a catalog and build edit that follows the accepted ADR line by line.
+
+### WI-014 — TASK-044: package skeleton, AppContainer and the domain boundary test
+
+- Added the `domain`, `data` and root-package skeleton under `io.github.gamug.evangeliza`: `DispatcherProvider`, `ErrorCode` (unknown, validation, storage, network), `DomainException`, the `Secret` marker (its `toString` is always `***`), `AppLogger` with `RedactingLogger` (masks `Secret` values and registered secrets in tag, message, fields and stack traces, and adds an error code to every logged failure), `AndroidLogSink`, `AppContainer`, `DefaultAppContainer` and `EvangelizaApp` (registered in the manifest).
+- Added the boundary test: `DomainBoundaryTest` scans the real `domain` tree and fails on any import of `android`, `androidx`, `data` or `ui`; `DomainImportCheckerTest` covers wildcard, aliased, backticked, indented and near-miss imports.
+- The JaCoCo gate of `app` now fails when no `domain` or `data` class matches, like the `core` gate.
+- Verification: a deliberate `import android.util.Log` in `ErrorCode.kt` made `domainImportsNoAndroidDataOrUi` fail and was removed by hand; the gate with `jacocoCoverageVerification` passes (50 unit tests in `app`) and gitleaks finds no leaks. No new dependency.
