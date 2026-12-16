@@ -662,14 +662,14 @@ var Q = {
   'default': '', preparing: EXQ, searching: 'El Señor es mi pastor', results: 'El Señor es mi pastor', exact: EXQ,
   reference: 'Juan 3:16', related: verseText('rv_1909', 'Génesis', 1, 3), empty: 'qwerty', unavailable: EXQ, 'no-vectors': ''
 };
-var LIVE = { searching: 'Buscando…', results: '7 resultados', exact: '1 coincidencia exacta', reference: '2 resultados', related: '3 resultados', empty: 'No se encontraron pasajes', unavailable: '1 coincidencia exacta' };
+var LIVE = { searching: 'Buscando…', results: '7 resultados', preparing: 'Preparando la búsqueda…', exact: '1 coincidencia exacta y 4 resultados por significado', reference: 'Ir a Juan 3:16 y 2 resultados relacionados', related: '3 resultados', empty: 'No se encontraron pasajes', unavailable: '1 coincidencia exacta' };
 var qin = $('q');
 var qclr = $('qclr');
 var last = null;
 var override = null;
 
 function heading(text, ann, ac) {
-  var e = h('h3', { 'class': 'list-h' }, text);
+  var e = h('h2', { 'class': 'list-h' }, text);
   if (ann) { e.setAttribute('data-ann', ann); e.setAttribute('data-ac', ac); }
   return e;
 }
