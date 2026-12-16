@@ -846,12 +846,18 @@ function pickColor(c, checked) {
   closeSheet();
 }
 function doCopy() {
+  var many = M.sel.length > 1;
   M.clip = copyText();
   M.clipN = M.sel.length;
   M.sel = [];
   M.open = false;
   M.strip = false;
   keep = true;
+  if (M.book === 'Juan') {
+    MK.go(MK.state());
+    MK.snack(many ? 'Versículos copiados' : 'Versículo copiado');
+    return;
+  }
   MK.go('copied');
 }
 function doSave() {
@@ -913,6 +919,7 @@ MK.init({
   ],
   onState: function (s) {
     if (!keep && s !== lastState) setup(s);
+    RM = '';
     keep = false;
     lastState = s;
     render();

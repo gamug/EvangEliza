@@ -762,10 +762,10 @@ $('retryBtn').addEventListener('click', save);
 
 MK.init({
   states: [
-    ['new', 'Nota nueva', 'Editor vacío para Génesis 1:3; Guardar está deshabilitado. El campo recibe el foco y se abre el teclado (descrito, no dibujado). Escribe algo para pasar a Con texto.'],
+    ['new', 'Nota nueva', 'Editor vacío para Génesis 1:3; Guardar está deshabilitado. El campo recibe el foco y se abre el teclado (descrito, no dibujado). Escribe algo para pasar a Con texto. Con varios versículos seguidos el editor cita el rango completo (por ejemplo Génesis 1:1-3); la maqueta muestra un solo versículo.'],
     ['editing', 'Con texto', 'Hay texto escrito y Guardar está habilitado. No hay límite de caracteres en la versión 1 (V-6).'],
     ['existing', 'Nota existente', 'La nota de Génesis 1:6; Guardar sigue deshabilitado hasta que cambie el texto, y Quitar nota está a la izquierda (AC-FR011-02).'],
-    ['saved', 'Nota guardada', 'La hoja se cierra, el punto de nota aparece en el margen de Génesis 1:3 y sale el aviso. El guardado es una sola transacción.'],
+    ['saved', 'Nota guardada', 'La hoja se cierra, el punto de nota aparece en el margen del versículo guardado (Génesis 1:3 al venir de Nota nueva) y sale el aviso. El guardado es una sola transacción.'],
     ['discard', 'Descartar (S-10)', 'Cancelar, tocar fuera, deslizar hacia abajo o Atrás con texto sin guardar abren este diálogo; Atrás y tocar fuera equivalen a Seguir editando.'],
     ['write-error', 'Fallo de escritura', 'El texto se conserva, Guardar vuelve a estar habilitado y no queda ninguna nota parcial (AC-FR012-01). Cerrar la hoja ahora abre el diálogo de descarte.'],
     ['remove-note', 'Quitar nota (S-10)', 'Confirmación sobre la nota existente. El foco empieza en Cancelar; Atrás y tocar fuera equivalen a Cancelar.'],
