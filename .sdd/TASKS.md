@@ -321,7 +321,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-013 — Design the Release 1 UX/UI
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-032 — Brainstorm with the user before any design work
 
@@ -438,7 +438,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-042 — Review and approve the design and the mockups
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-041
 - **Acceptance criteria:** AC-FR027-03
