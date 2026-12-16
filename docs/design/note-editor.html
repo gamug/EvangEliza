@@ -769,12 +769,12 @@ MK.init({
     ['existing', 'Nota existente', 'La nota de Génesis 1:6; Guardar sigue deshabilitado hasta que cambie el texto, y Quitar nota está a la izquierda (AC-FR011-02).'],
     ['saved', 'Nota guardada', 'La hoja se cierra, el punto de nota aparece en el margen del versículo guardado (Génesis 1:3 al venir de Nota nueva) y sale el aviso. El guardado es una sola transacción.'],
     ['discard', 'Descartar (S-10)', 'Cancelar, tocar fuera, deslizar hacia abajo o Atrás con texto sin guardar abren este diálogo; Atrás y tocar fuera equivalen a Seguir editando.'],
-    ['saving', 'Guardando (propuesta)', 'Si el guardado tarda más de 300 ms, Guardar dice «Guardando…» y queda deshabilitado; el texto no cambia y no queda ninguna nota parcial (AC-FR011-01). La maqueta no tiene temporizador.'],
+    ['saving', 'Guardando (aprobada)', 'Si el guardado tarda más de 300 ms, Guardar dice «Guardando…» y queda deshabilitado; el texto no cambia y no queda ninguna nota parcial (AC-FR011-01). La maqueta no tiene temporizador.'],
     ['write-error', 'Fallo de escritura', 'El texto se conserva, Guardar vuelve a estar habilitado y no queda ninguna nota parcial (AC-FR012-01). Cerrar la hoja ahora abre el diálogo de descarte.'],
     ['remove-note', 'Quitar nota (S-10)', 'Confirmación sobre la nota existente. El foco empieza en Cancelar; Atrás y tocar fuera equivalen a Cancelar.'],
     ['remove-bookmark', 'Quitar marcador (S-10)', 'Se abre desde Guardar ya aplicado en S-08; debajo, una copia estática del estado aplicado del menú (AC-FR011-02).'],
     ['remove-highlight', 'Quitar resaltado (S-10)', 'Se abre desde el color marcado o Quitar en S-08; debajo, la misma copia estática (AC-FR011-02).'],
-    ['remove-error', 'Fallo al quitar (propuesta)', 'Quitar la nota falló: el diálogo S-10 se cerró, la nota sigue y el editor queda abierto; «No se pudo guardar» ofrece Reintentar, que repite el borrado (FR-012, AC-FR012-01).']
+    ['remove-error', 'Fallo al quitar (aprobada)', 'Quitar la nota falló: el diálogo S-10 se cerró, la nota sigue y el editor queda abierto; «No se pudo guardar» ofrece Reintentar, que repite el borrado (FR-012, AC-FR012-01).']
   ],
   onState: function (s) {
     if (!keep && s !== lastState) setup(s);

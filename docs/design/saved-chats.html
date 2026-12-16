@@ -314,7 +314,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <li data-ann="5" data-ac="AC-FR035-03">Fallo al borrar: los datos se conservan y se muestra un error.</li>
 <li data-ann="6" data-ac="AC-FR034-02">Estado vacío.</li>
 <li data-ann="7" data-ac="AC-FR034-02">Nuevo chat y Cambiar nombre (grupo B); abrir un chat lleva a Argumentar.</li>
-<li data-ann="8" data-ac="AC-FR027-01">Carga de la lista y error al cargar, con Reintentar (propuesta).</li>
+<li data-ann="8" data-ac="AC-FR027-01">Carga de la lista y error al cargar, con Reintentar (aprobada).</li>
 </ol>
 <p class="mk-linkrow">Caso con fallo al borrar: <a href="#" id="lnkErr">abrir el estado delete-error</a>.</p>
 </section>
@@ -775,10 +775,10 @@ MK.init({
     ['empty', 'Sin chats', 'Estado vacío con Borrar todo desactivado (AC-FR035-01). Con Guardar historial apagado, el texto dice «Guardar historial está desactivado.»'],
     ['saving-off', 'Guardar historial apagado', 'Los chats ya guardados se conservan; los nuevos no se guardarán. Activar o desactivar no abre ningún diálogo (AC-FR034-01).'],
     ['delete-error', 'Fallo al borrar', 'Los tres chats siguen en la lista y Reintentar repite el mismo borrado (AC-FR035-03).'],
-    ['rename', 'Cambiar nombre (propuesta)', 'La fila elegida (la primera si se abre desde el selector) pasa a campo de texto con Guardar nombre y Cancelar. Si falla el guardado, el aviso «No se pudo guardar» conserva el nombre anterior (AC-FR034-02).'],
-    ['loading', 'Cargando (propuesta)', 'Si la lista tarda más de 300 ms, se ven filas de carga, como en el historial (S-06); Borrar todo queda desactivado hasta que llegan los datos.'],
-    ['load-error', 'Error al cargar (propuesta)', 'No se pudo leer la lista: el aviso con Reintentar sustituye las filas y ningún chat se borra (AC-FR027-01).'],
-    ['rename-error', 'Fallo al cambiar el nombre (propuesta)', 'No se pudo guardar el nombre nuevo: la fila conserva el nombre anterior y el aviso «No se pudo guardar» ofrece Reintentar, que repite el guardado (FR-012).']
+    ['rename', 'Cambiar nombre (aprobada)', 'La fila elegida (la primera si se abre desde el selector) pasa a campo de texto con Guardar nombre y Cancelar. Si falla el guardado, el aviso «No se pudo guardar» conserva el nombre anterior (AC-FR034-02).'],
+    ['loading', 'Cargando (aprobada)', 'Si la lista tarda más de 300 ms, se ven filas de carga, como en el historial (S-06); Borrar todo queda desactivado hasta que llegan los datos.'],
+    ['load-error', 'Error al cargar (aprobada)', 'No se pudo leer la lista: el aviso con Reintentar sustituye las filas y ningún chat se borra (AC-FR027-01).'],
+    ['rename-error', 'Fallo al cambiar el nombre (aprobada)', 'No se pudo guardar el nombre nuevo: la fila conserva el nombre anterior y el aviso «No se pudo guardar» ofrece Reintentar, que repite el guardado (FR-012).']
   ],
   onState: function (s) {
     if (s !== lastState || !M) { setup(s); lastState = s; }

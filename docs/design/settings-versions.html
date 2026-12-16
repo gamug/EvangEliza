@@ -277,7 +277,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <p class="mk-linkrow" id="lnkLoad" hidden>Terminar la carga: <a href="#" id="lnkOk">Terminar la carga bien (switched)</a> · <a href="#" id="lnkBad">Terminar la carga con fallo (load-error)</a>.</p>
 <p class="mk-linkrow" id="lnkPick" hidden>Con Reina Valera 1858 activa: <a href="#" id="goPick">abrir el selector de libros (picker.html, estado nt-only)</a>.</p>
 </section>
-<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-18 (TASK-039). Esta pantalla no reproduce texto bíblico. La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. Las notas de licencia son marcadores («propuesta»): el texto final es el encabezado de cada CSV, copiado tal cual, cuando esté disponible bible/. Los tiempos (300 ms, 1 segundo) se miden en la app. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
+<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-18 (TASK-039). Esta pantalla no reproduce texto bíblico. La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. Las notas de licencia son marcadores («aprobada»): el texto final es el encabezado de cada CSV, copiado tal cual, cuando esté disponible bible/. Los tiempos (300 ms, 1 segundo) se miden en la app. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
 <script>
 // mk-shared-js:begin v1
 var MK = (function () {
@@ -579,9 +579,9 @@ function wireTabs(root) {
   });
 }
 var V = [
-  { id: 'gomez', name: 'Reina Valera Gómez 2004', cov: 'Biblia completa', lic: 'Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, propuesta)', vec: true },
-  { id: '1909', name: 'Reina Valera 1909', cov: 'Biblia completa', lic: 'Dominio público (texto de la licencia, propuesta)', vec: true },
-  { id: '1858', name: 'Reina Valera 1858', cov: 'Solo Nuevo Testamento', lic: 'Dominio público (texto de la licencia, propuesta)', vec: false }
+  { id: 'gomez', name: 'Reina Valera Gómez 2004', cov: 'Biblia completa', lic: 'Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, aprobada)', vec: true },
+  { id: '1909', name: 'Reina Valera 1909', cov: 'Biblia completa', lic: 'Dominio público (texto de la licencia, aprobada)', vec: true },
+  { id: '1858', name: 'Reina Valera 1858', cov: 'Solo Nuevo Testamento', lic: 'Dominio público (texto de la licencia, aprobada)', vec: false }
 ];
 var ctx = { from: '1909', tapped: 'gomez', back: 'default' };
 

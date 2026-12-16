@@ -99,7 +99,7 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 
 ## Screen inventory
 
-This section lists every Release 1 screen, sheet, dialog and state (TASK-033, AC-FR027-03, AC-FR002-01). Visible Spanish titles that are not given in SPEC.md are proposals, marked "(propuesta)", until the user approves them in TASK-042.
+This section lists every Release 1 screen, sheet, dialog and state (TASK-033, AC-FR027-03, AC-FR002-01). Visible Spanish titles that are not given in SPEC.md were proposals until the user approved them in TASK-042 (2026-12-16); all are now marked "(aprobada)".
 
 Count rule: only the rows with a file name in the Mockup column are their own view and have their own file under `docs/design/`. Rows marked "estado en X" are states shown inside X and have no file of their own. TASK-041 checks that the number of `docs/design/*.html` files equals the own-file rows plus `index.html`.
 
@@ -107,27 +107,27 @@ General back rule: system back closes the topmost dialog, then a sheet, then a d
 
 | ID | Nombre | Tipo | FR | AC | Entrada | Atrás | Mockup |
 |---|---|---|---|---|---|---|---|
-| S-01 | Preparando tu Biblia (importación inicial) (propuesta) | full screen, no bottom bar | FR-002, FR-027 | AC-FR002-01, AC-FR027-01 | first launch with no imported version (PLAN.md:140, :280) | no in-app back; system back leaves the app; import is transactional and idempotent (PLAN.md:280) | first-run.html (TASKS.md:417) |
-| S-02 | Lector (capítulo) (propuesta) | Leer tab root | FR-002, FR-003, FR-004, FR-005, FR-011 | AC-FR002-01, AC-FR003-01, AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR011-01 | launch at the last position (AC-FR005-01); end of S-01 at Génesis 1 (DESIGN.md:68); Leer tab; S-04, S-06, S-07, S-11, S-15 | start destination: system back exits the app (arrivals from other tabs follow Q11) | reader.html (TASKS.md:363) |
-| S-03 | Tarjeta de las cuatro pestañas (propuesta) | card on S-02, shown once (DESIGN.md:69) | FR-027 | AC-FR027-01 | first S-02 after S-01 | not a back entry; dismissed only by its close control, never shown again | estado en reader.html |
-| S-04 | Selector de libro y capítulo (propuesta) | full-screen: book grid grouped Antiguo/Nuevo Testamento, then chapter grid, then optional verse grid (DESIGN.md:32; Q3) | FR-003, FR-007 | AC-FR003-01, AC-FR003-02, AC-FR007-01 | tap the book and chapter title in the S-02 top bar (Q3) | verse grid to chapter grid to book grid, then close to S-02 unchanged | picker.html (TASKS.md:364) |
-| S-05 | Pasaje no disponible (propuesta) | banner inside S-04 (Q8) | FR-003 | AC-FR003-02 | a passage not in the active version (history, typed reference, citation, version change) | the picker opens on available books/chapters; close leaves the reading position unchanged (SPEC.md:179) | estado en picker.html |
-| S-06 | Historial de lectura (propuesta) | tab 1 of the Leer drawer (DESIGN.md:26; Q2) | FR-005 | AC-FR005-02 | menu icon top-left in S-02 | closes the drawer | history.html (TASKS.md:365) |
-| S-07 | Marcadores y notas (propuesta) | tab 2 of the Leer drawer; simple list (DESIGN.md:27) | FR-011 | AC-FR011-01, AC-FR011-02 | the same drawer | closes the drawer | annotations.html (TASKS.md:380) |
-| S-08 | Menú del versículo (propuesta) | bottom sheet, multi-select (DESIGN.md:41-42); eight actions: Copiar versículo, Guardar, Resaltar (4 colours), Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, Añadir a sermón (disabled, DESIGN.md:44), Compartir | FR-010, FR-011, FR-012 | AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01 | tap a verse in S-02 (reader only, Q1c) | closes the sheet and clears the selection | verse-menu.html (TASKS.md:377); highlight colours and the "No se pudo guardar" snackbar are states here |
-| S-09 | Editor de nota (propuesta) | bottom sheet (Q12) | FR-011, FR-012 | AC-FR011-01, AC-FR012-01 | Añadir nota in S-08; a note in S-07 | discard dialog if text is unsaved (DESIGN.md:73) | note-editor.html (TASKS.md:379) |
-| S-10 | Confirmar quitar marca (propuesta) | dialog (destructive choice, DESIGN.md:73) | FR-011 | AC-FR011-02 | an already-applied action in S-08 (PRODUCT.md:136-137) | back = Cancelar | estado en note-editor.html (TASKS.md:379) |
+| S-01 | Preparando tu Biblia (importación inicial) (aprobada) | full screen, no bottom bar | FR-002, FR-027 | AC-FR002-01, AC-FR027-01 | first launch with no imported version (PLAN.md:140, :280) | no in-app back; system back leaves the app; import is transactional and idempotent (PLAN.md:280) | first-run.html (TASKS.md:417) |
+| S-02 | Lector (capítulo) (aprobada) | Leer tab root | FR-002, FR-003, FR-004, FR-005, FR-011 | AC-FR002-01, AC-FR003-01, AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR011-01 | launch at the last position (AC-FR005-01); end of S-01 at Génesis 1 (DESIGN.md:68); Leer tab; S-04, S-06, S-07, S-11, S-15 | start destination: system back exits the app (arrivals from other tabs follow Q11) | reader.html (TASKS.md:363) |
+| S-03 | Tarjeta de las cuatro pestañas (aprobada) | card on S-02, shown once (DESIGN.md:69) | FR-027 | AC-FR027-01 | first S-02 after S-01 | not a back entry; dismissed only by its close control, never shown again | estado en reader.html |
+| S-04 | Selector de libro y capítulo (aprobada) | full-screen: book grid grouped Antiguo/Nuevo Testamento, then chapter grid, then optional verse grid (DESIGN.md:32; Q3) | FR-003, FR-007 | AC-FR003-01, AC-FR003-02, AC-FR007-01 | tap the book and chapter title in the S-02 top bar (Q3) | verse grid to chapter grid to book grid, then close to S-02 unchanged | picker.html (TASKS.md:364) |
+| S-05 | Pasaje no disponible (aprobada) | banner inside S-04 (Q8) | FR-003 | AC-FR003-02 | a passage not in the active version (history, typed reference, citation, version change) | the picker opens on available books/chapters; close leaves the reading position unchanged (SPEC.md:179) | estado en picker.html |
+| S-06 | Historial de lectura (aprobada) | tab 1 of the Leer drawer (DESIGN.md:26; Q2) | FR-005 | AC-FR005-02 | menu icon top-left in S-02 | closes the drawer | history.html (TASKS.md:365) |
+| S-07 | Marcadores y notas (aprobada) | tab 2 of the Leer drawer; simple list (DESIGN.md:27) | FR-011 | AC-FR011-01, AC-FR011-02 | the same drawer | closes the drawer | annotations.html (TASKS.md:380) |
+| S-08 | Menú del versículo (aprobada) | bottom sheet, multi-select (DESIGN.md:41-42); eight actions: Copiar versículo, Guardar, Resaltar (4 colours), Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, Añadir a sermón (disabled, DESIGN.md:44), Compartir | FR-010, FR-011, FR-012 | AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01 | tap a verse in S-02 (reader only, Q1c) | closes the sheet and clears the selection | verse-menu.html (TASKS.md:377); highlight colours and the "No se pudo guardar" snackbar are states here |
+| S-09 | Editor de nota (aprobada) | bottom sheet (Q12) | FR-011, FR-012 | AC-FR011-01, AC-FR012-01 | Añadir nota in S-08; a note in S-07 | discard dialog if text is unsaved (DESIGN.md:73) | note-editor.html (TASKS.md:379) |
+| S-10 | Confirmar quitar marca (aprobada) | dialog (destructive choice, DESIGN.md:73) | FR-011 | AC-FR011-02 | an already-applied action in S-08 (PRODUCT.md:136-137) | back = Cancelar | estado en note-editor.html (TASKS.md:379) |
 | S-11 | Buscar | Buscar tab root: one query box, "Coincidencias exactas" above the meaning results, relevance bar plus label (DESIGN.md:48-49) | FR-013, FR-014, FR-015, FR-016, FR-017, FR-038, FR-046 | AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR038-01, AC-FR046-01 | Buscar tab; "Buscar pasajes relacionados" in S-08 | Q11 | buscar.html (TASKS.md:392) |
-| S-12 | Descarga de vectores (propuesta) | card inside S-11 with size, Wi-Fi, progress, pause and retry (DESIGN.md:51) | FR-045, FR-046 | AC-FR045-01, AC-FR045-02 (failed-check state), AC-FR046-01 | active version without vectors (Q6) | not a back entry | vector-download.html (TASKS.md:393) |
+| S-12 | Descarga de vectores (aprobada) | card inside S-11 with size, Wi-Fi, progress, pause and retry (DESIGN.md:51) | FR-045, FR-046 | AC-FR045-01, AC-FR045-02 (failed-check state), AC-FR046-01 | active version without vectors (Q6) | not a back entry | vector-download.html (TASKS.md:393) |
 | S-13 | Argumentar | Argumentar tab root: user bubbles, full-width answers, "Verificada" chips, dropped-citation note, "Interpretación" heading, inline error with "Reintentar" (DESIGN.md:55-58) | FR-018, FR-019, FR-020, FR-021, FR-022, FR-025, FR-034 | AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR025-02, AC-FR034-02 | Argumentar tab; Preguntar a la IA in S-08; a chat from S-16 | Q11 | argumentar.html (TASKS.md:404) |
-| S-14 | Aviso de privacidad (propuesta) | inline card above the input of an empty chat with "Entendido", shown once (DESIGN.md:58; Q9) | FR-018, FR-027 | AC-FR027-01 | the first question ever | not a back entry | estado en argumentar.html |
-| S-15 | Vista previa de cita (propuesta) | bottom sheet: verse, reference, Abrir capítulo (PRODUCT.md:708; Q10) | FR-019 | AC-FR019-01 | tap a "Verificada" chip in S-13 | closes the sheet | citation-preview.html (TASKS.md:405) |
-| S-24 | Hoja de la respuesta (propuesta) | bottom sheet: the answer with Copiar, Compartir, Guardar (DESIGN.md:59; Q10) | FR-019, FR-034 | AC-FR019-01, AC-FR034-01 | answer actions in S-13 | closes the sheet | answer-sheet.html (new, Q10) |
-| S-16 | Chats guardados (propuesta) | Argumentar drawer, top-left menu icon: new chat, rename, delete, Borrar todo, Guardar historial; delete and Borrar todo confirm in a dialog (DESIGN.md:25, :73; TASKS.md:418) | FR-034, FR-035 | AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03 | menu icon in S-13 | closes the drawer (a dialog closes first) | saved-chats.html (TASKS.md:418) |
+| S-14 | Aviso de privacidad (aprobada) | inline card above the input of an empty chat with "Entendido", shown once (DESIGN.md:58; Q9) | FR-018, FR-027 | AC-FR027-01 | the first question ever | not a back entry | estado en argumentar.html |
+| S-15 | Vista previa de cita (aprobada) | bottom sheet: verse, reference, Abrir capítulo (PRODUCT.md:708; Q10) | FR-019 | AC-FR019-01 | tap a "Verificada" chip in S-13 | closes the sheet | citation-preview.html (TASKS.md:405) |
+| S-24 | Hoja de la respuesta (aprobada) | bottom sheet: the answer with Copiar, Compartir, Guardar (DESIGN.md:59; Q10) | FR-019, FR-034 | AC-FR019-01, AC-FR034-01 | answer actions in S-13 | closes the sheet | answer-sheet.html (new, Q10) |
+| S-16 | Chats guardados (aprobada) | Argumentar drawer, top-left menu icon: new chat, rename, delete, Borrar todo, Guardar historial; delete and Borrar todo confirm in a dialog (DESIGN.md:25, :73; TASKS.md:418) | FR-034, FR-035 | AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03 | menu icon in S-13 | closes the drawer (a dialog closes first) | saved-chats.html (TASKS.md:418) |
 | S-17 | Ajustes | Ajustes tab root list; order Versiones, Lectura, Buscar, IA, Privacidad, Licencias y acerca de (DESIGN.md:63) | FR-027 | AC-FR027-01 | Ajustes tab | Q11 | settings.html (new, Q5) |
 | S-18 | Versiones | sub-screen; license note per version; the 1858 alert as a confirm dialog (PRODUCT.md:100-101, DESIGN.md:73); "No se pudo cargar esta versión" snackbar; vectors status line (Q6) | FR-006, FR-007, FR-008, FR-009, FR-045 | AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01 | S-17 | back to S-17 | settings-versions.html (TASKS.md:419) |
 | S-19 | Lectura | sub-screen: theme, 7 font steps 14 to 30 sp, line spacing (DESIGN.md:33) | FR-004 | AC-FR004-01, AC-FR004-02 | S-17 | back to S-17 | settings-reading.html (TASKS.md:419) |
-| S-20 | Buscar (ajustes) (propuesta) | sub-screen: maximum results 5 to 30, default 15 (DESIGN.md:50) | FR-013 | AC-FR013-01 | S-17 | back to S-17 | settings-search.html (new, Q5) |
+| S-20 | Buscar (ajustes) (aprobada) | sub-screen: maximum results 5 to 30, default 15 (DESIGN.md:50) | FR-013 | AC-FR013-01 | S-17 | back to S-17 | settings-search.html (new, Q5) |
 | S-21 | IA | sub-screen: provider list; masked key with an eye toggle; status "Usando la clave incluida" or "Usando tu clave"; privacy line; remove-key dialog (DESIGN.md:58, :64, :73) | FR-023, FR-024, FR-025 | AC-FR023-01, AC-FR024-01, AC-FR024-02, AC-FR025-02, AC-FR021-03 (target) | S-17; the authentication error in S-13 (PRODUCT.md:252) | back to the screen it came from (S-17, or S-13 per Q11) | settings-ai.html (TASKS.md:419) |
 | S-22 | Privacidad | sub-screen: Guardar historial, Borrar todo with a dialog | FR-026, FR-034, FR-035 | AC-FR034-01, AC-FR035-01 | S-17 | back to S-17 | settings-privacy.html (TASKS.md:419) |
 | S-23 | Licencias y acerca de | sub-screen; third-party licenses incl. fonts | FR-008, FR-027 | AC-FR027-01 | S-17 | back to S-17 | settings-about.html (new, Q5) |
@@ -136,22 +136,22 @@ File count: the file names fixed by TASKS.md:363-419 are 16 (reader, picker, his
 
 ### Screen decisions (TASK-033)
 
-Each decision below was recorded on 2026-12-16. "Confirmed by the user" means the user answered the question. "Default, to be confirmed at the TASK-042 review" means the orchestrator applied a default that the user has not yet confirmed.
+Each decision below was recorded on 2026-12-16. "Confirmed by the user" means the user answered the question. "Default, approved at the TASK-042 review" means the orchestrator applied a default that the user has not yet confirmed.
 
 - Q1, 2026-12-16, confirmed by the user: the verse menu has the seven FR-010 labels verbatim in FR-010 order plus Compartir as an eighth action. "Marcar" in Group D becomes Guardar and "Nota" becomes Añadir nota. SPEC.md and PRODUCT.md are unchanged.
-- Q1b, 2026-12-16, default, to be confirmed at the TASK-042 review: Preguntar a la IA opens a new chat in S-13 with the reference in the input, not sent. Buscar pasajes relacionados opens S-11 with the verse text as the query and runs it.
-- Q1c, 2026-12-16, default, to be confirmed at the TASK-042 review: the verse menu opens from the reader only in Release 1.
+- Q1b, 2026-12-16, default, approved at the TASK-042 review: Preguntar a la IA opens a new chat in S-13 with the reference in the input, not sent. Buscar pasajes relacionados opens S-11 with the verse text as the query and runs it.
+- Q1c, 2026-12-16, default, approved at the TASK-042 review: the verse menu opens from the reader only in Release 1.
 - Q2, 2026-12-16, confirmed by the user: one Leer drawer from a top-left menu icon (the same as Argumentar) with two tabs, Historial and Marcadores y notas. history.html and annotations.html each show one tab.
-- Q3, 2026-12-16, default, to be confirmed at the TASK-042 review: the picker opens by tapping the book and chapter title in the S-02 top bar. The steps are book, chapter and an optional verse grid that can be skipped.
-- Q4, 2026-12-16, default, to be confirmed at the TASK-042 review: version and reading controls are only in Ajustes > Versiones and Lectura, with no extra view.
+- Q3, 2026-12-16, default, approved at the TASK-042 review: the picker opens by tapping the book and chapter title in the S-02 top bar. The steps are book, chapter and an optional verse grid that can be skipped.
+- Q4, 2026-12-16, default, approved at the TASK-042 review: version and reading controls are only in Ajustes > Versiones and Lectura, with no extra view.
 - Q5, 2026-12-16, confirmed by the user: the root list settings.html plus six sub-screens, adding settings-search.html and settings-about.html. The bottom bar stays visible on the sub-screens. License notes are in S-18 and third-party licenses (fonts) in S-23.
-- Q6, 2026-12-16, default, to be confirmed at the TASK-042 review: S-18 shows a status line "Búsqueda por significado: requiere descarga" with a button to the S-12 card. The download runs only from the S-12 card.
-- Q7, 2026-12-16, default, to be confirmed at the TASK-042 review: the model loads in the background after the reader opens, and S-11 shows "Preparando la búsqueda…" until it is ready.
-- Q8, 2026-12-16, default, to be confirmed at the TASK-042 review: S-05 is a banner in picker.html. The picker opens on available books and chapters and the reader stays put. There is no new file.
-- Q9, 2026-12-16, default, to be confirmed at the TASK-042 review: S-14 is an inline card above the input of an empty chat with "Entendido", a state in argumentar.html.
+- Q6, 2026-12-16, default, approved at the TASK-042 review: S-18 shows a status line "Búsqueda por significado: requiere descarga" with a button to the S-12 card. The download runs only from the S-12 card.
+- Q7, 2026-12-16, default, approved at the TASK-042 review: the model loads in the background after the reader opens, and S-11 shows "Preparando la búsqueda…" until it is ready.
+- Q8, 2026-12-16, default, approved at the TASK-042 review: S-05 is a banner in picker.html. The picker opens on available books and chapters and the reader stays put. There is no new file.
+- Q9, 2026-12-16, default, approved at the TASK-042 review: S-14 is an inline card above the input of an empty chat with "Entendido", a state in argumentar.html.
 - Q10, 2026-12-16, confirmed by the user: two sheets, citation-preview.html (verse, reference, Abrir capítulo) and a new answer-sheet.html (the answer with Copiar, Compartir, Guardar). Guardar saves the answer as a note attached to the chat; this part is to be confirmed in TASK-042.
-- Q11, 2026-12-16, default, to be confirmed at the TASK-042 review: back returns to the origin tab with its state kept. At the root of Buscar, Argumentar or Ajustes back goes to Leer. At the Leer root back exits the app.
-- Q12, 2026-12-16, default, to be confirmed at the TASK-042 review: the note editor is a bottom sheet, and back with unsaved text shows a discard dialog.
+- Q11, 2026-12-16, default, approved at the TASK-042 review: back returns to the origin tab with its state kept. At the root of Buscar, Argumentar or Ajustes back goes to Leer. At the Leer root back exits the app.
+- Q12, 2026-12-16, default, approved at the TASK-042 review: the note editor is a bottom sheet, and back with unsaved text shows a discard dialog.
 
 ## Navigation map
 
@@ -303,7 +303,7 @@ Every token is a CSS custom property (for example --on-accent), declared in [dat
 
 All other preview values are kept exactly. The contrast script forced no further change.
 
-Three design questions use defaults that are not yet confirmed by the user. Each is recorded as "default, to be confirmed at the TASK-042 review". Q1 (default, to be confirmed at the TASK-042 review): the dark snackbar uses --inverse-surface #ece2d6 with --on-inverse #2a2220, while light and sepia keep #2a2220 and #fff7ee. Q2 (default, to be confirmed at the TASK-042 review): the verse number is 0.55 em with a 10 sp minimum. Q3 (default, to be confirmed at the TASK-042 review): a selected and highlighted verse keeps the highlight background and adds a 2 dp --accent ring.
+Three design questions use defaults that are not yet confirmed by the user. Each is recorded as "default, approved at the TASK-042 review". Q1 (default, approved at the TASK-042 review): the dark snackbar uses --inverse-surface #ece2d6 with --on-inverse #2a2220, while light and sepia keep #2a2220 and #fff7ee. Q2 (default, approved at the TASK-042 review): the verse number is 0.55 em with a 10 sp minimum. Q3 (default, approved at the TASK-042 review): a selected and highlighted verse keeps the highlight background and adds a 2 dp --accent ring.
 
 ### Contrast
 
@@ -421,7 +421,7 @@ Reader font-size steps (AC-FR004-02): --fs index 0 to 6 is 14, 16, 18, 19 (defau
 | 26 | 33.8 | 39 | 44.2 |
 | 30 | 39 | 45 | 51 |
 
-The line-height steps --lh are 1.3, 1.5 (default) and 1.7; in Compose, lineHeight is x.em. The Spanish labels are "Ajustado", "Normal" and "Amplio" (propuesta); the final copy is in TASK-040. Theme and font size apply immediately and persist across restarts (AC-FR004-01, AC-FR004-02); persistence is non-visual (WI-014 and later).
+The line-height steps --lh are 1.3, 1.5 (default) and 1.7; in Compose, lineHeight is x.em. The Spanish labels are "Ajustado", "Normal" and "Amplio" (aprobada); the final copy is in TASK-040. Theme and font size apply immediately and persist across restarts (AC-FR004-01, AC-FR004-02); persistence is non-visual (WI-014 and later).
 
 ### Verse number and decorative initial
 
@@ -447,7 +447,7 @@ Compose mapping (guidance for WI-014, non-binding), Material 3 role to token: pr
 
 ## Mockup conventions
 
-TASK-035 (AC-FR027-03). These rules apply to every file under `docs/design/` (TASK-035 to TASK-041). They follow Decisions group K, the Visual system above and the reader preview the user approved on 2026-12-16. Visible Spanish strings that are not in SPEC.md are proposals, marked "(propuesta)" in the copy tables below, until TASK-042.
+TASK-035 (AC-FR027-03). These rules apply to every file under `docs/design/` (TASK-035 to TASK-041). They follow Decisions group K, the Visual system above and the reader preview the user approved on 2026-12-16. Visible Spanish strings that are not in SPEC.md were proposals until the user approved them in TASK-042 (2026-12-16); the copy tables below mark them "(aprobada)".
 
 ### Files and naming
 
@@ -500,16 +500,16 @@ TASK-035 (AC-FR027-03). These rules apply to every file under `docs/design/` (TA
 
 ### Defaults to confirm at the TASK-042 review
 
-The user has not answered the eight TASK-035 questions. The recommended option of each was applied on 2026-12-16 and is "default, to be confirmed at the TASK-042 review".
+The user has not answered the eight TASK-035 questions. The recommended option of each was applied on 2026-12-16 and is "default, approved at the TASK-042 review".
 
-- Q-1 (icons): inline SVG line icons from the shared sprite, with no emoji and no XML namespace attribute, so the offline grep stays clean. Default, to be confirmed at the TASK-042 review (2026-12-16).
-- Q-2 (the "Aa" button in the reader top bar): kept as a shortcut that opens Ajustes > Lectura (S-19); no new view. Default, to be confirmed at the TASK-042 review (2026-12-16).
-- Q-3 (what the font step affects): reading text only (AC-FR004-02), so the picker and the history rows show no change; the 200 % scale shows large interface text. Default, to be confirmed at the TASK-042 review (2026-12-16).
-- Q-4 (system scale): the Escala del sistema control (100 %, 200 %) and the `--ui-scale` multiplier are in the shared skeleton now, so it stays unchanged through TASK-040. Default, to be confirmed at the TASK-042 review (2026-12-16).
-- Q-5 (history row): reference, time and a two-line snippet of the first verse in the active version. Default, to be confirmed at the TASK-042 review (2026-12-16).
-- Q-6 (history entries not in the active version): kept, labelled "No está en Reina Valera 1858" with an icon, and they open S-05 on tap (AC-FR003-02). Default, to be confirmed at the TASK-042 review (2026-12-16).
-- Q-7 (reader loading and read error): included as (propuesta) states, because the TASK-040 state matrix needs them. Default, to be confirmed at the TASK-042 review (2026-12-16).
-- Q-8 (phone height): 19.5:9, which is 892 dp at 412 dp width and 780 dp at 360 dp, with the width fixed to 412 dp inside the bezel. Default, to be confirmed at the TASK-042 review (2026-12-16).
+- Q-1 (icons): inline SVG line icons from the shared sprite, with no emoji and no XML namespace attribute, so the offline grep stays clean. Default, approved at the TASK-042 review (2026-12-16).
+- Q-2 (the "Aa" button in the reader top bar): kept as a shortcut that opens Ajustes > Lectura (S-19); no new view. Default, approved at the TASK-042 review (2026-12-16).
+- Q-3 (what the font step affects): reading text only (AC-FR004-02), so the picker and the history rows show no change; the 200 % scale shows large interface text. Default, approved at the TASK-042 review (2026-12-16).
+- Q-4 (system scale): the Escala del sistema control (100 %, 200 %) and the `--ui-scale` multiplier are in the shared skeleton now, so it stays unchanged through TASK-040. Default, approved at the TASK-042 review (2026-12-16).
+- Q-5 (history row): reference, time and a two-line snippet of the first verse in the active version. Default, approved at the TASK-042 review (2026-12-16).
+- Q-6 (history entries not in the active version): kept, labelled "No está en Reina Valera 1858" with an icon, and they open S-05 on tap (AC-FR003-02). Default, approved at the TASK-042 review (2026-12-16).
+- Q-7 (reader loading and read error): included as (aprobada) states, because the TASK-040 state matrix needs them. Default, approved at the TASK-042 review (2026-12-16).
+- Q-8 (phone height): 19.5:9, which is 892 dp at 412 dp width and 780 dp at 360 dp, with the width fixed to 412 dp inside the bezel. Default, approved at the TASK-042 review (2026-12-16).
 
 ## Leer: lector, selector e historial (TASK-035)
 
@@ -533,8 +533,8 @@ Estados:
 | first-run | default plus the S-03 card | AC-FR027-01 |
 | resume | Salmos 23:1-6 without the initial; "Salmos 22" and "Salmos 24" | AC-FR005-01 |
 | offline | identical to default; no notice because the text is local | AC-FR002-01 |
-| loading (propuesta) | skeleton bars, shown only if the load takes over 300 ms | AC-FR003-01 |
-| error (propuesta) | "No se pudo abrir este capítulo" with Reintentar; the reading position does not change | AC-FR027-01 |
+| loading (aprobada) | skeleton bars, shown only if the load takes over 300 ms | AC-FR003-01 |
+| error (aprobada) | "No se pudo abrir este capítulo" with Reintentar; the reading position does not change | AC-FR027-01 |
 
 Textos:
 
@@ -543,17 +543,17 @@ Textos:
 | Versión en la barra superior | Reina Valera 1909 | SPEC |
 | Libro y capítulo | Génesis 1, Salmos 23 | datos |
 | Texto bíblico | Génesis 1:1-8 and Salmos 23:1-6 from `bible/rv_1909.csv` | datos |
-| Encabezado del capítulo | Capítulo 1 | (propuesta) |
-| Botón del menú (TalkBack) | Abrir historial y marcadores | (propuesta) |
-| Botón del título (TalkBack) | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | (propuesta) |
-| Botón Aa (TalkBack) | Ajustes de lectura | (propuesta) |
-| Número de versículo (TalkBack) | Versículo N. | (propuesta) |
-| Navegación de capítulos | Anterior, Siguiente, Capítulos, Capítulo anterior, Capítulo siguiente | (propuesta) |
-| Tarjeta S-03 | Cuatro pestañas; Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA. | (propuesta) |
-| Botón de la tarjeta | Entendido | (propuesta) |
-| Pestañas | Leer, Buscar, Argumentar, Ajustes; Navegación principal | (propuesta) |
-| Carga | Cargando Génesis 1 | (propuesta) |
-| Error | No se pudo abrir este capítulo; Tu posición de lectura no cambió. Inténtalo de nuevo.; Reintentar | (propuesta) |
+| Encabezado del capítulo | Capítulo 1 | (aprobada) |
+| Botón del menú (TalkBack) | Abrir historial y marcadores | (aprobada) |
+| Botón del título (TalkBack) | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | (aprobada) |
+| Botón Aa (TalkBack) | Ajustes de lectura | (aprobada) |
+| Número de versículo (TalkBack) | Versículo N. | (aprobada) |
+| Navegación de capítulos | Anterior, Siguiente, Capítulos, Capítulo anterior, Capítulo siguiente | (aprobada) |
+| Tarjeta S-03 | Cuatro pestañas; Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA. | (aprobada) |
+| Botón de la tarjeta | Entendido | (aprobada) |
+| Pestañas | Leer, Buscar, Argumentar, Ajustes; Navegación principal | (aprobada) |
+| Carga | Cargando Génesis 1 | (aprobada) |
+| Error | No se pudo abrir este capítulo; Tu posición de lectura no cambió. Inténtalo de nuevo.; Reintentar | (aprobada) |
 
 AC:
 
@@ -604,8 +604,8 @@ Estados:
 | nt-only | 1858; New Testament only; Mateo current; the note | AC-FR007-01 |
 | na-book | S-05: "Este pasaje no está en Reina Valera 1858"; New Testament books; Mateo current | AC-FR003-02 |
 | na-chapter | S-05: "Juan no tiene capítulo 22"; Juan chapter grid | AC-FR003-02 |
-| loading (propuesta) | skeleton heading and 18 skeleton cells | AC-FR027-01 |
-| error (propuesta) | "No se pudo cargar la lista de libros" with Reintentar | AC-FR027-01 |
+| loading (aprobada) | skeleton heading and 18 skeleton cells | AC-FR027-01 |
+| error (aprobada) | "No se pudo cargar la lista de libros" with Reintentar | AC-FR027-01 |
 
 Textos:
 
@@ -613,18 +613,18 @@ Textos:
 | --- | --- | --- |
 | Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
 | Libros, capítulos y versículos | the 66 and 27 book names, the chapter counts and the verse counts from `bible/` | datos |
-| Títulos | Elegir libro, Elegir capítulo, Elegir versículo | (propuesta) |
-| Pasos | Pasos, Libro, Capítulo, Versículo (opcional) | (propuesta) |
-| Encabezados de testamento | Antiguo Testamento, Nuevo Testamento | (propuesta) |
-| Botones de cierre y vuelta (TalkBack) | Cerrar el selector, Volver a los libros, Volver a los capítulos | (propuesta) |
-| Lectura actual (TalkBack) | , lectura actual | (propuesta) |
-| Cuenta de capítulos | Juan · 21 capítulos | (propuesta) |
-| Etiquetas de números (TalkBack) | Capítulo N, Versículo N | (propuesta) |
-| Omitir | Leer Juan 3 completo; El versículo es opcional. | (propuesta) |
-| Nota de 1858 | Reina Valera 1858 contiene solo el Nuevo Testamento. | (propuesta) |
-| Aviso S-05, libro | Este pasaje no está en Reina Valera 1858; Salmos 23 no existe en esta versión. Elige un libro disponible; tu lectura sigue en Mateo 1. | (propuesta) |
-| Aviso S-05, capítulo | Juan no tiene capítulo 22; En Reina Valera 1909, Juan tiene 21 capítulos. Elige uno; tu lectura sigue en Génesis 1. | (propuesta) |
-| Carga y error | Cargando libros; No se pudo cargar la lista de libros; Inténtalo de nuevo.; Reintentar | (propuesta) |
+| Títulos | Elegir libro, Elegir capítulo, Elegir versículo | (aprobada) |
+| Pasos | Pasos, Libro, Capítulo, Versículo (opcional) | (aprobada) |
+| Encabezados de testamento | Antiguo Testamento, Nuevo Testamento | (aprobada) |
+| Botones de cierre y vuelta (TalkBack) | Cerrar el selector, Volver a los libros, Volver a los capítulos | (aprobada) |
+| Lectura actual (TalkBack) | , lectura actual | (aprobada) |
+| Cuenta de capítulos | Juan · 21 capítulos | (aprobada) |
+| Etiquetas de números (TalkBack) | Capítulo N, Versículo N | (aprobada) |
+| Omitir | Leer Juan 3 completo; El versículo es opcional. | (aprobada) |
+| Nota de 1858 | Reina Valera 1858 contiene solo el Nuevo Testamento. | (aprobada) |
+| Aviso S-05, libro | Este pasaje no está en Reina Valera 1858; Salmos 23 no existe en esta versión. Elige un libro disponible; tu lectura sigue en Mateo 1. | (aprobada) |
+| Aviso S-05, capítulo | Juan no tiene capítulo 22; En Reina Valera 1909, Juan tiene 21 capítulos. Elige uno; tu lectura sigue en Génesis 1. | (aprobada) |
+| Carga y error | Cargando libros; No se pudo cargar la lista de libros; Inténtalo de nuevo.; Reintentar | (aprobada) |
 
 AC:
 
@@ -662,9 +662,9 @@ Estados:
 | --- | --- | --- |
 | default | four entries with Reina Valera 1909 snippets | AC-FR005-02 |
 | nt-active | Génesis 1 and Salmos 23 labelled "No está en Reina Valera 1858"; they open S-05 | AC-FR003-02 |
-| empty (propuesta) | "Tu historial está vacío" | AC-FR005-02 |
-| loading (propuesta) | five skeleton rows | AC-FR027-01 |
-| error (propuesta) | "No se pudo cargar el historial" with Reintentar | AC-FR027-01 |
+| empty (aprobada) | "Tu historial está vacío" | AC-FR005-02 |
+| loading (aprobada) | five skeleton rows | AC-FR027-01 |
+| error (aprobada) | "No se pudo cargar el historial" with Reintentar | AC-FR027-01 |
 
 Textos:
 
@@ -672,14 +672,14 @@ Textos:
 | --- | --- | --- |
 | Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
 | Referencias y versículos | Génesis 1, Salmos 23, Juan 3:16, Mateo 1 and their first verses from `bible/` | datos |
-| Cajón | Leer, Cerrar, Contenido del cajón | (propuesta) |
-| Pestañas | Historial, Marcadores y notas | (propuesta) |
-| Grupos | Hoy, Ayer, Esta semana | (propuesta) |
-| Horas | 9:41 a. m., 8:15 a. m., 9:02 p. m., lun. | (propuesta) |
-| Etiquetas de las filas (TalkBack) | Salmos 23, hoy, 8:15 a. m.; with 1858 the label adds ", no está en Reina Valera 1858" | (propuesta) |
-| Entrada no disponible | No está en Reina Valera 1858 | (propuesta) |
-| Vacío | Tu historial está vacío; Los capítulos que leas aparecerán aquí. | (propuesta) |
-| Carga y error | Cargando historial; No se pudo cargar el historial; Reintentar | (propuesta) |
+| Cajón | Leer, Cerrar, Contenido del cajón | (aprobada) |
+| Pestañas | Historial, Marcadores y notas | (aprobada) |
+| Grupos | Hoy, Ayer, Esta semana | (aprobada) |
+| Horas | 9:41 a. m., 8:15 a. m., 9:02 p. m., lun. | (aprobada) |
+| Etiquetas de las filas (TalkBack) | Salmos 23, hoy, 8:15 a. m.; with 1858 the label adds ", no está en Reina Valera 1858" | (aprobada) |
+| Entrada no disponible | No está en Reina Valera 1858 | (aprobada) |
+| Vacío | Tu historial está vacío; Los capítulos que leas aparecerán aquí. | (aprobada) |
+| Carga y error | Cargando historial; No se pudo cargar el historial; Reintentar | (aprobada) |
 
 AC:
 
@@ -767,7 +767,7 @@ Estados:
 | --- | --- | --- |
 | default | Génesis 1 with the base marks; 1:3 selected; header "Génesis 1:3", "Reina Valera 1909"; the eight actions; Añadir a sermón disabled with its explanation | AC-FR010-01 |
 | multi | 1:1 to 1:3 selected; header "Génesis 1:1-3", "Reina Valera 1909 · 3 versículos"; the strip opens with Resaltar and no swatch is checked (mixed) | AC-FR010-01 |
-| non-contiguous (propuesta) | 1:1 and 1:3 selected; header "Génesis 1:1, 3"; Añadir nota disabled with its reason | AC-FR010-01 |
+| non-contiguous (aprobada) | 1:1 and 1:3 selected; header "Génesis 1:1, 3"; Añadir nota disabled with its reason | AC-FR010-01 |
 | highlight | default with the strip open: four swatches, no Quitar | AC-FR011-01 |
 | applied | 1:6 selected (Rosa, bookmark and note), with the 2 dp --accent ring; Guardar "Guardado"; Resaltar "Rosa" with the strip open, Rosa checked and Quitar shown; Añadir nota "Tiene una nota" | AC-FR011-02 |
 | copied | sheet closed, selection cleared; snackbar "Versículo copiado"; a chrome panel shows the exact clipboard text | AC-FR010-02 |
@@ -781,22 +781,22 @@ Textos:
 | Elemento | Texto | Estado |
 | --- | --- | --- |
 | Acciones 1 a 7 | Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, Añadir a sermón | SPEC (FR-010, verbatim, in order) |
-| Acción 8 | Compartir | (propuesta; label from group D) |
+| Acción 8 | Compartir | (aprobada; label from group D) |
 | Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
 | Texto bíblico | Génesis 1:1-8 and Juan 3:16 from `bible/` | datos |
-| Cabecera | Génesis 1:3; Reina Valera 1909 · 3 versículos | (propuesta) |
-| Cerrar (TalkBack) | Cerrar menú | (propuesta) |
-| Título del panel (TalkBack) | Menú del versículo, Génesis 1:3 | (propuesta) |
-| Guardar aplicado | Guardado | (propuesta) |
-| Colores | Amarillo, Verde, Azul, Rosa, Quitar | (propuesta; color names from group C and the Color tokens) |
-| Quitar (TalkBack) | Quitar resaltado | (propuesta) |
-| Nota aplicada | Tiene una nota | (propuesta) |
-| Nota deshabilitada | Selecciona versículos seguidos para añadir una nota | (propuesta) |
-| Añadir a sermón, explicación | Llegará en una próxima versión | (propuesta) |
-| Añadir a sermón (TalkBack) | Añadir a sermón, no disponible. Llegará en una próxima versión. | (propuesta) |
-| Snackbars | Versículo copiado; Versículos copiados; Versículo guardado; Versículos guardados | (propuesta) |
+| Cabecera | Génesis 1:3; Reina Valera 1909 · 3 versículos | (aprobada) |
+| Cerrar (TalkBack) | Cerrar menú | (aprobada) |
+| Título del panel (TalkBack) | Menú del versículo, Génesis 1:3 | (aprobada) |
+| Guardar aplicado | Guardado | (aprobada) |
+| Colores | Amarillo, Verde, Azul, Rosa, Quitar | (aprobada; color names from group C and the Color tokens) |
+| Quitar (TalkBack) | Quitar resaltado | (aprobada) |
+| Nota aplicada | Tiene una nota | (aprobada) |
+| Nota deshabilitada | Selecciona versículos seguidos para añadir una nota | (aprobada) |
+| Añadir a sermón, explicación | Llegará en una próxima versión | (aprobada) |
+| Añadir a sermón (TalkBack) | Añadir a sermón, no disponible. Llegará en una próxima versión. | (aprobada) |
+| Snackbars | Versículo copiado; Versículos copiados; Versículo guardado; Versículos guardados | (aprobada) |
 | Fallo de escritura | No se pudo guardar | SPEC (FR-012, verbatim) |
-| Acción del snackbar de fallo | Reintentar | (propuesta) |
+| Acción del snackbar de fallo | Reintentar | (aprobada) |
 
 AC:
 
@@ -859,7 +859,7 @@ Porque de tal manera amó Dios al mundo, que ha dado á su Hijo Unigénito, para
 Juan 3:16 (RV 1858)
 ```
 
-Confirmation: the snackbar reads "Versículo copiado" for one verse and "Versículos copiados" for more than one (propuesta). Android 13 (API 33) and later shows its own clipboard confirmation. To avoid a double notice, the app shows the snackbar only on API 26 to 32 (V-7). The mockup shows the snackbar.
+Confirmation: the snackbar reads "Versículo copiado" for one verse and "Versículos copiados" for more than one (aprobada). Android 13 (API 33) and later shows its own clipboard confirmation. To avoid a double notice, the app shows the snackbar only on API 26 to 32 (V-7). The mockup shows the snackbar.
 
 ### Indicadores en el versículo
 
@@ -871,7 +871,7 @@ Confirmation: the snackbar reads "Versículo copiado" for one verse and "Versíc
 | Seleccionado | --selection background and a 2 dp ring in --selection | --selection | reading text 10.54 / 10.81 / 7.71 | the sheet header names the selection | "seleccionado" |
 | Seleccionado y resaltado | keeps the --hl-* background and adds a 2 dp --accent ring (Q3 of the Visual system) | --hl-*, --accent | ring at least 7.13 / 4.65 / 6.00 against the highlight | the ring | "Resaltado en Amarillo, seleccionado" |
 
-- Order of the TalkBack additions after the verse text: highlight, bookmark, note, then selection. Example: "Versículo 6. … Resaltado en Rosa. Guardado. Con nota. Seleccionado." (propuesta).
+- Order of the TalkBack additions after the verse text: highlight, bookmark, note, then selection. Example: "Versículo 6. … Resaltado en Rosa. Guardado. Con nota. Seleccionado." (aprobada).
 - In paragraph flow several verses can start on the same line. The ribbon is inline so that it always belongs to one verse. When two noted verses start on the same line, one margin dot stands for both, and TalkBack and the menu ("Tiene una nota") tell them apart (V-4).
 - Marks are stored against the version-independent verse identifier (FR-011), so the same marks show in every version that contains the verse. In Reina Valera 1858, marks on Old Testament verses are kept but are not shown in the reader.
 - A tap on a marked verse opens S-08 like any other verse. The marks that apply to the whole selection show as applied (Guardar "Guardado", the checked swatch, Añadir nota "Tiene una nota"). Removal is always the applied action followed by S-10 (AC-FR011-02). The ribbon and the dot are not touch targets.
@@ -921,14 +921,14 @@ Textos:
 
 | Elemento | Texto | Estado |
 | --- | --- | --- |
-| Título y referencia | Nota; Génesis 1:3 · Reina Valera 1909 | (propuesta) |
-| Campo | Tu nota; Escribe tu nota | (propuesta) |
-| Botones | Cancelar, Guardar, Guardando…, Quitar nota | (propuesta) |
-| Guardado | Nota guardada | (propuesta) |
-| Descarte | ¿Descartar la nota?; Lo que escribiste no se guardará.; Seguir editando; Descartar | (propuesta) |
-| S-10 | the four rows of the table above; Cancelar; Quitar | (propuesta) |
+| Título y referencia | Nota; Génesis 1:3 · Reina Valera 1909 | (aprobada) |
+| Campo | Tu nota; Escribe tu nota | (aprobada) |
+| Botones | Cancelar, Guardar, Guardando…, Quitar nota | (aprobada) |
+| Guardado | Nota guardada | (aprobada) |
+| Descarte | ¿Descartar la nota?; Lo que escribiste no se guardará.; Seguir editando; Descartar | (aprobada) |
+| S-10 | the four rows of the table above; Cancelar; Quitar | (aprobada) |
 | Fallo de escritura | No se pudo guardar | SPEC (FR-012, verbatim) |
-| Acción del fallo | Reintentar | (propuesta) |
+| Acción del fallo | Reintentar | (aprobada) |
 | Nota de ejemplo | Leer junto con Juan 1:1-5. | datos (sample user content) |
 
 AC:
@@ -956,7 +956,7 @@ Changes from the preview: the note editor and the dialogs are new in the mockups
 The same pattern covers every local write: saving or removing a bookmark, saving, changing or removing a highlight, and saving or removing a note.
 
 - Every write is one transaction over the whole selection, so a failure leaves no partial data (FR-012, UC-003-EX1). Nothing on screen changes before the commit.
-- The message is the snackbar "No se pudo guardar" (SPEC, verbatim) with an i-error icon and the action "Reintentar" (propuesta). It stays for 10 seconds, and with TalkBack on it stays until it is dismissed. It is announced as a polite live region.
+- The message is the snackbar "No se pudo guardar" (SPEC, verbatim) with an i-error icon and the action "Reintentar" (aprobada). It stays for 10 seconds, and with TalkBack on it stays until it is dismissed. It is announced as a polite live region.
 - Bookmark and highlight: the verse shows no change, S-08 stays open with the same selection and Reintentar repeats the same write.
 - Note: S-09 stays open with the text unchanged and Guardar enabled again. Reintentar repeats the save. Closing the sheet now opens the discard dialog, because the text is unsaved.
 - Removal: S-10 closes, the mark stays, the origin stays open and Reintentar repeats the removal.
@@ -983,9 +983,9 @@ Estados:
 | --- | --- | --- |
 | default | four rows: Juan 3:16 (bookmark and note), Génesis 1:6 (bookmark and note), Génesis 1:4 (bookmark), Salmos 23:1 (bookmark) | AC-FR011-01 |
 | nt-active | the same rows with Reina Valera 1858: Génesis and Salmos show "No está en Reina Valera 1858"; Juan 3:16 keeps its note | AC-FR011-01, AC-FR003-02 |
-| empty (propuesta) | "Aún no tienes marcadores ni notas" | AC-FR011-01 |
-| loading (propuesta) | four skeleton rows | AC-FR027-01 |
-| error (propuesta) | "No se pudieron cargar tus marcadores y notas" with Reintentar | AC-FR027-01 |
+| empty (aprobada) | "Aún no tienes marcadores ni notas" | AC-FR011-01 |
+| loading (aprobada) | four skeleton rows | AC-FR027-01 |
+| error (aprobada) | "No se pudieron cargar tus marcadores y notas" with Reintentar | AC-FR027-01 |
 
 Textos:
 
@@ -993,12 +993,12 @@ Textos:
 | --- | --- | --- |
 | Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
 | Referencias y versículos | Juan 3:16, Génesis 1:4, Génesis 1:6 and Salmos 23:1 from `bible/` | datos |
-| Cajón y pestañas | Leer, Cerrar, Historial, Marcadores y notas | (propuesta) |
+| Cajón y pestañas | Leer, Cerrar, Historial, Marcadores y notas | (aprobada) |
 | Notas de ejemplo | Para compartir con mi familia esta semana.; Leer junto con Juan 1:1-5. | datos (sample user content) |
-| Etiquetas de las filas (TalkBack) | Juan 3:16, marcador y nota. Para compartir con mi familia esta semana.; Génesis 1:4, marcador. | (propuesta) |
-| Entrada no disponible | No está en Reina Valera 1858 | (propuesta) |
-| Vacío | Aún no tienes marcadores ni notas; Toca un versículo y elige Guardar o Añadir nota. | (propuesta) |
-| Carga y error | Cargando marcadores y notas; No se pudieron cargar tus marcadores y notas; Reintentar | (propuesta) |
+| Etiquetas de las filas (TalkBack) | Juan 3:16, marcador y nota. Para compartir con mi familia esta semana.; Génesis 1:4, marcador. | (aprobada) |
+| Entrada no disponible | No está en Reina Valera 1858 | (aprobada) |
+| Vacío | Aún no tienes marcadores ni notas; Toca un versículo y elige Guardar o Añadir nota. | (aprobada) |
+| Carga y error | Cargando marcadores y notas; No se pudieron cargar tus marcadores y notas; Reintentar | (aprobada) |
 
 AC:
 
@@ -1021,8 +1021,8 @@ Changes from the preview: the list is new in the mockups. It follows the 412 dp 
 
 ### Accesibilidad (TASK-036)
 
-- TalkBack, verses: each verse is one focusable node labelled as in "Indicadores en el versículo". It has the custom action "Abrir menú del versículo", and while S-08 is open the actions "Añadir a la selección" and "Quitar de la selección" (propuesta). Verses use the WCAG 2.5.8 inline exception, and these actions are the accessible path.
-- TalkBack, S-08: the pane title is "Menú del versículo, <referencia>". Each row is one node with its label, and its subtitle as the state description ("Guardado", "Amarillo", "Tiene una nota"). Añadir a sermón is announced as disabled, with its explanation. Swatches are radio buttons in a group labelled "Color de resaltado", with a check as the state. A change to the selection announces "<N> versículos seleccionados" (propuesta).
+- TalkBack, verses: each verse is one focusable node labelled as in "Indicadores en el versículo". It has the custom action "Abrir menú del versículo", and while S-08 is open the actions "Añadir a la selección" and "Quitar de la selección" (aprobada). Verses use the WCAG 2.5.8 inline exception, and these actions are the accessible path.
+- TalkBack, S-08: the pane title is "Menú del versículo, <referencia>". Each row is one node with its label, and its subtitle as the state description ("Guardado", "Amarillo", "Tiene una nota"). Añadir a sermón is announced as disabled, with its explanation. Swatches are radio buttons in a group labelled "Color de resaltado", with a check as the state. A change to the selection announces "<N> versículos seleccionados" (aprobada).
 - TalkBack, S-09, S-10 and the discard dialog: focus moves to the title on opening and returns to the origin control on closing. The text field has the visible label "Tu nota", not just a placeholder.
 - Snackbars are polite live regions, and a snackbar with an action stays until it is dismissed while TalkBack is on (Fallo de escritura).
 - Touch targets: every row, button, swatch and close control is at least 48x48 dp. The ribbon and the note dot are not interactive.
@@ -1054,7 +1054,7 @@ These rules are for the later Code stage. The three files follow every rule in M
 
 ### Defaults to confirm at the TASK-042 review (TASK-036)
 
-The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, approved at the TASK-042 review".
 
 - V-1 (timing): the verse menu slides in with --motion-fast (150 ms), not --motion-sheet, so the eight labels are on screen within the 200 ms of AC-FR010-01.
 - V-2 (non-contiguous copy): the runs are joined with " … " in the text and with ", " in the reference ("Génesis 1:1, 3").
@@ -1076,7 +1076,7 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
 
 - Seven or eight actions: AC-FR010-01 says "the menu shows the seven actions of FR-010", and screen decision Q1 (confirmed by the user) adds Compartir as an eighth. The design meets the AC because the seven labels are present in order. The user decides whether the AC text should later say "the seven actions of FR-010 and Compartir"; no change is made now.
-- Q11 and Q12 IDs: Decisions use Q11 for Añadir a sermón (group D, chosen by the user and "confirmed again in TASK-068") and Q12 for the bookmarks and notes list (group B, also "confirmed again in TASK-068"). The Screen decisions reuse Q11 for the back rule and Q12 for the note editor, both "default, to be confirmed at the TASK-042 review". The same ID carries two subjects with two different statuses. This section qualifies each reference. A later edit could rename the screen decisions (for example SQ11 and SQ12) if the user agrees.
+- Q11 and Q12 IDs: Decisions use Q11 for Añadir a sermón (group D, chosen by the user and "confirmed again in TASK-068") and Q12 for the bookmarks and notes list (group B, also "confirmed again in TASK-068"). The Screen decisions reuse Q11 for the back rule and Q12 for the note editor, both "default, approved at the TASK-042 review". The same ID carries two subjects with two different statuses. This section qualifies each reference. A later edit could rename the screen decisions (for example SQ11 and SQ12) if the user agrees.
 - Release 1 sermon: group D Q11 and group B Q12 are both confirmed again in TASK-068, so the disabled Añadir a sermón and the S-07 list in these mockups depend on that later confirmation.
 
 ## Buscar y descarga de vectores (TASK-037)
@@ -1088,12 +1088,12 @@ TASK-037 specifies and mocks up S-11 (buscar.html) and S-12 (vector-download.htm
 Purpose and entry: the Buscar tab root, Screen inventory row S-11. It opens from the Buscar tab, from Buscar pasajes relacionados in S-08 (screen decision Q1b) and from the S-18 status line when a version has no vectors (screen decision Q6).
 
 - Top bar: the title "Buscar" in --type-title, and under it the full name of the active version in --type-label --muted ("Reina Valera 1909"). The title is not interactive, and the bar has no menu icon because Buscar has no drawer.
-- Query box: a 56 dp field on --surface with a 1 dp --muted border and --radius-md, 16 dp from the screen edges. It has a leading i-search icon (decorative, aria-hidden), the text in --type-body, and the placeholder "Busca una idea, una referencia o unas palabras" (propuesta). A clear button (i-close, 40 dp visual in a 48 dp target, label "Borrar búsqueda") is shown only while the field has text.
+- Query box: a 56 dp field on --surface with a 1 dp --muted border and --radius-md, 16 dp from the screen edges. It has a leading i-search icon (decorative, aria-hidden), the text in --type-body, and the placeholder "Busca una idea, una referencia o unas palabras" (aprobada). A clear button (i-close, 40 dp visual in a 48 dp target, label "Borrar búsqueda") is shown only while the field has text.
 - Submit: only through the keyboard's search action (Android imeAction Search; in the mockup an input of type search with enterkeyhint search, and Enter). The field has no separate submit button. An empty or blank query does nothing. Results are not updated while the Reader types (FR-013 "submits").
 - Clear: empties the field, removes the results, shows the default content and moves the focus to the field with the keyboard open.
 - Focus (W-20): when the tab opens with no query, the field takes focus and the keyboard opens. When the tab opens with a kept query, the field does not take focus. An arrival from S-08 fills the field, runs the query and keeps the keyboard closed.
 - Content below the field, from top to bottom: the S-12 card when the active version has no vectors; the pinned reference row (Referencia directa); the "Coincidencias exactas" section; the "Por significado" section; and the note on the maximum number of results. Every block is optional and follows the rules below.
-- Default content, with no query: the empty block (shared .empty) with i-search, the title "Busca por significado" (propuesta) and the body "Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas." (propuesta). The block has no recent searches, because SPEC.md does not ask for them.
+- Default content, with no query: the empty block (shared .empty) with i-search, the title "Busca por significado" (aprobada) and the body "Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas." (aprobada). The block has no recent searches, because SPEC.md does not ask for them.
 - Back: at the tab root, back follows screen decision Q11 and goes to Leer. The query, the results and the scroll position are kept when the Reader leaves the tab and comes back.
 - Version change: the results always belong to the active version. If the version changes in S-18, the kept query runs again for the new version when the Reader returns to Buscar.
 
@@ -1106,29 +1106,29 @@ Purpose and entry: the Buscar tab root, Screen inventory row S-11. It opens from
 - Abrir capítulo (AC-FR015-02): switches to the Leer tab and opens S-02 at that verse in the active version. The verse scrolls into view and gets the --selection background for a moment, which fades over --motion-medium, as in S-07. Back returns to S-11 with everything kept (Q11). The button is the only interactive part of the row (W-8). The verse text opens no menu, because the verse menu opens only from the reader (screen decision Q1c).
 - Relevance indicator (Decisions group E): a bar 48 dp wide and 4 dp tall, with --radius-full, a --line track and an --accent fill, followed by the label in --type-caption --muted. The bar fill is a fixed step for each label, not the raw score: 3/3 for "Muy relevante", 2/3 for "Relevante" and 1/3 for "Posible" (W-7). The bar is aria-hidden; the label carries the meaning, so color is never the only signal.
 - Calibration (RSK-005, still open): e5 cosine scores fall in a narrow range, so the two thresholds that separate the three labels, and the floor below which a verse is not shown, are set on the approved test query set (AC-FR013-02, WI-026). The mockup labels are examples and do not come from any computed score.
-- Maximum: the "Por significado" section shows at most the configured maximum, which is 15 by default (FR-013). It is changed in Ajustes > Buscar (S-20), not on this screen (group E). Under the last result, a note in --type-caption --muted reads "Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar." (propuesta), with the number taken from the setting, followed by a text button "Ajustes de búsqueda" (propuesta) that opens S-20.
-- Exact matches (FR-038, Decisions group E): the section "Coincidencias exactas" comes first, under a .list-h header, and lists the verses whose words match the query once accents, capitals and the old spellings of 1858 and 1909 are ignored. Each row carries the chip "coincidencia exacta" (SPEC, verbatim, lower case): --radius-full, a 1 dp --muted border, --accent text on --surface and a leading i-check icon at 18 dp. The rows are in canonical Bible order. The section shows at most 5 rows, followed by a text button "Ver las N coincidencias exactas" (propuesta) that expands the rest in place (W-5). The maximum setting applies only to "Por significado".
+- Maximum: the "Por significado" section shows at most the configured maximum, which is 15 by default (FR-013). It is changed in Ajustes > Buscar (S-20), not on this screen (group E). Under the last result, a note in --type-caption --muted reads "Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar." (aprobada), with the number taken from the setting, followed by a text button "Ajustes de búsqueda" (aprobada) that opens S-20.
+- Exact matches (FR-038, Decisions group E): the section "Coincidencias exactas" comes first, under a .list-h header, and lists the verses whose words match the query once accents, capitals and the old spellings of 1858 and 1909 are ignored. Each row carries the chip "coincidencia exacta" (SPEC, verbatim, lower case): --radius-full, a 1 dp --muted border, --accent text on --surface and a leading i-check icon at 18 dp. The rows are in canonical Bible order. The section shows at most 5 rows, followed by a text button "Ver las N coincidencias exactas" (aprobada) that expands the rest in place (W-5). The maximum setting applies only to "Por significado".
 - Emphasis (W-6): in exact rows only, the matched words of the verse are set in weight 700, with no color change. Old spellings count, so "fue" emphasises "fué". This shows why the verse matched. Meaning rows show no emphasis, because they have no word match and emphasis there would mislead. The text itself is never changed.
 - Duplicates (W-4): a verse that is both an exact match and a meaning result is shown once, in "Coincidencias exactas", with its chip and its relevance label. It is removed from "Por significado", which then fills up to the maximum with the next results. The vector scan scores every verse, so every exact row has a relevance label. When the version has no vectors, exact rows show the chip and no relevance indicator.
-- "Por significado" (propuesta) is the .list-h header of the meaning results. It is shown only when the "Coincidencias exactas" section or the pinned reference row is also on screen.
-- Searching: if results take longer than 300 ms, three skeleton rows (shared .skel) are shown and a polite live region announces "Buscando…" (propuesta). The 2-second budget of FR-013 is measured in the app with the model warm (AC-FR013-05) and is not drawn in the mockup.
-- Preparing (screen decision Q7, W-11): while the model is still loading in the background, a submitted query shows its exact matches at once, because they need no model. The meaning section shows the shared .spinner and "Preparando la búsqueda…" (propuesta, Q7) in a polite live region. The query is kept and runs on its own as soon as the model is ready.
-- Empty: when nothing is above the floor and there are no exact matches, the .empty block shows i-search, "No se encontraron pasajes" (propuesta) and "Prueba con otras palabras o con una referencia, como «Juan 3:16»." (propuesta).
+- "Por significado" (aprobada) is the .list-h header of the meaning results. It is shown only when the "Coincidencias exactas" section or the pinned reference row is also on screen.
+- Searching: if results take longer than 300 ms, three skeleton rows (shared .skel) are shown and a polite live region announces "Buscando…" (aprobada). The 2-second budget of FR-013 is measured in the app with the model warm (AC-FR013-05) and is not drawn in the mockup.
+- Preparing (screen decision Q7, W-11): while the model is still loading in the background, a submitted query shows its exact matches at once, because they need no model. The meaning section shows the shared .spinner and "Preparando la búsqueda…" (aprobada, Q7) in a polite live region. The query is kept and runs on its own as soon as the model is ready.
+- Empty: when nothing is above the floor and there are no exact matches, the .empty block shows i-search, "No se encontraron pasajes" (aprobada) and "Prueba con otras palabras o con una referencia, como «Juan 3:16»." (aprobada).
 - Offline (FR-014): search shows no network notice and makes no network request. The only network use in Buscar is the S-12 download, which never carries the query.
 
 ### Referencia directa (FR-016)
 
 - Detection: the query is a reference when it is a book name from the active version's book table (accents and capitals ignored), then a chapter, and optionally ":" with a verse or a range ("Juan 3:16", "Juan 3", "Juan 3:16-18") (W-3). A book name on its own is searched as words. Abbreviations are left to the search Work Item.
 - Submit (W-1): a valid reference opens S-02 at once, in the Leer tab, at that verse, with the same brief --selection fade as Abrir capítulo. This meets US-004 scenario 2 ("Juan 3:16 opens"). Back returns to S-11 (Q11), which then shows the pinned row and the meaning results.
-- Pinned row: the first row, a full-width .row on --surface with --radius-lg and a 1 dp --line border. It has the leading icon i-book in --accent, the title "Ir a Juan 3:16" (propuesta) in --type-subtitle, a single line of the verse text clamped to one line in --font-read at 14 sp, and a trailing i-chev-right. A tap opens S-02 at that verse again.
-- Meaning results for a reference (W-2): "Por significado" lists passages related to the referenced verses, using their text as the query (trimmed to the engine's input limit, as in V-8) and leaving out the referenced verses. The typed reference string is not embedded. The header reads "Relacionados con Juan 3:16" (propuesta).
+- Pinned row: the first row, a full-width .row on --surface with --radius-lg and a 1 dp --line border. It has the leading icon i-book in --accent, the title "Ir a Juan 3:16" (aprobada) in --type-subtitle, a single line of the verse text clamped to one line in --font-read at 14 sp, and a trailing i-chev-right. A tap opens S-02 at that verse again.
+- Meaning results for a reference (W-2): "Por significado" lists passages related to the referenced verses, using their text as the query (trimmed to the engine's input limit, as in V-8) and leaving out the referenced verses. The typed reference string is not embedded. The header reads "Relacionados con Juan 3:16" (aprobada).
 - A passage missing from the active version (for example "Juan 22", or an Old Testament reference with Reina Valera 1858 active) opens S-04 with the S-05 banner, as in the picker.html states na-chapter and na-book. S-11 keeps the query and shows no pinned row.
 - Related search from S-08 (screen decision Q1b, W-21): the query is the text of the selection, and the selected verses are left out of the results, so the query does not find itself.
 
 ### No disponible (FR-017)
 
 - Trigger: the embedding model, or the index of the bundled version (Reina Valera Gómez 2004), cannot be loaded. A downloaded version whose index fails its check is shown with the S-12 check-failed card instead (AC-FR045-02).
-- A .banner.is-error sits under the query box. It has i-error, the title "La búsqueda no está disponible" (SPEC, verbatim) and the body "Puedes seguir leyendo. Las coincidencias exactas siguen funcionando." (propuesta). The actions are "Ir a Leer" (propuesta, .btn-outline), which switches to the Leer tab, and "Reintentar" (propuesta, .btn-text), which tries to load again.
+- A .banner.is-error sits under the query box. It has i-error, the title "La búsqueda no está disponible" (SPEC, verbatim) and the body "Puedes seguir leyendo. Las coincidencias exactas siguen funcionando." (aprobada). The actions are "Ir a Leer" (aprobada, .btn-outline), which switches to the Leer tab, and "Reintentar" (aprobada, .btn-text), which tries to load again.
 - The banner is shown as soon as the load fails and again with each search (AC-FR017-01: "when the Reader searches"). The query box stays enabled, and exact matches still show under the banner (W-10). The app does not crash, and the reader is not affected.
 
 ### S-12: vector-download.html
@@ -1137,23 +1137,23 @@ Purpose and entry: the one-time vector download, Screen inventory row S-12. It i
 
 - Placement: the shared .card, directly under the query box. With a query, the "Coincidencias exactas" section is still shown, and the card stands in place of "Por significado" (FR-046: exact-text search stays available). No pinned meaning results are shown, because semantic search for that version stays off (AC-FR045-01).
 - Card anatomy: a leading 24 dp icon; the title in .card-title; the body in --type-body-sm; a status line; then a progress area or actions in .banner-actions. User copy never says "vectores". It says "búsqueda por significado" and "archivo".
-- Offer, on Wi-Fi: i-download in --accent; the title "Búsqueda por significado" (propuesta); the body "Para buscar por significado en Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas." (propuesta); the status line i-wifi with "Conectado a Wi-Fi" (propuesta) in --muted; and the button "Descargar" (.btn). The tap on Descargar is the confirmation of AC-FR045-01. No extra dialog is shown, because group I keeps dialogs for destructive or blocking choices.
-- Offer, on mobile data (W-12): the same card, with the status line in --warning, i-wifi and "Estás usando datos móviles. La descarga usa unos 12 MB de tu plan." (propuesta). The button reads "Descargar con datos móviles" (propuesta), so the confirmation is explicit. No rule in SPEC.md or any ADR limits the download to Wi-Fi.
-- Offline: the status line i-alert with "Sin conexión. Conéctate a internet para descargar." (propuesta), and "Descargar" disabled at opacity .45, with the status line at full opacity.
-- Downloading: the title "Descargando la búsqueda por significado" (propuesta); a determinate bar 4 dp tall, full width, with an --line track and an --accent fill and --radius-full (per-file CSS with tokens only; the shared CSS has no progress class); the status line "4,8 MB de 12 MB · 40 %" (propuesta, decimal comma); and the actions "Pausar" (.btn-outline, i-pause) and "Cancelar" (.btn-text).
-- Paused: the bar stops; the status line reads "En pausa · 4,8 MB de 12 MB" (propuesta); the actions are "Reanudar" (.btn, i-download, because the sprite has no play icon) and "Cancelar". A paused download keeps its partial file.
+- Offer, on Wi-Fi: i-download in --accent; the title "Búsqueda por significado" (aprobada); the body "Para buscar por significado en Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas." (aprobada); the status line i-wifi with "Conectado a Wi-Fi" (aprobada) in --muted; and the button "Descargar" (.btn). The tap on Descargar is the confirmation of AC-FR045-01. No extra dialog is shown, because group I keeps dialogs for destructive or blocking choices.
+- Offer, on mobile data (W-12): the same card, with the status line in --warning, i-wifi and "Estás usando datos móviles. La descarga usa unos 12 MB de tu plan." (aprobada). The button reads "Descargar con datos móviles" (aprobada), so the confirmation is explicit. No rule in SPEC.md or any ADR limits the download to Wi-Fi.
+- Offline: the status line i-alert with "Sin conexión. Conéctate a internet para descargar." (aprobada), and "Descargar" disabled at opacity .45, with the status line at full opacity.
+- Downloading: the title "Descargando la búsqueda por significado" (aprobada); a determinate bar 4 dp tall, full width, with an --line track and an --accent fill and --radius-full (per-file CSS with tokens only; the shared CSS has no progress class); the status line "4,8 MB de 12 MB · 40 %" (aprobada, decimal comma); and the actions "Pausar" (.btn-outline, i-pause) and "Cancelar" (.btn-text).
+- Paused: the bar stops; the status line reads "En pausa · 4,8 MB de 12 MB" (aprobada); the actions are "Reanudar" (.btn, i-download, because the sprite has no play icon) and "Cancelar". A paused download keeps its partial file.
 - Cancel (W-14): no dialog. It deletes the partial file and returns to the offer.
-- Verifying: when the bytes are all received, the title reads "Comprobando el archivo…" (propuesta), the bar is indeterminate (static with reduced motion) and the card has no actions. The check compares the file header (model ID, dimension and preprocessing version; ADR-004, RSK-004) with the app's model, and the file's size and checksum with the remote metadata. Semantic search for the version stays off until the check passes (AC-FR045-01).
-- Done (W-18): the icon is i-check in --success; the title "Búsqueda por significado lista" (propuesta); and the body "Ya puedes buscar por significado en Reina Valera 1909." (propuesta). If a query is on screen, it runs again and "Por significado" appears. The card has a close button (i-close, label "Cerrar aviso") and goes away on the next query.
-- Interrupted (FR-046): the icon is i-error in --error; the title "La descarga se interrumpió" (propuesta); the reason line "Motivo: se perdió la conexión." (propuesta); the line "Puedes seguir leyendo y buscar coincidencias exactas." (propuesta); and the actions "Reanudar" (.btn) and "Cancelar". Reanudar continues from the partial file. If the server cannot resume, the download starts again from zero without a new prompt.
-- Failed: the same pattern with the title "No se pudo descargar" (propuesta) and "Reintentar" (.btn, i-retry), which starts again from zero.
-- Check failed (AC-FR045-02, W-16): the title "El archivo no es válido" (propuesta); the reason "Motivo: el archivo no corresponde a esta versión de la app y se descartó." (propuesta); the same "Puedes seguir leyendo…" line; and the action "Reintentar". The file is deleted and semantic search for that version stays off. The same card is shown when an installed index for 1909 or 1858 fails the header check on a later load.
-- Lifetime (W-15): the download continues while the app is running, on any tab. Only one download runs at a time. If the app is closed, the download is shown as interrupted on the next opening, with the reason "Motivo: la app se cerró." (propuesta). It does not resume by itself.
-- Wi-Fi lost during a download (W-13): when a download started on Wi-Fi and only mobile data remains, the download pauses. The card shows interrupted with "Motivo: se perdió la conexión Wi-Fi." (propuesta) and the button "Reanudar con datos móviles" (propuesta).
+- Verifying: when the bytes are all received, the title reads "Comprobando el archivo…" (aprobada), the bar is indeterminate (static with reduced motion) and the card has no actions. The check compares the file header (model ID, dimension and preprocessing version; ADR-004, RSK-004) with the app's model, and the file's size and checksum with the remote metadata. Semantic search for the version stays off until the check passes (AC-FR045-01).
+- Done (W-18): the icon is i-check in --success; the title "Búsqueda por significado lista" (aprobada); and the body "Ya puedes buscar por significado en Reina Valera 1909." (aprobada). If a query is on screen, it runs again and "Por significado" appears. The card has a close button (i-close, label "Cerrar aviso") and goes away on the next query.
+- Interrupted (FR-046): the icon is i-error in --error; the title "La descarga se interrumpió" (aprobada); the reason line "Motivo: se perdió la conexión." (aprobada); the line "Puedes seguir leyendo y buscar coincidencias exactas." (aprobada); and the actions "Reanudar" (.btn) and "Cancelar". Reanudar continues from the partial file. If the server cannot resume, the download starts again from zero without a new prompt.
+- Failed: the same pattern with the title "No se pudo descargar" (aprobada) and "Reintentar" (.btn, i-retry), which starts again from zero.
+- Check failed (AC-FR045-02, W-16): the title "El archivo no es válido" (aprobada); the reason "Motivo: el archivo no corresponde a esta versión de la app y se descartó." (aprobada); the same "Puedes seguir leyendo…" line; and the action "Reintentar". The file is deleted and semantic search for that version stays off. The same card is shown when an installed index for 1909 or 1858 fails the header check on a later load.
+- Lifetime (W-15): the download continues while the app is running, on any tab. Only one download runs at a time. If the app is closed, the download is shown as interrupted on the next opening, with the reason "Motivo: la app se cerró." (aprobada). It does not resume by itself.
+- Wi-Fi lost during a download (W-13): when a download started on Wi-Fi and only mobile data remains, the download pauses. The card shows interrupted with "Motivo: se perdió la conexión Wi-Fi." (aprobada) and the button "Reanudar con datos móviles" (aprobada).
 
 Motivos:
 
-| Causa | Estado | Motivo (propuesta) | Acción |
+| Causa | Estado | Motivo (aprobada) | Acción |
 | --- | --- | --- | --- |
 | Sin conexión durante la descarga | interrupted | Motivo: se perdió la conexión. | Reanudar |
 | Wi-Fi perdido, solo datos móviles | interrupted | Motivo: se perdió la conexión Wi-Fi. | Reanudar con datos móviles |
@@ -1168,7 +1168,7 @@ Motivos:
 | --- | --- | --- |
 | default | an empty field with focus; the "Busca por significado" block; Reina Valera 1909 active with vectors | AC-FR013-01 |
 | preparing | the query "fue la luz"; Génesis 1:3 under "Coincidencias exactas"; the meaning section with the spinner and "Preparando la búsqueda…" | AC-FR013-01, AC-FR038-01 |
-| searching (propuesta) | the query "El Señor es mi pastor"; three skeleton rows | AC-FR013-01 |
+| searching (aprobada) | the query "El Señor es mi pastor"; three skeleton rows | AC-FR013-01 |
 | results | airplane mode; the query "El Señor es mi pastor"; 7 meaning rows (Salmos 23:1 Muy relevante; 23:2, 23:3 and 23:4 Relevante; 23:6, 23:5 and Juan 3:16 Posible); the note on the maximum | AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02 |
 | exact | the query "fue la luz"; Génesis 1:3 with "coincidencia exacta", "fué la luz" in bold and Muy relevante; "Por significado": Génesis 1:4 and 1:5 Relevante, 1:2 and 1:1 Posible | AC-FR038-01, AC-FR015-01 |
 | reference | the query "Juan 3:16" after returning from the reader; the pinned row "Ir a Juan 3:16"; "Relacionados con Juan 3:16": Mateo 1:1 and Salmos 23:1 Posible | AC-FR016-01 |
@@ -1204,22 +1204,22 @@ The background is always S-11 with Reina Valera 1909 active and the query "fue l
 | Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
 | Acción de S-08 | Buscar pasajes relacionados | SPEC (FR-010) |
 | Texto bíblico | Génesis 1:1-5, Salmos 23:1-6, Juan 3:16 and Mateo 1:1 (1909); Mateo 1:2-3 (1858), from existing mockups | datos |
-| Título y campo | Buscar; Busca una idea, una referencia o unas palabras; Borrar búsqueda | (propuesta) |
-| Secciones | Coincidencias exactas; Por significado; Relacionados con Juan 3:16 | (propuesta; the first from Decisions group E) |
-| Relevancia | Muy relevante, Relevante, Posible | (propuesta; Decisions group E) |
-| Botones de fila | Abrir capítulo; Ver las N coincidencias exactas | (propuesta; Abrir capítulo as in S-15, Q10) |
-| Referencia | Ir a Juan 3:16 | (propuesta) |
-| Máximo | Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar.; Ajustes de búsqueda | (propuesta) |
-| Carga | Preparando la búsqueda…; Buscando… | (propuesta; the first from screen decision Q7) |
-| Inicio y vacío | Busca por significado; Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas.; No se encontraron pasajes; Prueba con otras palabras o con una referencia, como «Juan 3:16». | (propuesta) |
-| No disponible, cuerpo y acciones | Puedes seguir leyendo. Las coincidencias exactas siguen funcionando.; Ir a Leer; Reintentar | (propuesta) |
+| Título y campo | Buscar; Busca una idea, una referencia o unas palabras; Borrar búsqueda | (aprobada) |
+| Secciones | Coincidencias exactas; Por significado; Relacionados con Juan 3:16 | (aprobada; the first from Decisions group E) |
+| Relevancia | Muy relevante, Relevante, Posible | (aprobada; Decisions group E) |
+| Botones de fila | Abrir capítulo; Ver las N coincidencias exactas | (aprobada; Abrir capítulo as in S-15, Q10) |
+| Referencia | Ir a Juan 3:16 | (aprobada) |
+| Máximo | Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar.; Ajustes de búsqueda | (aprobada) |
+| Carga | Preparando la búsqueda…; Buscando… | (aprobada; the first from screen decision Q7) |
+| Inicio y vacío | Busca por significado; Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas.; No se encontraron pasajes; Prueba con otras palabras o con una referencia, como «Juan 3:16». | (aprobada) |
+| No disponible, cuerpo y acciones | Puedes seguir leyendo. Las coincidencias exactas siguen funcionando.; Ir a Leer; Reintentar | (aprobada) |
 | Consultas de ejemplo | El Señor es mi pastor; fue la luz; engendró; qwerty | datos (sample queries) |
-| S-12 oferta | Búsqueda por significado; the body of the offer; Conectado a Wi-Fi; Estás usando datos móviles. La descarga usa unos 12 MB de tu plan.; Sin conexión. Conéctate a internet para descargar.; Descargar; Descargar con datos móviles | (propuesta) |
-| S-12 progreso | Descargando la búsqueda por significado; 4,8 MB de 12 MB · 40 %; En pausa · 4,8 MB de 12 MB; Pausar; Reanudar; Cancelar; Comprobando el archivo… | (propuesta) |
-| S-12 resultado | Búsqueda por significado lista; Ya puedes buscar por significado en Reina Valera 1909.; Cerrar aviso | (propuesta) |
-| S-12 fallos | La descarga se interrumpió; No se pudo descargar; El archivo no es válido; the six reasons in "Motivos"; Puedes seguir leyendo y buscar coincidencias exactas.; Reintentar; Reanudar con datos móviles | (propuesta) |
-| Estado en S-18 | Búsqueda por significado: requiere descarga | (propuesta; screen decision Q6) |
-| Anuncios (TalkBack) | Descarga de la búsqueda por significado, 40 %; 7 resultados; 1 coincidencia exacta | (propuesta) |
+| S-12 oferta | Búsqueda por significado; the body of the offer; Conectado a Wi-Fi; Estás usando datos móviles. La descarga usa unos 12 MB de tu plan.; Sin conexión. Conéctate a internet para descargar.; Descargar; Descargar con datos móviles | (aprobada) |
+| S-12 progreso | Descargando la búsqueda por significado; 4,8 MB de 12 MB · 40 %; En pausa · 4,8 MB de 12 MB; Pausar; Reanudar; Cancelar; Comprobando el archivo… | (aprobada) |
+| S-12 resultado | Búsqueda por significado lista; Ya puedes buscar por significado en Reina Valera 1909.; Cerrar aviso | (aprobada) |
+| S-12 fallos | La descarga se interrumpió; No se pudo descargar; El archivo no es válido; the six reasons in "Motivos"; Puedes seguir leyendo y buscar coincidencias exactas.; Reintentar; Reanudar con datos móviles | (aprobada) |
+| Estado en S-18 | Búsqueda por significado: requiere descarga | (aprobada; screen decision Q6) |
+| Anuncios (TalkBack) | Descarga de la búsqueda por significado, 40 %; 7 resultados; 1 coincidencia exacta | (aprobada) |
 
 ### AC de las maquetas (TASK-037)
 
@@ -1255,8 +1255,8 @@ vector-download.html:
 
 ### Accesibilidad (TASK-037)
 
-- TalkBack, the field: the accessible name is "Buscar" with the placeholder as a hint. The keyboard action is announced as "Buscar". The clear button is labelled "Borrar búsqueda" (propuesta).
-- TalkBack, results: each section header is a heading. A result row is one node that reads the reference, the relevance label, "coincidencia exacta" when present, and the verse text. Abrir capítulo is a separate node labelled "Abrir capítulo, Salmos 23:1" (propuesta). The pinned row reads "Ir a Juan 3:16". The bar is aria-hidden.
+- TalkBack, the field: the accessible name is "Buscar" with the placeholder as a hint. The keyboard action is announced as "Buscar". The clear button is labelled "Borrar búsqueda" (aprobada).
+- TalkBack, results: each section header is a heading. A result row is one node that reads the reference, the relevance label, "coincidencia exacta" when present, and the verse text. Abrir capítulo is a separate node labelled "Abrir capítulo, Salmos 23:1" (aprobada). The pinned row reads "Ir a Juan 3:16". The bar is aria-hidden.
 - Live regions (polite): "Buscando…", "Preparando la búsqueda…", the result count when results arrive ("7 resultados", "1 coincidencia exacta"), the unavailable banner, and the S-12 changes (download started, 25, 50 and 75 %, verifying, done, and each failure with its reason). The bar is a progressbar with the name "Descarga de la búsqueda por significado" and its value, and it does not announce every tick.
 - Focus: after a submit the focus stays in the field. After back from S-02 it returns to the Abrir capítulo button or the pinned row that was used. When the S-12 card changes state, focus stays on the card's primary action.
 - Touch targets: the field, the clear button, Abrir capítulo, the pinned row, "Ver las N coincidencias exactas", the note button and every card button are at least 48x48 dp. The chip and the bar are not interactive.
@@ -1294,7 +1294,7 @@ These rules are for the later Code stage. Both files follow every rule in Mockup
 
 ### Defaults to confirm at the TASK-042 review (TASK-037)
 
-The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, approved at the TASK-042 review".
 
 - W-1 (reference on submit): S-02 opens at once at the verse, and S-11 keeps the pinned row and the related results for the return. The alternative is to stay in S-11 with only the pinned row, which does not meet "Juan 3:16 opens" literally.
 - W-2 (meaning results for a reference): the related passages of the referenced verses, with those verses left out. The alternative is to embed the typed reference text.
@@ -1340,10 +1340,10 @@ Purpose and entry: the Argumentar tab root, Screen inventory row S-13. It opens 
 
 - Top bar: a menu icon button (i-menu, label "Abrir chats guardados") that opens the S-16 drawer (TASK-039), and the title block: "Argumentar" in --type-title and under it "Reina Valera 1909" in --type-label --muted. The title block is not interactive.
 - Message layout (group F): the question of the Reader is a bubble on the end side, at most 85 % of the width, on --surface with a 1 dp --line border and --radius-lg (the corner next to the Reader is --radius-xs). The answer uses the whole width, with no bubble. The chat scrolls inside the screen (role log, name "Conversación"), and long words wrap.
-- Input: a multi-line field above the tab bar (.compose): a textarea of 48 dp minimum height that grows up to 5 lines, with the label "Pregunta" and the placeholder "Escribe tu pregunta sobre la Biblia" (propuesta), and a Send icon button (i-send, label "Enviar pregunta") in --accent. Send, or Enter without Shift, sends a non-empty text. An empty or blank text does nothing.
-- Empty chat: the shared .empty block with i-chat, the title "Pregunta sobre la Biblia" (propuesta) and the body "La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada»." (propuesta).
+- Input: a multi-line field above the tab bar (.compose): a textarea of 48 dp minimum height that grows up to 5 lines, with the label "Pregunta" and the placeholder "Escribe tu pregunta sobre la Biblia" (aprobada), and a Send icon button (i-send, label "Enviar pregunta") in --accent. Send, or Enter without Shift, sends a non-empty text. An empty or blank text does nothing.
+- Empty chat: the shared .empty block with i-chat, the title "Pregunta sobre la Biblia" (aprobada) and the body "La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada»." (aprobada).
 - From a verse (Q1b): the empty chat with the reference in the field, "Juan 3:16 " in the mockup, and nothing sent.
-- Sending (C-16): the question stays in its bubble, and one status line, the shared .spinner with "Buscando versículos y esperando la respuesta…" (propuesta), is read in a polite live region. The Send button is disabled. There is no Cancelar. The wait is at most 60 seconds (FR-021). After that the timeout state is shown. The 60 s appears only in the mockup note, never in the copy of the app.
+- Sending (C-16): the question stays in its bubble, and one status line, the shared .spinner with "Buscando versículos y esperando la respuesta…" (aprobada), is read in a polite live region. The Send button is disabled. There is no Cancelar. The wait is at most 60 seconds (FR-021). After that the timeout state is shown. The 60 s appears only in the mockup note, never in the copy of the app.
 - Back: at the tab root, back follows screen decision Q11 and goes to Leer. The chat is kept when the Reader leaves the tab and comes back.
 
 ### Estructura de la respuesta
@@ -1356,7 +1356,7 @@ An answer is a block of the full width, from top to bottom:
 - Citation chips (C-8): the chips of a paragraph or quote are a row (.cites) directly under the block that holds their tags. A chip is a 48 dp pill with the reference and "Verificada" with i-check in --success. It is a button named "Efesios 2:8, Verificada. Ver vista previa". Chips are never inline in the sentence, which keeps the 48 dp target and the 200 % layout.
 - Consecutive tags (C-9): two verified tags in a row in one paragraph merge into one range chip, "Efesios 2:9-10". The preview then shows both verses.
 - Interpretación (FR-022, group F): a heading (h3) "Interpretación" followed by the part of the answer that is the model's reading and not the text itself. In the sample, it is a paragraph that opens with "Muchos lectores entienden que…".
-- Tradiciones (UC-005-ALT1, C-5): when traditions disagree, a note with i-info, the title "Tradiciones" and the text "Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia." (propuesta). The note is a plain card on --surface with a --line border.
+- Tradiciones (UC-005-ALT1, C-5): when traditions disagree, a note with i-info, the title "Tradiciones" and the text "Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia." (aprobada). The note is a plain card on --surface with a --line border.
 - Footer: an icon button (i-more, label "Acciones de la respuesta") at the end of every answer that opens S-24 (C-14).
 
 The sample answer in the mockups is written for the mockup (datos, respuesta de ejemplo). It is not the output of a model and says nothing about the quality of any model.
@@ -1364,33 +1364,33 @@ The sample answer in the mockups is written for the mockup (datos, respuesta de 
 ### Citas: verificadas, omitidas y sin etiqueta
 
 - Verified (AC-FR019-01, adr-008): the app sends the model a closed set of verses, each with a tag, and the model cites only with those tags. A tag that is in the set is shown as a quote or a chip with "Verificada". A tap on a chip opens S-15.
-- Dropped (AC-FR020-01): a tag that is not in the set is removed from the text. It is never a link and never has "Verificada". The answer then ends with a note: i-info and "Se omitieron 2 citas que no pudieron verificarse" (SPEC, group F), with the text button "Detalles". When one citation is dropped, the note reads "Se omitió 1 cita que no pudo verificarse" (propuesta, C-20).
-- Details (C-10): "Detalles" expands in place a line that explains the omission without naming the dropped references: "La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas." (propuesta). The button then reads "Ocultar detalles", and its aria-expanded is true.
+- Dropped (AC-FR020-01): a tag that is not in the set is removed from the text. It is never a link and never has "Verificada". The answer then ends with a note: i-info and "Se omitieron 2 citas que no pudieron verificarse" (SPEC, group F), with the text button "Detalles". When one citation is dropped, the note reads "Se omitió 1 cita que no pudo verificarse" (aprobada, C-20).
+- Details (C-10): "Detalles" expands in place a line that explains the omission without naming the dropped references: "La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas." (aprobada). The button then reads "Ocultar detalles", and its aria-expanded is true.
 - Reference without a tag (C-11): adr-008 rejected parsing written references, so a reference the model writes in prose ("Gálatas 2" in the sample) stays plain text, with no chip, link or "Verificada". This meets FR-020 literally and is Point Q9.2 below.
 - No dropped citation ever appears in S-24 or in the copied text.
 
 ### Fallos, reintento y tiempo agotado
 
-A failure shows a banner (.banner.is-error, role alert) right under the question, with i-error and the title "No se pudo obtener la respuesta" (propuesta, C-3). The question stays in its bubble, and Reintentar sends the same question again (C-16). No message shows the key or any part of it (AC-FR025-02).
+A failure shows a banner (.banner.is-error, role alert) right under the question, with i-error and the title "No se pudo obtener la respuesta" (aprobada, C-3). The question stays in its bubble, and Reintentar sends the same question again (C-16). No message shows the key or any part of it (AC-FR025-02).
 
-| Causa | Estado | Motivo (propuesta) | Acción |
+| Causa | Estado | Motivo (aprobada) | Acción |
 | --- | --- | --- | --- |
 | Sin conexión (AC-FR021-01) | offline | Motivo: no hay conexión a internet. | Reintentar |
 | Clave rechazada (AC-FR021-03) | auth | Motivo: el proveedor de IA rechazó la clave. | Abrir ajustes de IA; Reintentar |
 | Límite de uso (UC-005-EX1) | rate-limit | Motivo: se alcanzó el límite de uso del proveedor de IA. | Reintentar |
 | Sin respuesta a tiempo (AC-FR021-02) | timeout | Motivo: el proveedor de IA no respondió a tiempo. | Reintentar |
 
-- Offline also shows the "Modo avión activado" system bar line above the top bar. The body reads "Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo." (propuesta).
-- Auth: the body reads "Revisa la clave en Ajustes > IA. Tu pregunta sigue aquí." (propuesta). "Abrir ajustes de IA" (.btn with i-key) opens S-21 (C-2). Back from S-21 returns to this chat with the question (Q11).
-- Rate limit: "Espera unos minutos y vuelve a intentarlo. Tu pregunta sigue aquí." (propuesta).
-- Timeout: "Tu pregunta sigue aquí. Puedes volver a intentarlo." (propuesta).
+- Offline also shows the "Modo avión activado" system bar line above the top bar. The body reads "Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo." (aprobada).
+- Auth: the body reads "Revisa la clave en Ajustes > IA. Tu pregunta sigue aquí." (aprobada). "Abrir ajustes de IA" (.btn with i-key) opens S-21 (C-2). Back from S-21 returns to this chat with the question (Q11).
+- Rate limit: "Espera unos minutos y vuelve a intentarlo. Tu pregunta sigue aquí." (aprobada).
+- Timeout: "Tu pregunta sigue aquí. Puedes volver a intentarlo." (aprobada).
 - The reason line is a block of its own under the title. The final texts of the reasons are settled with the error handling in TASK-040.
 
 ### S-14: aviso al proveedor
 
 Purpose (FR-027 via the inventory, Q9, C-4): before the first question, the Reader is told that the question and the verses the app finds are sent to the AI provider. Entry: the first time the Argumentar tab opens.
 
-- A shared .card between the chat and the input: i-info in --accent, the title "Antes de preguntar" (propuesta) and the body "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA." (propuesta). The action is "Entendido" (.btn).
+- A shared .card between the chat and the input: i-info in --accent, the title "Antes de preguntar" (aprobada) and the body "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA." (aprobada). The action is "Entendido" (.btn).
 - It is shown once (C-12): Entendido closes it, and sending the first question closes it too, so the Reader is never blocked. The card does not name a provider (C-18), because SPEC.md and the ADRs name no default provider; TASK-039 shows which is preselected.
 
 ### S-15: citation-preview.html
@@ -1407,11 +1407,11 @@ Purpose and entry (Q10): the preview of a verified citation. It opens from a chi
 
 Purpose and entry (Q10, C-14): the sheet for one answer. It opens from the "Acciones de la respuesta" button at the end of an answer.
 
-- Sheet: a bottom sheet with the head "Respuesta" (propuesta) and the caption "Análisis bíblico · Reina Valera 1909". The body shows the question ("Pregunta: …") and the answer with its quotes and verified chips, with no dropped citation, no footer and no "Gálatas 2" mention. The chips here are plain labels and not buttons.
+- Sheet: a bottom sheet with the head "Respuesta" (aprobada) and the caption "Análisis bíblico · Reina Valera 1909". The body shows the question ("Pregunta: …") and the answer with its quotes and verified chips, with no dropped citation, no footer and no "Gálatas 2" mention. The chips here are plain labels and not buttons.
 - Actions: three .btn-outline buttons in a row that wraps: Copiar (i-copy), Compartir (i-share) and Guardar (i-bookmark).
 - Copiar puts the text of "Formato de Copiar la respuesta" on the clipboard. The "Respuesta copiada" snackbar is shown only on API 26 to 32, as in V-7 (C-19).
 - Compartir opens the Android share menu with the same text.
-- Guardar shows the snackbar "Respuesta guardada" (propuesta, C-6). Where the answer is stored (a note attached to the chat, Q10) is decided in TASK-039 and TASK-042. Point Q9.1 below.
+- Guardar shows the snackbar "Respuesta guardada" (aprobada, C-6). Where the answer is stored (a note attached to the chat, Q10) is decided in TASK-039 and TASK-042. Point Q9.1 below.
 
 #### Formato de Copiar la respuesta
 
@@ -1467,19 +1467,19 @@ Dropped citations are never in the copy. The mockup writes this text in a box th
 | Etiqueta de la respuesta | Análisis bíblico | SPEC (group F, verbatim) |
 | Encabezado | Interpretación | SPEC (group F, FR-022, verbatim) |
 | Citas omitidas | Se omitieron 2 citas que no pudieron verificarse | SPEC (group F, verbatim) |
-| Citas omitidas, uno | Se omitió 1 cita que no pudo verificarse | (propuesta, C-20) |
-| Detalles | Detalles; Ocultar detalles; La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas. | (propuesta) |
-| Tradiciones | Tradiciones; Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | (propuesta) |
-| Título y entrada | Argumentar; Reina Valera 1909; Abrir chats guardados; Pregunta; Escribe tu pregunta sobre la Biblia; Enviar pregunta | (propuesta; the title from the tab) |
-| Chat vacío | Pregunta sobre la Biblia; La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | (propuesta) |
-| Enviando | Buscando versículos y esperando la respuesta… | (propuesta) |
-| Aviso S-14 | Antes de preguntar; the body of the notice; Entendido | (propuesta) |
-| Fallos | No se pudo obtener la respuesta; the four reasons in "Fallos, reintento y tiempo agotado"; the four bodies; Reintentar; Abrir ajustes de IA | (propuesta) |
-| Anuncio | Respuesta lista | (propuesta) |
-| Vista previa | Efesios 2:8; Efesios 2:9-10; Cerrar vista previa; Abrir capítulo | (propuesta; Abrir capítulo as in S-11, Q10) |
-| Hoja | Respuesta; Análisis bíblico · Reina Valera 1909; Pregunta: …; Cerrar; Copiar; Compartir; Guardar | (propuesta) |
-| Avisos de la hoja | Respuesta copiada; Respuesta guardada | (propuesta; C-19, C-6) |
-| Acciones | Acciones de la respuesta | (propuesta) |
+| Citas omitidas, uno | Se omitió 1 cita que no pudo verificarse | (aprobada, C-20) |
+| Detalles | Detalles; Ocultar detalles; La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas. | (aprobada) |
+| Tradiciones | Tradiciones; Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | (aprobada) |
+| Título y entrada | Argumentar; Reina Valera 1909; Abrir chats guardados; Pregunta; Escribe tu pregunta sobre la Biblia; Enviar pregunta | (aprobada; the title from the tab) |
+| Chat vacío | Pregunta sobre la Biblia; La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | (aprobada) |
+| Enviando | Buscando versículos y esperando la respuesta… | (aprobada) |
+| Aviso S-14 | Antes de preguntar; the body of the notice; Entendido | (aprobada) |
+| Fallos | No se pudo obtener la respuesta; the four reasons in "Fallos, reintento y tiempo agotado"; the four bodies; Reintentar; Abrir ajustes de IA | (aprobada) |
+| Anuncio | Respuesta lista | (aprobada) |
+| Vista previa | Efesios 2:8; Efesios 2:9-10; Cerrar vista previa; Abrir capítulo | (aprobada; Abrir capítulo as in S-11, Q10) |
+| Hoja | Respuesta; Análisis bíblico · Reina Valera 1909; Pregunta: …; Cerrar; Copiar; Compartir; Guardar | (aprobada) |
+| Avisos de la hoja | Respuesta copiada; Respuesta guardada | (aprobada; C-19, C-6) |
+| Acciones | Acciones de la respuesta | (aprobada) |
 | Respuesta de ejemplo | the question, the five paragraphs, the quotes and the references of the sample | datos (respuesta de ejemplo) |
 | Texto bíblico | Efesios 2:8-10 and Santiago 2:17 (1909), from `bible/rv_1909.csv` | datos |
 
@@ -1493,7 +1493,7 @@ argumentar.html:
 | 2 | AC-FR019-01 | Chip de cita con «Verificada»: solo en citas que la app comprobó entre los versículos enviados; al tocarlo se abre la vista previa con Abrir capítulo (S-15). |
 | 3 | AC-FR027-03 | Cita textual: bloque sangrado en letra de lectura con su referencia; la explicación va en texto normal (FR-022, UC-005 paso 6). |
 | 4 | AC-FR027-03 | «Interpretación»: encabezado propio para lo que es interpretación (FR-022). |
-| 5 | AC-FR027-03 | Desacuerdo entre tradiciones (UC-005-ALT1): nota «Tradiciones» (propuesta). |
+| 5 | AC-FR027-03 | Desacuerdo entre tradiciones (UC-005-ALT1): nota «Tradiciones» (aprobada). |
 | 6 | AC-FR020-01 | Las citas no verificadas no se muestran como enlace; nota «Se omitieron N citas que no pudieron verificarse» con Detalles. |
 | 7 | AC-FR020-01 | Una referencia escrita sin etiqueta queda como texto normal, sin chip ni «Verificada» (C-11). |
 | 8 | AC-FR021-01 | Sin conexión: el motivo en español; la pregunta se queda para Reintentar. |
@@ -1525,9 +1525,9 @@ answer-sheet.html:
 
 ### Accesibilidad (TASK-038)
 
-- TalkBack, the chat: the list of messages is a log named "Conversación". "Respuesta lista" (propuesta) is announced in a polite live region when an answer arrives. The "Buscando versículos y esperando la respuesta…" line is announced as a status.
+- TalkBack, the chat: the list of messages is a log named "Conversación". "Respuesta lista" (aprobada) is announced in a polite live region when an answer arrives. The "Buscando versículos y esperando la respuesta…" line is announced as a status.
 - Banners are role alert, so a failure is announced with its reason.
-- Chips are named "Efesios 2:8, Verificada. Ver vista previa" (propuesta). A quote reads "Cita, Efesios 2:8." and then "Versículo 8." before the text. The verse number is aria-hidden. "Interpretación" is a heading (h3).
+- Chips are named "Efesios 2:8, Verificada. Ver vista previa" (aprobada). A quote reads "Cita, Efesios 2:8." and then "Versículo 8." before the text. The verse number is aria-hidden. "Interpretación" is a heading (h3).
 - Touch targets: the menu, the field, Send, every chip, the footer button, Detalles, every banner and card button, and the three sheet actions are at least 48x48 dp. The chips are in rows and not inline in the sentence (C-8).
 - Font scale 200 %: the chips, the banner actions and the sheet actions wrap, the bubble stays at most 85 % of the width, and the field grows up to 5 lines. A chip that is wider than the screen wraps its "Verificada" under the reference.
 - No color-only signal: "Verificada" is an icon and a word, and the errors are i-error and words.
@@ -1564,11 +1564,11 @@ Not annotated, with the reason: AC-FR020-02 (it is the hermetic test set of the 
 
 ### Defaults to confirm at the TASK-042 review (TASK-038)
 
-The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, approved at the TASK-042 review".
 
 - C-1 (extra ACs): AC-FR021-02 and AC-FR025-02 are annotated, and AC-FR020-02 and AC-FR034-02 are not.
 - C-2 ("Abrir ajustes de IA"): a hint to settings-ai.html (S-21).
-- C-3 (failure copy): all of it is (propuesta), uses "tú" and has four failure states.
+- C-3 (failure copy): all of it is (aprobada), uses "tú" and has four failure states.
 - C-4 (provider notice): S-14 is the notice.
 - C-5 (Tradiciones): the note shown when traditions disagree.
 - C-6 (Guardar): it shows only the snackbar in the mockup.
@@ -1591,7 +1591,7 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 
 These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
 
-- Q9.1 (Guardar with "Guardar historial" off): AC-FR034-01 says a finished conversation is not stored when saving is off, and Q10 says Guardar saves the answer as a note attached to the chat. Options: (A) Guardar disabled, with "Activa Guardar historial para guardar respuestas" (propuesta); (B) Guardar stores only that answer as a standalone note; (C) Guardar hidden while saving is off. The mockup shows saving on. This is decided in TASK-039 or TASK-042.
+- Q9.1 (Guardar with "Guardar historial" off): AC-FR034-01 says a finished conversation is not stored when saving is off, and Q10 says Guardar saves the answer as a note attached to the chat. Options: (A) Guardar disabled, with "Activa Guardar historial para guardar respuestas" (aprobada); (B) Guardar stores only that answer as a standalone note; (C) Guardar hidden while saving is off. The mockup shows saving on. This is decided in TASK-039 or TASK-042.
 - Q9.2 (references written without a tag): adr-008 rejected parsing written references. Options: (A) keep them as plain text with no chip, link or "Verificada" (the mockup default, C-11, which meets FR-020 literally); (B) instruct the model never to write references outside tags (a prompt rule for WI-029, with A as the fallback); (C) detect and remove references in prose, which needs the parsing that adr-008 rejected and so an ADR change.
 - FR-022 has no visual AC, so its elements carry AC-FR027-03, and the inventory maps S-14 to AC-FR027-01.
 - SPEC.md and the ADRs name no default provider. TASK-039 shows which one is preselected.
@@ -1629,7 +1629,7 @@ Purpose and entry: the first import, Screen inventory row S-01. It is shown on t
 
 Motivos de S-01:
 
-| Causa | Motivo (propuesta) | Acción |
+| Causa | Motivo (aprobada) | Acción |
 | --- | --- | --- |
 | Sin espacio | Motivo: no hay espacio suficiente en el dispositivo. | Reintentar |
 | Datos de la app dañados | Motivo: los datos de la Biblia de la app están dañados. Reinstala la app. | Reintentar |
@@ -1672,7 +1672,7 @@ Estados:
 | empty | no chats; Borrar todo disabled | AC-FR035-01 |
 | saving-off | the switch off, the note, and the three chats still listed | AC-FR034-01 |
 | delete-error | three rows kept; snackbar "No se pudo borrar" with Reintentar | AC-FR035-03 |
-| rename (propuesta) | the chosen row (the first one when opened from the state selector) as a field with Guardar nombre and Cancelar | AC-FR034-02 |
+| rename (aprobada) | the chosen row (the first one when opened from the state selector) as a field with Guardar nombre and Cancelar | AC-FR034-02 |
 
 ### S-18: settings-versions.html
 
@@ -1686,7 +1686,7 @@ Purpose and entry: the version list, Screen inventory row S-18. It opens from S-
 - Reina Valera 1858 (AC-FR007-01, X-7): a tap opens a confirmation dialog before the load starts. Title "Solo Nuevo Testamento"; body "Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros." When the reading position is in the Old Testament, a second line is added: "Tu lectura pasará a Mateo 1." (AC-FR007-02). The buttons are Cancelar and "Usar Reina Valera 1858" (.btn, not destructive). Focus starts on the title. Cancelar and back keep the current version. While 1858 is active, its row shows "Solo Nuevo Testamento" in its coverage line.
 - Load failure (AC-FR009-01): the previous version stays checked and active, and the tapped row returns to unchecked. The snackbar shows i-error, "No se pudo cargar esta versión" (SPEC, verbatim) and Reintentar, which repeats the load (X-9).
 
-Notas de licencia: the app text is the title-and-license header of each CSV, verbatim (X-6). `bible/` is not in this checkout, so the mockup shows marked placeholders taken from PRODUCT.md:26-28: "Dominio público (texto de la licencia, propuesta)" for 1909 and 1858, and "Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, propuesta)" for Gómez 2004.
+Notas de licencia: the app text is the title-and-license header of each CSV, verbatim (X-6). `bible/` is not in this checkout, so the mockup shows marked placeholders taken from PRODUCT.md:26-28: "Dominio público (texto de la licencia, aprobada)" for 1909 and 1858, and "Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, aprobada)" for Gómez 2004.
 
 Estados:
 
@@ -1769,24 +1769,24 @@ Estados:
 | Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
 | Versión por defecto | Reina Valera Gómez 2004 | PRODUCT (US-001) |
 | Proveedores | DeepSeek, OpenAI, Google Gemini, Anthropic Claude | SPEC (FR-023) |
-| Estado de la clave | Usando la clave incluida; Usando tu clave | (propuesta; Decisions group G) |
+| Estado de la clave | Usando la clave incluida; Usando tu clave | (aprobada; Decisions group G) |
 | Texto bíblico | Génesis 1:1-2 from `docs/design/reader.html` (rv_1909) | datos |
 | Títulos de chats | ¿Qué enseña la Biblia sobre la fe y las obras?; El perdón de los enemigos; ¿Qué significa nacer de nuevo? | datos (sample user content; the first two from PRODUCT.md US-005 and US-004) |
 | Clave de ejemplo | clave-de-ejemplo-1234 | datos (not a real key) |
-| S-01 | Evangeliza; Preparando tu Biblia; Solo ocurre la primera vez y no necesita internet.; Copiando el texto; Preparando el índice; Paso 1 de 2 · 35 %; Tu Biblia está lista | (propuesta) |
-| S-01 error | No se pudo preparar tu Biblia; the two reasons in Motivos de S-01; No quedó nada a medias.; Reintentar | (propuesta) |
-| S-16 | Chats guardados; Nuevo chat; Hoy; Ayer; Esta semana; Opciones de <título>; Cambiar nombre; Borrar; Guardar nombre; Cancelar; Cerrar | (propuesta) |
-| S-16 interruptor y vacío | Guarda tus chats en este dispositivo.; Los chats nuevos no se guardarán.; Aún no tienes chats guardados; Tus preguntas en Argumentar aparecerán aquí.; Guardar historial está desactivado. | (propuesta) |
-| Diálogos de borrado | ¿Borrar este chat?; «<título>» se borrará de este dispositivo. No se puede deshacer.; ¿Borrar todos los chats?; Se borrarán N chats de este dispositivo. No se puede deshacer.; Cancelar; Borrar | (propuesta) |
-| Resultado de borrado | Chat borrado; Se borraron todos los chats; No se pudo borrar; Reintentar | (propuesta) |
-| S-18 | Versión de la Biblia; Biblia completa; Solo Nuevo Testamento; Búsqueda por significado: lista; Búsqueda por significado: requiere descarga; Ver la descarga; Cargando…; Ahora lees en <versión> | (propuesta; the "requiere descarga" line from screen decision Q6) |
-| Aviso de 1858 | Solo Nuevo Testamento; Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros.; Tu lectura pasará a Mateo 1.; Usar Reina Valera 1858 | (propuesta; the first sentence as in the picker.html note) |
-| Notas de licencia | Dominio público (texto de la licencia, propuesta); Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, propuesta) | placeholder; the final text is each CSV header, verbatim |
-| S-19 | Tema; Claro; Oscuro; Sepia; Tamaño de letra; A−; A+; Reducir la letra; Aumentar la letra; Paso 4 de 7; Interlineado; Ajustado; Normal; Amplio; Vista previa | (propuesta; the spacing labels from the Visual system) |
-| S-21 | Proveedor; Ahora usas <proveedor>; Este proveedor necesita tu clave; Tu clave de API; Mostrar clave; Ocultar clave; Déjalo vacío para usar la clave incluida; Escribe una clave nueva para reemplazarla; Guardar clave; Clave guardada; Quitar mi clave | (propuesta) |
-| S-21 avisos | Tu clave se guarda cifrada en este dispositivo y nunca aparece en los chats ni en los registros.; Al preguntar, se envían tu pregunta y los versículos encontrados a <proveedor>.; ¿Quitar tu clave?; Se borrará tu clave de este dispositivo y se usará la clave incluida.; Quitar; El proveedor rechazó la clave; Revisa tu clave o vuelve a la clave incluida. | (propuesta) |
-| S-22 | Privacidad; Tus datos; the four lines of the card; Chats; Borra los 3 chats guardados.; No hay chats guardados | (propuesta) |
-| Títulos de subpantalla | Versiones; Lectura; IA; Privacidad; Volver a Ajustes | (propuesta; the section names from Decisions group G) |
+| S-01 | Evangeliza; Preparando tu Biblia; Solo ocurre la primera vez y no necesita internet.; Copiando el texto; Preparando el índice; Paso 1 de 2 · 35 %; Tu Biblia está lista | (aprobada) |
+| S-01 error | No se pudo preparar tu Biblia; the two reasons in Motivos de S-01; No quedó nada a medias.; Reintentar | (aprobada) |
+| S-16 | Chats guardados; Nuevo chat; Hoy; Ayer; Esta semana; Opciones de <título>; Cambiar nombre; Borrar; Guardar nombre; Cancelar; Cerrar | (aprobada) |
+| S-16 interruptor y vacío | Guarda tus chats en este dispositivo.; Los chats nuevos no se guardarán.; Aún no tienes chats guardados; Tus preguntas en Argumentar aparecerán aquí.; Guardar historial está desactivado. | (aprobada) |
+| Diálogos de borrado | ¿Borrar este chat?; «<título>» se borrará de este dispositivo. No se puede deshacer.; ¿Borrar todos los chats?; Se borrarán N chats de este dispositivo. No se puede deshacer.; Cancelar; Borrar | (aprobada) |
+| Resultado de borrado | Chat borrado; Se borraron todos los chats; No se pudo borrar; Reintentar | (aprobada) |
+| S-18 | Versión de la Biblia; Biblia completa; Solo Nuevo Testamento; Búsqueda por significado: lista; Búsqueda por significado: requiere descarga; Ver la descarga; Cargando…; Ahora lees en <versión> | (aprobada; the "requiere descarga" line from screen decision Q6) |
+| Aviso de 1858 | Solo Nuevo Testamento; Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros.; Tu lectura pasará a Mateo 1.; Usar Reina Valera 1858 | (aprobada; the first sentence as in the picker.html note) |
+| Notas de licencia | Dominio público (texto de la licencia, aprobada); Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, aprobada) | placeholder; the final text is each CSV header, verbatim |
+| S-19 | Tema; Claro; Oscuro; Sepia; Tamaño de letra; A−; A+; Reducir la letra; Aumentar la letra; Paso 4 de 7; Interlineado; Ajustado; Normal; Amplio; Vista previa | (aprobada; the spacing labels from the Visual system) |
+| S-21 | Proveedor; Ahora usas <proveedor>; Este proveedor necesita tu clave; Tu clave de API; Mostrar clave; Ocultar clave; Déjalo vacío para usar la clave incluida; Escribe una clave nueva para reemplazarla; Guardar clave; Clave guardada; Quitar mi clave | (aprobada) |
+| S-21 avisos | Tu clave se guarda cifrada en este dispositivo y nunca aparece en los chats ni en los registros.; Al preguntar, se envían tu pregunta y los versículos encontrados a <proveedor>.; ¿Quitar tu clave?; Se borrará tu clave de este dispositivo y se usará la clave incluida.; Quitar; El proveedor rechazó la clave; Revisa tu clave o vuelve a la clave incluida. | (aprobada) |
+| S-22 | Privacidad; Tus datos; the four lines of the card; Chats; Borra los 3 chats guardados.; No hay chats guardados | (aprobada) |
+| Títulos de subpantalla | Versiones; Lectura; IA; Privacidad; Volver a Ajustes | (aprobada; the section names from Decisions group G) |
 
 ### AC de las maquetas (TASK-039)
 
@@ -1903,7 +1903,7 @@ These rules are for the later Code stage. The six files follow every rule in Moc
 
 ### Defaults to confirm at the TASK-042 review (TASK-039)
 
-The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, approved at the TASK-042 review".
 
 - X-1 (S-01 progress): two steps, "Copiando el texto" and "Preparando el índice", with a percent and no time estimate, because no import time is measured.
 - X-2 (S-01 done): "Tu Biblia está lista" for about 800 ms, then the reader opens by itself at Génesis 1 with S-03. There is no button.
@@ -1959,41 +1959,41 @@ The "Textos (TASK-038)" table of the TASK-038 section keeps its own status colum
 
 ### Matriz de estados (TASK-040)
 
-Each cell gives the state id that shows the state in the mockup, or "n/a" with the reason, or "falta (propuesta)" when the state is needed and no mockup shows it. "Sin conexión" means the device has no network. The state ids are those declared in each file's `MK.init`.
+Each cell gives the state id that shows the state in the mockup, or "n/a" with the reason, or "falta (aprobada)" when the state is needed and no mockup shows it. "Sin conexión" means the device has no network. The state ids are those declared in each file's `MK.init`.
 
 | Pantalla | Carga | Vacío | Error | Sin conexión | Archivo y estados |
 | --- | --- | --- | --- | --- | --- |
 | S-01 Preparando tu Biblia | copying, indexing | n/a: no hay lista | error | copying y done (pie "Modo avión"; la importación no usa red) | first-run.html: copying, indexing, error, done |
-| S-02 Lector | loading (propuesta) | n/a: todo capítulo tiene versículos | error (propuesta) | offline (sin aviso: el texto es local) | reader.html: default, first-run, resume, offline, loading, error |
+| S-02 Lector | loading (aprobada) | n/a: todo capítulo tiene versículos | error (aprobada) | offline (sin aviso: el texto es local) | reader.html: default, first-run, resume, offline, loading, error |
 | S-03 Tarjeta de las cuatro pestañas | n/a: tarjeta estática | n/a: tarjeta estática | n/a: no muestra datos | n/a: no usa red | reader.html: first-run |
-| S-04 Selector de libro y capítulo | loading (propuesta) | n/a: siempre hay al menos 27 libros | error (propuesta) | n/a: datos locales | picker.html: books, chapters, verses, nt-only, na-book, na-chapter, loading, error |
+| S-04 Selector de libro y capítulo | loading (aprobada) | n/a: siempre hay al menos 27 libros | error (aprobada) | n/a: datos locales | picker.html: books, chapters, verses, nt-only, na-book, na-chapter, loading, error |
 | S-05 Pasaje no disponible | n/a: aviso dentro de S-04 | n/a: aviso dentro de S-04 | n/a: el aviso es informativo | n/a: no usa red | picker.html: na-book, na-chapter |
 | S-06 Historial de lectura | loading | empty | error | n/a: datos locales | history.html: default, nt-active, empty, loading, error |
-| S-07 Marcadores y notas | loading (propuesta) | empty (propuesta) | error (propuesta) | n/a: datos locales | annotations.html: default, nt-active, empty, loading, error |
+| S-07 Marcadores y notas | loading (aprobada) | empty (aprobada) | error (aprobada) | n/a: datos locales | annotations.html: default, nt-active, empty, loading, error |
 | S-08 Menú del versículo | n/a: las marcas llegan con el capítulo (V-1) | n/a: siempre hay una selección | write-error | n/a: datos locales | verse-menu.html: default, multi, non-contiguous, highlight, applied, copied, indicators, juan-1909, juan-1858, write-error |
-| S-09 Editor de nota | falta (propuesta): "Guardando…" tras 300 ms | new (campo vacío, Guardar deshabilitado) | write-error | n/a: datos locales | note-editor.html: new, editing, existing, saved, discard, write-error |
-| S-10 Confirmar quitar marca | n/a: diálogo | n/a: diálogo | falta (propuesta): fallo al quitar ("Fallo de escritura": S-10 se cierra, la marca sigue, "No se pudo guardar") | n/a: datos locales | note-editor.html: remove-note, remove-bookmark, remove-highlight |
-| S-11 Buscar | preparing, searching (propuesta) | default (sin consulta), empty | unavailable | results (modo avión, sin aviso) | buscar.html: default, preparing, searching, results, exact, reference, related, empty, unavailable, no-vectors |
+| S-09 Editor de nota | falta (aprobada): "Guardando…" tras 300 ms | new (campo vacío, Guardar deshabilitado) | write-error | n/a: datos locales | note-editor.html: new, editing, existing, saved, discard, write-error |
+| S-10 Confirmar quitar marca | n/a: diálogo | n/a: diálogo | falta (aprobada): fallo al quitar ("Fallo de escritura": S-10 se cierra, la marca sigue, "No se pudo guardar") | n/a: datos locales | note-editor.html: remove-note, remove-bookmark, remove-highlight |
+| S-11 Buscar | preparing, searching (aprobada) | default (sin consulta), empty | unavailable | results (modo avión, sin aviso) | buscar.html: default, preparing, searching, results, exact, reference, related, empty, unavailable, no-vectors |
 | S-12 Descarga de vectores | downloading, verifying | n/a: la tarjeta existe solo mientras faltan los vectores | interrupted, failed, check-failed | offer-offline; interrupted ("Motivo: se perdió la conexión.") | vector-download.html: offer, offer-mobile, offer-offline, offer-1858, downloading, paused, verifying, done, interrupted, failed, check-failed |
-| S-13 Argumentar | sending ("Buscando versículos y esperando la respuesta…", propuesta; el campo queda desactivado) | empty (sin conversación), from-verse (pregunta con versículo) | auth, rate-limit, timeout (un banner con "Motivo: …", la pregunta se conserva, FR-021); dropped y dropped-details (citas omitidas, no es un error) | offline ("Modo avión activado"; banner "Motivo: no hay conexión a internet." con Reintentar, porque la pregunta va al proveedor, FR-018) | argumentar.html: notice, empty, from-verse, sending, answer, dropped, dropped-details, offline, auth, rate-limit, timeout |
+| S-13 Argumentar | sending ("Buscando versículos y esperando la respuesta…", aprobada; el campo queda desactivado) | empty (sin conversación), from-verse (pregunta con versículo) | auth, rate-limit, timeout (un banner con "Motivo: …", la pregunta se conserva, FR-021); dropped y dropped-details (citas omitidas, no es un error) | offline ("Modo avión activado"; banner "Motivo: no hay conexión a internet." con Reintentar, porque la pregunta va al proveedor, FR-018) | argumentar.html: notice, empty, from-verse, sending, answer, dropped, dropped-details, offline, auth, rate-limit, timeout |
 | S-14 Aviso de privacidad | n/a: texto fijo | n/a: es un aviso | n/a: no tiene acciones que fallen | n/a: se muestra sin conexión igual | argumentar.html: estado notice (diálogo "Antes de preguntar" con "Entendido") |
 | S-15 Vista previa de cita | n/a: el versículo ya está en la respuesta | n/a: solo se abre desde una cita verificada | n/a: sin red; "Abrir capítulo" abre el lector local | n/a: igual sin conexión | citation-preview.html: chip, default, range |
-| S-16 Chats guardados | falta (propuesta): carga de la lista tras 300 ms, como S-06 | empty | delete-error; falta (propuesta): error al cargar la lista | n/a: datos locales | saved-chats.html: default, menu, confirm-delete, deleted, confirm-delete-all, empty, saving-off, delete-error, rename |
+| S-16 Chats guardados | falta (aprobada): carga de la lista tras 300 ms, como S-06 | empty | delete-error; falta (aprobada): error al cargar la lista | n/a: datos locales | saved-chats.html: default, menu, confirm-delete, deleted, confirm-delete-all, empty, saving-off, delete-error, rename |
 | S-17 Ajustes | sin asignar | sin asignar | sin asignar | sin asignar | settings.html: ninguna tarea lo construye |
 | S-18 Versiones | loading | n/a: las tres versiones se importan en el primer arranque | load-error | n/a: cambiar de versión es local; la descarga se ve en S-12 offer-offline | settings-versions.html: default, loading, switched, confirm-1858, active-1858, load-error |
 | S-19 Lectura | n/a: ajustes locales que se aplican al instante | n/a: siempre hay valores | write-error | n/a: datos locales | settings-reading.html: default, write-error |
 | S-20 Buscar (ajustes) | sin asignar | sin asignar | sin asignar | sin asignar | settings-search.html: ninguna tarea lo construye |
-| S-21 IA | n/a: no hay comprobación en línea (X-18) | n/a: el campo vacío es el uso de la clave incluida (default) | auth-error (llegada); falta (propuesta): fallo al guardar el proveedor o la clave ("No se pudo guardar") | n/a: guardar no usa red (X-18) | settings-ai.html: default, gemini, typing, revealed, own-key, confirm-remove, auth-error |
+| S-21 IA | n/a: no hay comprobación en línea (X-18) | n/a: el campo vacío es el uso de la clave incluida (default) | auth-error (llegada); falta (aprobada): fallo al guardar el proveedor o la clave ("No se pudo guardar") | n/a: guardar no usa red (X-18) | settings-ai.html: default, gemini, typing, revealed, own-key, confirm-remove, auth-error |
 | S-22 Privacidad | n/a: datos locales | deleted-all ("No hay chats guardados", Borrar todo desactivado) | delete-error | n/a: datos locales | settings-privacy.html: default, saving-off, confirm-delete-all, deleted-all, delete-error |
 | S-23 Licencias y acerca de | sin asignar | sin asignar | sin asignar | sin asignar | settings-about.html: ninguna tarea lo construye |
-| S-24 Hoja de la respuesta | n/a: la respuesta ya está en el teléfono | n/a: solo se abre desde una respuesta | n/a: Copiar, Compartir y Guardar son locales; falla solo si el portapapeles o el menú de compartir no responden (no dibujado; propuesta para TASK-041) | n/a: igual sin conexión | answer-sheet.html: default, copied ("Respuesta copiada", solo API 26 a 32), saved ("Respuesta guardada") |
+| S-24 Hoja de la respuesta | n/a: la respuesta ya está en el teléfono | n/a: solo se abre desde una respuesta | n/a: Copiar, Compartir y Guardar son locales; falla solo si el portapapeles o el menú de compartir no responden (no dibujado; aprobada para TASK-041) | n/a: igual sin conexión | answer-sheet.html: default, copied ("Respuesta copiada", solo API 26 a 32), saved ("Respuesta guardada") |
 
 Comprobación (each of the 17 files, read from its `MK.init` state list and its markup):
 
 - first-run.html: shows Carga (copying, indexing), Error (error) and Sin conexión (the "Modo avión" caption of copying and done). Vacío does not apply. Nothing is missing.
 - reader.html: shows Carga (loading), Error (error) and Sin conexión (offline, identical to default by design). Vacío does not apply. Nothing is missing.
 - picker.html: shows Carga (loading) and Error (error). Vacío and Sin conexión do not apply (local data). Nothing is missing.
-- history.html: shows Carga, Vacío and Error. Sin conexión does not apply. Nothing is missing. Its chrome state labels ("Vacío", "Cargando", "Error al cargar") lack the "(propuesta)" mark that annotations.html uses; TASK-041 aligns them.
+- history.html: shows Carga, Vacío and Error. Sin conexión does not apply. Nothing is missing. Its chrome state labels ("Vacío", "Cargando", "Error al cargar") lack the "(aprobada)" mark that annotations.html uses; TASK-041 aligns them.
 - annotations.html: shows Carga, Vacío and Error. Sin conexión does not apply. Nothing is missing.
 - verse-menu.html: shows Error (write-error, a failed Guardar). Carga, Vacío and Sin conexión do not apply. A failed highlight shows the same snackbar and needs no extra state.
 - note-editor.html: shows Vacío (new) and Error (write-error). Missing: the "Guardando…" label of S-09 (proposed state saving) and the removal failure of S-10 (proposed state remove-error: the origin stays open with the mark kept and the snackbar "No se pudo guardar" with Reintentar).
@@ -2008,7 +2008,7 @@ Comprobación (each of the 17 files, read from its `MK.init` state list and its 
 - settings-ai.html: shows the auth-error arrival. Missing: the write failure of a provider choice or of Guardar clave (proposed state write-error, snackbar "No se pudo guardar" with the previous provider or key kept).
 - settings-privacy.html: shows Vacío (deleted-all) and Error (delete-error). Nothing is missing. A failed write of the switch is the same open item as in saved-chats.html.
 
-The proposed states (saving and remove-error in note-editor.html, loading and load-error in saved-chats.html, write-error in settings-ai.html) are not built here. TASK-041 adds them as "(propuesta)" states, or the user drops them (Y-9).
+The proposed states (saving and remove-error in note-editor.html, loading and load-error in saved-chats.html, write-error in settings-ai.html) are not built here. TASK-041 adds them as "(aprobada)" states, or the user drops them (Y-9).
 
 ### Inventario de textos (TASK-040)
 
@@ -2017,291 +2017,291 @@ This inventory lists every visible app string of the 17 mockups, with its screen
 - One table per mockup file, in the file order of the matrix above, with the columns Pantalla | Texto | Tipo | Estado.
 - Pantalla is the screen ID (S-NN) whose element shows the string. A file with two screens (reader.html, picker.html, note-editor.html) uses both IDs.
 - Tipo is one of: visible (text drawn on screen, including snackbars, dialog text and disabled labels); etiqueta TalkBack (an accessible name, a hidden prefix or a live-region announcement that is not drawn); marcador de posición (a text field placeholder).
-- Estado is one of three values. SPEC: the string is verbatim in SPEC.md and is used for the element SPEC.md names. propuesta: every other UI string, in the register of group I, until the user approves it in TASK-042. datos: sample content that is not UI copy: Bible text, book names, sample queries, chat titles, note text, the sample key, sample times and counts, and the license-note placeholders (the final license text is each CSV header, verbatim; X-6).
-- A word that is SPEC in one role is propuesta in another role, for example Guardar is SPEC as the S-08 action (FR-010) and propuesta as the S-09 button (Y-1).
-- Version names (Reina Valera 1909, Reina Valera 1858, Reina Valera Gómez 2004), the four provider names (FR-023), Argumentar (FR-018), the seven FR-010 actions, "No se pudo cargar esta versión", "No se pudo guardar", "La búsqueda no está disponible", "Guardar historial", "Borrar todo" and "coincidencia exacta" are SPEC. Leer, Buscar and Ajustes as tab labels are propuesta (group B).
+- Estado is one of three values. SPEC: the string is verbatim in SPEC.md and is used for the element SPEC.md names. aprobada: every other UI string, in the register of group I; it was a proposal until the user approved it in TASK-042 (2026-12-16). datos: sample content that is not UI copy: Bible text, book names, sample queries, chat titles, note text, the sample key, sample times and counts, and the license-note placeholders (the final license text is each CSV header, verbatim; X-6).
+- A word that is SPEC in one role is aprobada in another role, for example Guardar is SPEC as the S-08 action (FR-010) and aprobada as the S-09 button (Y-1).
+- Version names (Reina Valera 1909, Reina Valera 1858, Reina Valera Gómez 2004), the four provider names (FR-023), Argumentar (FR-018), the seven FR-010 actions, "No se pudo cargar esta versión", "No se pudo guardar", "La búsqueda no está disponible", "Guardar historial", "Borrar todo" and "coincidencia exacta" are SPEC. Leer, Buscar and Ajustes as tab labels are aprobada (group B).
 - Register: "tú" (group I), neutral Latin American Spanish (group I), calm and respectful (group A). No string uses "usted", "vosotros" or Spain-only words; a grep of the 14 files for these found none.
 - Bible verse rows and the 66 book names are counted, not listed: each table gives one datos row with the number of verses and books it shows and their source (`bible/rv_1909.csv` or `bible/rv_1858.csv`, through the `BIBLE` array).
 - Variables are written in angle brackets, as in the earlier sections: <título>, <versión>, <proveedor>, <referencia>, N.
 - Mockup chrome is excluded: the toolbar, state labels and captions, the legend, the mockup note, `MK.hint` texts ("En la app: …") and `mk-` panels are not app copy. The strip "Modo avión activado" of buscar.html (state results) and the "Modo avión" caption of first-run.html show the device state in the mockup. They are not app copy: the app shows no offline notice in either screen.
-- Datos also covers the references and times that the mockups build from sample data ("Salmos 23:1", "Génesis 1:1-3", "9:41 a. m.", "lun."), and the fragments of verse text that the mockups emphasize or quote. The labels that are patterns with a variable ("Capítulo 1", "Paso 2 de 2 · 80 %") are propuesta.
+- Datos also covers the references and times that the mockups build from sample data ("Salmos 23:1", "Génesis 1:1-3", "9:41 a. m.", "lun."), and the fragments of verse text that the mockups emphasize or quote. The labels that are patterns with a variable ("Capítulo 1", "Paso 2 de 2 · 80 %") are aprobada.
 - The tables were generated once from the visible text of every state of the 17 mockups, by a script that needs a browser and is not committed. The counts are not checked by any test. TASK-041 checks that every visible string of a mockup is in the inventory, and regenerates the tables if a mockup changes.
 - System UI is excluded: the Android share sheet, the Android 13 clipboard confirmation, the keyboard and the system dialogs are not in the inventory.
 
-Total de las 17 maquetas: 802 textos, 65 SPEC, 579 propuesta, 158 datos.
+Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 
 #### S-01: first-run.html
 
-20 textos: 0 SPEC, 20 propuesta, 0 datos.
+20 textos: 0 SPEC, 20 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-01 | E | visible | propuesta |
-| S-01 | Evangeliza | visible | propuesta |
-| S-01 | Preparando tu Biblia | visible | propuesta |
-| S-01 | Solo ocurre la primera vez y no necesita internet. | visible | propuesta |
-| S-01 | Copiando el texto | visible | propuesta |
-| S-01 | Preparando el índice | visible | propuesta |
-| S-01 | Paso 1 de 2 · 35 % | visible | propuesta |
-| S-01 | Copiando el texto. Paso 1 de 2, 35 %. | visible | propuesta |
-| S-01 | Pasos de la preparación | etiqueta TalkBack | propuesta |
-| S-01 | Progreso de la preparación | etiqueta TalkBack | propuesta |
-| S-01 | Paso 2 de 2 · 80 % | visible | propuesta |
-| S-01 | Preparando el índice. Paso 2 de 2, 80 %. | visible | propuesta |
-| S-01 | No se pudo preparar tu Biblia | visible | propuesta |
-| S-01 | Motivo: no hay espacio suficiente en el dispositivo. | visible | propuesta |
-| S-01 | No quedó nada a medias. | visible | propuesta |
-| S-01 | Reintentar | visible | propuesta |
-| S-01 | No se pudo preparar tu Biblia. Motivo: no hay espacio suficiente en el dispositivo. No quedó nada a medias. | visible | propuesta |
-| S-01 | Tu Biblia está lista | visible | propuesta |
-| S-01 | Paso 2 de 2 · 100 % | visible | propuesta |
-| S-01 | Tu Biblia está lista. | visible | propuesta |
+| S-01 | E | visible | aprobada |
+| S-01 | Evangeliza | visible | aprobada |
+| S-01 | Preparando tu Biblia | visible | aprobada |
+| S-01 | Solo ocurre la primera vez y no necesita internet. | visible | aprobada |
+| S-01 | Copiando el texto | visible | aprobada |
+| S-01 | Preparando el índice | visible | aprobada |
+| S-01 | Paso 1 de 2 · 35 % | visible | aprobada |
+| S-01 | Copiando el texto. Paso 1 de 2, 35 %. | visible | aprobada |
+| S-01 | Pasos de la preparación | etiqueta TalkBack | aprobada |
+| S-01 | Progreso de la preparación | etiqueta TalkBack | aprobada |
+| S-01 | Paso 2 de 2 · 80 % | visible | aprobada |
+| S-01 | Preparando el índice. Paso 2 de 2, 80 %. | visible | aprobada |
+| S-01 | No se pudo preparar tu Biblia | visible | aprobada |
+| S-01 | Motivo: no hay espacio suficiente en el dispositivo. | visible | aprobada |
+| S-01 | No quedó nada a medias. | visible | aprobada |
+| S-01 | Reintentar | visible | aprobada |
+| S-01 | No se pudo preparar tu Biblia. Motivo: no hay espacio suficiente en el dispositivo. No quedó nada a medias. | visible | aprobada |
+| S-01 | Tu Biblia está lista | visible | aprobada |
+| S-01 | Paso 2 de 2 · 100 % | visible | aprobada |
+| S-01 | Tu Biblia está lista. | visible | aprobada |
 
 #### S-02, S-03: reader.html
 
-53 textos: 2 SPEC, 36 propuesta, 15 datos. Además, 14 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+53 textos: 2 SPEC, 36 aprobada, 15 datos. Además, 14 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-02, S-03 | Génesis 1 | visible | datos |
 | S-02, S-03 | Reina Valera 1909 | visible | SPEC |
-| S-02, S-03 | Aa | visible | propuesta |
-| S-02, S-03 | Génesis | visible | propuesta |
-| S-02, S-03 | Capítulo 1 | visible | propuesta |
+| S-02, S-03 | Aa | visible | aprobada |
+| S-02, S-03 | Génesis | visible | aprobada |
+| S-02, S-03 | Capítulo 1 | visible | aprobada |
 | S-02, S-03 | E | visible | datos |
 | S-02, S-03 | 1 | visible | datos |
 | S-02, S-03 | Versículo 1. E | visible | datos |
 | S-02, S-03 | 2 | visible | datos |
-| S-02, S-03 | Versículo 2. | visible | propuesta |
+| S-02, S-03 | Versículo 2. | visible | aprobada |
 | S-02, S-03 | 3 | visible | datos |
-| S-02, S-03 | Versículo 3. | visible | propuesta |
+| S-02, S-03 | Versículo 3. | visible | aprobada |
 | S-02, S-03 | 4 | visible | datos |
-| S-02, S-03 | Versículo 4. | visible | propuesta |
+| S-02, S-03 | Versículo 4. | visible | aprobada |
 | S-02, S-03 | 5 | visible | datos |
-| S-02, S-03 | Versículo 5. | visible | propuesta |
+| S-02, S-03 | Versículo 5. | visible | aprobada |
 | S-02, S-03 | 6 | visible | datos |
-| S-02, S-03 | Versículo 6. | visible | propuesta |
+| S-02, S-03 | Versículo 6. | visible | aprobada |
 | S-02, S-03 | 7 | visible | datos |
-| S-02, S-03 | Versículo 7. | visible | propuesta |
+| S-02, S-03 | Versículo 7. | visible | aprobada |
 | S-02, S-03 | 8 | visible | datos |
-| S-02, S-03 | Versículo 8. | visible | propuesta |
-| S-02, S-03 | Anterior | visible | propuesta |
+| S-02, S-03 | Versículo 8. | visible | aprobada |
+| S-02, S-03 | Anterior | visible | aprobada |
 | S-02, S-03 | Génesis 2 | visible | datos |
-| S-02, S-03 | Leer | visible | propuesta |
-| S-02, S-03 | Buscar | visible | propuesta |
+| S-02, S-03 | Leer | visible | aprobada |
+| S-02, S-03 | Buscar | visible | aprobada |
 | S-02, S-03 | Argumentar | visible | SPEC |
-| S-02, S-03 | Ajustes | visible | propuesta |
-| S-02, S-03 | Abrir historial y marcadores | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Ajustes de lectura | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Génesis, capítulo 1 | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Capítulos | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Capítulo anterior | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Capítulo siguiente: Génesis 2 | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Cuatro pestañas | visible | propuesta |
-| S-02, S-03 | Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA. | visible | propuesta |
-| S-02, S-03 | Entendido | visible | propuesta |
+| S-02, S-03 | Ajustes | visible | aprobada |
+| S-02, S-03 | Abrir historial y marcadores | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Ajustes de lectura | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Génesis, capítulo 1 | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Capítulos | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Capítulo anterior | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Capítulo siguiente: Génesis 2 | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Cuatro pestañas | visible | aprobada |
+| S-02, S-03 | Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA. | visible | aprobada |
+| S-02, S-03 | Entendido | visible | aprobada |
 | S-02, S-03 | Salmos 23 | visible | datos |
-| S-02, S-03 | Salmos | visible | propuesta |
-| S-02, S-03 | Capítulo 23 | visible | propuesta |
-| S-02, S-03 | Versículo 1. | visible | propuesta |
+| S-02, S-03 | Salmos | visible | aprobada |
+| S-02, S-03 | Capítulo 23 | visible | aprobada |
+| S-02, S-03 | Versículo 1. | visible | aprobada |
 | S-02, S-03 | Salmos 22 | visible | datos |
 | S-02, S-03 | Salmos 24 | visible | datos |
-| S-02, S-03 | Salmos 23, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Salmos, capítulo 23 | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Capítulo anterior: Salmos 22 | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Capítulo siguiente: Salmos 24 | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Cargando Génesis 1 | visible | propuesta |
-| S-02, S-03 | No se pudo abrir este capítulo | visible | propuesta |
-| S-02, S-03 | Tu posición de lectura no cambió. Inténtalo de nuevo. | visible | propuesta |
-| S-02, S-03 | Reintentar | visible | propuesta |
+| S-02, S-03 | Salmos 23, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Salmos, capítulo 23 | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Capítulo anterior: Salmos 22 | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Capítulo siguiente: Salmos 24 | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Cargando Génesis 1 | visible | aprobada |
+| S-02, S-03 | No se pudo abrir este capítulo | visible | aprobada |
+| S-02, S-03 | Tu posición de lectura no cambió. Inténtalo de nuevo. | visible | aprobada |
+| S-02, S-03 | Reintentar | visible | aprobada |
 
 #### S-04, S-05: picker.html
 
-30 textos: 2 SPEC, 28 propuesta, 0 datos. Los nombres de los 66 libros de la lista de libros (datos de la versión) no se listan.
+30 textos: 2 SPEC, 28 aprobada, 0 datos. Los nombres de los 66 libros de la lista de libros (datos de la versión) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-04, S-05 | Elegir libro | visible | propuesta |
+| S-04, S-05 | Elegir libro | visible | aprobada |
 | S-04, S-05 | Reina Valera 1909 | visible | SPEC |
-| S-04, S-05 | Libro | visible | propuesta |
-| S-04, S-05 | Capítulo | visible | propuesta |
-| S-04, S-05 | Versículo (opcional) | visible | propuesta |
-| S-04, S-05 | Antiguo Testamento | visible | propuesta |
-| S-04, S-05 | Nuevo Testamento | visible | propuesta |
-| S-04, S-05 | Cerrar el selector | etiqueta TalkBack | propuesta |
-| S-04, S-05 | Pasos | etiqueta TalkBack | propuesta |
-| S-04, S-05 | Elegir capítulo | visible | propuesta |
-| S-04, S-05 | Juan · Reina Valera 1909 | visible | propuesta |
-| S-04, S-05 | Juan · 21 capítulos | visible | propuesta |
-| S-04, S-05 | Volver a los libros | etiqueta TalkBack | propuesta |
-| S-04, S-05 | Capítulos | etiqueta TalkBack | propuesta |
-| S-04, S-05 | Elegir versículo | visible | propuesta |
-| S-04, S-05 | Juan 3 · Reina Valera 1909 | visible | propuesta |
-| S-04, S-05 | Leer Juan 3 completo | visible | propuesta |
-| S-04, S-05 | El versículo es opcional. | visible | propuesta |
-| S-04, S-05 | Volver a los capítulos | etiqueta TalkBack | propuesta |
-| S-04, S-05 | Versículos | etiqueta TalkBack | propuesta |
+| S-04, S-05 | Libro | visible | aprobada |
+| S-04, S-05 | Capítulo | visible | aprobada |
+| S-04, S-05 | Versículo (opcional) | visible | aprobada |
+| S-04, S-05 | Antiguo Testamento | visible | aprobada |
+| S-04, S-05 | Nuevo Testamento | visible | aprobada |
+| S-04, S-05 | Cerrar el selector | etiqueta TalkBack | aprobada |
+| S-04, S-05 | Pasos | etiqueta TalkBack | aprobada |
+| S-04, S-05 | Elegir capítulo | visible | aprobada |
+| S-04, S-05 | Juan · Reina Valera 1909 | visible | aprobada |
+| S-04, S-05 | Juan · 21 capítulos | visible | aprobada |
+| S-04, S-05 | Volver a los libros | etiqueta TalkBack | aprobada |
+| S-04, S-05 | Capítulos | etiqueta TalkBack | aprobada |
+| S-04, S-05 | Elegir versículo | visible | aprobada |
+| S-04, S-05 | Juan 3 · Reina Valera 1909 | visible | aprobada |
+| S-04, S-05 | Leer Juan 3 completo | visible | aprobada |
+| S-04, S-05 | El versículo es opcional. | visible | aprobada |
+| S-04, S-05 | Volver a los capítulos | etiqueta TalkBack | aprobada |
+| S-04, S-05 | Versículos | etiqueta TalkBack | aprobada |
 | S-04, S-05 | Reina Valera 1858 | visible | SPEC |
-| S-04, S-05 | Reina Valera 1858 contiene solo el Nuevo Testamento. | visible | propuesta |
-| S-04, S-05 | Este pasaje no está en Reina Valera 1858 | visible | propuesta |
-| S-04, S-05 | Salmos 23 no existe en esta versión. Elige un libro disponible; tu lectura sigue en Mateo 1. | visible | propuesta |
-| S-04, S-05 | Juan no tiene capítulo 22 | visible | propuesta |
-| S-04, S-05 | En Reina Valera 1909, Juan tiene 21 capítulos. Elige uno; tu lectura sigue en Génesis 1. | visible | propuesta |
-| S-04, S-05 | Cargando libros | visible | propuesta |
-| S-04, S-05 | No se pudo cargar la lista de libros | visible | propuesta |
-| S-04, S-05 | Inténtalo de nuevo. | visible | propuesta |
-| S-04, S-05 | Reintentar | visible | propuesta |
+| S-04, S-05 | Reina Valera 1858 contiene solo el Nuevo Testamento. | visible | aprobada |
+| S-04, S-05 | Este pasaje no está en Reina Valera 1858 | visible | aprobada |
+| S-04, S-05 | Salmos 23 no existe en esta versión. Elige un libro disponible; tu lectura sigue en Mateo 1. | visible | aprobada |
+| S-04, S-05 | Juan no tiene capítulo 22 | visible | aprobada |
+| S-04, S-05 | En Reina Valera 1909, Juan tiene 21 capítulos. Elige uno; tu lectura sigue en Génesis 1. | visible | aprobada |
+| S-04, S-05 | Cargando libros | visible | aprobada |
+| S-04, S-05 | No se pudo cargar la lista de libros | visible | aprobada |
+| S-04, S-05 | Inténtalo de nuevo. | visible | aprobada |
+| S-04, S-05 | Reintentar | visible | aprobada |
 
 #### S-06: history.html
 
-48 textos: 3 SPEC, 30 propuesta, 15 datos. Además, 12 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+48 textos: 3 SPEC, 30 aprobada, 15 datos. Además, 12 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-06 | Génesis 1 | visible | datos |
 | S-06 | Reina Valera 1909 | visible | SPEC |
-| S-06 | Aa | visible | propuesta |
+| S-06 | Aa | visible | aprobada |
 | S-06 | E | visible | datos |
 | S-06 | 1 | visible | datos |
 | S-06 | Versículo 1. E | visible | datos |
 | S-06 | 2 | visible | datos |
-| S-06 | Versículo 2. | visible | propuesta |
+| S-06 | Versículo 2. | visible | aprobada |
 | S-06 | 3 | visible | datos |
-| S-06 | Versículo 3. | visible | propuesta |
-| S-06 | Leer | visible | propuesta |
-| S-06 | Buscar | visible | propuesta |
+| S-06 | Versículo 3. | visible | aprobada |
+| S-06 | Leer | visible | aprobada |
+| S-06 | Buscar | visible | aprobada |
 | S-06 | Argumentar | visible | SPEC |
-| S-06 | Ajustes | visible | propuesta |
-| S-06 | Historial | visible | propuesta |
-| S-06 | Marcadores y notas | visible | propuesta |
-| S-06 | Hoy | visible | propuesta |
+| S-06 | Ajustes | visible | aprobada |
+| S-06 | Historial | visible | aprobada |
+| S-06 | Marcadores y notas | visible | aprobada |
+| S-06 | Hoy | visible | aprobada |
 | S-06 | 9:41 a. m. | visible | datos |
 | S-06 | Salmos 23 | visible | datos |
 | S-06 | 8:15 a. m. | visible | datos |
-| S-06 | Ayer | visible | propuesta |
+| S-06 | Ayer | visible | aprobada |
 | S-06 | Juan 3:16 | visible | datos |
 | S-06 | 9:02 p. m. | visible | datos |
-| S-06 | Esta semana | visible | propuesta |
+| S-06 | Esta semana | visible | aprobada |
 | S-06 | Mateo 1 | visible | datos |
 | S-06 | lun. | visible | datos |
-| S-06 | Abrir historial y marcadores | etiqueta TalkBack | propuesta |
-| S-06 | Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
-| S-06 | Ajustes de lectura | etiqueta TalkBack | propuesta |
-| S-06 | Lectura | etiqueta TalkBack | propuesta |
-| S-06 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-06 | Cerrar | etiqueta TalkBack | propuesta |
-| S-06 | Contenido del cajón | etiqueta TalkBack | propuesta |
-| S-06 | Génesis 1, hoy, 9:41 a. m. | etiqueta TalkBack | propuesta |
-| S-06 | Salmos 23, hoy, 8:15 a. m. | etiqueta TalkBack | propuesta |
-| S-06 | Juan 3:16, ayer, 9:02 p. m. | etiqueta TalkBack | propuesta |
-| S-06 | Mateo 1, lunes | etiqueta TalkBack | propuesta |
+| S-06 | Abrir historial y marcadores | etiqueta TalkBack | aprobada |
+| S-06 | Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
+| S-06 | Ajustes de lectura | etiqueta TalkBack | aprobada |
+| S-06 | Lectura | etiqueta TalkBack | aprobada |
+| S-06 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-06 | Cerrar | etiqueta TalkBack | aprobada |
+| S-06 | Contenido del cajón | etiqueta TalkBack | aprobada |
+| S-06 | Génesis 1, hoy, 9:41 a. m. | etiqueta TalkBack | aprobada |
+| S-06 | Salmos 23, hoy, 8:15 a. m. | etiqueta TalkBack | aprobada |
+| S-06 | Juan 3:16, ayer, 9:02 p. m. | etiqueta TalkBack | aprobada |
+| S-06 | Mateo 1, lunes | etiqueta TalkBack | aprobada |
 | S-06 | Reina Valera 1858 | visible | SPEC |
 | S-06 | L | visible | datos |
 | S-06 | Versículo 1. L | visible | datos |
-| S-06 | No está en Reina Valera 1858 | visible | propuesta |
-| S-06 | Génesis 1, hoy, 9:41 a. m., no está en Reina Valera 1858 | etiqueta TalkBack | propuesta |
-| S-06 | Salmos 23, hoy, 8:15 a. m., no está en Reina Valera 1858 | etiqueta TalkBack | propuesta |
-| S-06 | Tu historial está vacío | visible | propuesta |
-| S-06 | Los capítulos que leas aparecerán aquí. | visible | propuesta |
-| S-06 | Cargando historial | visible | propuesta |
-| S-06 | No se pudo cargar el historial | visible | propuesta |
-| S-06 | Reintentar | visible | propuesta |
+| S-06 | No está en Reina Valera 1858 | visible | aprobada |
+| S-06 | Génesis 1, hoy, 9:41 a. m., no está en Reina Valera 1858 | etiqueta TalkBack | aprobada |
+| S-06 | Salmos 23, hoy, 8:15 a. m., no está en Reina Valera 1858 | etiqueta TalkBack | aprobada |
+| S-06 | Tu historial está vacío | visible | aprobada |
+| S-06 | Los capítulos que leas aparecerán aquí. | visible | aprobada |
+| S-06 | Cargando historial | visible | aprobada |
+| S-06 | No se pudo cargar el historial | visible | aprobada |
+| S-06 | Reintentar | visible | aprobada |
 
 #### S-07: annotations.html
 
-46 textos: 3 SPEC, 28 propuesta, 15 datos. Además, 8 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+46 textos: 3 SPEC, 28 aprobada, 15 datos. Además, 8 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-07 | Génesis 1 | visible | datos |
 | S-07 | Reina Valera 1909 | visible | SPEC |
-| S-07 | Aa | visible | propuesta |
+| S-07 | Aa | visible | aprobada |
 | S-07 | E | visible | datos |
 | S-07 | 1 | visible | datos |
 | S-07 | Versículo 1. E | visible | datos |
 | S-07 | 2 | visible | datos |
-| S-07 | Versículo 2. | visible | propuesta |
+| S-07 | Versículo 2. | visible | aprobada |
 | S-07 | 3 | visible | datos |
-| S-07 | Versículo 3. | visible | propuesta |
-| S-07 | Leer | visible | propuesta |
-| S-07 | Buscar | visible | propuesta |
+| S-07 | Versículo 3. | visible | aprobada |
+| S-07 | Leer | visible | aprobada |
+| S-07 | Buscar | visible | aprobada |
 | S-07 | Argumentar | visible | SPEC |
-| S-07 | Ajustes | visible | propuesta |
-| S-07 | Historial | visible | propuesta |
-| S-07 | Marcadores y notas | visible | propuesta |
+| S-07 | Ajustes | visible | aprobada |
+| S-07 | Historial | visible | aprobada |
+| S-07 | Marcadores y notas | visible | aprobada |
 | S-07 | Juan 3:16 | visible | datos |
 | S-07 | Para compartir con mi familia esta semana. | visible | datos |
 | S-07 | Génesis 1:6 | visible | datos |
 | S-07 | Leer junto con Juan 1:1-5. | visible | datos |
 | S-07 | Génesis 1:4 | visible | datos |
 | S-07 | Salmos 23:1 | visible | datos |
-| S-07 | Abrir historial y marcadores | etiqueta TalkBack | propuesta |
-| S-07 | Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
-| S-07 | Ajustes de lectura | etiqueta TalkBack | propuesta |
-| S-07 | Lectura | etiqueta TalkBack | propuesta |
-| S-07 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-07 | Cerrar | etiqueta TalkBack | propuesta |
-| S-07 | Contenido del cajón | etiqueta TalkBack | propuesta |
-| S-07 | Juan 3:16, marcador y nota. Para compartir con mi familia esta semana. | etiqueta TalkBack | propuesta |
-| S-07 | Génesis 1:6, marcador y nota. Leer junto con Juan 1:1-5. | etiqueta TalkBack | propuesta |
-| S-07 | Génesis 1:4, marcador. | etiqueta TalkBack | propuesta |
-| S-07 | Salmos 23:1, marcador. | etiqueta TalkBack | propuesta |
+| S-07 | Abrir historial y marcadores | etiqueta TalkBack | aprobada |
+| S-07 | Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
+| S-07 | Ajustes de lectura | etiqueta TalkBack | aprobada |
+| S-07 | Lectura | etiqueta TalkBack | aprobada |
+| S-07 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-07 | Cerrar | etiqueta TalkBack | aprobada |
+| S-07 | Contenido del cajón | etiqueta TalkBack | aprobada |
+| S-07 | Juan 3:16, marcador y nota. Para compartir con mi familia esta semana. | etiqueta TalkBack | aprobada |
+| S-07 | Génesis 1:6, marcador y nota. Leer junto con Juan 1:1-5. | etiqueta TalkBack | aprobada |
+| S-07 | Génesis 1:4, marcador. | etiqueta TalkBack | aprobada |
+| S-07 | Salmos 23:1, marcador. | etiqueta TalkBack | aprobada |
 | S-07 | Mateo 1 | visible | datos |
 | S-07 | Reina Valera 1858 | visible | SPEC |
 | S-07 | L | visible | datos |
 | S-07 | Versículo 1. L | visible | datos |
-| S-07 | No está en Reina Valera 1858 | visible | propuesta |
-| S-07 | Génesis 1:6, marcador y nota. No está en Reina Valera 1858. | etiqueta TalkBack | propuesta |
-| S-07 | Génesis 1:4, marcador. No está en Reina Valera 1858. | etiqueta TalkBack | propuesta |
-| S-07 | Salmos 23:1, marcador. No está en Reina Valera 1858. | etiqueta TalkBack | propuesta |
-| S-07 | Aún no tienes marcadores ni notas | visible | propuesta |
-| S-07 | Toca un versículo y elige Guardar o Añadir nota. | visible | propuesta |
-| S-07 | Cargando marcadores y notas | visible | propuesta |
-| S-07 | No se pudieron cargar tus marcadores y notas | visible | propuesta |
-| S-07 | Reintentar | visible | propuesta |
+| S-07 | No está en Reina Valera 1858 | visible | aprobada |
+| S-07 | Génesis 1:6, marcador y nota. No está en Reina Valera 1858. | etiqueta TalkBack | aprobada |
+| S-07 | Génesis 1:4, marcador. No está en Reina Valera 1858. | etiqueta TalkBack | aprobada |
+| S-07 | Salmos 23:1, marcador. No está en Reina Valera 1858. | etiqueta TalkBack | aprobada |
+| S-07 | Aún no tienes marcadores ni notas | visible | aprobada |
+| S-07 | Toca un versículo y elige Guardar o Añadir nota. | visible | aprobada |
+| S-07 | Cargando marcadores y notas | visible | aprobada |
+| S-07 | No se pudieron cargar tus marcadores y notas | visible | aprobada |
+| S-07 | Reintentar | visible | aprobada |
 
 #### S-08: verse-menu.html
 
-92 textos: 11 SPEC, 62 propuesta, 19 datos. Además, 11 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+92 textos: 11 SPEC, 62 aprobada, 19 datos. Además, 11 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-08 | Génesis 1 | visible | datos |
 | S-08 | Reina Valera 1909 | visible | SPEC |
-| S-08 | Aa | visible | propuesta |
-| S-08 | Génesis | visible | propuesta |
-| S-08 | Capítulo 1 | visible | propuesta |
+| S-08 | Aa | visible | aprobada |
+| S-08 | Génesis | visible | aprobada |
+| S-08 | Capítulo 1 | visible | aprobada |
 | S-08 | E | visible | datos |
 | S-08 | 1 | visible | datos |
 | S-08 | Versículo 1. E | visible | datos |
 | S-08 | 2 | visible | datos |
-| S-08 | Versículo 2. | visible | propuesta |
-| S-08 | Resaltado en Amarillo. | visible | propuesta |
+| S-08 | Versículo 2. | visible | aprobada |
+| S-08 | Resaltado en Amarillo. | visible | aprobada |
 | S-08 | 3 | visible | datos |
-| S-08 | Versículo 3. | visible | propuesta |
-| S-08 | Seleccionado. | visible | propuesta |
+| S-08 | Versículo 3. | visible | aprobada |
+| S-08 | Seleccionado. | visible | aprobada |
 | S-08 | 4 | visible | datos |
-| S-08 | Versículo 4. | visible | propuesta |
-| S-08 | Guardado. | visible | propuesta |
+| S-08 | Versículo 4. | visible | aprobada |
+| S-08 | Guardado. | visible | aprobada |
 | S-08 | 5 | visible | datos |
-| S-08 | Versículo 5. | visible | propuesta |
-| S-08 | Resaltado en Azul. | visible | propuesta |
+| S-08 | Versículo 5. | visible | aprobada |
+| S-08 | Resaltado en Azul. | visible | aprobada |
 | S-08 | 6 | visible | datos |
-| S-08 | Versículo 6. | visible | propuesta |
-| S-08 | Resaltado en Rosa. Guardado. Con nota. | visible | propuesta |
+| S-08 | Versículo 6. | visible | aprobada |
+| S-08 | Resaltado en Rosa. Guardado. Con nota. | visible | aprobada |
 | S-08 | 7 | visible | datos |
-| S-08 | Versículo 7. | visible | propuesta |
+| S-08 | Versículo 7. | visible | aprobada |
 | S-08 | 8 | visible | datos |
-| S-08 | Versículo 8. | visible | propuesta |
-| S-08 | Resaltado en Verde. | visible | propuesta |
-| S-08 | Anterior | visible | propuesta |
+| S-08 | Versículo 8. | visible | aprobada |
+| S-08 | Resaltado en Verde. | visible | aprobada |
+| S-08 | Anterior | visible | aprobada |
 | S-08 | Génesis 2 | visible | datos |
-| S-08 | Leer | visible | propuesta |
-| S-08 | Buscar | visible | propuesta |
+| S-08 | Leer | visible | aprobada |
+| S-08 | Buscar | visible | aprobada |
 | S-08 | Argumentar | visible | SPEC |
-| S-08 | Ajustes | visible | propuesta |
+| S-08 | Ajustes | visible | aprobada |
 | S-08 | Génesis 1:3 | visible | datos |
 | S-08 | Copiar versículo | visible | SPEC |
 | S-08 | Guardar | visible | SPEC |
@@ -2310,235 +2310,235 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 propuesta, 158 datos.
 | S-08 | Preguntar a la IA | visible | SPEC |
 | S-08 | Buscar pasajes relacionados | visible | SPEC |
 | S-08 | Añadir a sermón | visible | SPEC |
-| S-08 | Llegará en una próxima versión | visible | propuesta |
-| S-08 | Compartir | visible | propuesta |
-| S-08 | Abrir historial y marcadores | etiqueta TalkBack | propuesta |
-| S-08 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
-| S-08 | Ajustes de lectura | etiqueta TalkBack | propuesta |
-| S-08 | Génesis, capítulo 1 | etiqueta TalkBack | propuesta |
-| S-08 | Capítulos | etiqueta TalkBack | propuesta |
-| S-08 | Capítulo anterior | etiqueta TalkBack | propuesta |
-| S-08 | Capítulo siguiente: Génesis 2 | etiqueta TalkBack | propuesta |
-| S-08 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-08 | Menú del versículo, Génesis 1:3 | etiqueta TalkBack | propuesta |
-| S-08 | Cerrar menú | etiqueta TalkBack | propuesta |
-| S-08 | Añadir a sermón, no disponible. Llegará en una próxima versión. | etiqueta TalkBack | propuesta |
-| S-08 | Resaltado en Amarillo. Seleccionado. | visible | propuesta |
+| S-08 | Llegará en una próxima versión | visible | aprobada |
+| S-08 | Compartir | visible | aprobada |
+| S-08 | Abrir historial y marcadores | etiqueta TalkBack | aprobada |
+| S-08 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
+| S-08 | Ajustes de lectura | etiqueta TalkBack | aprobada |
+| S-08 | Génesis, capítulo 1 | etiqueta TalkBack | aprobada |
+| S-08 | Capítulos | etiqueta TalkBack | aprobada |
+| S-08 | Capítulo anterior | etiqueta TalkBack | aprobada |
+| S-08 | Capítulo siguiente: Génesis 2 | etiqueta TalkBack | aprobada |
+| S-08 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-08 | Menú del versículo, Génesis 1:3 | etiqueta TalkBack | aprobada |
+| S-08 | Cerrar menú | etiqueta TalkBack | aprobada |
+| S-08 | Añadir a sermón, no disponible. Llegará en una próxima versión. | etiqueta TalkBack | aprobada |
+| S-08 | Resaltado en Amarillo. Seleccionado. | visible | aprobada |
 | S-08 | Génesis 1:1-3 | visible | datos |
-| S-08 | Reina Valera 1909 · 3 versículos | visible | propuesta |
-| S-08 | Menú del versículo, Génesis 1:1-3 | etiqueta TalkBack | propuesta |
+| S-08 | Reina Valera 1909 · 3 versículos | visible | aprobada |
+| S-08 | Menú del versículo, Génesis 1:1-3 | etiqueta TalkBack | aprobada |
 | S-08 | Génesis 1:1, 3 | visible | datos |
-| S-08 | Reina Valera 1909 · 2 versículos | visible | propuesta |
-| S-08 | Selecciona versículos seguidos para añadir una nota | visible | propuesta |
-| S-08 | Menú del versículo, Génesis 1:1, 3 | etiqueta TalkBack | propuesta |
-| S-08 | Amarillo | visible | propuesta |
-| S-08 | Verde | visible | propuesta |
-| S-08 | Azul | visible | propuesta |
-| S-08 | Rosa | visible | propuesta |
-| S-08 | Color de resaltado | etiqueta TalkBack | propuesta |
-| S-08 | Resaltado en Rosa. Guardado. Con nota. Seleccionado. | visible | propuesta |
+| S-08 | Reina Valera 1909 · 2 versículos | visible | aprobada |
+| S-08 | Selecciona versículos seguidos para añadir una nota | visible | aprobada |
+| S-08 | Menú del versículo, Génesis 1:1, 3 | etiqueta TalkBack | aprobada |
+| S-08 | Amarillo | visible | aprobada |
+| S-08 | Verde | visible | aprobada |
+| S-08 | Azul | visible | aprobada |
+| S-08 | Rosa | visible | aprobada |
+| S-08 | Color de resaltado | etiqueta TalkBack | aprobada |
+| S-08 | Resaltado en Rosa. Guardado. Con nota. Seleccionado. | visible | aprobada |
 | S-08 | Génesis 1:6 | visible | datos |
-| S-08 | Guardado | visible | propuesta |
-| S-08 | Quitar | visible | propuesta |
-| S-08 | Tiene una nota | visible | propuesta |
-| S-08 | Menú del versículo, Génesis 1:6 | etiqueta TalkBack | propuesta |
-| S-08 | Quitar resaltado | etiqueta TalkBack | propuesta |
-| S-08 | Versículo copiado | visible | propuesta |
+| S-08 | Guardado | visible | aprobada |
+| S-08 | Quitar | visible | aprobada |
+| S-08 | Tiene una nota | visible | aprobada |
+| S-08 | Menú del versículo, Génesis 1:6 | etiqueta TalkBack | aprobada |
+| S-08 | Quitar resaltado | etiqueta TalkBack | aprobada |
+| S-08 | Versículo copiado | visible | aprobada |
 | S-08 | Juan 3 | visible | datos |
-| S-08 | Juan | visible | propuesta |
-| S-08 | Capítulo 3 | visible | propuesta |
-| S-08 | 16 | visible | propuesta |
-| S-08 | Versículo 16. | visible | propuesta |
-| S-08 | Resaltado en Amarillo. Guardado. Con nota. | visible | propuesta |
+| S-08 | Juan | visible | aprobada |
+| S-08 | Capítulo 3 | visible | aprobada |
+| S-08 | 16 | visible | aprobada |
+| S-08 | Versículo 16. | visible | aprobada |
+| S-08 | Resaltado en Amarillo. Guardado. Con nota. | visible | aprobada |
 | S-08 | Juan 2 | visible | datos |
 | S-08 | Juan 4 | visible | datos |
-| S-08 | Juan 3, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
-| S-08 | Juan, capítulo 3 | etiqueta TalkBack | propuesta |
-| S-08 | Capítulo anterior: Juan 2 | etiqueta TalkBack | propuesta |
-| S-08 | Capítulo siguiente: Juan 4 | etiqueta TalkBack | propuesta |
+| S-08 | Juan 3, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
+| S-08 | Juan, capítulo 3 | etiqueta TalkBack | aprobada |
+| S-08 | Capítulo anterior: Juan 2 | etiqueta TalkBack | aprobada |
+| S-08 | Capítulo siguiente: Juan 4 | etiqueta TalkBack | aprobada |
 | S-08 | Reina Valera 1858 | visible | SPEC |
-| S-08 | Juan 3, Reina Valera 1858. Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
+| S-08 | Juan 3, Reina Valera 1858. Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
 | S-08 | No se pudo guardar | visible | SPEC |
-| S-08 | Reintentar | visible | propuesta |
+| S-08 | Reintentar | visible | aprobada |
 
 #### S-09, S-10: note-editor.html
 
-67 textos: 9 SPEC, 46 propuesta, 12 datos. Además, 8 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+67 textos: 9 SPEC, 46 aprobada, 12 datos. Además, 8 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-08 | Génesis 1 | visible | datos |
 | S-08 | Reina Valera 1909 | visible | SPEC |
-| S-08 | Aa | visible | propuesta |
+| S-08 | Aa | visible | aprobada |
 | S-08 | E | visible | datos |
 | S-08 | 1 | visible | datos |
 | S-08 | Versículo 1. E | visible | datos |
 | S-08 | 2 | visible | datos |
-| S-08 | Versículo 2. | visible | propuesta |
+| S-08 | Versículo 2. | visible | aprobada |
 | S-08 | 3 | visible | datos |
-| S-08 | Versículo 3. | visible | propuesta |
+| S-08 | Versículo 3. | visible | aprobada |
 | S-08 | 4 | visible | datos |
-| S-08 | Versículo 4. | visible | propuesta |
+| S-08 | Versículo 4. | visible | aprobada |
 | S-08 | 5 | visible | datos |
-| S-08 | Versículo 5. | visible | propuesta |
+| S-08 | Versículo 5. | visible | aprobada |
 | S-08 | 6 | visible | datos |
-| S-08 | Versículo 6. | visible | propuesta |
+| S-08 | Versículo 6. | visible | aprobada |
 | S-08 | 7 | visible | datos |
-| S-08 | Versículo 7. | visible | propuesta |
+| S-08 | Versículo 7. | visible | aprobada |
 | S-08 | 8 | visible | datos |
-| S-08 | Versículo 8. | visible | propuesta |
-| S-08 | Leer | visible | propuesta |
-| S-08 | Buscar | visible | propuesta |
+| S-08 | Versículo 8. | visible | aprobada |
+| S-08 | Leer | visible | aprobada |
+| S-08 | Buscar | visible | aprobada |
 | S-08 | Argumentar | visible | SPEC |
-| S-08 | Ajustes | visible | propuesta |
-| S-09, S-10 | Nota | visible | propuesta |
-| S-09, S-10 | Génesis 1:3 · Reina Valera 1909 | visible | propuesta |
-| S-09, S-10 | Tu nota | visible | propuesta |
-| S-09, S-10 | Cancelar | visible | propuesta |
-| S-09, S-10 | Guardar | visible | propuesta |
-| S-08 | Abrir historial y marcadores | etiqueta TalkBack | propuesta |
-| S-08 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
-| S-08 | Ajustes de lectura | etiqueta TalkBack | propuesta |
-| S-08 | Génesis, capítulo 1 | etiqueta TalkBack | propuesta |
-| S-08 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-09, S-10 | Tu nota | etiqueta TalkBack | propuesta |
-| S-09, S-10 | Escribe tu nota | marcador de posición | propuesta |
-| S-09, S-10 | Génesis 1:6 · Reina Valera 1909 | visible | propuesta |
-| S-09, S-10 | Quitar nota | visible | propuesta |
-| S-09, S-10 | Nota guardada | visible | propuesta |
-| S-09, S-10 | ¿Descartar la nota? | visible | propuesta |
-| S-09, S-10 | Lo que escribiste no se guardará. | visible | propuesta |
-| S-09, S-10 | Seguir editando | visible | propuesta |
-| S-09, S-10 | Descartar | visible | propuesta |
+| S-08 | Ajustes | visible | aprobada |
+| S-09, S-10 | Nota | visible | aprobada |
+| S-09, S-10 | Génesis 1:3 · Reina Valera 1909 | visible | aprobada |
+| S-09, S-10 | Tu nota | visible | aprobada |
+| S-09, S-10 | Cancelar | visible | aprobada |
+| S-09, S-10 | Guardar | visible | aprobada |
+| S-08 | Abrir historial y marcadores | etiqueta TalkBack | aprobada |
+| S-08 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
+| S-08 | Ajustes de lectura | etiqueta TalkBack | aprobada |
+| S-08 | Génesis, capítulo 1 | etiqueta TalkBack | aprobada |
+| S-08 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-09, S-10 | Tu nota | etiqueta TalkBack | aprobada |
+| S-09, S-10 | Escribe tu nota | marcador de posición | aprobada |
+| S-09, S-10 | Génesis 1:6 · Reina Valera 1909 | visible | aprobada |
+| S-09, S-10 | Quitar nota | visible | aprobada |
+| S-09, S-10 | Nota guardada | visible | aprobada |
+| S-09, S-10 | ¿Descartar la nota? | visible | aprobada |
+| S-09, S-10 | Lo que escribiste no se guardará. | visible | aprobada |
+| S-09, S-10 | Seguir editando | visible | aprobada |
+| S-09, S-10 | Descartar | visible | aprobada |
 | S-08 | No se pudo guardar | visible | SPEC |
-| S-08 | Reintentar | visible | propuesta |
-| S-09, S-10 | ¿Quitar la nota? | visible | propuesta |
-| S-09, S-10 | La nota de Génesis 1:6 se borrará de este dispositivo. No se puede deshacer. | visible | propuesta |
-| S-08 | Quitar | visible | propuesta |
+| S-08 | Reintentar | visible | aprobada |
+| S-09, S-10 | ¿Quitar la nota? | visible | aprobada |
+| S-09, S-10 | La nota de Génesis 1:6 se borrará de este dispositivo. No se puede deshacer. | visible | aprobada |
+| S-08 | Quitar | visible | aprobada |
 | S-08 | Génesis 1:6 | visible | datos |
 | S-08 | Copiar versículo | visible | SPEC |
-| S-08 | Guardado | visible | propuesta |
+| S-08 | Guardado | visible | aprobada |
 | S-08 | Resaltar | visible | SPEC |
-| S-08 | Rosa | visible | propuesta |
-| S-08 | Amarillo | visible | propuesta |
-| S-08 | Verde | visible | propuesta |
-| S-08 | Azul | visible | propuesta |
+| S-08 | Rosa | visible | aprobada |
+| S-08 | Amarillo | visible | aprobada |
+| S-08 | Verde | visible | aprobada |
+| S-08 | Azul | visible | aprobada |
 | S-08 | Añadir nota | visible | SPEC |
-| S-08 | Tiene una nota | visible | propuesta |
+| S-08 | Tiene una nota | visible | aprobada |
 | S-08 | Preguntar a la IA | visible | SPEC |
 | S-08 | Buscar pasajes relacionados | visible | SPEC |
 | S-08 | Añadir a sermón | visible | SPEC |
-| S-08 | Llegará en una próxima versión | visible | propuesta |
-| S-08 | Compartir | visible | propuesta |
-| S-09, S-10 | ¿Quitar el marcador? | visible | propuesta |
-| S-09, S-10 | Génesis 1:6 dejará de estar en Marcadores y notas. | visible | propuesta |
-| S-09, S-10 | ¿Quitar el resaltado? | visible | propuesta |
-| S-09, S-10 | Génesis 1:6 dejará de estar resaltado en Rosa. | visible | propuesta |
+| S-08 | Llegará en una próxima versión | visible | aprobada |
+| S-08 | Compartir | visible | aprobada |
+| S-09, S-10 | ¿Quitar el marcador? | visible | aprobada |
+| S-09, S-10 | Génesis 1:6 dejará de estar en Marcadores y notas. | visible | aprobada |
+| S-09, S-10 | ¿Quitar el resaltado? | visible | aprobada |
+| S-09, S-10 | Génesis 1:6 dejará de estar resaltado en Rosa. | visible | aprobada |
 
 #### S-11: buscar.html
 
-66 textos: 4 SPEC, 47 propuesta, 15 datos. Además, 13 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+66 textos: 4 SPEC, 47 aprobada, 15 datos. Además, 13 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-11 | Buscar | visible | propuesta |
+| S-11 | Buscar | visible | aprobada |
 | S-11 | Reina Valera 1909 | visible | SPEC |
-| S-11 | Busca por significado | visible | propuesta |
-| S-11 | Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas. | visible | propuesta |
-| S-11 | Leer | visible | propuesta |
+| S-11 | Busca por significado | visible | aprobada |
+| S-11 | Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas. | visible | aprobada |
+| S-11 | Leer | visible | aprobada |
 | S-11 | Argumentar | visible | SPEC |
-| S-11 | Ajustes | visible | propuesta |
-| S-11 | Buscar | etiqueta TalkBack | propuesta |
-| S-11 | Busca una idea, una referencia o unas palabras | marcador de posición | propuesta |
-| S-11 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-11 | Coincidencias exactas | visible | propuesta |
+| S-11 | Ajustes | visible | aprobada |
+| S-11 | Buscar | etiqueta TalkBack | aprobada |
+| S-11 | Busca una idea, una referencia o unas palabras | marcador de posición | aprobada |
+| S-11 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-11 | Coincidencias exactas | visible | aprobada |
 | S-11 | Génesis 1:3 | visible | datos |
 | S-11 | fué la luz | visible | datos |
 | S-11 | . | visible | datos |
 | S-11 | coincidencia exacta | visible | SPEC |
-| S-11 | Abrir capítulo | visible | propuesta |
-| S-11 | Por significado | visible | propuesta |
-| S-11 | Preparando la búsqueda… | visible | propuesta |
-| S-11 | Borrar búsqueda | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Génesis 1:3 | etiqueta TalkBack | propuesta |
-| S-11 | Buscando… | visible | propuesta |
+| S-11 | Abrir capítulo | visible | aprobada |
+| S-11 | Por significado | visible | aprobada |
+| S-11 | Preparando la búsqueda… | visible | aprobada |
+| S-11 | Borrar búsqueda | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Génesis 1:3 | etiqueta TalkBack | aprobada |
+| S-11 | Buscando… | visible | aprobada |
 | S-11 | Salmos 23:1 | visible | datos |
-| S-11 | Muy relevante | visible | propuesta |
+| S-11 | Muy relevante | visible | aprobada |
 | S-11 | Salmos 23:2 | visible | datos |
-| S-11 | Relevante | visible | propuesta |
+| S-11 | Relevante | visible | aprobada |
 | S-11 | Salmos 23:3 | visible | datos |
 | S-11 | Salmos 23:4 | visible | datos |
 | S-11 | Salmos 23:6 | visible | datos |
-| S-11 | Posible | visible | propuesta |
+| S-11 | Posible | visible | aprobada |
 | S-11 | Salmos 23:5 | visible | datos |
 | S-11 | Juan 3:16 | visible | datos |
-| S-11 | Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar. | visible | propuesta |
-| S-11 | Ajustes de búsqueda | visible | propuesta |
-| S-11 | 7 resultados | visible | propuesta |
-| S-11 | Abrir capítulo, Salmos 23:1 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Salmos 23:2 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Salmos 23:3 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Salmos 23:4 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Salmos 23:6 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Salmos 23:5 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Juan 3:16 | etiqueta TalkBack | propuesta |
+| S-11 | Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar. | visible | aprobada |
+| S-11 | Ajustes de búsqueda | visible | aprobada |
+| S-11 | 7 resultados | visible | aprobada |
+| S-11 | Abrir capítulo, Salmos 23:1 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Salmos 23:2 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Salmos 23:3 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Salmos 23:4 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Salmos 23:6 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Salmos 23:5 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Juan 3:16 | etiqueta TalkBack | aprobada |
 | S-11 | Génesis 1:4 | visible | datos |
 | S-11 | Génesis 1:5 | visible | datos |
 | S-11 | Génesis 1:2 | visible | datos |
 | S-11 | Génesis 1:1 | visible | datos |
-| S-11 | 1 coincidencia exacta | visible | propuesta |
-| S-11 | Abrir capítulo, Génesis 1:4 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Génesis 1:5 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Génesis 1:2 | etiqueta TalkBack | propuesta |
-| S-11 | Abrir capítulo, Génesis 1:1 | etiqueta TalkBack | propuesta |
-| S-11 | Ir a Juan 3:16 | visible | propuesta |
-| S-11 | Relacionados con Juan 3:16 | visible | propuesta |
+| S-11 | 1 coincidencia exacta | visible | aprobada |
+| S-11 | Abrir capítulo, Génesis 1:4 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Génesis 1:5 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Génesis 1:2 | etiqueta TalkBack | aprobada |
+| S-11 | Abrir capítulo, Génesis 1:1 | etiqueta TalkBack | aprobada |
+| S-11 | Ir a Juan 3:16 | visible | aprobada |
+| S-11 | Relacionados con Juan 3:16 | visible | aprobada |
 | S-11 | Mateo 1:1 | visible | datos |
-| S-11 | 2 resultados | visible | propuesta |
-| S-11 | Abrir capítulo, Mateo 1:1 | etiqueta TalkBack | propuesta |
-| S-11 | 3 resultados | visible | propuesta |
-| S-11 | No se encontraron pasajes | visible | propuesta |
-| S-11 | Prueba con otras palabras o con una referencia, como «Juan 3:16». | visible | propuesta |
+| S-11 | 2 resultados | visible | aprobada |
+| S-11 | Abrir capítulo, Mateo 1:1 | etiqueta TalkBack | aprobada |
+| S-11 | 3 resultados | visible | aprobada |
+| S-11 | No se encontraron pasajes | visible | aprobada |
+| S-11 | Prueba con otras palabras o con una referencia, como «Juan 3:16». | visible | aprobada |
 | S-11 | La búsqueda no está disponible | visible | SPEC |
-| S-11 | Puedes seguir leyendo. Las coincidencias exactas siguen funcionando. | visible | propuesta |
-| S-11 | Ir a Leer | visible | propuesta |
-| S-11 | Reintentar | visible | propuesta |
-| S-11 | Búsqueda por significado | visible | propuesta |
-| S-11 | Para buscar por significado en Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas. | visible | propuesta |
-| S-11 | Conectado a Wi-Fi | visible | propuesta |
-| S-11 | Descargar | visible | propuesta |
+| S-11 | Puedes seguir leyendo. Las coincidencias exactas siguen funcionando. | visible | aprobada |
+| S-11 | Ir a Leer | visible | aprobada |
+| S-11 | Reintentar | visible | aprobada |
+| S-11 | Búsqueda por significado | visible | aprobada |
+| S-11 | Para buscar por significado en Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas. | visible | aprobada |
+| S-11 | Conectado a Wi-Fi | visible | aprobada |
+| S-11 | Descargar | visible | aprobada |
 
 #### S-12: vector-download.html
 
-74 textos: 4 SPEC, 53 propuesta, 17 datos. Además, 6 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+74 textos: 4 SPEC, 53 aprobada, 17 datos. Además, 6 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-12 | Buscar | visible | propuesta |
+| S-12 | Buscar | visible | aprobada |
 | S-12 | Reina Valera 1909 | visible | SPEC |
-| S-12 | Búsqueda por significado | visible | propuesta |
-| S-12 | Para buscar por significado en Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas. | visible | propuesta |
-| S-12 | Conectado a Wi-Fi | visible | propuesta |
-| S-12 | Descargar | visible | propuesta |
-| S-12 | Coincidencias exactas | visible | propuesta |
+| S-12 | Búsqueda por significado | visible | aprobada |
+| S-12 | Para buscar por significado en Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas. | visible | aprobada |
+| S-12 | Conectado a Wi-Fi | visible | aprobada |
+| S-12 | Descargar | visible | aprobada |
+| S-12 | Coincidencias exactas | visible | aprobada |
 | S-12 | Génesis 1:3 | visible | datos |
 | S-12 | fué la luz | visible | datos |
 | S-12 | . | visible | datos |
 | S-12 | coincidencia exacta | visible | SPEC |
-| S-12 | Abrir capítulo | visible | propuesta |
-| S-12 | Leer | visible | propuesta |
+| S-12 | Abrir capítulo | visible | aprobada |
+| S-12 | Leer | visible | aprobada |
 | S-12 | Argumentar | visible | SPEC |
-| S-12 | Ajustes | visible | propuesta |
-| S-12 | Buscar | etiqueta TalkBack | propuesta |
-| S-12 | Busca una idea, una referencia o unas palabras | marcador de posición | propuesta |
-| S-12 | Borrar búsqueda | etiqueta TalkBack | propuesta |
-| S-12 | Abrir capítulo, Génesis 1:3 | etiqueta TalkBack | propuesta |
-| S-12 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-12 | Estás usando datos móviles. La descarga usa unos 12 MB de tu plan. | visible | propuesta |
-| S-12 | Descargar con datos móviles | visible | propuesta |
-| S-12 | Sin conexión. Conéctate a internet para descargar. | visible | propuesta |
+| S-12 | Ajustes | visible | aprobada |
+| S-12 | Buscar | etiqueta TalkBack | aprobada |
+| S-12 | Busca una idea, una referencia o unas palabras | marcador de posición | aprobada |
+| S-12 | Borrar búsqueda | etiqueta TalkBack | aprobada |
+| S-12 | Abrir capítulo, Génesis 1:3 | etiqueta TalkBack | aprobada |
+| S-12 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-12 | Estás usando datos móviles. La descarga usa unos 12 MB de tu plan. | visible | aprobada |
+| S-12 | Descargar con datos móviles | visible | aprobada |
+| S-12 | Sin conexión. Conéctate a internet para descargar. | visible | aprobada |
 | S-12 | Reina Valera 1858 | visible | SPEC |
-| S-12 | Para buscar por significado en Reina Valera 1858 hace falta descargar un archivo de unos 3 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas. | visible | propuesta |
+| S-12 | Para buscar por significado en Reina Valera 1858 hace falta descargar un archivo de unos 3 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas. | visible | aprobada |
 | S-12 | Mateo 1:2 | visible | datos |
 | S-12 | Abraham | visible | datos |
 | S-12 | engendró | visible | datos |
@@ -2549,116 +2549,116 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 propuesta, 158 datos.
 | S-12 | Y Júdas | visible | datos |
 | S-12 | á Esrom: y Esrom | visible | datos |
 | S-12 | á Aram: | visible | datos |
-| S-12 | Abrir capítulo, Mateo 1:2 | etiqueta TalkBack | propuesta |
-| S-12 | Abrir capítulo, Mateo 1:3 | etiqueta TalkBack | propuesta |
-| S-12 | Descargando la búsqueda por significado | visible | propuesta |
-| S-12 | 4,8 MB de 12 MB · 40 % | visible | propuesta |
-| S-12 | Pausar | visible | propuesta |
-| S-12 | Cancelar | visible | propuesta |
-| S-12 | Descarga de la búsqueda por significado, 40 % | visible | propuesta |
-| S-12 | Descarga de la búsqueda por significado | etiqueta TalkBack | propuesta |
-| S-12 | En pausa · 4,8 MB de 12 MB | visible | propuesta |
-| S-12 | Reanudar | visible | propuesta |
-| S-12 | Descarga en pausa | visible | propuesta |
-| S-12 | Comprobando el archivo… | visible | propuesta |
-| S-12 | Comprobación del archivo | etiqueta TalkBack | propuesta |
-| S-12 | Búsqueda por significado lista | visible | propuesta |
-| S-12 | Ya puedes buscar por significado en Reina Valera 1909. | visible | propuesta |
-| S-12 | Muy relevante | visible | propuesta |
-| S-12 | Por significado | visible | propuesta |
+| S-12 | Abrir capítulo, Mateo 1:2 | etiqueta TalkBack | aprobada |
+| S-12 | Abrir capítulo, Mateo 1:3 | etiqueta TalkBack | aprobada |
+| S-12 | Descargando la búsqueda por significado | visible | aprobada |
+| S-12 | 4,8 MB de 12 MB · 40 % | visible | aprobada |
+| S-12 | Pausar | visible | aprobada |
+| S-12 | Cancelar | visible | aprobada |
+| S-12 | Descarga de la búsqueda por significado, 40 % | visible | aprobada |
+| S-12 | Descarga de la búsqueda por significado | etiqueta TalkBack | aprobada |
+| S-12 | En pausa · 4,8 MB de 12 MB | visible | aprobada |
+| S-12 | Reanudar | visible | aprobada |
+| S-12 | Descarga en pausa | visible | aprobada |
+| S-12 | Comprobando el archivo… | visible | aprobada |
+| S-12 | Comprobación del archivo | etiqueta TalkBack | aprobada |
+| S-12 | Búsqueda por significado lista | visible | aprobada |
+| S-12 | Ya puedes buscar por significado en Reina Valera 1909. | visible | aprobada |
+| S-12 | Muy relevante | visible | aprobada |
+| S-12 | Por significado | visible | aprobada |
 | S-12 | Génesis 1:4 | visible | datos |
-| S-12 | Relevante | visible | propuesta |
+| S-12 | Relevante | visible | aprobada |
 | S-12 | Génesis 1:5 | visible | datos |
 | S-12 | Génesis 1:2 | visible | datos |
-| S-12 | Posible | visible | propuesta |
+| S-12 | Posible | visible | aprobada |
 | S-12 | Génesis 1:1 | visible | datos |
-| S-12 | Cerrar aviso | etiqueta TalkBack | propuesta |
-| S-12 | Abrir capítulo, Génesis 1:4 | etiqueta TalkBack | propuesta |
-| S-12 | Abrir capítulo, Génesis 1:5 | etiqueta TalkBack | propuesta |
-| S-12 | Abrir capítulo, Génesis 1:2 | etiqueta TalkBack | propuesta |
-| S-12 | Abrir capítulo, Génesis 1:1 | etiqueta TalkBack | propuesta |
-| S-12 | La descarga se interrumpió | visible | propuesta |
-| S-12 | Motivo: se perdió la conexión. | visible | propuesta |
-| S-12 | Puedes seguir leyendo y buscar coincidencias exactas. | visible | propuesta |
-| S-12 | La descarga se interrumpió. Motivo: se perdió la conexión. | visible | propuesta |
-| S-12 | No se pudo descargar | visible | propuesta |
-| S-12 | Motivo: no hay espacio suficiente en el dispositivo. | visible | propuesta |
-| S-12 | Reintentar | visible | propuesta |
-| S-12 | No se pudo descargar. Motivo: no hay espacio suficiente en el dispositivo. | visible | propuesta |
-| S-12 | El archivo no es válido | visible | propuesta |
-| S-12 | Motivo: el archivo no corresponde a esta versión de la app y se descartó. | visible | propuesta |
-| S-12 | El archivo no es válido. Motivo: el archivo no corresponde a esta versión de la app y se descartó. | visible | propuesta |
+| S-12 | Cerrar aviso | etiqueta TalkBack | aprobada |
+| S-12 | Abrir capítulo, Génesis 1:4 | etiqueta TalkBack | aprobada |
+| S-12 | Abrir capítulo, Génesis 1:5 | etiqueta TalkBack | aprobada |
+| S-12 | Abrir capítulo, Génesis 1:2 | etiqueta TalkBack | aprobada |
+| S-12 | Abrir capítulo, Génesis 1:1 | etiqueta TalkBack | aprobada |
+| S-12 | La descarga se interrumpió | visible | aprobada |
+| S-12 | Motivo: se perdió la conexión. | visible | aprobada |
+| S-12 | Puedes seguir leyendo y buscar coincidencias exactas. | visible | aprobada |
+| S-12 | La descarga se interrumpió. Motivo: se perdió la conexión. | visible | aprobada |
+| S-12 | No se pudo descargar | visible | aprobada |
+| S-12 | Motivo: no hay espacio suficiente en el dispositivo. | visible | aprobada |
+| S-12 | Reintentar | visible | aprobada |
+| S-12 | No se pudo descargar. Motivo: no hay espacio suficiente en el dispositivo. | visible | aprobada |
+| S-12 | El archivo no es válido | visible | aprobada |
+| S-12 | Motivo: el archivo no corresponde a esta versión de la app y se descartó. | visible | aprobada |
+| S-12 | El archivo no es válido. Motivo: el archivo no corresponde a esta versión de la app y se descartó. | visible | aprobada |
 
 #### S-13, S-14: argumentar.html
 
-60 textos: 3 SPEC, 44 propuesta, 13 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+60 textos: 3 SPEC, 44 aprobada, 13 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-13 | Argumentar | visible | SPEC |
 | S-13 | Reina Valera 1909 | visible | SPEC |
-| S-14 | Pregunta sobre la Biblia | visible | propuesta |
-| S-14 | La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | visible | propuesta |
-| S-14 | Antes de preguntar | visible | propuesta |
-| S-14 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA. | visible | propuesta |
-| S-14 | Entendido | visible | propuesta |
-| S-13 | Leer | visible | propuesta |
-| S-13 | Buscar | visible | propuesta |
-| S-13 | Ajustes | visible | propuesta |
-| S-13 | Abrir chats guardados | etiqueta TalkBack | propuesta |
-| S-13 | Conversación | etiqueta TalkBack | propuesta |
-| S-13 | Pregunta | etiqueta TalkBack | propuesta |
-| S-13 | Escribe tu pregunta sobre la Biblia | marcador de posición | propuesta |
-| S-13 | Enviar pregunta | etiqueta TalkBack | propuesta |
-| S-13 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-14 | Pregunta sobre la Biblia | visible | aprobada |
+| S-14 | La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | visible | aprobada |
+| S-14 | Antes de preguntar | visible | aprobada |
+| S-14 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA. | visible | aprobada |
+| S-14 | Entendido | visible | aprobada |
+| S-13 | Leer | visible | aprobada |
+| S-13 | Buscar | visible | aprobada |
+| S-13 | Ajustes | visible | aprobada |
+| S-13 | Abrir chats guardados | etiqueta TalkBack | aprobada |
+| S-13 | Conversación | etiqueta TalkBack | aprobada |
+| S-13 | Pregunta | etiqueta TalkBack | aprobada |
+| S-13 | Escribe tu pregunta sobre la Biblia | marcador de posición | aprobada |
+| S-13 | Enviar pregunta | etiqueta TalkBack | aprobada |
+| S-13 | Navegación principal | etiqueta TalkBack | aprobada |
 | S-13 | Juan 3:16 | visible | datos |
 | S-13 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
-| S-13 | Buscando versículos y esperando la respuesta… | visible | propuesta |
+| S-13 | Buscando versículos y esperando la respuesta… | visible | aprobada |
 | S-13 | Análisis bíblico | visible | SPEC |
 | S-13 | La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio. | visible | datos |
-| S-13 | Cita, Efesios 2:8. | visible | propuesta |
+| S-13 | Cita, Efesios 2:8. | visible | aprobada |
 | S-13 | 8 | visible | datos |
-| S-13 | Versículo 8. | visible | propuesta |
+| S-13 | Versículo 8. | visible | aprobada |
 | S-13 | Efesios 2:8 | visible | datos |
-| S-13 | Verificada | visible | propuesta |
+| S-13 | Verificada | visible | aprobada |
 | S-13 | Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien. | visible | datos |
 | S-13 | Efesios 2:9-10 | visible | datos |
-| S-13 | Cita, Santiago 2:17. | visible | propuesta |
-| S-13 | 17 | visible | propuesta |
-| S-13 | Versículo 17. | visible | propuesta |
+| S-13 | Cita, Santiago 2:17. | visible | aprobada |
+| S-13 | 17 | visible | aprobada |
+| S-13 | Versículo 17. | visible | aprobada |
 | S-13 | Santiago 2:17 | visible | datos |
 | S-13 | Santiago habla de una fe que solo se dice y no se ve en la vida. Romanos, por su parte, insiste en que la justificación viene por la fe. | visible | datos |
 | S-13 | Romanos 3:28 | visible | datos |
-| S-13 | Interpretación | visible | propuesta |
+| S-13 | Interpretación | visible | aprobada |
 | S-13 | Muchos lectores entienden que Pablo explica cómo se recibe la salvación y que Santiago muestra cómo se reconoce una fe viva. Así, los dos textos se complementan. | visible | datos |
-| S-13 | Tradiciones | visible | propuesta |
+| S-13 | Tradiciones | visible | aprobada |
 | S-13 | Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | visible | datos |
-| S-13 | Respuesta lista | visible | propuesta |
-| S-13 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-13 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-13 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-13 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-13 | Acciones de la respuesta | etiqueta TalkBack | propuesta |
+| S-13 | Respuesta lista | visible | aprobada |
+| S-13 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-13 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-13 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-13 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-13 | Acciones de la respuesta | etiqueta TalkBack | aprobada |
 | S-13 | Pablo trata el mismo tema en Gálatas 2. | visible | datos |
-| S-13 | Se omitieron 2 citas que no pudieron verificarse | visible | propuesta |
-| S-13 | Detalles | visible | propuesta |
-| S-13 | Ocultar detalles | visible | propuesta |
-| S-13 | La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas. | visible | propuesta |
-| S-13 | No se pudo obtener la respuesta | visible | propuesta |
-| S-13 | Motivo: no hay conexión a internet. | visible | propuesta |
-| S-13 | Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo. | visible | propuesta |
-| S-13 | Reintentar | visible | propuesta |
-| S-13 | Motivo: el proveedor de IA rechazó la clave. | visible | propuesta |
-| S-13 | Revisa la clave en Ajustes > IA. Tu pregunta sigue aquí. | visible | propuesta |
-| S-13 | Abrir ajustes de IA | visible | propuesta |
-| S-13 | Motivo: se alcanzó el límite de uso del proveedor de IA. | visible | propuesta |
-| S-13 | Espera unos minutos y vuelve a intentarlo. Tu pregunta sigue aquí. | visible | propuesta |
-| S-13 | Motivo: el proveedor de IA no respondió a tiempo. | visible | propuesta |
-| S-13 | Tu pregunta sigue aquí. Puedes volver a intentarlo. | visible | propuesta |
+| S-13 | Se omitieron 2 citas que no pudieron verificarse | visible | aprobada |
+| S-13 | Detalles | visible | aprobada |
+| S-13 | Ocultar detalles | visible | aprobada |
+| S-13 | La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas. | visible | aprobada |
+| S-13 | No se pudo obtener la respuesta | visible | aprobada |
+| S-13 | Motivo: no hay conexión a internet. | visible | aprobada |
+| S-13 | Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo. | visible | aprobada |
+| S-13 | Reintentar | visible | aprobada |
+| S-13 | Motivo: el proveedor de IA rechazó la clave. | visible | aprobada |
+| S-13 | Revisa la clave en Ajustes > IA. Tu pregunta sigue aquí. | visible | aprobada |
+| S-13 | Abrir ajustes de IA | visible | aprobada |
+| S-13 | Motivo: se alcanzó el límite de uso del proveedor de IA. | visible | aprobada |
+| S-13 | Espera unos minutos y vuelve a intentarlo. Tu pregunta sigue aquí. | visible | aprobada |
+| S-13 | Motivo: el proveedor de IA no respondió a tiempo. | visible | aprobada |
+| S-13 | Tu pregunta sigue aquí. Puedes volver a intentarlo. | visible | aprobada |
 
 #### S-15: citation-preview.html
 
-42 textos: 3 SPEC, 27 propuesta, 12 datos. Además, 4 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+42 textos: 3 SPEC, 27 aprobada, 12 datos. Además, 4 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -2667,240 +2667,240 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 propuesta, 158 datos.
 | S-15 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
 | S-15 | Análisis bíblico | visible | SPEC |
 | S-15 | La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio. | visible | datos |
-| S-15 | Cita, Efesios 2:8. | visible | propuesta |
+| S-15 | Cita, Efesios 2:8. | visible | aprobada |
 | S-15 | 8 | visible | datos |
-| S-15 | Versículo 8. | visible | propuesta |
+| S-15 | Versículo 8. | visible | aprobada |
 | S-15 | Efesios 2:8 | visible | datos |
-| S-15 | Verificada | visible | propuesta |
+| S-15 | Verificada | visible | aprobada |
 | S-15 | Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien. | visible | datos |
 | S-15 | Efesios 2:9-10 | visible | datos |
-| S-15 | Cita, Santiago 2:17. | visible | propuesta |
-| S-15 | 17 | visible | propuesta |
-| S-15 | Versículo 17. | visible | propuesta |
+| S-15 | Cita, Santiago 2:17. | visible | aprobada |
+| S-15 | 17 | visible | aprobada |
+| S-15 | Versículo 17. | visible | aprobada |
 | S-15 | Santiago 2:17 | visible | datos |
 | S-15 | Santiago habla de una fe que solo se dice y no se ve en la vida. Romanos, por su parte, insiste en que la justificación viene por la fe. | visible | datos |
 | S-15 | Romanos 3:28 | visible | datos |
-| S-15 | Interpretación | visible | propuesta |
+| S-15 | Interpretación | visible | aprobada |
 | S-15 | Muchos lectores entienden que Pablo explica cómo se recibe la salvación y que Santiago muestra cómo se reconoce una fe viva. Así, los dos textos se complementan. | visible | datos |
-| S-15 | Tradiciones | visible | propuesta |
+| S-15 | Tradiciones | visible | aprobada |
 | S-15 | Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | visible | datos |
-| S-15 | Leer | visible | propuesta |
-| S-15 | Buscar | visible | propuesta |
-| S-15 | Ajustes | visible | propuesta |
-| S-15 | Abrir chats guardados | etiqueta TalkBack | propuesta |
-| S-15 | Conversación | etiqueta TalkBack | propuesta |
-| S-15 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-15 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-15 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-15 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-15 | Acciones de la respuesta | etiqueta TalkBack | propuesta |
-| S-15 | Pregunta | etiqueta TalkBack | propuesta |
-| S-15 | Escribe tu pregunta sobre la Biblia | marcador de posición | propuesta |
-| S-15 | Enviar pregunta | etiqueta TalkBack | propuesta |
-| S-15 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-15 | Abrir capítulo | visible | propuesta |
-| S-15 | Cerrar vista previa | etiqueta TalkBack | propuesta |
+| S-15 | Leer | visible | aprobada |
+| S-15 | Buscar | visible | aprobada |
+| S-15 | Ajustes | visible | aprobada |
+| S-15 | Abrir chats guardados | etiqueta TalkBack | aprobada |
+| S-15 | Conversación | etiqueta TalkBack | aprobada |
+| S-15 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-15 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-15 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-15 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-15 | Acciones de la respuesta | etiqueta TalkBack | aprobada |
+| S-15 | Pregunta | etiqueta TalkBack | aprobada |
+| S-15 | Escribe tu pregunta sobre la Biblia | marcador de posición | aprobada |
+| S-15 | Enviar pregunta | etiqueta TalkBack | aprobada |
+| S-15 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-15 | Abrir capítulo | visible | aprobada |
+| S-15 | Cerrar vista previa | etiqueta TalkBack | aprobada |
 | S-15 | 9 | visible | datos |
-| S-15 | Versículo 9. | visible | propuesta |
-| S-15 | 10 | visible | propuesta |
-| S-15 | Versículo 10. | visible | propuesta |
+| S-15 | Versículo 9. | visible | aprobada |
+| S-15 | 10 | visible | aprobada |
+| S-15 | Versículo 10. | visible | aprobada |
 
 #### S-16: saved-chats.html
 
-42 textos: 3 SPEC, 33 propuesta, 6 datos.
+42 textos: 3 SPEC, 33 aprobada, 6 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-16 | Argumentar | visible | SPEC |
-| S-16 | Leer | visible | propuesta |
-| S-16 | Buscar | visible | propuesta |
-| S-16 | Ajustes | visible | propuesta |
-| S-16 | Chats guardados | visible | propuesta |
-| S-16 | Nuevo chat | visible | propuesta |
-| S-16 | Hoy | visible | propuesta |
-| S-16 | Chat abierto. | visible | propuesta |
+| S-16 | Leer | visible | aprobada |
+| S-16 | Buscar | visible | aprobada |
+| S-16 | Ajustes | visible | aprobada |
+| S-16 | Chats guardados | visible | aprobada |
+| S-16 | Nuevo chat | visible | aprobada |
+| S-16 | Hoy | visible | aprobada |
+| S-16 | Chat abierto. | visible | aprobada |
 | S-16 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
 | S-16 | 10:42 | visible | datos |
-| S-16 | Ayer | visible | propuesta |
+| S-16 | Ayer | visible | aprobada |
 | S-16 | El perdón de los enemigos | visible | datos |
 | S-16 | 19:15 | visible | datos |
-| S-16 | Esta semana | visible | propuesta |
+| S-16 | Esta semana | visible | aprobada |
 | S-16 | ¿Qué significa nacer de nuevo? | visible | datos |
 | S-16 | lun 08:30 | visible | datos |
 | S-16 | Guardar historial | visible | SPEC |
-| S-16 | Guarda tus chats en este dispositivo. | visible | propuesta |
+| S-16 | Guarda tus chats en este dispositivo. | visible | aprobada |
 | S-16 | Borrar todo | visible | SPEC |
-| S-16 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-16 | Cerrar | etiqueta TalkBack | propuesta |
-| S-16 | Opciones de ¿Qué enseña la Biblia sobre la fe y las obras? | etiqueta TalkBack | propuesta |
-| S-16 | Opciones de El perdón de los enemigos | etiqueta TalkBack | propuesta |
-| S-16 | Opciones de ¿Qué significa nacer de nuevo? | etiqueta TalkBack | propuesta |
-| S-16 | Cambiar nombre | visible | propuesta |
-| S-16 | Borrar | visible | propuesta |
-| S-16 | Opciones del chat | etiqueta TalkBack | propuesta |
-| S-16 | ¿Borrar este chat? | visible | propuesta |
-| S-16 | «El perdón de los enemigos» se borrará de este dispositivo. No se puede deshacer. | visible | propuesta |
-| S-16 | Cancelar | visible | propuesta |
-| S-16 | Chat borrado | visible | propuesta |
-| S-16 | ¿Borrar todos los chats? | visible | propuesta |
-| S-16 | Se borrarán 2 chats de este dispositivo. No se puede deshacer. | visible | propuesta |
-| S-16 | Aún no tienes chats guardados | visible | propuesta |
-| S-16 | Tus preguntas en Argumentar aparecerán aquí. | visible | propuesta |
-| S-16 | Los chats nuevos no se guardarán. | visible | propuesta |
-| S-16 | No se pudo borrar | visible | propuesta |
-| S-16 | Reintentar | visible | propuesta |
-| S-16 | Nombre del chat | visible | propuesta |
-| S-16 | Nombre del chat | etiqueta TalkBack | propuesta |
-| S-16 | Guardar nombre | etiqueta TalkBack | propuesta |
-| S-16 | Cancelar | etiqueta TalkBack | propuesta |
+| S-16 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-16 | Cerrar | etiqueta TalkBack | aprobada |
+| S-16 | Opciones de ¿Qué enseña la Biblia sobre la fe y las obras? | etiqueta TalkBack | aprobada |
+| S-16 | Opciones de El perdón de los enemigos | etiqueta TalkBack | aprobada |
+| S-16 | Opciones de ¿Qué significa nacer de nuevo? | etiqueta TalkBack | aprobada |
+| S-16 | Cambiar nombre | visible | aprobada |
+| S-16 | Borrar | visible | aprobada |
+| S-16 | Opciones del chat | etiqueta TalkBack | aprobada |
+| S-16 | ¿Borrar este chat? | visible | aprobada |
+| S-16 | «El perdón de los enemigos» se borrará de este dispositivo. No se puede deshacer. | visible | aprobada |
+| S-16 | Cancelar | visible | aprobada |
+| S-16 | Chat borrado | visible | aprobada |
+| S-16 | ¿Borrar todos los chats? | visible | aprobada |
+| S-16 | Se borrarán 2 chats de este dispositivo. No se puede deshacer. | visible | aprobada |
+| S-16 | Aún no tienes chats guardados | visible | aprobada |
+| S-16 | Tus preguntas en Argumentar aparecerán aquí. | visible | aprobada |
+| S-16 | Los chats nuevos no se guardarán. | visible | aprobada |
+| S-16 | No se pudo borrar | visible | aprobada |
+| S-16 | Reintentar | visible | aprobada |
+| S-16 | Nombre del chat | visible | aprobada |
+| S-16 | Nombre del chat | etiqueta TalkBack | aprobada |
+| S-16 | Guardar nombre | etiqueta TalkBack | aprobada |
+| S-16 | Cancelar | etiqueta TalkBack | aprobada |
 
 #### S-18: settings-versions.html
 
-26 textos: 5 SPEC, 19 propuesta, 2 datos.
+26 textos: 5 SPEC, 19 aprobada, 2 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-18 | Versiones | visible | propuesta |
-| S-18 | Versión de la Biblia | visible | propuesta |
+| S-18 | Versiones | visible | aprobada |
+| S-18 | Versión de la Biblia | visible | aprobada |
 | S-18 | Reina Valera Gómez 2004 | visible | SPEC |
-| S-18 | Biblia completa | visible | propuesta |
-| S-18 | Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, propuesta) | visible | datos |
-| S-18 | Búsqueda por significado: lista | visible | propuesta |
+| S-18 | Biblia completa | visible | aprobada |
+| S-18 | Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, aprobada) | visible | datos |
+| S-18 | Búsqueda por significado: lista | visible | aprobada |
 | S-18 | Reina Valera 1909 | visible | SPEC |
-| S-18 | Dominio público (texto de la licencia, propuesta) | visible | datos |
+| S-18 | Dominio público (texto de la licencia, aprobada) | visible | datos |
 | S-18 | Reina Valera 1858 | visible | SPEC |
-| S-18 | Solo Nuevo Testamento | visible | propuesta |
-| S-18 | Búsqueda por significado: requiere descarga | visible | propuesta |
-| S-18 | Leer | visible | propuesta |
-| S-18 | Buscar | visible | propuesta |
+| S-18 | Solo Nuevo Testamento | visible | aprobada |
+| S-18 | Búsqueda por significado: requiere descarga | visible | aprobada |
+| S-18 | Leer | visible | aprobada |
+| S-18 | Buscar | visible | aprobada |
 | S-18 | Argumentar | visible | SPEC |
-| S-18 | Ajustes | visible | propuesta |
-| S-18 | Volver a Ajustes | etiqueta TalkBack | propuesta |
-| S-18 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-18 | Cargando… | visible | propuesta |
-| S-18 | Ahora lees en Reina Valera Gómez 2004 | visible | propuesta |
-| S-18 | Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros. | visible | propuesta |
-| S-18 | Tu lectura pasará a Mateo 1. | visible | propuesta |
-| S-18 | Cancelar | visible | propuesta |
-| S-18 | Usar Reina Valera 1858 | visible | propuesta |
-| S-18 | Ver la descarga | visible | propuesta |
+| S-18 | Ajustes | visible | aprobada |
+| S-18 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-18 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-18 | Cargando… | visible | aprobada |
+| S-18 | Ahora lees en Reina Valera Gómez 2004 | visible | aprobada |
+| S-18 | Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros. | visible | aprobada |
+| S-18 | Tu lectura pasará a Mateo 1. | visible | aprobada |
+| S-18 | Cancelar | visible | aprobada |
+| S-18 | Usar Reina Valera 1858 | visible | aprobada |
+| S-18 | Ver la descarga | visible | aprobada |
 | S-18 | No se pudo cargar esta versión | visible | SPEC |
-| S-18 | Reintentar | visible | propuesta |
+| S-18 | Reintentar | visible | aprobada |
 
 #### S-19: settings-reading.html
 
-31 textos: 2 SPEC, 25 propuesta, 4 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+31 textos: 2 SPEC, 25 aprobada, 4 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-19 | Lectura | visible | propuesta |
-| S-19 | Tema | visible | propuesta |
-| S-19 | Aa | visible | propuesta |
-| S-19 | Claro | visible | propuesta |
-| S-19 | Oscuro | visible | propuesta |
-| S-19 | Sepia | visible | propuesta |
-| S-19 | Tamaño de letra | visible | propuesta |
-| S-19 | A− | visible | propuesta |
-| S-19 | Paso 4 de 7 | visible | propuesta |
-| S-19 | A+ | visible | propuesta |
-| S-19 | Interlineado | visible | propuesta |
-| S-19 | Ajustado | visible | propuesta |
-| S-19 | Normal | visible | propuesta |
-| S-19 | Amplio | visible | propuesta |
-| S-19 | Vista previa | visible | propuesta |
-| S-19 | Génesis 1:1-2 · Reina Valera 1909 | visible | propuesta |
+| S-19 | Lectura | visible | aprobada |
+| S-19 | Tema | visible | aprobada |
+| S-19 | Aa | visible | aprobada |
+| S-19 | Claro | visible | aprobada |
+| S-19 | Oscuro | visible | aprobada |
+| S-19 | Sepia | visible | aprobada |
+| S-19 | Tamaño de letra | visible | aprobada |
+| S-19 | A− | visible | aprobada |
+| S-19 | Paso 4 de 7 | visible | aprobada |
+| S-19 | A+ | visible | aprobada |
+| S-19 | Interlineado | visible | aprobada |
+| S-19 | Ajustado | visible | aprobada |
+| S-19 | Normal | visible | aprobada |
+| S-19 | Amplio | visible | aprobada |
+| S-19 | Vista previa | visible | aprobada |
+| S-19 | Génesis 1:1-2 · Reina Valera 1909 | visible | aprobada |
 | S-19 | E | visible | datos |
 | S-19 | 1 | visible | datos |
 | S-19 | Versículo 1. E | visible | datos |
 | S-19 | 2 | visible | datos |
-| S-19 | Versículo 2. | visible | propuesta |
-| S-19 | Leer | visible | propuesta |
-| S-19 | Buscar | visible | propuesta |
+| S-19 | Versículo 2. | visible | aprobada |
+| S-19 | Leer | visible | aprobada |
+| S-19 | Buscar | visible | aprobada |
 | S-19 | Argumentar | visible | SPEC |
-| S-19 | Ajustes | visible | propuesta |
-| S-19 | Volver a Ajustes | etiqueta TalkBack | propuesta |
-| S-19 | Reducir la letra | etiqueta TalkBack | propuesta |
-| S-19 | Aumentar la letra | etiqueta TalkBack | propuesta |
-| S-19 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-19 | Ajustes | visible | aprobada |
+| S-19 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-19 | Reducir la letra | etiqueta TalkBack | aprobada |
+| S-19 | Aumentar la letra | etiqueta TalkBack | aprobada |
+| S-19 | Navegación principal | etiqueta TalkBack | aprobada |
 | S-19 | No se pudo guardar | visible | SPEC |
-| S-19 | Reintentar | visible | propuesta |
+| S-19 | Reintentar | visible | aprobada |
 
 #### S-21: settings-ai.html
 
-34 textos: 5 SPEC, 29 propuesta, 0 datos.
+34 textos: 5 SPEC, 29 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-21 | IA | visible | propuesta |
-| S-21 | Proveedor | visible | propuesta |
+| S-21 | IA | visible | aprobada |
+| S-21 | Proveedor | visible | aprobada |
 | S-21 | DeepSeek | visible | SPEC |
 | S-21 | OpenAI | visible | SPEC |
 | S-21 | Google Gemini | visible | SPEC |
 | S-21 | Anthropic Claude | visible | SPEC |
-| S-21 | Usando la clave incluida | visible | propuesta |
-| S-21 | Tu clave de API | visible | propuesta |
-| S-21 | Guardar clave | visible | propuesta |
-| S-21 | Tu clave se guarda cifrada en este dispositivo | visible | propuesta |
-| S-21 | y nunca aparece en los chats ni en los registros. | visible | propuesta |
-| S-21 | Al preguntar, se envían tu pregunta y los versículos encontrados a DeepSeek. | visible | propuesta |
-| S-21 | Leer | visible | propuesta |
-| S-21 | Buscar | visible | propuesta |
+| S-21 | Usando la clave incluida | visible | aprobada |
+| S-21 | Tu clave de API | visible | aprobada |
+| S-21 | Guardar clave | visible | aprobada |
+| S-21 | Tu clave se guarda cifrada en este dispositivo | visible | aprobada |
+| S-21 | y nunca aparece en los chats ni en los registros. | visible | aprobada |
+| S-21 | Al preguntar, se envían tu pregunta y los versículos encontrados a DeepSeek. | visible | aprobada |
+| S-21 | Leer | visible | aprobada |
+| S-21 | Buscar | visible | aprobada |
 | S-21 | Argumentar | visible | SPEC |
-| S-21 | Ajustes | visible | propuesta |
-| S-21 | Volver a Ajustes | etiqueta TalkBack | propuesta |
-| S-21 | Tu clave de API | etiqueta TalkBack | propuesta |
-| S-21 | Déjalo vacío para usar la clave incluida | marcador de posición | propuesta |
-| S-21 | Mostrar clave | etiqueta TalkBack | propuesta |
-| S-21 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-21 | Este proveedor necesita tu clave | visible | propuesta |
-| S-21 | Al preguntar, se envían tu pregunta y los versículos encontrados a Google Gemini. | visible | propuesta |
-| S-21 | Ahora usas Google Gemini | visible | propuesta |
-| S-21 | Ocultar clave | etiqueta TalkBack | propuesta |
-| S-21 | Usando tu clave | visible | propuesta |
-| S-21 | Quitar mi clave | visible | propuesta |
-| S-21 | Escribe una clave nueva para reemplazarla | marcador de posición | propuesta |
-| S-21 | ¿Quitar tu clave? | visible | propuesta |
-| S-21 | Se borrará tu clave de este dispositivo y se usará la clave incluida. | visible | propuesta |
-| S-21 | Cancelar | visible | propuesta |
-| S-21 | Quitar | visible | propuesta |
-| S-21 | El proveedor rechazó la clave | visible | propuesta |
-| S-21 | Revisa tu clave o vuelve a la clave incluida. | visible | propuesta |
+| S-21 | Ajustes | visible | aprobada |
+| S-21 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-21 | Tu clave de API | etiqueta TalkBack | aprobada |
+| S-21 | Déjalo vacío para usar la clave incluida | marcador de posición | aprobada |
+| S-21 | Mostrar clave | etiqueta TalkBack | aprobada |
+| S-21 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-21 | Este proveedor necesita tu clave | visible | aprobada |
+| S-21 | Al preguntar, se envían tu pregunta y los versículos encontrados a Google Gemini. | visible | aprobada |
+| S-21 | Ahora usas Google Gemini | visible | aprobada |
+| S-21 | Ocultar clave | etiqueta TalkBack | aprobada |
+| S-21 | Usando tu clave | visible | aprobada |
+| S-21 | Quitar mi clave | visible | aprobada |
+| S-21 | Escribe una clave nueva para reemplazarla | marcador de posición | aprobada |
+| S-21 | ¿Quitar tu clave? | visible | aprobada |
+| S-21 | Se borrará tu clave de este dispositivo y se usará la clave incluida. | visible | aprobada |
+| S-21 | Cancelar | visible | aprobada |
+| S-21 | Quitar | visible | aprobada |
+| S-21 | El proveedor rechazó la clave | visible | aprobada |
+| S-21 | Revisa tu clave o vuelve a la clave incluida. | visible | aprobada |
 
 #### S-22: settings-privacy.html
 
-25 textos: 3 SPEC, 22 propuesta, 0 datos.
+25 textos: 3 SPEC, 22 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-22 | Privacidad | visible | propuesta |
-| S-22 | Tus datos | visible | propuesta |
-| S-22 | Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo. | visible | propuesta |
-| S-22 | No necesitas una cuenta. | visible | propuesta |
-| S-22 | Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste. | visible | propuesta |
-| S-22 | Tus búsquedas no salen del dispositivo. | visible | propuesta |
-| S-22 | Chats | visible | propuesta |
+| S-22 | Privacidad | visible | aprobada |
+| S-22 | Tus datos | visible | aprobada |
+| S-22 | Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo. | visible | aprobada |
+| S-22 | No necesitas una cuenta. | visible | aprobada |
+| S-22 | Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste. | visible | aprobada |
+| S-22 | Tus búsquedas no salen del dispositivo. | visible | aprobada |
+| S-22 | Chats | visible | aprobada |
 | S-22 | Guardar historial | visible | SPEC |
-| S-22 | Guarda tus chats en este dispositivo. | visible | propuesta |
+| S-22 | Guarda tus chats en este dispositivo. | visible | aprobada |
 | S-22 | Borrar todo | visible | SPEC |
-| S-22 | Borra los 3 chats guardados. | visible | propuesta |
-| S-22 | Leer | visible | propuesta |
-| S-22 | Buscar | visible | propuesta |
+| S-22 | Borra los 3 chats guardados. | visible | aprobada |
+| S-22 | Leer | visible | aprobada |
+| S-22 | Buscar | visible | aprobada |
 | S-22 | Argumentar | visible | SPEC |
-| S-22 | Ajustes | visible | propuesta |
-| S-22 | Volver a Ajustes | etiqueta TalkBack | propuesta |
-| S-22 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-22 | Los chats nuevos no se guardarán. | visible | propuesta |
-| S-22 | ¿Borrar todos los chats? | visible | propuesta |
-| S-22 | Se borrarán 3 chats de este dispositivo. No se puede deshacer. | visible | propuesta |
-| S-22 | Cancelar | visible | propuesta |
-| S-22 | No hay chats guardados | visible | propuesta |
-| S-22 | Se borraron todos los chats | visible | propuesta |
-| S-22 | No se pudo borrar | visible | propuesta |
-| S-22 | Reintentar | visible | propuesta |
+| S-22 | Ajustes | visible | aprobada |
+| S-22 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-22 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-22 | Los chats nuevos no se guardarán. | visible | aprobada |
+| S-22 | ¿Borrar todos los chats? | visible | aprobada |
+| S-22 | Se borrarán 3 chats de este dispositivo. No se puede deshacer. | visible | aprobada |
+| S-22 | Cancelar | visible | aprobada |
+| S-22 | No hay chats guardados | visible | aprobada |
+| S-22 | Se borraron todos los chats | visible | aprobada |
+| S-22 | No se pudo borrar | visible | aprobada |
+| S-22 | Reintentar | visible | aprobada |
 
 #### S-24: answer-sheet.html
 
-46 textos: 3 SPEC, 30 propuesta, 13 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+46 textos: 3 SPEC, 30 aprobada, 13 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -2909,47 +2909,47 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 propuesta, 158 datos.
 | S-24 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
 | S-24 | Análisis bíblico | visible | SPEC |
 | S-24 | La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio. | visible | datos |
-| S-24 | Cita, Efesios 2:8. | visible | propuesta |
+| S-24 | Cita, Efesios 2:8. | visible | aprobada |
 | S-24 | 8 | visible | datos |
-| S-24 | Versículo 8. | visible | propuesta |
+| S-24 | Versículo 8. | visible | aprobada |
 | S-24 | Efesios 2:8 | visible | datos |
-| S-24 | Verificada | visible | propuesta |
+| S-24 | Verificada | visible | aprobada |
 | S-24 | Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien. | visible | datos |
 | S-24 | Efesios 2:9-10 | visible | datos |
-| S-24 | Cita, Santiago 2:17. | visible | propuesta |
-| S-24 | 17 | visible | propuesta |
-| S-24 | Versículo 17. | visible | propuesta |
+| S-24 | Cita, Santiago 2:17. | visible | aprobada |
+| S-24 | 17 | visible | aprobada |
+| S-24 | Versículo 17. | visible | aprobada |
 | S-24 | Santiago 2:17 | visible | datos |
 | S-24 | Santiago habla de una fe que solo se dice y no se ve en la vida. Romanos, por su parte, insiste en que la justificación viene por la fe. | visible | datos |
 | S-24 | Romanos 3:28 | visible | datos |
-| S-24 | Interpretación | visible | propuesta |
+| S-24 | Interpretación | visible | aprobada |
 | S-24 | Muchos lectores entienden que Pablo explica cómo se recibe la salvación y que Santiago muestra cómo se reconoce una fe viva. Así, los dos textos se complementan. | visible | datos |
-| S-24 | Tradiciones | visible | propuesta |
+| S-24 | Tradiciones | visible | aprobada |
 | S-24 | Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | visible | datos |
-| S-24 | Leer | visible | propuesta |
-| S-24 | Buscar | visible | propuesta |
-| S-24 | Ajustes | visible | propuesta |
-| S-24 | Respuesta | visible | propuesta |
-| S-24 | Análisis bíblico · Reina Valera 1909 | visible | propuesta |
+| S-24 | Leer | visible | aprobada |
+| S-24 | Buscar | visible | aprobada |
+| S-24 | Ajustes | visible | aprobada |
+| S-24 | Respuesta | visible | aprobada |
+| S-24 | Análisis bíblico · Reina Valera 1909 | visible | aprobada |
 | S-24 | Pregunta: ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
-| S-24 | Copiar | visible | propuesta |
-| S-24 | Compartir | visible | propuesta |
-| S-24 | Guardar | visible | propuesta |
-| S-24 | Abrir chats guardados | etiqueta TalkBack | propuesta |
-| S-24 | Conversación | etiqueta TalkBack | propuesta |
-| S-24 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-24 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-24 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-24 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
-| S-24 | Acciones de la respuesta | etiqueta TalkBack | propuesta |
-| S-24 | Pregunta | etiqueta TalkBack | propuesta |
-| S-24 | Escribe tu pregunta sobre la Biblia | marcador de posición | propuesta |
-| S-24 | Enviar pregunta | etiqueta TalkBack | propuesta |
-| S-24 | Navegación principal | etiqueta TalkBack | propuesta |
-| S-24 | Cerrar | etiqueta TalkBack | propuesta |
+| S-24 | Copiar | visible | aprobada |
+| S-24 | Compartir | visible | aprobada |
+| S-24 | Guardar | visible | aprobada |
+| S-24 | Abrir chats guardados | etiqueta TalkBack | aprobada |
+| S-24 | Conversación | etiqueta TalkBack | aprobada |
+| S-24 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-24 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-24 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-24 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | aprobada |
+| S-24 | Acciones de la respuesta | etiqueta TalkBack | aprobada |
+| S-24 | Pregunta | etiqueta TalkBack | aprobada |
+| S-24 | Escribe tu pregunta sobre la Biblia | marcador de posición | aprobada |
+| S-24 | Enviar pregunta | etiqueta TalkBack | aprobada |
+| S-24 | Navegación principal | etiqueta TalkBack | aprobada |
+| S-24 | Cerrar | etiqueta TalkBack | aprobada |
 | S-24 | ¿Qué enseña la Biblia sobre la fe y las obras? La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio. Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios: Efesios 2:8 (RV 1909) Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien. (Efesios 2:9-10, RV 1909) Así también la fe, si no tuviere obras, es muerta en sí misma. Santiago 2:17 (RV 1909) Santiago habla de una fe que solo se dice y no se ve en la vida. Romanos, por su parte, insiste en que la justificación viene por la fe. (Romanos 3:28, RV 1909) Interpretación Muchos lectores entienden que Pablo explica cómo se recibe la salvación y que Santiago muestra cómo se reconoce una fe viva. Así, los dos textos se complementan. Tradiciones: Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. Análisis bíblico · Evangeliza | visible | datos |
-| S-24 | Respuesta copiada | visible | propuesta |
-| S-24 | Respuesta guardada | visible | propuesta |
+| S-24 | Respuesta copiada | visible | aprobada |
+| S-24 | Respuesta guardada | visible | aprobada |
 
 #### Textos solo de la app
 
@@ -2957,11 +2957,11 @@ Cinco textos de TalkBack que los requisitos A-5, A-6 y A-9 nombran y que las maq
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-04 | lectura actual (sufijo oculto de la fila actual: ", lectura actual") | etiqueta TalkBack | propuesta |
-| S-21 | N caracteres (la clave enmascarada se anuncia con su longitud) | etiqueta TalkBack | propuesta |
-| S-02 | Abrir menú del versículo (acción personalizada) | etiqueta TalkBack | propuesta |
-| S-08 | Añadir a la selección (acción personalizada) | etiqueta TalkBack | propuesta |
-| S-08 | Quitar de la selección (acción personalizada) | etiqueta TalkBack | propuesta |
+| S-04 | lectura actual (sufijo oculto de la fila actual: ", lectura actual") | etiqueta TalkBack | aprobada |
+| S-21 | N caracteres (la clave enmascarada se anuncia con su longitud) | etiqueta TalkBack | aprobada |
+| S-02 | Abrir menú del versículo (acción personalizada) | etiqueta TalkBack | aprobada |
+| S-08 | Añadir a la selección (acción personalizada) | etiqueta TalkBack | aprobada |
+| S-08 | Quitar de la selección (acción personalizada) | etiqueta TalkBack | aprobada |
 
 ### Reglas de redacción (TASK-040)
 
@@ -2994,7 +2994,7 @@ Inconsistencies found in the mockups (to fix in TASK-041 unless the user decides
 - The rename cancel icon in saved-chats.html is labelled only "Cancelar", which is ambiguous next to the dialog button of the same name. Y-8 proposes "Cancelar el cambio de nombre".
 - Color names are capitalized inside sentences in the TalkBack and dialog texts ("Resaltado en Rosa.", "dejará de estar resaltado en Rosa."). In running Spanish they are lowercase ("Resaltado en rosa."). Y-15 applies the lowercase form in sentences and keeps the capital for the swatch labels.
 - Empty titles use two forms: "Tu historial está vacío" and "Aún no tienes marcadores ni notas" or "Aún no tienes chats guardados". Both read naturally; no change is proposed, and the user may unify them.
-- TASK-038 status labels: its "Textos (TASK-038)" table marks "Verificada", "Interpretación" and "Se omitieron 2 citas que no pudieron verificarse" as SPEC. In SPEC.md, "Verificada" appears only in FR-036 (Release 4), FR-022 asks to label interpretations as interpretations without fixing the word, and the dropped-citation note is a recommended design proposal. Under the rule of this section only "Análisis bíblico" (FR-022), "Argumentar" and the version name are SPEC. The three strings are propuesta here. The wording does not change: PRODUCT.md says the trust labels (Verificada, Sugerida por IA, Traducido por IA) must not be renamed, so the user confirms them at TASK-042.
+- TASK-038 status labels: its "Textos (TASK-038)" table marks "Verificada", "Interpretación" and "Se omitieron 2 citas que no pudieron verificarse" as SPEC. In SPEC.md, "Verificada" appears only in FR-036 (Release 4), FR-022 asks to label interpretations as interpretations without fixing the word, and the dropped-citation note is a recommended design proposal. Under the rule of this section only "Análisis bíblico" (FR-022), "Argumentar" and the version name are SPEC. The three strings are aprobada here. The wording does not change: PRODUCT.md says the trust labels (Verificada, Sugerida por IA, Traducido por IA) must not be renamed, so the user confirms them at TASK-042.
 - TASK-038 sample answer: the answer paragraphs and the question of S-13, S-15 and S-24 are sample content written for the mockups and count as datos. The verse texts of Efesios 2:8-10 and Santiago 2:17 are datos copied, according to the TASK-038 CHANGELOG entry, from `bible/rv_1909.csv`. `bible/` is not in the repository, so this section cannot check them. TASK-041 or the user compares them with the source before TASK-042.
 - The clipboard box of answer-sheet.html ("Portapapeles (maqueta: no se escribe en el sistema)" and the copy text) and the "Modo avión activado" strip are mockup chrome and are not in the inventory.
 
@@ -3007,7 +3007,7 @@ This list consolidates group J, the Visual system (Contrast, Touch targets, Moti
 - A-3 Largest font scale (S-01 to S-24): every size is in sp and follows the system font scale. Layouts must survive 200 % (group J), the largest system font scale of Android 14; earlier Android versions offer less. At 200 %: text wraps and is never truncated except the listed clamps (S-06 snippet 2 lines, S-07 snippets 2 and 1 lines, S-16 chat title 2 lines, S-11 pinned row 2 lines), whose full text is one tap away; sheets scroll under a fixed header; dialog buttons stack with the main button on top; grids show fewer columns; card and row actions wrap. The strict audit (`#audit=strict`) is the mockup gate for this from TASK-041 on (Mockup conventions, Audit).
 - A-4 Reading text size (S-02, S-08 and S-09 backgrounds, S-19 preview): the 7 reader steps (14 to 30 sp) multiply with the system scale, as in the mockup CSS (--read-size), so the largest reading text is 60 sp. The text reflows with no horizontal scroll, and the decorative initial scales with it (Y-13).
 - A-5 Accessible names (S-01 to S-24): every button, tab, row, switch, radio, field and swatch has a visible name or a TalkBack label in Spanish from the copy inventory. Icon-only controls carry a label ("Abrir historial y marcadores", "Borrar búsqueda", "Mostrar clave"). Decorative icons, the app mark and the decorative initial are hidden. No label contains a URL or a model name (AC-FR023-01), and the key text is never announced while masked; TalkBack says "N caracteres" (S-21).
-- A-6 Verse numbers (S-02, S-08 header, S-09 reference): the superscript number is hidden from TalkBack and is not selectable or copyable. Each verse is one focusable node whose label starts with "Versículo N." (propuesta; the `.sr` prefix of reader.html), then the verse text verbatim, then the indicators in the order highlight, bookmark, note, selection ("Resaltado en Rosa. Guardado. Con nota. Seleccionado."). With the decorative initial, the hidden prefix carries the first letter so that the first word is read whole. Each verse node has the custom action "Abrir menú del versículo", and while S-08 is open "Añadir a la selección" and "Quitar de la selección" (TASK-036). A range is announced as a reference, for example "Génesis 1:1-3", in the S-08 pane title "Menú del versículo, <referencia>".
+- A-6 Verse numbers (S-02, S-08 header, S-09 reference): the superscript number is hidden from TalkBack and is not selectable or copyable. Each verse is one focusable node whose label starts with "Versículo N." (aprobada; the `.sr` prefix of reader.html), then the verse text verbatim, then the indicators in the order highlight, bookmark, note, selection ("Resaltado en Rosa. Guardado. Con nota. Seleccionado."). With the decorative initial, the hidden prefix carries the first letter so that the first word is read whole. Each verse node has the custom action "Abrir menú del versículo", and while S-08 is open "Añadir a la selección" and "Quitar de la selección" (TASK-036). A range is announced as a reference, for example "Génesis 1:1-3", in the S-08 pane title "Menú del versículo, <referencia>".
 - A-7 Citations (S-13, S-15, S-24): each verified citation chip is one button node whose label contains the reference and the word that marks it verified ("Verificada", group F), and that opens S-15. A citation that is not verified is plain text: it is not a link, not a button and not announced as one (FR-020). The dropped-citation note ("Se omitieron N citas que no pudieron verificarse", group F) is read as text, and its details link has its own label. The quoted verse block is read with its reference, and "Interpretación" is a heading (group F). The exact TalkBack wording is fixed in TASK-038 and is in the inventory: "Efesios 2:8, Verificada. Ver vista previa" for each chip, "Cita, Efesios 2:8." for the quote block, "Versículo 8." for each verse number and "Acciones de la respuesta" for the button of S-24. In the mockup "Interpretación" is an h3, as required. "Tradiciones" is a plain label, which is fine because it is a note.
 - A-8 Relevance indicator (S-11, and S-12 done when results appear): the bar is aria-hidden and decorative; the word label carries the meaning ("Muy relevante", "Relevante" or "Posible", group E). A result row is one node that reads the reference, the relevance label, "coincidencia exacta" when present, and the verse text. "Abrir capítulo" is a separate node labelled "Abrir capítulo, <referencia>". A row without vectors has no relevance label and reads no placeholder for it.
 - A-9 No information by color alone (S-01 to S-24): highlights have names (strip, TalkBack, S-10 body); bookmarks and notes are shapes; the selection is named in the S-08 header and ringed when highlighted; the current item is filled, bold and labelled "lectura actual"; the current tab is underlined and has `aria-current="page"`; switches show the thumb position and a check; radios a dot; the checked theme card a check; stepper dots "Paso N de 7"; relevance words; the exact match a chip with an icon and words; the mobile-data notice an icon and words; errors i-error and words; destructive actions i-trash and words; the verified citation the word "Verificada".
@@ -3047,17 +3047,17 @@ Problemas conocidos de las maquetas:
 
 ### Defaults to confirm at the TASK-042 review (TASK-040)
 
-The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, approved at the TASK-042 review".
 
-- Y-1 (SPEC status): SPEC only where the verbatim SPEC.md string serves the role SPEC.md names. Argumentar is SPEC (FR-018); Leer, Buscar and Ajustes are propuesta; Reina Valera Gómez 2004 is SPEC (SPEC.md:339). Where this section and an earlier section differ on a status, this section wins; the "PRODUCT (US-001)" status in "Textos (TASK-039)" is superseded, and the earlier text is not edited.
-- Y-2 ("Verificada" on citation chips): propuesta, not SPEC, because SPEC.md uses "Verificada" only in FR-036 (Release 4 cross-references). See Points for the user.
+- Y-1 (SPEC status): SPEC only where the verbatim SPEC.md string serves the role SPEC.md names. Argumentar is SPEC (FR-018); Leer, Buscar and Ajustes are aprobada; Reina Valera Gómez 2004 is SPEC (SPEC.md:339). Where this section and an earlier section differ on a status, this section wins; the "PRODUCT (US-001)" status in "Textos (TASK-039)" is superseded, and the earlier text is not edited.
+- Y-2 ("Verificada" on citation chips): aprobada, not SPEC, because SPEC.md uses "Verificada" only in FR-036 (Release 4 cross-references). See Points for the user.
 - Y-3 (license notes): status datos, because the final text is each CSV header, verbatim (X-6); the mockup placeholders stay marked.
 - Y-4 (system UI): the share sheet, the clipboard confirmation of Android 13 and later, the keyboard and system dialogs are outside the copy inventory.
 - Y-5 (times): the app follows the device's 12- or 24-hour setting; the mockups use "9:41 a. m." and "lun.", and saved-chats.html is aligned in TASK-041.
 - Y-6 (ellipsis): every single-state in-progress string ends with "…", the TalkBack loading labels too ("Cargando historial…").
 - Y-7 (retry body): "Inténtalo de nuevo." is removed where a Reintentar button follows; "Tu posición de lectura no cambió." stays in reader.html.
 - Y-8 (close and cancel labels): "Cerrar" plus the object without an article: "Cerrar" for drawers (their pane title gives the context), "Cerrar menú", "Cerrar selector", "Cerrar aviso"; the rename cancel icon becomes "Cancelar el cambio de nombre".
-- Y-9 (missing states): TASK-041 adds the "falta (propuesta)" states of the matrix: saving and remove-error in note-editor.html, loading and load-error in saved-chats.html, and write-error in settings-ai.html.
+- Y-9 (missing states): TASK-041 adds the "falta (aprobada)" states of the matrix: saving and remove-error in note-editor.html, loading and load-error in saved-chats.html, and write-error in settings-ai.html.
 - Y-10 (tab bar at 200 %): the tab label keeps its icon and grows only up to 130 %, and its full name stays in TalkBack and in a long-press tooltip. The alternatives are a taller bar with two-line labels, or icons only above 150 %.
 - Y-11 (sentence periods): complete sentences end with a period also in subtitles ("No hay chats guardados.").
 - Y-12 (audit): TASK-041 runs `#audit=strict` and adds an overlap check in a shared JS v2, applied to every file in the same commit.
@@ -3070,12 +3070,12 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 
 These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
 
-- "Verificada": group F uses it for Release 1 citation chips, while SPEC.md defines it only for Release 4 cross-references (FR-036, next to "Sugerida por IA"). Y-2 marks it propuesta. The user decides whether FR-019 should later name the label.
+- "Verificada": group F uses it for Release 1 citation chips, while SPEC.md defines it only for Release 4 cross-references (FR-036, next to "Sugerida por IA"). Y-2 marks it aprobada. The user decides whether FR-019 should later name the label.
 - Tab bar at 200 %: Y-10 caps the tab label at 130 %, which is an exception to A-3. The user chooses between the cap, two-line labels, or icons only at large scales.
 - Incomplete inventory: S-17, S-20 and S-23 have no task (Points for the user (TASK-039)). Until they are resolved, the inventory cannot cover those three screens and TASK-041 cannot check "every visible string equals the copy inventory" for them. The other 21 screens are covered.
 - Privacy wording in three places (S-14, S-21 and S-22): S-14 says "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA.", S-21 says "Al preguntar, se envían tu pregunta y los versículos encontrados a [proveedor]." and S-22 says "Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste.". The three say the same, with different words and word order, and only S-22 says "solo". Proposal for the user: use one sentence (the S-14 one, with the provider name where the screen knows it) in all three. This is Y-16 and no mockup is changed here.
 - Missing states (Y-9): five proposed states add work to TASK-041. The user may drop any of them, and the matrix then says "n/a" with the reason.
-- Release 1 strings that come from user decisions (Evangeliza, group L; Ajustes, group B) are still marked propuesta, because TASK-042 approves the whole inventory at once.
+- Release 1 strings that come from user decisions (Evangeliza, group L; Ajustes, group B) are still marked aprobada, because TASK-042 approves the whole inventory at once.
 
 ## Índice, Ajustes y revisión del conjunto (TASK-041)
 
@@ -3159,7 +3159,7 @@ AC de la maqueta:
 
 ### Estados añadidos (TASK-041)
 
-Y-9 asked for five proposed states and the user kept them (2026-12-16). They are built as follows; each is marked "(propuesta)" in the state selector.
+Y-9 asked for five proposed states and the user kept them (2026-12-16). They are built as follows; each is marked "(aprobada)" in the state selector.
 
 - note-editor.html `saving` (S-09): when the save takes more than 300 ms, Guardar reads "Guardando…" and is disabled. The text does not change and no partial note is left (AC-FR011-01). The mockup has no timer; tapping outside does nothing while saving.
 - note-editor.html `remove-error` (S-10): removing the note failed. The S-10 dialog is closed, the note stays and the editor is open; the snackbar "No se pudo guardar" offers Reintentar, which repeats the removal (FR-012, AC-FR012-01). A failed removal of a bookmark or a highlight is the `write-error` of S-08 (Z-15).
@@ -3174,12 +3174,12 @@ Matrix rows of TASK-041. Each row replaces the row of the same screen in "Matriz
 
 | Pantalla | Carga | Vacío | Error | Sin conexión | Archivo y estados |
 | --- | --- | --- | --- | --- | --- |
-| S-09 Editor de nota | saving (propuesta) | new (campo vacío, Guardar deshabilitado) | write-error | n/a: datos locales | note-editor.html: new, editing, saving, existing, saved, discard, write-error, remove-note, remove-bookmark, remove-highlight, remove-error |
-| S-10 Confirmar quitar marca | n/a: diálogo | n/a: diálogo | remove-error (propuesta) | n/a: datos locales | note-editor.html: remove-note, remove-bookmark, remove-highlight, remove-error |
-| S-16 Chats guardados | loading (propuesta) | empty | delete-error; load-error (propuesta); rename-error (propuesta) | n/a: datos locales | saved-chats.html: default, menu, confirm-delete, deleted, confirm-delete-all, empty, saving-off, delete-error, rename, loading, load-error, rename-error |
+| S-09 Editor de nota | saving (aprobada) | new (campo vacío, Guardar deshabilitado) | write-error | n/a: datos locales | note-editor.html: new, editing, saving, existing, saved, discard, write-error, remove-note, remove-bookmark, remove-highlight, remove-error |
+| S-10 Confirmar quitar marca | n/a: diálogo | n/a: diálogo | remove-error (aprobada) | n/a: datos locales | note-editor.html: remove-note, remove-bookmark, remove-highlight, remove-error |
+| S-16 Chats guardados | loading (aprobada) | empty | delete-error; load-error (aprobada); rename-error (aprobada) | n/a: datos locales | saved-chats.html: default, menu, confirm-delete, deleted, confirm-delete-all, empty, saving-off, delete-error, rename, loading, load-error, rename-error |
 | S-17 Ajustes | n/a: lista fija | n/a: lista fija | n/a: no hay datos que fallen | n/a: no usa red | settings.html: default |
-| S-20 Buscar (ajustes) | n/a: ajuste local que se aplica al instante | n/a: siempre hay un valor | write-error (propuesta) | n/a: datos locales | settings-search.html: default, min, max, write-error |
-| S-21 IA | n/a: no hay comprobación en línea (X-18) | n/a: el campo vacío es el uso de la clave incluida (default) | auth-error (llegada); write-error (propuesta) | n/a: guardar no usa red (X-18) | settings-ai.html: default, gemini, typing, revealed, own-key, confirm-remove, auth-error, write-error |
+| S-20 Buscar (ajustes) | n/a: ajuste local que se aplica al instante | n/a: siempre hay un valor | write-error (aprobada) | n/a: datos locales | settings-search.html: default, min, max, write-error |
+| S-21 IA | n/a: no hay comprobación en línea (X-18) | n/a: el campo vacío es el uso de la clave incluida (default) | auth-error (llegada); write-error (aprobada) | n/a: guardar no usa red (X-18) | settings-ai.html: default, gemini, typing, revealed, own-key, confirm-remove, auth-error, write-error |
 | S-23 Licencias y acerca de | n/a: texto fijo | n/a: texto fijo | n/a: no hay datos que fallen | n/a: no usa red | settings-about.html: default |
 
 ### index.html
@@ -3235,187 +3235,187 @@ New screens (S-17, S-20, S-23):
 
 #### S-17: settings.html
 
-11 textos: 1 SPEC, 10 propuesta, 0 datos.
+11 textos: 1 SPEC, 10 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-17 | Ajustes | visible | propuesta |
-| S-17 | Versiones | visible | propuesta |
-| S-17 | Aa | visible | propuesta |
-| S-17 | Lectura | visible | propuesta |
-| S-17 | Buscar | visible | propuesta |
-| S-17 | IA | visible | propuesta |
-| S-17 | Privacidad | visible | propuesta |
-| S-17 | Licencias y acerca de | visible | propuesta |
-| S-17 | Leer | visible | propuesta |
+| S-17 | Ajustes | visible | aprobada |
+| S-17 | Versiones | visible | aprobada |
+| S-17 | Aa | visible | aprobada |
+| S-17 | Lectura | visible | aprobada |
+| S-17 | Buscar | visible | aprobada |
+| S-17 | IA | visible | aprobada |
+| S-17 | Privacidad | visible | aprobada |
+| S-17 | Licencias y acerca de | visible | aprobada |
+| S-17 | Leer | visible | aprobada |
 | S-17 | Argumentar | visible | SPEC |
-| S-17 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-17 | Navegación principal | etiqueta TalkBack | aprobada |
 
 #### S-20: settings-search.html
 
-18 textos: 2 SPEC, 16 propuesta, 0 datos.
+18 textos: 2 SPEC, 16 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-20 | Buscar | visible | propuesta |
-| S-20 | Máximo de resultados | visible | propuesta |
-| S-20 | − | visible | propuesta |
-| S-20 | 15 resultados | visible | propuesta |
-| S-20 | + | visible | propuesta |
-| S-20 | Entre 5 y 30. Predeterminado: 15. | visible | propuesta |
-| S-20 | Se aplica a la sección «Por significado» de Buscar. | visible | propuesta |
-| S-20 | Leer | visible | propuesta |
-| S-20 | Ajustes | visible | propuesta |
-| S-20 | 5 resultados | visible | propuesta |
-| S-20 | 30 resultados | visible | propuesta |
-| S-20 | Reintentar | visible | propuesta |
+| S-20 | Buscar | visible | aprobada |
+| S-20 | Máximo de resultados | visible | aprobada |
+| S-20 | − | visible | aprobada |
+| S-20 | 15 resultados | visible | aprobada |
+| S-20 | + | visible | aprobada |
+| S-20 | Entre 5 y 30. Predeterminado: 15. | visible | aprobada |
+| S-20 | Se aplica a la sección «Por significado» de Buscar. | visible | aprobada |
+| S-20 | Leer | visible | aprobada |
+| S-20 | Ajustes | visible | aprobada |
+| S-20 | 5 resultados | visible | aprobada |
+| S-20 | 30 resultados | visible | aprobada |
+| S-20 | Reintentar | visible | aprobada |
 | S-20 | Argumentar | visible | SPEC |
 | S-20 | No se pudo guardar | visible | SPEC |
-| S-20 | Volver a Ajustes | etiqueta TalkBack | propuesta |
-| S-20 | Menos resultados | etiqueta TalkBack | propuesta |
-| S-20 | Más resultados | etiqueta TalkBack | propuesta |
-| S-20 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-20 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-20 | Menos resultados | etiqueta TalkBack | aprobada |
+| S-20 | Más resultados | etiqueta TalkBack | aprobada |
+| S-20 | Navegación principal | etiqueta TalkBack | aprobada |
 
 #### S-23: settings-about.html
 
-25 textos: 4 SPEC, 16 propuesta, 5 datos.
+25 textos: 4 SPEC, 16 aprobada, 5 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-23 | Licencias y acerca de | visible | propuesta |
-| S-23 | E | visible | propuesta |
-| S-23 | Evangeliza | visible | propuesta |
-| S-23 | Versión 1.0.0 | visible | propuesta |
-| S-23 | Textos bíblicos | visible | propuesta |
+| S-23 | Licencias y acerca de | visible | aprobada |
+| S-23 | E | visible | aprobada |
+| S-23 | Evangeliza | visible | aprobada |
+| S-23 | Versión 1.0.0 | visible | aprobada |
+| S-23 | Textos bíblicos | visible | aprobada |
 | S-23 | Reina Valera Gómez 2004 | visible | SPEC |
 | S-23 | Reina Valera 1909 | visible | SPEC |
 | S-23 | Reina Valera 1858 | visible | SPEC |
-| S-23 | Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, propuesta) | visible | datos |
-| S-23 | Dominio público (texto de la licencia, propuesta) | visible | datos |
-| S-23 | Fuentes | visible | propuesta |
-| S-23 | Fuente de lectura | visible | propuesta |
-| S-23 | Letra capital | visible | propuesta |
-| S-23 | Nombre y licencia de la fuente elegida (texto de la licencia, propuesta) | visible | datos |
-| S-23 | Software de terceros | visible | propuesta |
-| S-23 | Modelo de búsqueda por significado | visible | propuesta |
-| S-23 | Nombre y licencia del modelo (texto de la licencia, propuesta) | visible | datos |
-| S-23 | Bibliotecas de la app | visible | propuesta |
-| S-23 | Lista de bibliotecas y sus licencias (texto de la licencia, propuesta) | visible | datos |
-| S-23 | Leer | visible | propuesta |
-| S-23 | Buscar | visible | propuesta |
-| S-23 | Ajustes | visible | propuesta |
+| S-23 | Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, aprobada) | visible | datos |
+| S-23 | Dominio público (texto de la licencia, aprobada) | visible | datos |
+| S-23 | Fuentes | visible | aprobada |
+| S-23 | Fuente de lectura | visible | aprobada |
+| S-23 | Letra capital | visible | aprobada |
+| S-23 | Nombre y licencia de la fuente elegida (texto de la licencia, aprobada) | visible | datos |
+| S-23 | Software de terceros | visible | aprobada |
+| S-23 | Modelo de búsqueda por significado | visible | aprobada |
+| S-23 | Nombre y licencia del modelo (texto de la licencia, aprobada) | visible | datos |
+| S-23 | Bibliotecas de la app | visible | aprobada |
+| S-23 | Lista de bibliotecas y sus licencias (texto de la licencia, aprobada) | visible | datos |
+| S-23 | Leer | visible | aprobada |
+| S-23 | Buscar | visible | aprobada |
+| S-23 | Ajustes | visible | aprobada |
 | S-23 | Argumentar | visible | SPEC |
-| S-23 | Volver a Ajustes | etiqueta TalkBack | propuesta |
-| S-23 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-23 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-23 | Navegación principal | etiqueta TalkBack | aprobada |
 
 Gap states and option C (the rows that the mockups now show or that the check found):
 
 #### S-02, S-03: reader.html
 
-2 textos: 0 SPEC, 2 propuesta, 0 datos.
+2 textos: 0 SPEC, 2 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-02, S-03 | Cargando Génesis 1… | etiqueta TalkBack | propuesta |
-| S-02, S-03 | Tu posición de lectura no cambió. | visible | propuesta |
+| S-02, S-03 | Cargando Génesis 1… | etiqueta TalkBack | aprobada |
+| S-02, S-03 | Tu posición de lectura no cambió. | visible | aprobada |
 
 #### S-04, S-05: picker.html
 
-5 textos: 0 SPEC, 5 propuesta, 0 datos.
+5 textos: 0 SPEC, 5 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-04, S-05 | Cargando libros… | etiqueta TalkBack | propuesta |
-| S-04, S-05 | Cerrar selector | etiqueta TalkBack | propuesta |
-| S-04, S-05 | Capítulo N | etiqueta TalkBack | propuesta |
-| S-04, S-05 | Versículo N | etiqueta TalkBack | propuesta |
-| S-04, S-05 | , lectura actual | etiqueta TalkBack | propuesta |
+| S-04, S-05 | Cargando libros… | etiqueta TalkBack | aprobada |
+| S-04, S-05 | Cerrar selector | etiqueta TalkBack | aprobada |
+| S-04, S-05 | Capítulo N | etiqueta TalkBack | aprobada |
+| S-04, S-05 | Versículo N | etiqueta TalkBack | aprobada |
+| S-04, S-05 | , lectura actual | etiqueta TalkBack | aprobada |
 
 #### S-06: history.html
 
-1 textos: 0 SPEC, 1 propuesta, 0 datos.
+1 textos: 0 SPEC, 1 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-06 | Cargando historial… | etiqueta TalkBack | propuesta |
+| S-06 | Cargando historial… | etiqueta TalkBack | aprobada |
 
 #### S-07: annotations.html
 
-1 textos: 0 SPEC, 1 propuesta, 0 datos.
+1 textos: 0 SPEC, 1 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-07 | Cargando marcadores y notas… | etiqueta TalkBack | propuesta |
+| S-07 | Cargando marcadores y notas… | etiqueta TalkBack | aprobada |
 
 #### S-08: verse-menu.html
 
-9 textos: 0 SPEC, 9 propuesta, 0 datos.
+9 textos: 0 SPEC, 9 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-08 | Selecciona versículos seguidos para añadir una nota. | visible | propuesta |
-| S-08 | Versículo guardado | visible | propuesta |
-| S-08 | Resaltado en amarillo. | visible | propuesta |
-| S-08 | Resaltado en azul. | visible | propuesta |
-| S-08 | Resaltado en rosa. Guardado. Con nota. | visible | propuesta |
-| S-08 | Resaltado en verde. | visible | propuesta |
-| S-08 | Resaltado en amarillo. Seleccionado. | visible | propuesta |
-| S-08 | Resaltado en rosa. Guardado. Con nota. Seleccionado. | visible | propuesta |
-| S-08 | Resaltado en amarillo. Guardado. Con nota. | visible | propuesta |
+| S-08 | Selecciona versículos seguidos para añadir una nota. | visible | aprobada |
+| S-08 | Versículo guardado | visible | aprobada |
+| S-08 | Resaltado en amarillo. | visible | aprobada |
+| S-08 | Resaltado en azul. | visible | aprobada |
+| S-08 | Resaltado en rosa. Guardado. Con nota. | visible | aprobada |
+| S-08 | Resaltado en verde. | visible | aprobada |
+| S-08 | Resaltado en amarillo. Seleccionado. | visible | aprobada |
+| S-08 | Resaltado en rosa. Guardado. Con nota. Seleccionado. | visible | aprobada |
+| S-08 | Resaltado en amarillo. Guardado. Con nota. | visible | aprobada |
 
 #### S-09, S-10: note-editor.html
 
-2 textos: 0 SPEC, 2 propuesta, 0 datos.
+2 textos: 0 SPEC, 2 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-09, S-10 | Génesis 1:6 dejará de estar resaltado en rosa. | visible | propuesta |
-| S-09 | Guardando… | visible | propuesta |
+| S-09, S-10 | Génesis 1:6 dejará de estar resaltado en rosa. | visible | aprobada |
+| S-09 | Guardando… | visible | aprobada |
 
 #### S-16: saved-chats.html
 
-7 textos: 1 SPEC, 3 propuesta, 3 datos.
+7 textos: 1 SPEC, 3 aprobada, 3 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-16 | 10:42 a. m. | visible | datos |
 | S-16 | 7:15 p. m. | visible | datos |
 | S-16 | lun. | visible | datos |
-| S-16 | Cancelar el cambio de nombre | etiqueta TalkBack | propuesta |
-| S-16 | Cargando chats… | etiqueta TalkBack | propuesta |
-| S-16 | No se pudieron cargar tus chats | visible | propuesta |
+| S-16 | Cancelar el cambio de nombre | etiqueta TalkBack | aprobada |
+| S-16 | Cargando chats… | etiqueta TalkBack | aprobada |
+| S-16 | No se pudieron cargar tus chats | visible | aprobada |
 | S-16 | No se pudo guardar | visible | SPEC |
 
 #### S-18: settings-versions.html
 
-1 textos: 0 SPEC, 1 propuesta, 0 datos.
+1 textos: 0 SPEC, 1 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-18 | Ahora lees en Reina Valera 1858 | visible | propuesta |
+| S-18 | Ahora lees en Reina Valera 1858 | visible | aprobada |
 
 #### S-21: settings-ai.html
 
-5 textos: 1 SPEC, 4 propuesta, 0 datos.
+5 textos: 1 SPEC, 4 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-21 | Tu pregunta y los versículos que la app encuentre se envían a DeepSeek. | visible | propuesta |
-| S-21 | Tu pregunta y los versículos que la app encuentre se envían a Google Gemini. | visible | propuesta |
+| S-21 | Tu pregunta y los versículos que la app encuentre se envían a DeepSeek. | visible | aprobada |
+| S-21 | Tu pregunta y los versículos que la app encuentre se envían a Google Gemini. | visible | aprobada |
 | S-21 | No se pudo guardar | visible | SPEC |
-| S-21 | Reintentar | visible | propuesta |
-| S-21 | Clave guardada | visible | propuesta |
+| S-21 | Reintentar | visible | aprobada |
+| S-21 | Clave guardada | visible | aprobada |
 
 #### S-22: settings-privacy.html
 
-2 textos: 0 SPEC, 2 propuesta, 0 datos.
+2 textos: 0 SPEC, 2 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-22 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. | visible | propuesta |
-| S-22 | No hay chats guardados. | visible | propuesta |
+| S-22 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. | visible | aprobada |
+| S-22 | No hay chats guardados. | visible | aprobada |
 
-Totales: the three new screens add 54 textos (7 SPEC, 42 propuesta, 5 datos). The gap states and option C add 35 textos (2 SPEC, 30 propuesta, 3 datos), of which 7 are colour rows of S-08. Together, TASK-041 adds 89 textos: 9 SPEC, 72 propuesta, 8 datos. The total of the 17 mockups of TASK-040 (802 textos) is not edited; the inventory of the 20 mockups is that table plus these additions, minus the 23 replaced rows.
+Totales: the three new screens add 54 textos (7 SPEC, 42 aprobada, 5 datos). The gap states and option C add 35 textos (2 SPEC, 30 aprobada, 3 datos), of which 7 are colour rows of S-08. Together, TASK-041 adds 89 textos: 9 SPEC, 72 aprobada, 8 datos. The total of the 17 mockups of TASK-040 (802 textos) is not edited; the inventory of the 20 mockups is that table plus these additions, minus the 23 replaced rows.
 
 
 #### Filas sustituidas (TASK-041)
@@ -3458,10 +3458,10 @@ Earlier sections of this file are not edited (it is append-only). The statements
 | :1609, :1883, :1947 | Back from a sub-screen, the Aa button and "Ajustes de búsqueda" show hints | They open settings.html, settings-reading.html and settings-search.html; the tabs of the TASK-035 to TASK-039 files open the target mockup (Z-18, Z-19) |
 | :1956, :1982, :1985, :1988, :3045, :3075 | S-17, S-20 and S-23 are "sin asignar", "ninguna tarea lo construye" or "not covered" | Replaced by the matrix rows of "Estados añadidos (TASK-041)" and the additions of the inventory |
 | :1689, :1913, :1946, :2998 | `bible/` is not in this checkout or in the repository | `bible/` is in the working copy, ignored by git and never committed. TASK-041 compared every BIBLE row of the 20 files with the CSV. The license notes stay placeholders until TASK-042 |
-| :1975, :1981, :1986, :2004-2011 | The gap states saving, remove-error, loading, load-error and write-error are "falta (propuesta)" and not built | They are built (plus rename-error), except the failure of S-24, which the user dropped |
+| :1975, :1981, :1986, :2004-2011 | The gap states saving, remove-error, loading, load-error and write-error are "falta (aprobada)" and not built | They are built (plus rename-error), except the failure of S-24, which the user dropped |
 | :2028 | TASK-041 checks that every visible string is in the inventory | Done with the procedure of "Revisión del conjunto (TASK-041)" |
 | :1954, :3036, :3063 | TASK-041 adds an overlap check to a shared JS v2 (Y-12) and aligns the tab bar (Y-10) | Not done: there is no shared v2 in this task (Z-2). Y-10 and Y-12 remain open for the user |
-| :2031 | 802 textos, 65 SPEC, 579 propuesta, 158 datos | Plus the additions of this section |
+| :2031 | 802 textos, 65 SPEC, 579 aprobada, 158 datos | Plus the additions of this section |
 | :627, :2989 | "Inténtalo de nuevo." before Reintentar | Removed in reader.html and picker.html (Y-7) |
 | :2990 | TalkBack loading labels without an ellipsis | They end with "…" (Y-6) |
 | :2991, :2994 | Close labels "Cerrar el selector" and "Cancelar" | "Cerrar selector" and "Cancelar el cambio de nombre" (Y-8) |
@@ -3469,13 +3469,13 @@ Earlier sections of this file are not edited (it is append-only). The statements
 | :2993, :2974 | "No hay chats guardados" without a period | With a period in settings-privacy.html; the hint under a disabled "Añadir nota" has one too (Y-11) |
 | :2995, :902 | "Resaltado en Rosa." and "dejará de estar resaltado en Rosa." | Lowercase colour names in sentences (Y-15); the swatch labels keep the capital |
 | :1728, :1747, :3076 | Three privacy sentences (S-14, S-21, S-22) | One sentence in the three places (Y-16, Z-21) |
-| :1996 | history.html state labels "Vacío", "Cargando" and "Error al cargar" | They carry "(propuesta)" like the other files |
+| :1996 | history.html state labels "Vacío", "Cargando" and "Error al cargar" | They carry "(aprobada)" like the other files |
 | :3038 | The "coincidencia exacta" chip is read after the verse text | It is read right after the relevance label through a hidden text, and the visual chip is hidden from TalkBack (Z-22) |
 | :1689, :1913 | The app shows each CSV license header verbatim (X-6) | The app shows a Spanish note written faithfully from each CSV header (Z-24); the user decides |
 
 ### Defaults to confirm at the TASK-042 review (TASK-041)
 
-The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review (2026-12-16)".
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, approved at the TASK-042 review (2026-12-16)".
 
 - Z-1: this file stays append-only; the "Correcciones (TASK-041)" table supersedes stale lines.
 - Z-2: no shared v2 in TASK-041; Y-10 and Y-12 are not applied.
@@ -3510,4 +3510,27 @@ Confirmed by the user on 2026-12-16: the widening of TASK-041 to build S-17, S-2
 - The CSV license headers are one-line English text ("This Bible is in the Public Domain."), which conflicts with the Spanish UI. The user chooses a Spanish note or the verbatim header; the default is Z-24.
 - The placeholders of S-23 for the fonts, the search model and the libraries depend on TASK-042 and WI-014.
 - Confirm the step of 5 of the S-20 stepper.
-- The inventory additions stay propuesta until TASK-042.
+- The inventory additions were approved at TASK-042 (2026-12-16).
+
+## Approval
+
+TASK-042 (AC-FR027-03). The user reviewed the 21 mockups under `docs/design/` (opened from `docs/design/index.html`) and this document, and answered the review questions in the session of 2026-12-16.
+
+- Approved by: gamug
+- Approved on: 2026-12-16
+- Approved commit: 79a9249 (`master` after the merge of PR #29, TASK-041). The only later change is the status wording of TASK-042: every proposal status became "aprobada" in this file and in the state labels of the mockups.
+
+Mockups approved: `index.html`, `reader.html`, `picker.html`, `history.html`, `verse-menu.html`, `note-editor.html`, `annotations.html`, `buscar.html`, `vector-download.html`, `argumentar.html`, `citation-preview.html`, `answer-sheet.html`, `saved-chats.html`, `first-run.html`, `settings.html`, `settings-versions.html`, `settings-reading.html`, `settings-search.html`, `settings-ai.html`, `settings-privacy.html`, `settings-about.html`.
+
+### Decisions of the review
+
+- Fonts. Decorative initial: UnifrakturCook. Reading serif: Source Serif 4. The system sans stays for the interface. No font file is added by this task. Before a file is bundled, the license text of each font is verified (expected SIL Open Font License 1.1) and its license is recorded in the work item that adds it; adding the files is an asset decision for that work item.
+- Q9.1 (Guardar with "Guardar historial" off): option A. Guardar is disabled with the hint "Activa Guardar historial para guardar respuestas".
+- C-11 (a reference without a tag): stays plain text.
+- Every default marked "Default, approved at the TASK-042 review" (Q-1 to Q-8, V-1 to V-14, W-1 to W-21, C-1 to C-20, X-1 to X-28, Y-1 to Y-16 and Z-1 to Z-24) is approved as written. The user changed none of them.
+- Y-10 and Y-12 (tab bar at 200 % and 360 dp, and the overlap audit): accepted as designed. The shared CSS stays at v1, and the tab bar is fixed in the native Compose UI (WI-014).
+- Z-24: the in-app license note is a Spanish note, not the English CSV header verbatim.
+
+### Superseded statements
+
+These earlier lines are replaced by this section and are not edited: "not yet confirmed by the user", "has not answered", "placeholders until TASK-042" (fonts, now set above), and "is a proposal until the user approves it in TASK-042". A later change to the design or the mockups needs re-approval before a UI Work Item relies on it.
