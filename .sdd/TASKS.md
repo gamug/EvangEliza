@@ -565,7 +565,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-016
 - **Depends on:** TASK-053
 - **Acceptance criteria:** AC-FR003-01, AC-FR002-01
-- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
+- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. Draw the decorative initial as the mockup does (`docs/design/reader.html`, `.dropcap`): its top aligns with the first line, and the text wraps beside it and then under it. The first version placed the letter in its own column and it sat too low (reported by the user on 2026-12-16). In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
 
 ### TASK-055 — Build the picker and the not-available message
 
