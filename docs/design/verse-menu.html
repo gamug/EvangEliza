@@ -917,7 +917,7 @@ MK.init({
     ['indicators', 'Indicadores', 'Génesis 1:1-8 con todas las marcas de ejemplo: resaltado, cinta del marcador y punto de nota en el margen (AC-FR011-01). Toca un versículo para seleccionarlo.'],
     ['juan-1909', 'Juan 3:16, Reina Valera 1909', 'Juan 3:16 resaltado en Amarillo, con marcador y nota (AC-FR011-01). La maqueta muestra solo ese versículo.'],
     ['juan-1858', 'Juan 3:16, Reina Valera 1858', 'El mismo versículo en Reina Valera 1858 conserva las mismas marcas, porque se guardan contra el versículo y no contra la versión (AC-FR011-01).'],
-    ['write-error', 'Fallo de escritura', 'Guardar falló: no cambia nada en el versículo, la hoja sigue abierta con la misma selección y Reintentar repite la escritura (AC-FR012-01).']
+    ['write-error', 'Fallo de escritura', 'Guardar falló: no cambia nada en el versículo, la hoja sigue abierta con la misma selección y Reintentar repite la escritura y, si sale bien, muestra el aviso «Versículo guardado» (AC-FR012-01).']
   ],
   onState: function (s) {
     if (!keep && s !== lastState) setup(s);
