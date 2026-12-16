@@ -1,0 +1,47 @@
+package io.github.gamug.evangeliza.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import io.github.gamug.evangeliza.ui.navigation.AppNavHost
+import io.github.gamug.evangeliza.ui.navigation.EvangelizaTabBar
+import io.github.gamug.evangeliza.ui.navigation.TabPlaceholder
+import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
+import io.github.gamug.evangeliza.ui.navigation.navigateToTab
+import io.github.gamug.evangeliza.ui.navigation.topLevelTab
+
+@Composable
+fun AppShell(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+    tabContent: @Composable (TopLevelTab) -> Unit = { TabPlaceholder(tab = it) }
+) {
+    val entry by navController.currentBackStackEntryAsState()
+    val selected = entry?.destination.topLevelTab()
+    Scaffold(
+        modifier = modifier,
+        bottomBar = { EvangelizaTabBar(selected, onSelect = navController::navigateToTab) }
+    ) { padding ->
+        AppNavHost(
+            navController = navController,
+            tabContent = tabContent,
+            modifier = Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding)
+        )
+        // Back from another tab goes to the start tab and keeps the state of the tab left.
+        // It must stay after AppNavHost: the callback registered last handles back first.
+        val startIsBelow = navController.previousBackStackEntry?.destination?.route ==
+            TopLevelTab.Start.route
+        BackHandler(enabled = selected != TopLevelTab.Start && startIsBelow) {
+            navController.navigateToTab(TopLevelTab.Start)
+        }
+    }
+}

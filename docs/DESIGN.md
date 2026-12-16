@@ -491,7 +491,7 @@ TASK-035 (AC-FR027-03). These rules apply to every file under `docs/design/` (TA
 
 - Every button, tab and row has a visible text name or an `aria-label`; icon buttons have a 40 dp visual inside a 48 dp target; every interactive element is at least 48x48 dp except inline verse text (Visual system, Touch targets).
 - Verse numbers are `aria-hidden` and each verse carries a hidden "Versículo N." prefix for TalkBack; the decorative initial is `aria-hidden` and the hidden prefix carries the full first word.
-- No information is shown by color alone (group J): the current item is filled and bold and carries a hidden "lectura actual", selected tabs are underlined, and errors have an icon and words.
+- No information is shown by color alone (group J): the current item is filled and bold and carries a hidden "lectura actual", the selected tab of the bottom bar is bold as well as accent colored, selected tabs inside a panel are underlined, and errors have an icon and words.
 - Reduced motion (prefers-reduced-motion) turns off transitions and animations inside the phone.
 
 ### Audit
