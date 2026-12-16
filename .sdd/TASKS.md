@@ -493,7 +493,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-047 — Propose Room schema v1 and the Bible text delivery
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-046
 - **Acceptance criteria:** AC-FR002-01, AC-FR011-01
@@ -513,7 +513,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-015
 - **Depends on:** TASK-047
 - **Acceptance criteria:** AC-FR002-01
-- **Action:** Add the approved libraries and locks. Add the entities and DAOs for versions, books, and verses, and the database class with `exportSchema`. Add DAO tests on an in-memory database with the approved runner. Verify: the schema JSON is generated and committed; `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Add the approved libraries and locks. Add the entities and DAOs for versions, books, and verses, and the database class with `exportSchema`. Add DAO tests on an in-memory database with the approved runner. Verify: the schema JSON is generated and committed; `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass. Under adr-016 the schema v1 holds every Release 1 table, so this task defines all the entities (DAOs only for the Bible tables) and the locked Robolectric SDK jar. The `SettingsRepository` that adr-015 assigned to WI-014 was not added there; only the `setting` table is created here, and the interface and its Room implementation belong to WI-017.
 
 ### TASK-049 — Write the CSV parser in core
 
@@ -521,7 +521,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-015
 - **Depends on:** TASK-048
 - **Acceptance criteria:** AC-FR002-01
-- **Action:** In `core` (so `index-builder` reuses it), parse the title line, the license line, and the header row `Verse ID, Book Name, Book Number, Chapter, Verse, Text`, with quoted fields, UTF-8, and malformed-row errors that carry the line number. The design first confirms the layout against the local files. Fixtures are small hand-made excerpts, including a New Testament-only file. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** In `core` (so `index-builder` reuses it), parse the title line, the license line, and the header row `Verse ID, Book Name, Book Number, Chapter, Verse, Text`, with quoted fields, UTF-8, and malformed-row errors that carry the line number. The design first confirms the layout against the local files. Fixtures are small hand-made excerpts, including a New Testament-only file. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass. Add a local-only check that parses the real files in `bible/` and validates verse order and uniqueness, printing counts only.
 
 ### TASK-050 — Write text normalizer v1 in core
 
@@ -537,7 +537,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-015
 - **Depends on:** TASK-050
 - **Acceptance criteria:** AC-FR002-01, AC-FR009-01
-- **Action:** Import each bundled version in one transaction, off the UI thread, with progress as a `Flow`. Skip versions already imported with the current normalization version. A failure rolls back that version and reports an error code with structured logging. When `bible/` is absent at build time, the build passes and the app reports the version as unavailable. Tests use fixture assets and failure injection. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Import each bundled version in one transaction, off the UI thread, with progress as a `Flow`. Skip versions already imported with the current normalization version. A failure rolls back that version and reports an error code with structured logging. When `bible/` is absent at build time, the build passes and the app reports the version as unavailable. Tests use fixture assets and failure injection. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass. Under adr-016 this task also adds the Gradle task that copies the three files from `bible/` into generated assets with a manifest of sizes and SHA-256 values; the release build fails when a file is missing.
 
 ### TASK-052 — Build the first-run import screen
 
