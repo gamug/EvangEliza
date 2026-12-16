@@ -213,5 +213,5 @@ Record completed Work Items and their associated tasks here after verification. 
 - Font license record. Both files come from github.com/google/fonts (main), are used unmodified and are SIL OFL 1.1; the license texts ship in `app/src/main/assets/licenses`.
 - Source Serif 4, upstream `SourceSerif4[opsz,wght].ttf`, 1,209,508 bytes, SHA-256 `97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b`. Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif).
 - UnifrakturCook, upstream `UnifrakturCook-Bold.ttf`, 42,688 bytes, SHA-256 `ea002fa9c65f1a612af100e00d87ab65f16381f450020ec3d021f3dbf79a6dcd`. Copyright (c) 2010, j. 'mach' wust, with Reserved Font Name UnifrakturCook. Copyright (c) 2009, Peter Wiegel.
-- The stale placeholder-font sentence of the Typography section of `docs/DESIGN.md` was updated (pending the user's re-approval of that paragraph).
-- No new dependency. Verification: the gate with `jacocoCoverageVerification` passes (75 tests in `app`) and gitleaks finds no leaks. The device checklist on the Galaxy S24 FE is pending.
+- The stale placeholder-font sentence of the Typography section of `docs/DESIGN.md` was updated (approved by the user with the merge of this task, 2026-12-16).
+- No new dependency. Verification: the gate with `jacocoCoverageVerification` passes (75 tests in `app`) and gitleaks finds no leaks. The user ran the device checklist over USB on the Galaxy S24 FE with the debug APK of commit `9cfc380` on 2026-12-16, and every item passed.
