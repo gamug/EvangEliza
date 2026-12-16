@@ -1951,11 +1951,11 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 
 ## Estados, textos y accesibilidad (TASK-040)
 
-TASK-040 writes the state matrix of every screen, the rules of the Spanish copy inventory and the accessibility requirements, for AC-FR027-03 and AC-FR027-01. It checks the 14 mockups that exist under `docs/design/` (TASK-035 to TASK-039). It does not change any mockup. Missing states and known problems are proposals for TASK-041 or for the user. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-040)" as Y-1 to Y-15. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret.
+TASK-040 writes the state matrix of every screen, the rules of the Spanish copy inventory and the accessibility requirements, for AC-FR027-03 and AC-FR027-01. It checks the 17 mockups that exist under `docs/design/` (TASK-035 to TASK-039). TASK-038 was merged after the first version of this section, and its mockups (argumentar.html, citation-preview.html and answer-sheet.html) are included. It does not change any mockup. Missing states and known problems are proposals for TASK-041 or for the user. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-040)" as Y-1 to Y-16. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret.
 
-TASK-038 (S-13 argumentar.html, S-14, S-15 citation-preview.html and S-24 answer-sheet.html) runs in another session and is not on master. Its rows below only point to it. No task builds S-17, S-20 or S-23 (Points for the user (TASK-039)).
+TASK-038 (S-13 argumentar.html, S-14 as the `notice` state of argumentar.html, S-15 citation-preview.html and S-24 answer-sheet.html) is on master, and its rows and strings are filled in below. No task builds S-17, S-20 or S-23 (Points for the user (TASK-039)).
 
-To do: the TASK-038 section must add its own rows to the "Matriz de estados (TASK-040)" table for S-13, S-14, S-15 and S-24, its own copy tables to the "Inventario de textos (TASK-040)", and the exact TalkBack wording of citations for A-7.
+The "Textos (TASK-038)" table of the TASK-038 section keeps its own status column. Where it differs from the inventory below, the inventory wins (see the TASK-038 items in the list of inconsistencies under "Reglas de redacción (TASK-040)").
 
 ### Matriz de estados (TASK-040)
 
@@ -1975,9 +1975,9 @@ Each cell gives the state id that shows the state in the mockup, or "n/a" with t
 | S-10 Confirmar quitar marca | n/a: diálogo | n/a: diálogo | falta (propuesta): fallo al quitar ("Fallo de escritura": S-10 se cierra, la marca sigue, "No se pudo guardar") | n/a: datos locales | note-editor.html: remove-note, remove-bookmark, remove-highlight |
 | S-11 Buscar | preparing, searching (propuesta) | default (sin consulta), empty | unavailable | results (modo avión, sin aviso) | buscar.html: default, preparing, searching, results, exact, reference, related, empty, unavailable, no-vectors |
 | S-12 Descarga de vectores | downloading, verifying | n/a: la tarjeta existe solo mientras faltan los vectores | interrupted, failed, check-failed | offer-offline; interrupted ("Motivo: se perdió la conexión.") | vector-download.html: offer, offer-mobile, offer-offline, offer-1858, downloading, paused, verifying, done, interrupted, failed, check-failed |
-| S-13 Argumentar | TASK-038 | TASK-038 | TASK-038 (grupo F: error en línea con "Reintentar"; FR-021: el motivo en español y la pregunta se conserva) | TASK-038 (la pregunta va al proveedor, FR-018) | argumentar.html: no está en master |
-| S-14 Aviso de privacidad | TASK-038 | TASK-038 | TASK-038 | TASK-038 | estado en argumentar.html: no está en master |
-| S-15 Vista previa de cita | TASK-038 | TASK-038 | TASK-038 | TASK-038 | citation-preview.html: no está en master |
+| S-13 Argumentar | sending ("Buscando versículos y esperando la respuesta…", propuesta; el campo queda desactivado) | empty (sin conversación), from-verse (pregunta con versículo) | auth, rate-limit, timeout (un banner con "Motivo: …", la pregunta se conserva, FR-021); dropped y dropped-details (citas omitidas, no es un error) | offline ("Modo avión activado"; banner "Motivo: no hay conexión a internet." con Reintentar, porque la pregunta va al proveedor, FR-018) | argumentar.html: notice, empty, from-verse, sending, answer, dropped, dropped-details, offline, auth, rate-limit, timeout |
+| S-14 Aviso de privacidad | n/a: texto fijo | n/a: es un aviso | n/a: no tiene acciones que fallen | n/a: se muestra sin conexión igual | argumentar.html: estado notice (diálogo "Antes de preguntar" con "Entendido") |
+| S-15 Vista previa de cita | n/a: el versículo ya está en la respuesta | n/a: solo se abre desde una cita verificada | n/a: sin red; "Abrir capítulo" abre el lector local | n/a: igual sin conexión | citation-preview.html: chip, default, range |
 | S-16 Chats guardados | falta (propuesta): carga de la lista tras 300 ms, como S-06 | empty | delete-error; falta (propuesta): error al cargar la lista | n/a: datos locales | saved-chats.html: default, menu, confirm-delete, deleted, confirm-delete-all, empty, saving-off, delete-error, rename |
 | S-17 Ajustes | sin asignar | sin asignar | sin asignar | sin asignar | settings.html: ninguna tarea lo construye |
 | S-18 Versiones | loading | n/a: las tres versiones se importan en el primer arranque | load-error | n/a: cambiar de versión es local; la descarga se ve en S-12 offer-offline | settings-versions.html: default, loading, switched, confirm-1858, active-1858, load-error |
@@ -1986,9 +1986,9 @@ Each cell gives the state id that shows the state in the mockup, or "n/a" with t
 | S-21 IA | n/a: no hay comprobación en línea (X-18) | n/a: el campo vacío es el uso de la clave incluida (default) | auth-error (llegada); falta (propuesta): fallo al guardar el proveedor o la clave ("No se pudo guardar") | n/a: guardar no usa red (X-18) | settings-ai.html: default, gemini, typing, revealed, own-key, confirm-remove, auth-error |
 | S-22 Privacidad | n/a: datos locales | deleted-all ("No hay chats guardados", Borrar todo desactivado) | delete-error | n/a: datos locales | settings-privacy.html: default, saving-off, confirm-delete-all, deleted-all, delete-error |
 | S-23 Licencias y acerca de | sin asignar | sin asignar | sin asignar | sin asignar | settings-about.html: ninguna tarea lo construye |
-| S-24 Hoja de la respuesta | TASK-038 | TASK-038 | TASK-038 | TASK-038 | answer-sheet.html: no está en master |
+| S-24 Hoja de la respuesta | n/a: la respuesta ya está en el teléfono | n/a: solo se abre desde una respuesta | n/a: Copiar, Compartir y Guardar son locales; falla solo si el portapapeles o el menú de compartir no responden (no dibujado; propuesta para TASK-041) | n/a: igual sin conexión | answer-sheet.html: default, copied ("Respuesta copiada", solo API 26 a 32), saved ("Respuesta guardada") |
 
-Comprobación (each of the 14 files, read from its `MK.init` state list and its markup):
+Comprobación (each of the 17 files, read from its `MK.init` state list and its markup):
 
 - first-run.html: shows Carga (copying, indexing), Error (error) and Sin conexión (the "Modo avión" caption of copying and done). Vacío does not apply. Nothing is missing.
 - reader.html: shows Carga (loading), Error (error) and Sin conexión (offline, identical to default by design). Vacío does not apply. Nothing is missing.
@@ -1999,6 +1999,9 @@ Comprobación (each of the 14 files, read from its `MK.init` state list and its 
 - note-editor.html: shows Vacío (new) and Error (write-error). Missing: the "Guardando…" label of S-09 (proposed state saving) and the removal failure of S-10 (proposed state remove-error: the origin stays open with the mark kept and the snackbar "No se pudo guardar" with Reintentar).
 - buscar.html: shows Carga (preparing, searching), Vacío (default, empty), Error (unavailable) and Sin conexión (results). Nothing is missing.
 - vector-download.html: shows Carga (downloading, verifying), Error (interrupted, failed, check-failed) and Sin conexión (offer-offline, interrupted). Vacío does not apply. Nothing is missing.
+- argumentar.html (S-13, S-14): shows Carga (sending), Vacío (empty, from-verse), Error (auth, rate-limit, timeout, each with its own "Motivo: …" and the question kept) and Sin conexión (offline). The dropped and dropped-details states are a notice and not an error. S-14 is the notice state. Nothing is missing. Its answer text, the question and the verse texts are sample data.
+- citation-preview.html (S-15): shows chip, default and range. Carga, Vacío, Error and Sin conexión do not apply, because the verse is already in the answer and no network is used. Nothing is missing.
+- answer-sheet.html (S-24): shows default, copied and saved. Carga, Vacío and Sin conexión do not apply (local actions). Missing: a failure of Copiar, Compartir or Guardar is not drawn. It is a rare case and TASK-041 may add it as a proposed state or the user drops it (Y-9).
 - saved-chats.html: shows Vacío (empty) and a write Error (delete-error). Missing: a loading state (proposed state loading, skeleton rows after 300 ms, as in S-06 and S-07) and a read error (proposed state load-error, "No se pudieron cargar tus chats" with Reintentar). The rename failure ("No se pudo guardar", old title kept) and a failed write of the Guardar historial switch are specified or implied but not shown; TASK-041 may show them as one rename-error state and a note.
 - settings-versions.html: shows Carga (loading) and Error (load-error). Vacío and Sin conexión do not apply. Nothing is missing.
 - settings-reading.html: shows Error (write-error). The other three do not apply. Nothing is missing.
@@ -2009,7 +2012,7 @@ The proposed states (saving and remove-error in note-editor.html, loading and lo
 
 ### Inventario de textos (TASK-040)
 
-This inventory lists every visible app string of the 14 mockups, with its screen ID (AC-FR027-01). The rules:
+This inventory lists every visible app string of the 17 mockups, with its screen ID (AC-FR027-01). The rules:
 
 - One table per mockup file, in the file order of the matrix above, with the columns Pantalla | Texto | Tipo | Estado.
 - Pantalla is the screen ID (S-NN) whose element shows the string. A file with two screens (reader.html, picker.html, note-editor.html) uses both IDs.
@@ -2022,10 +2025,10 @@ This inventory lists every visible app string of the 14 mockups, with its screen
 - Variables are written in angle brackets, as in the earlier sections: <título>, <versión>, <proveedor>, <referencia>, N.
 - Mockup chrome is excluded: the toolbar, state labels and captions, the legend, the mockup note, `MK.hint` texts ("En la app: …") and `mk-` panels are not app copy. The strip "Modo avión activado" of buscar.html (state results) and the "Modo avión" caption of first-run.html show the device state in the mockup. They are not app copy: the app shows no offline notice in either screen.
 - Datos also covers the references and times that the mockups build from sample data ("Salmos 23:1", "Génesis 1:1-3", "9:41 a. m.", "lun."), and the fragments of verse text that the mockups emphasize or quote. The labels that are patterns with a variable ("Capítulo 1", "Paso 2 de 2 · 80 %") are propuesta.
-- The tables were generated once from the visible text of every state of the 14 mockups, by a script that needs a browser and is not committed. The counts are not checked by any test. TASK-041 checks that every visible string of a mockup is in the inventory, and regenerates the tables if a mockup changes.
+- The tables were generated once from the visible text of every state of the 17 mockups, by a script that needs a browser and is not committed. The counts are not checked by any test. TASK-041 checks that every visible string of a mockup is in the inventory, and regenerates the tables if a mockup changes.
 - System UI is excluded: the Android share sheet, the Android 13 clipboard confirmation, the keyboard and the system dialogs are not in the inventory.
 
-Total de las 14 maquetas: 655 textos, 56 SPEC, 479 propuesta, 120 datos.
+Total de las 17 maquetas: 802 textos, 65 SPEC, 579 propuesta, 158 datos.
 
 #### S-01: first-run.html
 
@@ -2261,7 +2264,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 479 propuesta, 120 datos.
 
 #### S-08: verse-menu.html
 
-93 textos: 11 SPEC, 63 propuesta, 19 datos. Además, 11 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+92 textos: 11 SPEC, 62 propuesta, 19 datos. Además, 11 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -2340,7 +2343,6 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 479 propuesta, 120 datos.
 | S-08 | Tiene una nota | visible | propuesta |
 | S-08 | Menú del versículo, Génesis 1:6 | etiqueta TalkBack | propuesta |
 | S-08 | Quitar resaltado | etiqueta TalkBack | propuesta |
-| S-08 | Portapapeles (maqueta: no se escribe en el sistema) | visible | propuesta |
 | S-08 | Versículo copiado | visible | propuesta |
 | S-08 | Juan 3 | visible | datos |
 | S-08 | Juan | visible | propuesta |
@@ -2587,6 +2589,122 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 479 propuesta, 120 datos.
 | S-12 | Motivo: el archivo no corresponde a esta versión de la app y se descartó. | visible | propuesta |
 | S-12 | El archivo no es válido. Motivo: el archivo no corresponde a esta versión de la app y se descartó. | visible | propuesta |
 
+#### S-13, S-14: argumentar.html
+
+60 textos: 3 SPEC, 44 propuesta, 13 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-13 | Argumentar | visible | SPEC |
+| S-13 | Reina Valera 1909 | visible | SPEC |
+| S-14 | Pregunta sobre la Biblia | visible | propuesta |
+| S-14 | La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | visible | propuesta |
+| S-14 | Antes de preguntar | visible | propuesta |
+| S-14 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA. | visible | propuesta |
+| S-14 | Entendido | visible | propuesta |
+| S-13 | Leer | visible | propuesta |
+| S-13 | Buscar | visible | propuesta |
+| S-13 | Ajustes | visible | propuesta |
+| S-13 | Abrir chats guardados | etiqueta TalkBack | propuesta |
+| S-13 | Conversación | etiqueta TalkBack | propuesta |
+| S-13 | Pregunta | etiqueta TalkBack | propuesta |
+| S-13 | Escribe tu pregunta sobre la Biblia | marcador de posición | propuesta |
+| S-13 | Enviar pregunta | etiqueta TalkBack | propuesta |
+| S-13 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-13 | Juan 3:16 | visible | datos |
+| S-13 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
+| S-13 | Buscando versículos y esperando la respuesta… | visible | propuesta |
+| S-13 | Análisis bíblico | visible | SPEC |
+| S-13 | La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio. | visible | datos |
+| S-13 | Cita, Efesios 2:8. | visible | propuesta |
+| S-13 | 8 | visible | datos |
+| S-13 | Versículo 8. | visible | propuesta |
+| S-13 | Efesios 2:8 | visible | datos |
+| S-13 | Verificada | visible | propuesta |
+| S-13 | Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien. | visible | datos |
+| S-13 | Efesios 2:9-10 | visible | datos |
+| S-13 | Cita, Santiago 2:17. | visible | propuesta |
+| S-13 | 17 | visible | propuesta |
+| S-13 | Versículo 17. | visible | propuesta |
+| S-13 | Santiago 2:17 | visible | datos |
+| S-13 | Santiago habla de una fe que solo se dice y no se ve en la vida. Romanos, por su parte, insiste en que la justificación viene por la fe. | visible | datos |
+| S-13 | Romanos 3:28 | visible | datos |
+| S-13 | Interpretación | visible | propuesta |
+| S-13 | Muchos lectores entienden que Pablo explica cómo se recibe la salvación y que Santiago muestra cómo se reconoce una fe viva. Así, los dos textos se complementan. | visible | datos |
+| S-13 | Tradiciones | visible | propuesta |
+| S-13 | Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | visible | datos |
+| S-13 | Respuesta lista | visible | propuesta |
+| S-13 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-13 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-13 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-13 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-13 | Acciones de la respuesta | etiqueta TalkBack | propuesta |
+| S-13 | Pablo trata el mismo tema en Gálatas 2. | visible | datos |
+| S-13 | Se omitieron 2 citas que no pudieron verificarse | visible | propuesta |
+| S-13 | Detalles | visible | propuesta |
+| S-13 | Ocultar detalles | visible | propuesta |
+| S-13 | La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas. | visible | propuesta |
+| S-13 | No se pudo obtener la respuesta | visible | propuesta |
+| S-13 | Motivo: no hay conexión a internet. | visible | propuesta |
+| S-13 | Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo. | visible | propuesta |
+| S-13 | Reintentar | visible | propuesta |
+| S-13 | Motivo: el proveedor de IA rechazó la clave. | visible | propuesta |
+| S-13 | Revisa la clave en Ajustes > IA. Tu pregunta sigue aquí. | visible | propuesta |
+| S-13 | Abrir ajustes de IA | visible | propuesta |
+| S-13 | Motivo: se alcanzó el límite de uso del proveedor de IA. | visible | propuesta |
+| S-13 | Espera unos minutos y vuelve a intentarlo. Tu pregunta sigue aquí. | visible | propuesta |
+| S-13 | Motivo: el proveedor de IA no respondió a tiempo. | visible | propuesta |
+| S-13 | Tu pregunta sigue aquí. Puedes volver a intentarlo. | visible | propuesta |
+
+#### S-15: citation-preview.html
+
+42 textos: 3 SPEC, 27 propuesta, 12 datos. Además, 4 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-15 | Argumentar | visible | SPEC |
+| S-15 | Reina Valera 1909 | visible | SPEC |
+| S-15 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
+| S-15 | Análisis bíblico | visible | SPEC |
+| S-15 | La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio. | visible | datos |
+| S-15 | Cita, Efesios 2:8. | visible | propuesta |
+| S-15 | 8 | visible | datos |
+| S-15 | Versículo 8. | visible | propuesta |
+| S-15 | Efesios 2:8 | visible | datos |
+| S-15 | Verificada | visible | propuesta |
+| S-15 | Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien. | visible | datos |
+| S-15 | Efesios 2:9-10 | visible | datos |
+| S-15 | Cita, Santiago 2:17. | visible | propuesta |
+| S-15 | 17 | visible | propuesta |
+| S-15 | Versículo 17. | visible | propuesta |
+| S-15 | Santiago 2:17 | visible | datos |
+| S-15 | Santiago habla de una fe que solo se dice y no se ve en la vida. Romanos, por su parte, insiste en que la justificación viene por la fe. | visible | datos |
+| S-15 | Romanos 3:28 | visible | datos |
+| S-15 | Interpretación | visible | propuesta |
+| S-15 | Muchos lectores entienden que Pablo explica cómo se recibe la salvación y que Santiago muestra cómo se reconoce una fe viva. Así, los dos textos se complementan. | visible | datos |
+| S-15 | Tradiciones | visible | propuesta |
+| S-15 | Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | visible | datos |
+| S-15 | Leer | visible | propuesta |
+| S-15 | Buscar | visible | propuesta |
+| S-15 | Ajustes | visible | propuesta |
+| S-15 | Abrir chats guardados | etiqueta TalkBack | propuesta |
+| S-15 | Conversación | etiqueta TalkBack | propuesta |
+| S-15 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-15 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-15 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-15 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-15 | Acciones de la respuesta | etiqueta TalkBack | propuesta |
+| S-15 | Pregunta | etiqueta TalkBack | propuesta |
+| S-15 | Escribe tu pregunta sobre la Biblia | marcador de posición | propuesta |
+| S-15 | Enviar pregunta | etiqueta TalkBack | propuesta |
+| S-15 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-15 | Abrir capítulo | visible | propuesta |
+| S-15 | Cerrar vista previa | etiqueta TalkBack | propuesta |
+| S-15 | 9 | visible | datos |
+| S-15 | Versículo 9. | visible | propuesta |
+| S-15 | 10 | visible | propuesta |
+| S-15 | Versículo 10. | visible | propuesta |
+
 #### S-16: saved-chats.html
 
 42 textos: 3 SPEC, 33 propuesta, 6 datos.
@@ -2780,9 +2898,62 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 479 propuesta, 120 datos.
 | S-22 | No se pudo borrar | visible | propuesta |
 | S-22 | Reintentar | visible | propuesta |
 
+#### S-24: answer-sheet.html
+
+46 textos: 3 SPEC, 30 propuesta, 13 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-24 | Argumentar | visible | SPEC |
+| S-24 | Reina Valera 1909 | visible | SPEC |
+| S-24 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
+| S-24 | Análisis bíblico | visible | SPEC |
+| S-24 | La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio. | visible | datos |
+| S-24 | Cita, Efesios 2:8. | visible | propuesta |
+| S-24 | 8 | visible | datos |
+| S-24 | Versículo 8. | visible | propuesta |
+| S-24 | Efesios 2:8 | visible | datos |
+| S-24 | Verificada | visible | propuesta |
+| S-24 | Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien. | visible | datos |
+| S-24 | Efesios 2:9-10 | visible | datos |
+| S-24 | Cita, Santiago 2:17. | visible | propuesta |
+| S-24 | 17 | visible | propuesta |
+| S-24 | Versículo 17. | visible | propuesta |
+| S-24 | Santiago 2:17 | visible | datos |
+| S-24 | Santiago habla de una fe que solo se dice y no se ve en la vida. Romanos, por su parte, insiste en que la justificación viene por la fe. | visible | datos |
+| S-24 | Romanos 3:28 | visible | datos |
+| S-24 | Interpretación | visible | propuesta |
+| S-24 | Muchos lectores entienden que Pablo explica cómo se recibe la salvación y que Santiago muestra cómo se reconoce una fe viva. Así, los dos textos se complementan. | visible | datos |
+| S-24 | Tradiciones | visible | propuesta |
+| S-24 | Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | visible | datos |
+| S-24 | Leer | visible | propuesta |
+| S-24 | Buscar | visible | propuesta |
+| S-24 | Ajustes | visible | propuesta |
+| S-24 | Respuesta | visible | propuesta |
+| S-24 | Análisis bíblico · Reina Valera 1909 | visible | propuesta |
+| S-24 | Pregunta: ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
+| S-24 | Copiar | visible | propuesta |
+| S-24 | Compartir | visible | propuesta |
+| S-24 | Guardar | visible | propuesta |
+| S-24 | Abrir chats guardados | etiqueta TalkBack | propuesta |
+| S-24 | Conversación | etiqueta TalkBack | propuesta |
+| S-24 | Efesios 2:8, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-24 | Efesios 2:9-10, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-24 | Santiago 2:17, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-24 | Romanos 3:28, Verificada. Ver vista previa | etiqueta TalkBack | propuesta |
+| S-24 | Acciones de la respuesta | etiqueta TalkBack | propuesta |
+| S-24 | Pregunta | etiqueta TalkBack | propuesta |
+| S-24 | Escribe tu pregunta sobre la Biblia | marcador de posición | propuesta |
+| S-24 | Enviar pregunta | etiqueta TalkBack | propuesta |
+| S-24 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-24 | Cerrar | etiqueta TalkBack | propuesta |
+| S-24 | ¿Qué enseña la Biblia sobre la fe y las obras? La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio. Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios: Efesios 2:8 (RV 1909) Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien. (Efesios 2:9-10, RV 1909) Así también la fe, si no tuviere obras, es muerta en sí misma. Santiago 2:17 (RV 1909) Santiago habla de una fe que solo se dice y no se ve en la vida. Romanos, por su parte, insiste en que la justificación viene por la fe. (Romanos 3:28, RV 1909) Interpretación Muchos lectores entienden que Pablo explica cómo se recibe la salvación y que Santiago muestra cómo se reconoce una fe viva. Así, los dos textos se complementan. Tradiciones: Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. Análisis bíblico · Evangeliza | visible | datos |
+| S-24 | Respuesta copiada | visible | propuesta |
+| S-24 | Respuesta guardada | visible | propuesta |
+
 #### Textos solo de la app
 
-Cinco textos de TalkBack que los requisitos A-5, A-6 y A-9 nombran y que las maquetas no dibujan ni exponen en ningún estado. Cuentan aparte de los 14 archivos.
+Cinco textos de TalkBack que los requisitos A-5, A-6 y A-9 nombran y que las maquetas no dibujan ni exponen en ningún estado. Cuentan aparte de los 17 archivos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -2794,7 +2965,7 @@ Cinco textos de TalkBack que los requisitos A-5, A-6 y A-9 nombran y que las maq
 
 ### Reglas de redacción (TASK-040)
 
-These rules are derived from what the 14 mockups already do. Where the mockups disagree, the inconsistency is listed after the rules, with the default applied.
+These rules are derived from what the 17 mockups already do. Where the mockups disagree, the inconsistency is listed after the rules, with the default applied.
 
 - Sentence case for every title, label, button and tab ("Coincidencias exactas", "Chats guardados", "Licencias y acerca de"). Proper names keep their capitals (Reina Valera 1909, DeepSeek, Google Gemini, Biblia).
 - No exclamation marks and no "¡": a grep of the 14 files found none.
@@ -2823,6 +2994,9 @@ Inconsistencies found in the mockups (to fix in TASK-041 unless the user decides
 - The rename cancel icon in saved-chats.html is labelled only "Cancelar", which is ambiguous next to the dialog button of the same name. Y-8 proposes "Cancelar el cambio de nombre".
 - Color names are capitalized inside sentences in the TalkBack and dialog texts ("Resaltado en Rosa.", "dejará de estar resaltado en Rosa."). In running Spanish they are lowercase ("Resaltado en rosa."). Y-15 applies the lowercase form in sentences and keeps the capital for the swatch labels.
 - Empty titles use two forms: "Tu historial está vacío" and "Aún no tienes marcadores ni notas" or "Aún no tienes chats guardados". Both read naturally; no change is proposed, and the user may unify them.
+- TASK-038 status labels: its "Textos (TASK-038)" table marks "Verificada", "Interpretación" and "Se omitieron 2 citas que no pudieron verificarse" as SPEC. In SPEC.md, "Verificada" appears only in FR-036 (Release 4), FR-022 asks to label interpretations as interpretations without fixing the word, and the dropped-citation note is a recommended design proposal. Under the rule of this section only "Análisis bíblico" (FR-022), "Argumentar" and the version name are SPEC. The three strings are propuesta here. The wording does not change: PRODUCT.md says the trust labels (Verificada, Sugerida por IA, Traducido por IA) must not be renamed, so the user confirms them at TASK-042.
+- TASK-038 sample answer: the answer paragraphs and the question of S-13, S-15 and S-24 are sample content written for the mockups and count as datos. The verse texts of Efesios 2:8-10 and Santiago 2:17 are datos copied, according to the TASK-038 CHANGELOG entry, from `bible/rv_1909.csv`. `bible/` is not in the repository, so this section cannot check them. TASK-041 or the user compares them with the source before TASK-042.
+- The clipboard box of answer-sheet.html ("Portapapeles (maqueta: no se escribe en el sistema)" and the copy text) and the "Modo avión activado" strip are mockup chrome and are not in the inventory.
 
 ### Requisitos de accesibilidad (TASK-040)
 
@@ -2834,7 +3008,7 @@ This list consolidates group J, the Visual system (Contrast, Touch targets, Moti
 - A-4 Reading text size (S-02, S-08 and S-09 backgrounds, S-19 preview): the 7 reader steps (14 to 30 sp) multiply with the system scale, as in the mockup CSS (--read-size), so the largest reading text is 60 sp. The text reflows with no horizontal scroll, and the decorative initial scales with it (Y-13).
 - A-5 Accessible names (S-01 to S-24): every button, tab, row, switch, radio, field and swatch has a visible name or a TalkBack label in Spanish from the copy inventory. Icon-only controls carry a label ("Abrir historial y marcadores", "Borrar búsqueda", "Mostrar clave"). Decorative icons, the app mark and the decorative initial are hidden. No label contains a URL or a model name (AC-FR023-01), and the key text is never announced while masked; TalkBack says "N caracteres" (S-21).
 - A-6 Verse numbers (S-02, S-08 header, S-09 reference): the superscript number is hidden from TalkBack and is not selectable or copyable. Each verse is one focusable node whose label starts with "Versículo N." (propuesta; the `.sr` prefix of reader.html), then the verse text verbatim, then the indicators in the order highlight, bookmark, note, selection ("Resaltado en Rosa. Guardado. Con nota. Seleccionado."). With the decorative initial, the hidden prefix carries the first letter so that the first word is read whole. Each verse node has the custom action "Abrir menú del versículo", and while S-08 is open "Añadir a la selección" and "Quitar de la selección" (TASK-036). A range is announced as a reference, for example "Génesis 1:1-3", in the S-08 pane title "Menú del versículo, <referencia>".
-- A-7 Citations (S-13, S-15, S-24): each verified citation chip is one button node whose label contains the reference and the word that marks it verified ("Verificada", group F), and that opens S-15. A citation that is not verified is plain text: it is not a link, not a button and not announced as one (FR-020). The dropped-citation note ("Se omitieron N citas que no pudieron verificarse", group F) is read as text, and its details link has its own label. The quoted verse block is read with its reference, and "Interpretación" is a heading (group F). The exact TalkBack wording is fixed in TASK-038 and added to its copy table.
+- A-7 Citations (S-13, S-15, S-24): each verified citation chip is one button node whose label contains the reference and the word that marks it verified ("Verificada", group F), and that opens S-15. A citation that is not verified is plain text: it is not a link, not a button and not announced as one (FR-020). The dropped-citation note ("Se omitieron N citas que no pudieron verificarse", group F) is read as text, and its details link has its own label. The quoted verse block is read with its reference, and "Interpretación" is a heading (group F). The exact TalkBack wording is fixed in TASK-038 and is in the inventory: "Efesios 2:8, Verificada. Ver vista previa" for each chip, "Cita, Efesios 2:8." for the quote block, "Versículo 8." for each verse number and "Acciones de la respuesta" for the button of S-24. In the mockup "Interpretación" is an h3, as required. "Tradiciones" is a plain label, which is fine because it is a note.
 - A-8 Relevance indicator (S-11, and S-12 done when results appear): the bar is aria-hidden and decorative; the word label carries the meaning ("Muy relevante", "Relevante" or "Posible", group E). A result row is one node that reads the reference, the relevance label, "coincidencia exacta" when present, and the verse text. "Abrir capítulo" is a separate node labelled "Abrir capítulo, <referencia>". A row without vectors has no relevance label and reads no placeholder for it.
 - A-9 No information by color alone (S-01 to S-24): highlights have names (strip, TalkBack, S-10 body); bookmarks and notes are shapes; the selection is named in the S-08 header and ringed when highlighted; the current item is filled, bold and labelled "lectura actual"; the current tab is underlined and has `aria-current="page"`; switches show the thumb position and a check; radios a dot; the checked theme card a check; stepper dots "Paso N de 7"; relevance words; the exact match a chip with an icon and words; the mobile-data notice an icon and words; errors i-error and words; destructive actions i-trash and words; the verified citation the word "Verificada".
 - A-10 Live regions (S-01, S-08, S-09, S-11, S-12, S-16, S-18, S-19, S-21, S-22): snackbars are polite live regions; an error block that replaces the content is an alert (`role="alert"`); progress announces only at 25, 50 and 75 %, then the end or the failure with its reason (S-01, S-12); search announces "Buscando…", "Preparando la búsqueda…" and the result count; S-08 announces "<N> versículos seleccionados"; S-16 announces "Chat borrado"; S-18 announces "Cargando…".
@@ -2890,6 +3064,7 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 - Y-13 (reading size): the reader step multiplies with the system scale, up to 60 sp (A-4). The alternative is to ignore the system scale for reading text, which group C rules out ("The system font scale is respected").
 - Y-14 (error blocks): an error that replaces the content is an alert; a snackbar is polite.
 - Y-15 (color names): lowercase inside sentences ("Resaltado en rosa."), capitalized only as the standalone swatch labels (Amarillo, Verde, Azul, Rosa). TASK-041 applies it to the mockups.
+- Y-16 (privacy sentence): the three screens that say what is sent to the AI provider (S-14, S-21, S-22) use one sentence, the S-14 one, with the provider name where the screen knows it. TASK-041 applies it to the mockups.
 
 ### Points for the user (TASK-040)
 
@@ -2897,7 +3072,7 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 
 - "Verificada": group F uses it for Release 1 citation chips, while SPEC.md defines it only for Release 4 cross-references (FR-036, next to "Sugerida por IA"). Y-2 marks it propuesta. The user decides whether FR-019 should later name the label.
 - Tab bar at 200 %: Y-10 caps the tab label at 130 %, which is an exception to A-3. The user chooses between the cap, two-line labels, or icons only at large scales.
-- Incomplete inventory: S-13, S-14, S-15 and S-24 wait for TASK-038, and S-17, S-20 and S-23 have no task (Points for the user (TASK-039)). Until both are resolved, the inventory cannot cover every screen and TASK-041 cannot check "every visible string equals the copy inventory" for those screens.
-- S-14 and S-21 privacy wording: TASK-039 left the alignment of the S-21 privacy line with S-14 to TASK-040, but S-14 is not on master. The alignment moves to the TASK-038 section or to TASK-041.
+- Incomplete inventory: S-17, S-20 and S-23 have no task (Points for the user (TASK-039)). Until they are resolved, the inventory cannot cover those three screens and TASK-041 cannot check "every visible string equals the copy inventory" for them. The other 21 screens are covered.
+- Privacy wording in three places (S-14, S-21 and S-22): S-14 says "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA.", S-21 says "Al preguntar, se envían tu pregunta y los versículos encontrados a [proveedor]." and S-22 says "Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste.". The three say the same, with different words and word order, and only S-22 says "solo". Proposal for the user: use one sentence (the S-14 one, with the provider name where the screen knows it) in all three. This is Y-16 and no mockup is changed here.
 - Missing states (Y-9): five proposed states add work to TASK-041. The user may drop any of them, and the matrix then says "n/a" with the reason.
 - Release 1 strings that come from user decisions (Evangeliza, group L; Ajustes, group B) are still marked propuesta, because TASK-042 approves the whole inventory at once.
