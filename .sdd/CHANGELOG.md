@@ -193,3 +193,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added the boundary test: `DomainBoundaryTest` scans the real `domain` tree and fails on any import of `android`, `androidx`, `data` or `ui`; `DomainImportCheckerTest` covers wildcard, aliased, backticked, indented and near-miss imports.
 - The JaCoCo gate of `app` now fails when no `domain` or `data` class matches, like the `core` gate.
 - Verification: a deliberate `import android.util.Log` in `ErrorCode.kt` made `domainImportsNoAndroidDataOrUi` fail and was removed by hand; the gate with `jacocoCoverageVerification` passes (50 unit tests in `app`) and gitleaks finds no leaks. No new dependency.
+
+### WI-036 — Testing strategy and the Play internal testing channel (planning)
+
+- On 2026-12-16 the user created a personal Google Play Console account and asked to settle the testing strategy before TASK-045. The user chose: JVM unit tests on every task, a manual device checklist on every UI task (replacing the Compose previews, so no preview dependency is added), manual upload of signed builds to Play internal testing now, and automation of the upload from CI as a later task on the roadmap.
+- Added WI-036 with TASK-119 (the upload key outside the repository, Play App Signing, the first manual internal testing release; needs the user's approval of the secrets handling) and TASK-120 (CI upload; needs its own ADR and approval of the CI and secrets changes). Updated the verification rules in `PLAN.md`, the TASK-045 action and verify line, and TASK-114 reuse is noted in the WI-036 text.
+- The application ID `io.github.gamug.evangeliza` becomes permanent at the first upload. A personal account needs a closed test before production. Licensed Bible text is never uploaded without the user's confirmation.
+- Verification: `validate_config.py check`, `render --verify` and `python -m unittest discover -s tests` pass.

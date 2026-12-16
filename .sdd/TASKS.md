@@ -477,7 +477,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-014
 - **Depends on:** TASK-044
 - **Acceptance criteria:** AC-FR004-01
-- **Action:** Implement the `docs/DESIGN.md` tokens in `ui/theme`: light, dark, and sepia schemes, the typography, and the reader font scale. Add previews of each theme at the smallest and largest font step. Verify: previews render in Android Studio; the gate passes.
+- **Action:** Implement the `docs/DESIGN.md` tokens in `ui/theme`: light, dark, and sepia schemes, the typography, and the reader font scale. Add a debug-only theme sample screen (no new dependency) with a theme switcher and selectors for the font step and the line height, so each theme can be seen on a phone at the smallest and largest step. Bundle the approved fonts under `res/font` with their SIL OFL texts (licenses verified 2026-12-16). Verify: unit tests of the tokens, the contrast ratios and the font scale pass; the device checklist (each theme at 14 sp and 30 sp, line heights 1.3, 1.5 and 1.7) is ticked on the phone, from the debug APK until TASK-119 is done; the gate passes. The Compose previews of the first plan were replaced by the device checklist on the user's decision of 2026-12-16.
 
 ### TASK-046 — Build the navigation shell
 
@@ -565,7 +565,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-016
 - **Depends on:** TASK-053
 - **Acceptance criteria:** AC-FR003-01, AC-FR002-01
-- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with previews and a UI test on a fake repository. In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
+- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
 
 ### TASK-055 — Build the picker and the not-available message
 
@@ -1169,3 +1169,23 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Depends on:** TASK-117
 - **Acceptance criteria:** AC-FR008-02
 - **Action:** Upload to internal testing, run the smoke path on a phone, then promote to production with the user's rollout percentage. Record the release in the CHANGELOG and mark Release 1 released in the PLAN.md delivery table. Verify: the Play Console status is recorded; the gate passes.
+
+## WI-036 — Testing strategy and Google Play internal testing channel
+
+- [ ] **Done** (checked only when every task below is checked)
+
+### TASK-119 — Set up the Play internal testing channel (manual upload)
+
+- [ ] **Done**
+- **Work Item:** WI-036
+- **Depends on:** TASK-044
+- **Acceptance criteria:** AC-FR027-02
+- **Action:** With approval of the secrets handling, create the upload keystore outside the repository and read its path and passwords from the environment. Add a `release` signing configuration that reads them (build config approval). In the Play Console, create the app with the application ID `io.github.gamug.evangeliza` (it cannot change after the first upload), enroll in Play App Signing, and add the user as an internal tester. Build a signed bundle, which the user uploads to internal testing and installs from the Play Store on the Galaxy S24 FE. Document the procedure, the version code rule and the device checklist in `docs/ENVIRONMENT.md`. Verify: a signed `./gradlew bundleRelease` on the developer machine; the build is installed from internal testing and opens on the phone; `gitleaks detect`; the gate passes. The user confirms before any upload that contains licensed Bible text.
+
+### TASK-120 — Automate the internal testing upload from CI
+
+- [ ] **Done**
+- **Work Item:** WI-036
+- **Depends on:** TASK-119
+- **Acceptance criteria:** AC-FR027-02
+- **Action:** Propose an ADR for automating the upload (a Gradle publishing plugin, fastlane, or a direct Play API call, a new dependency and tool), the secrets (the keystore and the Play service account key as repository secrets) and the trigger (for example a version tag, never every merge), and wait for the user's approval of the ADR, the CI change and the secrets. Then implement it. Promotion from internal testing to production stays manual, because the user chooses the rollout percentage. Verify: a tagged build reaches internal testing without a manual upload; `gitleaks detect`; no secret appears in a log; the gate passes.

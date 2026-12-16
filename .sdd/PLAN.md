@@ -97,7 +97,7 @@ The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the d
 | Stage | Scope | Requirements | Work Items | Starts when |
 | :--- | :--- | :--- | :--- | :--- |
 | Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done |
-| Release 1, MVP | Reader, versions, notes, offline semantic and exact search, AI chat with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046` | WI-013 to WI-035 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
+| Release 1, MVP | Reader, versions, notes, offline semantic and exact search, AI chat with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046` | WI-013 to WI-036 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
 | Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | planned when the stage starts | Release 1 is released |
 | Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
 | Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044` | planned when the stage starts | Release 3 is released, after the dataset license and numbering checks |
@@ -114,13 +114,14 @@ Release 1 exit criteria: search meets the top-5 quality metric on the Spanish te
 ### Release 1 verification
 
 - Every code task runs the gate `./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect`. Domain, data, and `core` tasks also run `./gradlew testDebugUnitTest jacocoCoverageVerification` (80% line coverage).
-- UI tasks add Compose previews for the light, dark, and sepia themes at the smallest and largest font size, Compose UI tests run locally with `./gradlew connectedDebugAndroidTest` on an emulator, and a manual check on an API 26 emulator and on a phone (`RSK-019`). The devices used are recorded in the CHANGELOG entry.
+- Test layers: JVM unit tests on every task (the gate); Compose UI tests run locally with `./gradlew connectedDebugAndroidTest` on an emulator, starting with TASK-046; and a manual device checklist on every UI task. The first plan used Compose previews; the user replaced them on 2026-12-16 with the device checklist, so no preview dependency is added.
+- Device checklist: each UI task's pull request lists what to check on the phone (for example each theme at the smallest and largest font step, and the API 26 emulator for `RSK-019`). The user installs the build, ticks the list, and the CHANGELOG entry records the device and the build. Until WI-036 is done the build is the debug APK installed with adb; after that it is the build from Play internal testing.
 - Instrumented and Compose UI tests stay out of CI, so CI is unchanged (default, pending user approval in WI-014/TASK-043, Q20).
 - Measurements that need the full Bible text or the full indexes (tokenizer parity, search quality, latency) run locally, because `bible/` is not in Git. Their reports live under `docs/spikes/` and `docs/evaluation/`. CI uses only the small hand-made fixtures.
 
 ### Release 1 rollout and rollback
 
-- Rollout: Google Play internal testing, then production with a staged rollout at the percentage the user chooses.
+- Rollout: Google Play internal testing (from WI-036 it is also the channel for development builds), then production with a staged rollout at the percentage the user chooses.
 - Rollback: halt the staged rollout and ship a fix-forward release. Schema changes after v1 are migration-driven (constitution, Interfaces). A metadata mismatch disables semantic search for that version instead of failing the app.
 - Open risks tracked in this release: `RSK-003`, `RSK-004`, `RSK-007`, `RSK-009`, `RSK-010`, `RSK-015`, `RSK-017`.
 
@@ -490,6 +491,16 @@ Configure the release build (R8 rules, version code, and the asset delivery chos
 Publish the Spanish store listing that the user approved, with the license note of each version. The user hosts the privacy policy and fills in the Data safety form. The user caps the provider's spending and issues a fresh default key (`RSK-009`) and confirms that the free, non-profit distribution complies (`RSK-010`). Release through internal testing, then production.
 
 **Exit criteria:** The app is live on Google Play, and this plan records Release 1 as released.
+
+### WI-036 — Testing strategy and Google Play internal testing channel
+
+**Parent:** FR-027  
+**Depends on:** WI-014  
+**Acceptance criteria:** AC-FR027-02
+
+Bring the Play delivery path forward so every UI task can be checked on the user's phone from a real Play install. TASK-119 sets up the upload key (kept outside the repository), Play App Signing and the first manual upload to internal testing. TASK-120 automates that upload from CI, and it needs its own ADR and the user's approval of the CI and secrets changes. The Play Console account is a personal account, so production still needs the closed test that Google requires for new personal accounts. WI-034 and WI-035 reuse this signing setup. Before any upload that contains licensed Bible text (from WI-015), the user confirms that the license allows the testers' copies.
+
+**Exit criteria:** A signed build installs from Play internal testing on the reference phone, the procedure is documented, and the CI upload exists or the user has deferred it.
 
 ## Planning rules
 
