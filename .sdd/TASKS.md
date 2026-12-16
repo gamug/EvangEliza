@@ -430,7 +430,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-041 — Complete the index page and check the mockups
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-040
 - **Acceptance criteria:** AC-FR027-03

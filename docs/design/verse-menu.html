@@ -595,7 +595,7 @@ function icon(id, cls) {
 function wireTabs(root) {
   root.querySelectorAll('.tab[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
-      MK.hint('se abre la pestaña ' + b.textContent.trim() + ' (' + b.getAttribute('data-go') + ').');
+      MK.open(b.getAttribute('data-go'));
     });
   });
 }
@@ -707,7 +707,7 @@ function verseEl(r) {
   s.appendChild(h('span', { 'class': 'sr' }, 'Versículo ' + n + '. ' + (first ? t.charAt(0) : '')));
   s.appendChild(document.createTextNode(rest + ' '));
   var say = [];
-  if (mk.hl) say.push('Resaltado en ' + NAMES[mk.hl] + '.');
+  if (mk.hl) say.push('Resaltado en ' + NAMES[mk.hl].toLowerCase() + '.');
   if (mk.bm) say.push('Guardado.');
   if (mk.note) say.push('Con nota.');
   if (sel) say.push('Seleccionado.');
@@ -805,7 +805,7 @@ function render() {
   $('a-hl').setAttribute('aria-expanded', String(M.open && (M.strip || !!i.same)));
   var note = $('a-note');
   note.setAttribute('aria-disabled', String(!i.contiguous));
-  setSub('a-note-sub', !i.contiguous ? 'Selecciona versículos seguidos para añadir una nota' : (i.noteExact ? 'Tiene una nota' : ''));
+  setSub('a-note-sub', !i.contiguous ? 'Selecciona versículos seguidos para añadir una nota.' : (i.noteExact ? 'Tiene una nota' : ''));
   paintStrip(i);
   $('clipText').textContent = M.clip;
   $('snackC').textContent = M.clipN > 1 ? 'Versículos copiados' : 'Versículo copiado';
@@ -887,7 +887,7 @@ function afterAction(msg) {
 
 $('menuBtn').addEventListener('click', function () { MK.open('history.html'); });
 $('titleBtn').addEventListener('click', function () { MK.open('picker.html'); });
-$('aaBtn').addEventListener('click', function () { MK.hint('se abre Ajustes > Lectura (S-19, settings-reading.html).'); });
+$('aaBtn').addEventListener('click', function () { MK.open('settings-reading.html'); });
 $('prevBtn').addEventListener('click', function () { MK.hint(M.open ? 'con el menú abierto, los botones de capítulo quedan tapados y no hacen nada.' : 'con el menú cerrado, cambia de capítulo (en la maqueta no navega).'); });
 $('nextBtn').addEventListener('click', function () { MK.hint(M.open ? 'con el menú abierto, los botones de capítulo quedan tapados y no hacen nada.' : 'con el menú cerrado, cambia de capítulo (en la maqueta no navega).'); });
 $('vClose').addEventListener('click', closeSheet);

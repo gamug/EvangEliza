@@ -619,13 +619,14 @@ function res(o, A) {
     w.appendChild(h('span', { 'class': 'rlab' }, REL[o.rel][0]));
     l1.appendChild(w);
   }
+  if (o.exact) l1.appendChild(h('span', { 'class': 'sr' }, 'coincidencia exacta'));
   li.appendChild(l1);
   var p = h('p', { 'class': 'rtext' });
   if (o.exact) emph(p, text, o.q); else p.textContent = text;
   li.appendChild(p);
   var l3 = h('div', { 'class': 'l3' });
   if (o.exact) {
-    var chip = h('span', { 'class': 'chip' });
+    var chip = h('span', { 'class': 'chip', 'aria-hidden': 'true' });
     chip.innerHTML = icon('check', 'ic-sm') + 'coincidencia exacta';
     l3.appendChild(chip);
   }
@@ -648,7 +649,7 @@ function wireTabs(root) {
   root.querySelectorAll('.tab[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (b.getAttribute('data-go') === 'reader.html') MK.open('reader.html');
-      else MK.hint('se abre la pestaña ' + b.textContent.trim() + ' (' + b.getAttribute('data-go') + ').');
+      else MK.open(b.getAttribute('data-go'));
     });
   });
 }
@@ -735,7 +736,7 @@ function render(s) {
     var n = h('div', { 'class': 'maxnote', 'data-ann': '8', 'data-ac': 'AC-FR013-01' });
     n.appendChild(h('p', {}, 'Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar.'));
     var nb = h('button', { 'class': 'btn-text', type: 'button' }, 'Ajustes de búsqueda');
-    nb.addEventListener('click', function () { MK.hint('se abre Ajustes > Buscar (S-20).'); });
+    nb.addEventListener('click', function () { MK.open('settings-search.html'); });
     n.appendChild(nb);
     box.appendChild(n);
   } else if (s === 'exact') {

@@ -227,7 +227,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <div id="hList" data-states="default nt-active"></div>
 <div class="empty" data-states="empty" data-ann="4" data-ac="AC-FR005-02"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="empty-title">Tu historial está vacío</span><span>Los capítulos que leas aparecerán aquí.</span></div>
 <div data-states="loading" aria-busy="true">
-<span class="sr">Cargando historial</span>
+<span class="sr">Cargando historial…</span>
 <div class="row"><span class="row-main"><span class="skel" style="width:40%;margin:0"></span><span class="skel" style="width:90%;margin:0"></span></span></div>
 <div class="row"><span class="row-main"><span class="skel" style="width:40%;margin:0"></span><span class="skel" style="width:90%;margin:0"></span></span></div>
 <div class="row"><span class="row-main"><span class="skel" style="width:40%;margin:0"></span><span class="skel" style="width:90%;margin:0"></span></span></div>
@@ -621,9 +621,9 @@ MK.init({
   states: [
     ['default', 'Historial (predeterminado)', ''],
     ['nt-active', 'Con Reina Valera 1858 activa', 'Las entradas que no existen en la versión activa siguen visibles y abren el aviso S-05 (AC-FR003-02).'],
-    ['empty', 'Vacío', ''],
-    ['loading', 'Cargando', ''],
-    ['error', 'Error al cargar', '']
+    ['empty', 'Vacío (propuesta)', ''],
+    ['loading', 'Cargando (propuesta)', ''],
+    ['error', 'Error al cargar (propuesta)', '']
   ],
   onState: function (s) {
     var nt = s === 'nt-active';

@@ -651,7 +651,7 @@ function wireTabs(root) {
     b.addEventListener('click', function () {
       var g = b.getAttribute('data-go');
       if (g === 'reader.html' || g === 'buscar.html') MK.open(g);
-      else MK.hint('se abre la pestaña Ajustes (settings.html).');
+      else MK.open('settings.html');
     });
   });
 }
@@ -680,7 +680,7 @@ ta.addEventListener('keydown', function (e) {
 });
 $('entendido').addEventListener('click', function () { MK.go('empty'); });
 document.querySelectorAll('.retry').forEach(function (b) { b.addEventListener('click', function () { MK.go('sending'); }); });
-$('ajustes').addEventListener('click', function () { MK.hint('se abre Ajustes > IA (S-21, settings-ai.html, TASK-039). Atrás vuelve a este chat con la pregunta (Q11).'); });
+$('ajustes').addEventListener('click', function () { MK.open('settings-ai.html', { state: 'auth-error' }); });
 $('dbtn').addEventListener('click', function () { MK.go(MK.state() === 'dropped-details' ? 'dropped' : 'dropped-details'); });
 
 MK.init({

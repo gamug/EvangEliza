@@ -233,7 +233,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <div id="aList" data-states="default nt-active"></div>
 <div class="empty" data-states="empty" data-ann="5" data-ac="AC-FR011-01"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg><span class="empty-title">Aún no tienes marcadores ni notas</span><span>Toca un versículo y elige Guardar o Añadir nota.</span></div>
 <div data-states="loading" aria-busy="true">
-<span class="sr">Cargando marcadores y notas</span>
+<span class="sr">Cargando marcadores y notas…</span>
 <div class="row r72"><span class="row-main"><span class="skel" style="width:40%;margin:0"></span><span class="skel" style="width:90%;margin:0"></span></span></div>
 <div class="row r72"><span class="row-main"><span class="skel" style="width:40%;margin:0"></span><span class="skel" style="width:90%;margin:0"></span></span></div>
 <div class="row r72"><span class="row-main"><span class="skel" style="width:40%;margin:0"></span><span class="skel" style="width:90%;margin:0"></span></span></div>
@@ -545,7 +545,7 @@ function icon(id, cls) {
 function wireTabs(root) {
   root.querySelectorAll('.tab[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
-      MK.hint('se abre la pestaña ' + b.textContent.trim() + ' (' + b.getAttribute('data-go') + ').');
+      MK.open(b.getAttribute('data-go'));
     });
   });
 }

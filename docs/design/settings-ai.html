@@ -273,6 +273,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 </div>
 <div class="snack" id="snackG" role="status" aria-live="polite"></div>
 <div class="snack on" id="snackProv" role="status" aria-live="polite" data-states="gemini"></div>
+<div class="snack on snack-err" id="snackErr" role="status" aria-live="polite" data-states="write-error"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span>No se pudo guardar</span><button class="btn-text" id="retryBtn" type="button">Reintentar</button></div>
 </div>
 <div class="mk-compare" id="mk-compare" hidden></div>
 </main>
@@ -576,7 +577,6 @@ function icon(id, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
 }
 var $ = function (id) { return document.getElementById(id); };
-var S17 = 'se vuelve a Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.';
 function setBig(phone) {
   phone.classList.toggle('big', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) >= 2);
 }
@@ -586,8 +586,8 @@ function wireTabs(root) {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
       else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.hint('se abre la pestaña Argumentar (argumentar.html, TASK-038).');
-      else MK.hint('se abre Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.');
+      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else MK.open('settings.html');
     });
   });
 }
@@ -600,7 +600,8 @@ var CFG = {
   revealed: { prov: 'deepseek', key: false, typed: true, show: true },
   'own-key': { prov: 'deepseek', key: true },
   'confirm-remove': { prov: 'deepseek', key: true },
-  'auth-error': { prov: 'deepseek', key: true }
+  'auth-error': { prov: 'deepseek', key: true },
+  'write-error': { prov: 'deepseek', key: false }
 };
 var lastState = null;
 var ov = null;
@@ -639,7 +640,7 @@ function render(s) {
   }
   inp.setAttribute('value', inp.value);
   $('rmKey').hidden = !own;
-  $('priv').textContent = 'Al preguntar, se envían tu pregunta y los versículos encontrados a ' + NAMES[p] + '.';
+  $('priv').textContent = 'Tu pregunta y los versículos que la app encuentre se envían a ' + NAMES[p] + '.';
   $('snackProv').textContent = 'Ahora usas ' + NAMES[p];
   setEye();
   setSave();
@@ -676,8 +677,9 @@ $('rmKey').addEventListener('click', function () { MK.go('confirm-remove'); $('d
 $('dCancel').addEventListener('click', function () { MK.go('own-key'); $('rmKey').focus({ preventScroll: true }); });
 $('dscrim').addEventListener('click', function () { MK.go('own-key'); });
 $('dOk').addEventListener('click', function () { MK.go('default'); });
-$('backBtn').addEventListener('click', function () { MK.hint('Atrás vuelve a donde se vino: Ajustes (S-17, settings.html) o el error de autenticación de Argumentar (S-13). Ninguna tarea construye settings.html todavía.'); });
+$('backBtn').addEventListener('click', function () { MK.open('settings.html'); });
 wireTabs($('phone'));
+$('retryBtn').addEventListener('click', function () { ov = null; MK.go('gemini'); });
 
 MK.init({
   states: [
@@ -687,7 +689,8 @@ MK.init({
     ['revealed', 'Clave visible', 'El ojo muestra solo el texto que se está escribiendo; una clave guardada nunca vuelve al campo (AC-FR024-01).'],
     ['own-key', 'Con clave propia', 'Con una clave guardada el campo queda vacío y su texto de ayuda invita a escribir una nueva. Quitar mi clave pide confirmación (AC-FR024-01).'],
     ['confirm-remove', 'Confirmar quitar la clave', 'Cancelar y Atrás conservan la clave; Quitar la borra de este dispositivo y la app vuelve a usar la clave incluida (AC-FR024-01).'],
-    ['auth-error', 'Llegada por error de autenticación', 'Llegada desde el error de autenticación de Argumentar (S-13): el aviso explica el rechazo y el campo recibe el foco (AC-FR021-03).']
+    ['auth-error', 'Llegada por error de autenticación', 'Llegada desde el error de autenticación de Argumentar (S-13): el aviso explica el rechazo y el campo recibe el foco (AC-FR021-03).'],
+    ['write-error', 'Fallo de escritura (propuesta)', 'Se tocó Google Gemini y no se pudo guardar: DeepSeek sigue elegido, la clave no cambia y el aviso «No se pudo guardar» ofrece Reintentar (FR-012, AC-FR027-01).']
   ],
   onState: function (s) {
     if (s !== 'gemini' && s !== lastState) ov = null;
@@ -697,7 +700,7 @@ MK.init({
   },
   onBack: function () {
     if (MK.state() === 'confirm-remove') MK.go('own-key');
-    else MK.hint('Atrás vuelve a donde se vino: Ajustes (S-17, settings.html) o Argumentar (S-13). Ninguna tarea construye settings.html todavía.');
+    else MK.open('settings.html');
   }
 });
 

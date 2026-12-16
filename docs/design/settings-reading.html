@@ -571,7 +571,6 @@ function icon(id, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
 }
 var $ = function (id) { return document.getElementById(id); };
-var S17 = 'se vuelve a Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.';
 function setBig(phone) {
   phone.classList.toggle('big', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) >= 2);
 }
@@ -581,8 +580,8 @@ function wireTabs(root) {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
       else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.hint('se abre la pestaña Argumentar (argumentar.html, TASK-038).');
-      else MK.hint('se abre Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.');
+      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else MK.open('settings.html');
     });
   });
 }
@@ -644,7 +643,7 @@ document.querySelectorAll('.seg').forEach(function (b) {
 $('fsMinus').addEventListener('click', function () { if (curFs() > 0) reopen({ fs: curFs() - 1 }); });
 $('fsPlus').addEventListener('click', function () { if (curFs() < 6) reopen({ fs: curFs() + 1 }); });
 $('retryBtn').addEventListener('click', function () { MK.go('default'); });
-$('backBtn').addEventListener('click', function () { MK.hint('Atrás vuelve a donde se vino: Ajustes (S-17, settings.html) o el lector (S-02) si se llegó con «Aa». Ninguna tarea construye settings.html todavía.'); });
+$('backBtn').addEventListener('click', function () { MK.open('settings.html'); });
 window.addEventListener('hashchange', function () { location.reload(); });
 wireTabs($('phone'));
 paintPreview();
@@ -658,7 +657,7 @@ MK.init({
     setBig($('phone'));
     paint();
   },
-  onBack: function () { MK.hint('Atrás vuelve a donde se vino: Ajustes (S-17) o el lector (S-02). Ninguna tarea construye settings.html todavía.'); }
+  onBack: function () { MK.open('settings.html'); }
 });
 
 </script>
