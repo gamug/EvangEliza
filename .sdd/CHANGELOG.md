@@ -118,4 +118,4 @@ Record completed Work Items and their associated tasks here after verification. 
 
 ### WI-013 — Design the Release 1 UX/UI (from TASK-032)
 
-- TASK-032: the brainstorming session with the user ran on 2026-12-15 through groups A to M, and `docs/DESIGN.md` now holds only the Decisions section with every answer, plus the open items. Awaiting the user's confirmation of the Decisions section before TASK-033 starts.
+- TASK-032: the brainstorming session with the user ran on 2026-12-15 through groups A to M, and `docs/DESIGN.md` now holds only the Decisions section with every answer, plus the open items. The user confirmed the Decisions section on 2026-12-15, so TASK-032 is checked. The user also amended Q2: the reference device for WI-010 is a Samsung Galaxy S24 FE (8 GB) with the memory of the app limited to simulate a 4 GB phone, instead of a physical 4 GB phone of about 2021.

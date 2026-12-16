@@ -285,7 +285,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-010
 - **Depends on:** TASK-027
 - **Acceptance criteria:** AC-FR013-05
-- **Action:** Run the harness on the reference device approved in TASK-019 on 2026-12-15 (Q2: a physical 4 GB phone of about 2021, whose model the user names before this task starts). Write `docs/spikes/rsk-001-search-latency.md` with the device, Android version, raw numbers, verdict, and a recommendation of heap or memory-mapped access for WI-021. On FAIL, stop: propose the section 4 switch trigger as an ADR and ask the user. Verify: the benchmark command passes on the device, and the gate passes.
+- **Action:** Run the harness on the reference device approved in TASK-019 on 2026-12-15 (Q2: a Samsung Galaxy S24 FE (8 GB) with the memory of the app limited to simulate a 4 GB phone, as the user amended Q2 on 2026-12-15; the way the limit is applied is designed in this task). Write `docs/spikes/rsk-001-search-latency.md` with the device, Android version, raw numbers, verdict, and a recommendation of heap or memory-mapped access for WI-021. On FAIL, stop: propose the section 4 switch trigger as an ADR and ask the user. Verify: the benchmark command passes on the device, and the gate passes.
 
 ## WI-011 — Spike: Google Play install size (RSK-018)
 
@@ -325,7 +325,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-032 — Brainstorm with the user before any design work
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-019
 - **Acceptance criteria:** AC-FR027-03

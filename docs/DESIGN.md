@@ -95,4 +95,4 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 
 - The exact bundled fonts (the reading serif and the blackletter initial) and their licenses: proposed in the mockups, approved in TASK-042. It blocks TASK-034 only for the final font tokens.
 - The Spanish copy that is not given verbatim in SPEC.md is a proposal until the user approves it in TASK-042.
-- Reference device for WI-010: the user named a Samsung Galaxy S24 FE, which has 8 GB of RAM, but Q2 approved a physical 4 GB phone of about 2021. The user decides before WI-010 starts. This item belongs to WI-010 and not to the design.
+- Reference device for WI-010: the user named a Samsung Galaxy S24 FE, which has 8 GB of RAM, and decided on 2026-12-15 to use it with the app's memory limited to simulate a 4 GB phone. This amends Q2 (a physical 4 GB phone of about 2021) and is recorded in `.sdd/PLAN.md`. The way the limit is applied is designed in WI-010. This item belongs to WI-010 and not to the design.
