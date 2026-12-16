@@ -1406,7 +1406,7 @@ Estados:
 | empty | no chats; Borrar todo disabled | AC-FR035-01 |
 | saving-off | the switch off, the note, and the three chats still listed | AC-FR034-01 |
 | delete-error | three rows kept; snackbar "No se pudo borrar" with Reintentar | AC-FR035-03 |
-| rename (propuesta) | the first row as a field with Guardar nombre and Cancelar | AC-FR034-02 |
+| rename (propuesta) | the chosen row (the first one when opened from the state selector) as a field with Guardar nombre and Cancelar | AC-FR034-02 |
 
 ### S-18: settings-versions.html
 

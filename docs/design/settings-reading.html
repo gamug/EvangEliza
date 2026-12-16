@@ -604,6 +604,7 @@ function curLh() {
   return i < 0 ? 1 : i;
 }
 function reopen(extra) {
+  if (MK.state() === 'write-error') return;
   var o = { state: MK.state() };
   Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
   MK.open('settings-reading.html', o);

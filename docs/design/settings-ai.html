@@ -606,6 +606,8 @@ var lastState = null;
 var ov = null;
 var typed = '';
 var show = false;
+var hasKey = false;
+var carry = null;
 
 function provOf(s) { return s === 'gemini' && ov ? ov : CFG[s].prov; }
 function setEye() {
@@ -620,7 +622,8 @@ function render(s) {
   var c = CFG[s];
   var p = provOf(s);
   document.querySelectorAll('.rrow').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-p') === p)); });
-  var own = c.key;
+  if (!c.typed) hasKey = !!c.key;
+  var own = c.typed ? hasKey : c.key;
   var needs = !own && p !== 'deepseek';
   var k = $('kstat');
   if (own) k.innerHTML = icon('key') + '<span>Usando tu clave</span>' + icon('check', 'ok');
@@ -630,7 +633,8 @@ function render(s) {
   inp.placeholder = own ? 'Escribe una clave nueva para reemplazarla' : 'Déjalo vacío para usar la clave incluida';
   if (s !== lastState) {
     if (c.typed) { typed = typed || SAMPLE; inp.value = typed; } else { typed = ''; inp.value = ''; }
-    show = !!c.show;
+    show = c.typed && carry !== null ? carry : !!c.show;
+    carry = null;
     lastState = s;
   }
   inp.setAttribute('value', inp.value);
@@ -654,7 +658,7 @@ document.querySelectorAll('.rrow').forEach(function (b) {
 $('keyIn').addEventListener('input', function () {
   var s = MK.state();
   typed = $('keyIn').value;
-  if (typed && s !== 'typing' && s !== 'revealed') { MK.go('typing'); return; }
+  if (typed && s !== 'typing' && s !== 'revealed') { carry = show; MK.go('typing'); return; }
   setSave();
 });
 $('eye').addEventListener('click', function () {

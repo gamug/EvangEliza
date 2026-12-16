@@ -585,7 +585,11 @@ var on = true;
 var lastState = null;
 
 function render(s) {
-  if (s !== lastState) { on = s !== 'saving-off'; lastState = s; }
+  if (s !== lastState) {
+    if (s === 'saving-off') on = false;
+    else if (s === 'default' && lastState === 'saving-off') on = true;
+    lastState = s;
+  }
   var sw = $('swSave');
   sw.setAttribute('aria-checked', String(on));
   $('swSaveSub').textContent = on ? 'Guarda tus chats en este dispositivo.' : 'Los chats nuevos no se guardarán.';

@@ -624,6 +624,8 @@ var CH = [
 var DRAWER_HINT = 'el cajón se cierra y vuelve a Argumentar (S-13, argumentar.html, TASK-038).';
 var M = null;
 var sel = 2;
+var persistOn = true;
+var rnTarget = 0;
 var lastState = null;
 var OVERLAY = ['menu', 'confirm-delete', 'confirm-delete-all', 'rename'];
 
@@ -636,8 +638,11 @@ function setup(s) {
     if (M.open === sel) M.open = 0;
   }
   if (s === 'empty') M.ids = [];
-  if (s === 'saving-off') M.on = false;
-  if (s === 'rename') M.rename = 1;
+  if (s === 'saving-off') persistOn = false;
+  else if (s === 'default' && lastState === 'saving-off') persistOn = true;
+  M.on = persistOn;
+  if (s === 'rename') M.rename = rnTarget || 1;
+  rnTarget = 0;
 }
 function chatRow(c) {
   var li = h('li', { 'class': 'crow' + (c.id === M.open ? ' cur' : '') });
@@ -734,7 +739,7 @@ $('dClose').addEventListener('click', function () { MK.hint(DRAWER_HINT); });
 $('scrim').addEventListener('click', function () { MK.hint(DRAWER_HINT); });
 $('newChat').addEventListener('click', function () { MK.hint('se abre un chat nuevo y vacío en Argumentar (argumentar.html, TASK-038).'); });
 $('pcatch').addEventListener('click', function () { back(sel); });
-$('pmRename').addEventListener('click', function () { MK.go('rename'); var i = $('rnIn'); if (i) i.focus({ preventScroll: true }); });
+$('pmRename').addEventListener('click', function () { rnTarget = sel; MK.go('rename'); var i = $('rnIn'); if (i) i.focus({ preventScroll: true }); });
 $('pmDelete').addEventListener('click', function () { MK.go('confirm-delete'); });
 $('ddCancel').addEventListener('click', function () { back(sel); });
 $('dscrim').addEventListener('click', function () { back(MK.state() === 'confirm-delete' ? sel : 0); });
@@ -762,7 +767,7 @@ MK.init({
     ['empty', 'Sin chats', 'Estado vacío con Borrar todo desactivado (AC-FR035-01). Con Guardar historial apagado, el texto dice «Guardar historial está desactivado.»'],
     ['saving-off', 'Guardar historial apagado', 'Los chats ya guardados se conservan; los nuevos no se guardarán. Activar o desactivar no abre ningún diálogo (AC-FR034-01).'],
     ['delete-error', 'Fallo al borrar', 'Los tres chats siguen en la lista y Reintentar repite el mismo borrado (AC-FR035-03).'],
-    ['rename', 'Cambiar nombre (propuesta)', 'La primera fila pasa a campo de texto con Guardar nombre y Cancelar. Si falla el guardado, el aviso «No se pudo guardar» conserva el nombre anterior (AC-FR034-02).']
+    ['rename', 'Cambiar nombre (propuesta)', 'La fila elegida (la primera si se abre desde el selector) pasa a campo de texto con Guardar nombre y Cancelar. Si falla el guardado, el aviso «No se pudo guardar» conserva el nombre anterior (AC-FR034-02).']
   ],
   onState: function (s) {
     if (s !== lastState || !M) { setup(s); lastState = s; }
@@ -770,6 +775,10 @@ MK.init({
     render(s);
     if (s === 'confirm-delete') $('ddCancel').focus({ preventScroll: true });
     if (s === 'confirm-delete-all') $('daCancel').focus({ preventScroll: true });
+    if (s === 'deleted') {
+      var nx = document.querySelector('.crow .row');
+      if (nx) nx.focus({ preventScroll: true });
+    }
   },
   onBack: function () {
     if (OVERLAY.indexOf(MK.state()) >= 0) back(MK.state() === 'menu' || MK.state() === 'confirm-delete' ? sel : 0);
