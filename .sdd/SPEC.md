@@ -330,7 +330,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     AND the cold first query is reported
   ```
 
-  Approved by the user on 2026-12-15. The reference device is a physical 4 GB phone of about 2021 (Q2), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread (Q3).
+  Approved by the user on 2026-12-15. The reference device is a Samsung Galaxy S24 FE (8 GB) with the memory of the app limited to simulate a 4 GB phone (Q2, amended by the user on 2026-12-15), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread (Q3).
 
 - **AC-FR013-06:**
 

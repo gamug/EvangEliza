@@ -131,7 +131,7 @@ The design left some decisions open. Each row below records the designer's recom
 | Question | Decision | Default | Status |
 | :--- | :--- | :--- | :--- |
 | Q1 | Numbering of the planning change | WI-007 is the planning Work Item under FR-001 and product Work Items start at WI-008 | Decided by the user |
-| Q2 | Reference device | A physical 4 GB phone of about 2021 (the user names the model before WI-010 starts), plus an emulator with a 16 KB page system image for the 16 KB check | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
+| Q2 | Reference device | A Samsung Galaxy S24 FE (8 GB of RAM) with the memory of the app limited to simulate a 4 GB phone, plus an emulator with a 16 KB page system image for the 16 KB check | Amended by the user on 2026-12-15 (WI-013/TASK-032): it replaces the physical 4 GB phone of about 2021 approved in WI-007/TASK-019 |
 | Q3 | Latency pass rule | Warm p95 within 2 seconds with the model preloaded off the UI thread, and the cold first query reported | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
 | Q4 | Tokenizer parity tolerance | Zero token-ID mismatches over every verse and test query | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
 | Q5 | Play size pass rule | Google Play's documented hard limits only | Approved by the user on 2026-12-15 (WI-007/TASK-019) |
@@ -183,7 +183,7 @@ Create the shared `core` module after its ADR is accepted, and wire its tests, l
 **Depends on:** WI-008, WI-009  
 **Acceptance criteria:** AC-FR013-05
 
-Build the ONNX embedding wrapper in `app` and the int8 cosine top-k scan in `core`. Measure model load, tokenize plus embed, the scan over synthetic vectors of the RVG 2004 verse count (on the heap and memory-mapped), and peak memory on the reference device with an instrumented test. Report: `docs/spikes/rsk-001-search-latency.md`. Its heap-versus-memory-mapped results feed the index format decision in WI-021. Approved by the user on 2026-12-15: the reference device is a physical 4 GB phone of about 2021, whose model the user names (Q2), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread, with the cold first query reported (Q3).
+Build the ONNX embedding wrapper in `app` and the int8 cosine top-k scan in `core`. Measure model load, tokenize plus embed, the scan over synthetic vectors of the RVG 2004 verse count (on the heap and memory-mapped), and peak memory on the reference device with an instrumented test. Report: `docs/spikes/rsk-001-search-latency.md`. Its heap-versus-memory-mapped results feed the index format decision in WI-021. Approved by the user on 2026-12-15: the reference device is a Samsung Galaxy S24 FE (8 GB) with the memory of the app limited to simulate a 4 GB phone (Q2, amended by the user on 2026-12-15 in WI-013/TASK-032), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread, with the cold first query reported (Q3).
 
 **Exit criteria:** The report records PASS against `AC-FR013-05`. On FAIL, the switch triggers of PRODUCT.md section 4 are proposed as an ADR and the user has decided it.
 
