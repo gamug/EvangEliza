@@ -39,6 +39,36 @@ tasks.withType<Detekt>().configureEach {
 
 tasks.test {
     useJUnit()
+    // CI and the gate run this task. The fixture test needs the real model files, so it runs only in :core:tokenizerFixture.
+    filter {
+        excludeTestsMatching("*.TokenizerFixtureTest")
+    }
+}
+
+// Local only (docs/ENVIRONMENT.md, Tokenizer oracle): compares the Kotlin tokenizer with the TASK-023 fixture on the
+// real model files. It is not part of CI or the gate and fails loudly when the model files are missing.
+tasks.register<Test>("tokenizerFixture") {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    description =
+        "Local only: compares the Kotlin tokenizer with the TASK-023 fixture on the real model files."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnit()
+    filter {
+        includeTestsMatching("*.TokenizerFixtureTest")
+    }
+    maxHeapSize = "1g"
+    systemProperty(
+        "evangeliza.modelDir",
+        providers.gradleProperty("evangeliza.modelDir")
+            .orElse(
+                rootProject.layout.projectDirectory.dir(
+                    "models/multilingual-e5-small"
+                ).asFile.absolutePath
+            )
+            .get()
+    )
+    outputs.upToDateWhen { false }
 }
 
 // The gate command (constitution, Executable commands) runs testDebugUnitTest in every project.

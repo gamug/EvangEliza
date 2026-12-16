@@ -239,11 +239,10 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-024 — Implement the Kotlin tokenizer
 
-- [ ] **Done**
-- **Work Item:** WI-009
+- [x] **Done**- **Work Item:** WI-009
 - **Depends on:** TASK-023
 - **Acceptance criteria:** AC-FR013-04
-- **Action:** In `core`, implement the tokenizer that the pinned tokenizer files define: normalization, pre-tokenization, model algorithm, special tokens, and truncation. The real vocabulary is loaded at runtime from the model folder. Unit tests use a tiny hand-made vocabulary to test the algorithm, plus the TASK-023 fixture. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** In `core`, implement the tokenizer that the pinned tokenizer files define: normalization, pre-tokenization, model algorithm, special tokens, and truncation. The real vocabulary is loaded at runtime from the model folder. Unit tests use a tiny hand-made vocabulary to test the algorithm, plus the TASK-023 fixture. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass, and `./gradlew :core:tokenizerFixture` passes on the real model files (local only, not part of CI).
 
 ### TASK-025 — Run full parity and write the spike report
 

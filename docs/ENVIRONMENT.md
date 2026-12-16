@@ -124,6 +124,8 @@ python scripts/tokenizer_oracle.py corpus --queries queries.txt
 
 To regenerate the fixture after a deliberate change of `input.txt`, run `python scripts/tokenizer_oracle.py fixture`, review the diff, then run `python scripts/tokenizer_oracle.py fixture --check`. The fixture uses only public domain verses (Reina Valera 1858 and 1909).
 
+Kotlin tokenizer fixture check: `./gradlew :core:tokenizerFixture` (local only, never part of CI or the gate) runs `TokenizerFixtureTest`, which needs the four model files in `models/multilingual-e5-small/` (or another folder given with `-Pevangeliza.modelDir=DIR`), checks their size and SHA-256, loads the Kotlin tokenizer from them, and compares its token IDs line by line with `expected.jsonl` and with `edge-expected.jsonl` (the edge fixture, generated with `python scripts/tokenizer_oracle.py encode --input edge-input.txt --output edge-expected.jsonl`); it fails with `MISSING: ...` when a file or the folder is absent and prints the first mismatching lines otherwise.
+
 Exit codes:
 
 - 0: the command succeeded.

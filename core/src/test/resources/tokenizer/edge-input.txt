@@ -1,0 +1,24 @@
+  leading and trailing spaces  
+ 
+ 
+tab	separated	columns
+no break  space
+café and niño in NFD
+é́́́ with many marks
+á̂̃ stacked
+ﬁnal ﬃ ligatures Å angstrom
+ＡＢＣ １２３ full width
+ｶﾞ half width kana ①② ㈱
+zero​width and‌non‍joiner
+a ▁ literal ▁ and ▁▁ twice
+a <mask> b
+a  <mask>
+x<s>y and </s> and <pad> and <unk>
+👍🏽 thumbs up
+family 👨‍👩‍👧 together
+rare 𐍈𐍉𐍊 letters
+ab 𐍈 c 𐍉𐍊𐍋 d
+line separator and  next line
+Привет мир 你好，世界 नमस्ते
+한글 한글
+tabs		 and  double  spaces  inside
