@@ -1078,3 +1078,254 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 - Seven or eight actions: AC-FR010-01 says "the menu shows the seven actions of FR-010", and screen decision Q1 (confirmed by the user) adds Compartir as an eighth. The design meets the AC because the seven labels are present in order. The user decides whether the AC text should later say "the seven actions of FR-010 and Compartir"; no change is made now.
 - Q11 and Q12 IDs: Decisions use Q11 for Añadir a sermón (group D, chosen by the user and "confirmed again in TASK-068") and Q12 for the bookmarks and notes list (group B, also "confirmed again in TASK-068"). The Screen decisions reuse Q11 for the back rule and Q12 for the note editor, both "default, to be confirmed at the TASK-042 review". The same ID carries two subjects with two different statuses. This section qualifies each reference. A later edit could rename the screen decisions (for example SQ11 and SQ12) if the user agrees.
 - Release 1 sermon: group D Q11 and group B Q12 are both confirmed again in TASK-068, so the disabled Añadir a sermón and the S-07 list in these mockups depend on that later confirmation.
+
+## Buscar y descarga de vectores (TASK-037)
+
+TASK-037 specifies and mocks up S-11 (buscar.html) and S-12 (vector-download.html), for AC-FR027-03, AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR038-01, AC-FR045-01, AC-FR045-02 and AC-FR046-01. The shared rules are in Mockup conventions above. All Bible text is Reina Valera 1909 or 1858, copied verbatim from rows that are already in the existing mockups (see "Plan de maquetas (TASK-037)"). The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-037)" as W-1 to W-21. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret. It adds no icon to the shared sprite, which stays at v1. W-15 names a possible later dependency only as a question for a later Work Item.
+
+### S-11: buscar.html
+
+Purpose and entry: the Buscar tab root, Screen inventory row S-11. It opens from the Buscar tab, from Buscar pasajes relacionados in S-08 (screen decision Q1b) and from the S-18 status line when a version has no vectors (screen decision Q6).
+
+- Top bar: the title "Buscar" in --type-title, and under it the full name of the active version in --type-label --muted ("Reina Valera 1909"). The title is not interactive, and the bar has no menu icon because Buscar has no drawer.
+- Query box: a 56 dp field on --surface with a 1 dp --muted border and --radius-md, 16 dp from the screen edges. It has a leading i-search icon (decorative, aria-hidden), the text in --type-body, and the placeholder "Busca una idea, una referencia o unas palabras" (propuesta). A clear button (i-close, 40 dp visual in a 48 dp target, label "Borrar búsqueda") is shown only while the field has text.
+- Submit: only through the keyboard's search action (Android imeAction Search; in the mockup an input of type search with enterkeyhint search, and Enter). The field has no separate submit button. An empty or blank query does nothing. Results are not updated while the Reader types (FR-013 "submits").
+- Clear: empties the field, removes the results, shows the default content and moves the focus to the field with the keyboard open.
+- Focus (W-20): when the tab opens with no query, the field takes focus and the keyboard opens. When the tab opens with a kept query, the field does not take focus. An arrival from S-08 fills the field, runs the query and keeps the keyboard closed.
+- Content below the field, from top to bottom: the S-12 card when the active version has no vectors; the pinned reference row (Referencia directa); the "Coincidencias exactas" section; the "Por significado" section; and the note on the maximum number of results. Every block is optional and follows the rules below.
+- Default content, with no query: the empty block (shared .empty) with i-search, the title "Busca por significado" (propuesta) and the body "Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas." (propuesta). The block has no recent searches, because SPEC.md does not ask for them.
+- Back: at the tab root, back follows screen decision Q11 and goes to Leer. The query, the results and the scroll position are kept when the Reader leaves the tab and comes back.
+- Version change: the results always belong to the active version. If the version changes in S-18, the kept query runs again for the new version when the Reader returns to Buscar.
+
+### Resultados y relevancia
+
+- Result row (FR-015): a list item at least 72 dp tall, 16 dp horizontal padding, with no dividers and 12 dp between rows.
+- Line 1: the reference in --type-subtitle --ink (for example "Salmos 23:1"). The relevance indicator sits at the end of the line.
+- Line 2: the verse text, verbatim from the active version, in --font-read at 14 sp (the .row-snippet face, without its 2-line clamp; W-9). The reader font step does not change it (Q-3).
+- Line 3: the "coincidencia exacta" chip on the start side for exact matches, and an "Abrir capítulo" text button (.btn-text with i-chev-right, 48 dp tall) on the end side.
+- Abrir capítulo (AC-FR015-02): switches to the Leer tab and opens S-02 at that verse in the active version. The verse scrolls into view and gets the --selection background for a moment, which fades over --motion-medium, as in S-07. Back returns to S-11 with everything kept (Q11). The button is the only interactive part of the row (W-8). The verse text opens no menu, because the verse menu opens only from the reader (screen decision Q1c).
+- Relevance indicator (Decisions group E): a bar 48 dp wide and 4 dp tall, with --radius-full, a --line track and an --accent fill, followed by the label in --type-caption --muted. The bar fill is a fixed step for each label, not the raw score: 3/3 for "Muy relevante", 2/3 for "Relevante" and 1/3 for "Posible" (W-7). The bar is aria-hidden; the label carries the meaning, so color is never the only signal.
+- Calibration (RSK-005, still open): e5 cosine scores fall in a narrow range, so the two thresholds that separate the three labels, and the floor below which a verse is not shown, are set on the approved test query set (AC-FR013-02, WI-026). The mockup labels are examples and do not come from any computed score.
+- Maximum: the "Por significado" section shows at most the configured maximum, which is 15 by default (FR-013). It is changed in Ajustes > Buscar (S-20), not on this screen (group E). Under the last result, a note in --type-caption --muted reads "Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar." (propuesta), with the number taken from the setting, followed by a text button "Ajustes de búsqueda" (propuesta) that opens S-20.
+- Exact matches (FR-038, Decisions group E): the section "Coincidencias exactas" comes first, under a .list-h header, and lists the verses whose words match the query once accents, capitals and the old spellings of 1858 and 1909 are ignored. Each row carries the chip "coincidencia exacta" (SPEC, verbatim, lower case): --radius-full, a 1 dp --muted border, --accent text on --surface and a leading i-check icon at 18 dp. The rows are in canonical Bible order. The section shows at most 5 rows, followed by a text button "Ver las N coincidencias exactas" (propuesta) that expands the rest in place (W-5). The maximum setting applies only to "Por significado".
+- Emphasis (W-6): in exact rows only, the matched words of the verse are set in weight 700, with no color change. Old spellings count, so "fue" emphasises "fué". This shows why the verse matched. Meaning rows show no emphasis, because they have no word match and emphasis there would mislead. The text itself is never changed.
+- Duplicates (W-4): a verse that is both an exact match and a meaning result is shown once, in "Coincidencias exactas", with its chip and its relevance label. It is removed from "Por significado", which then fills up to the maximum with the next results. The vector scan scores every verse, so every exact row has a relevance label. When the version has no vectors, exact rows show the chip and no relevance indicator.
+- "Por significado" (propuesta) is the .list-h header of the meaning results. It is shown only when the "Coincidencias exactas" section or the pinned reference row is also on screen.
+- Searching: if results take longer than 300 ms, three skeleton rows (shared .skel) are shown and a polite live region announces "Buscando…" (propuesta). The 2-second budget of FR-013 is measured in the app with the model warm (AC-FR013-05) and is not drawn in the mockup.
+- Preparing (screen decision Q7, W-11): while the model is still loading in the background, a submitted query shows its exact matches at once, because they need no model. The meaning section shows the shared .spinner and "Preparando la búsqueda…" (propuesta, Q7) in a polite live region. The query is kept and runs on its own as soon as the model is ready.
+- Empty: when nothing is above the floor and there are no exact matches, the .empty block shows i-search, "No se encontraron pasajes" (propuesta) and "Prueba con otras palabras o con una referencia, como «Juan 3:16»." (propuesta).
+- Offline (FR-014): search shows no network notice and makes no network request. The only network use in Buscar is the S-12 download, which never carries the query.
+
+### Referencia directa (FR-016)
+
+- Detection: the query is a reference when it is a book name from the active version's book table (accents and capitals ignored), then a chapter, and optionally ":" with a verse or a range ("Juan 3:16", "Juan 3", "Juan 3:16-18") (W-3). A book name on its own is searched as words. Abbreviations are left to the search Work Item.
+- Submit (W-1): a valid reference opens S-02 at once, in the Leer tab, at that verse, with the same brief --selection fade as Abrir capítulo. This meets US-004 scenario 2 ("Juan 3:16 opens"). Back returns to S-11 (Q11), which then shows the pinned row and the meaning results.
+- Pinned row: the first row, a full-width .row on --surface with --radius-lg and a 1 dp --line border. It has the leading icon i-book in --accent, the title "Ir a Juan 3:16" (propuesta) in --type-subtitle, a single line of the verse text clamped to one line in --font-read at 14 sp, and a trailing i-chev-right. A tap opens S-02 at that verse again.
+- Meaning results for a reference (W-2): "Por significado" lists passages related to the referenced verses, using their text as the query (trimmed to the engine's input limit, as in V-8) and leaving out the referenced verses. The typed reference string is not embedded. The header reads "Relacionados con Juan 3:16" (propuesta).
+- A passage missing from the active version (for example "Juan 22", or an Old Testament reference with Reina Valera 1858 active) opens S-04 with the S-05 banner, as in the picker.html states na-chapter and na-book. S-11 keeps the query and shows no pinned row.
+- Related search from S-08 (screen decision Q1b, W-21): the query is the text of the selection, and the selected verses are left out of the results, so the query does not find itself.
+
+### No disponible (FR-017)
+
+- Trigger: the embedding model, or the index of the bundled version (Reina Valera Gómez 2004), cannot be loaded. A downloaded version whose index fails its check is shown with the S-12 check-failed card instead (AC-FR045-02).
+- A .banner.is-error sits under the query box. It has i-error, the title "La búsqueda no está disponible" (SPEC, verbatim) and the body "Puedes seguir leyendo. Las coincidencias exactas siguen funcionando." (propuesta). The actions are "Ir a Leer" (propuesta, .btn-outline), which switches to the Leer tab, and "Reintentar" (propuesta, .btn-text), which tries to load again.
+- The banner is shown as soon as the load fails and again with each search (AC-FR017-01: "when the Reader searches"). The query box stays enabled, and exact matches still show under the banner (W-10). The app does not crash, and the reader is not affected.
+
+### S-12: vector-download.html
+
+Purpose and entry: the one-time vector download, Screen inventory row S-12. It is a card inside S-11 (Decisions group E), shown while the active version's vectors are not installed: Reina Valera 1909 (about 12 MB) or Reina Valera 1858 (about 3 MB; RSK-007, ADR-004). The sizes are approximate. The app shows the real size from the remote file's metadata (W-17). The S-18 status line "Búsqueda por significado: requiere descarga" (Q6) opens S-11 with this card, and the download starts only from the card. The card is not a back entry and cannot be dismissed while the vectors are missing.
+
+- Placement: the shared .card, directly under the query box. With a query, the "Coincidencias exactas" section is still shown, and the card stands in place of "Por significado" (FR-046: exact-text search stays available). No pinned meaning results are shown, because semantic search for that version stays off (AC-FR045-01).
+- Card anatomy: a leading 24 dp icon; the title in .card-title; the body in --type-body-sm; a status line; then a progress area or actions in .banner-actions. User copy never says "vectores". It says "búsqueda por significado" and "archivo".
+- Offer, on Wi-Fi: i-download in --accent; the title "Búsqueda por significado" (propuesta); the body "Para buscar por significado en Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas." (propuesta); the status line i-wifi with "Conectado a Wi-Fi" (propuesta) in --muted; and the button "Descargar" (.btn). The tap on Descargar is the confirmation of AC-FR045-01. No extra dialog is shown, because group I keeps dialogs for destructive or blocking choices.
+- Offer, on mobile data (W-12): the same card, with the status line in --warning, i-wifi and "Estás usando datos móviles. La descarga usa unos 12 MB de tu plan." (propuesta). The button reads "Descargar con datos móviles" (propuesta), so the confirmation is explicit. No rule in SPEC.md or any ADR limits the download to Wi-Fi.
+- Offline: the status line i-alert with "Sin conexión. Conéctate a internet para descargar." (propuesta), and "Descargar" disabled at opacity .45, with the status line at full opacity.
+- Downloading: the title "Descargando la búsqueda por significado" (propuesta); a determinate bar 4 dp tall, full width, with an --line track and an --accent fill and --radius-full (per-file CSS with tokens only; the shared CSS has no progress class); the status line "4,8 MB de 12 MB · 40 %" (propuesta, decimal comma); and the actions "Pausar" (.btn-outline, i-pause) and "Cancelar" (.btn-text).
+- Paused: the bar stops; the status line reads "En pausa · 4,8 MB de 12 MB" (propuesta); the actions are "Reanudar" (.btn, i-download, because the sprite has no play icon) and "Cancelar". A paused download keeps its partial file.
+- Cancel (W-14): no dialog. It deletes the partial file and returns to the offer.
+- Verifying: when the bytes are all received, the title reads "Comprobando el archivo…" (propuesta), the bar is indeterminate (static with reduced motion) and the card has no actions. The check compares the file header (model ID, dimension and preprocessing version; ADR-004, RSK-004) with the app's model, and the file's size and checksum with the remote metadata. Semantic search for the version stays off until the check passes (AC-FR045-01).
+- Done (W-18): the icon is i-check in --success; the title "Búsqueda por significado lista" (propuesta); and the body "Ya puedes buscar por significado en Reina Valera 1909." (propuesta). If a query is on screen, it runs again and "Por significado" appears. The card has a close button (i-close, label "Cerrar aviso") and goes away on the next query.
+- Interrupted (FR-046): the icon is i-error in --error; the title "La descarga se interrumpió" (propuesta); the reason line "Motivo: se perdió la conexión." (propuesta); the line "Puedes seguir leyendo y buscar coincidencias exactas." (propuesta); and the actions "Reanudar" (.btn) and "Cancelar". Reanudar continues from the partial file. If the server cannot resume, the download starts again from zero without a new prompt.
+- Failed: the same pattern with the title "No se pudo descargar" (propuesta) and "Reintentar" (.btn, i-retry), which starts again from zero.
+- Check failed (AC-FR045-02, W-16): the title "El archivo no es válido" (propuesta); the reason "Motivo: el archivo no corresponde a esta versión de la app y se descartó." (propuesta); the same "Puedes seguir leyendo…" line; and the action "Reintentar". The file is deleted and semantic search for that version stays off. The same card is shown when an installed index for 1909 or 1858 fails the header check on a later load.
+- Lifetime (W-15): the download continues while the app is running, on any tab. Only one download runs at a time. If the app is closed, the download is shown as interrupted on the next opening, with the reason "Motivo: la app se cerró." (propuesta). It does not resume by itself.
+- Wi-Fi lost during a download (W-13): when a download started on Wi-Fi and only mobile data remains, the download pauses. The card shows interrupted with "Motivo: se perdió la conexión Wi-Fi." (propuesta) and the button "Reanudar con datos móviles" (propuesta).
+
+Motivos:
+
+| Causa | Estado | Motivo (propuesta) | Acción |
+| --- | --- | --- | --- |
+| Sin conexión durante la descarga | interrupted | Motivo: se perdió la conexión. | Reanudar |
+| Wi-Fi perdido, solo datos móviles | interrupted | Motivo: se perdió la conexión Wi-Fi. | Reanudar con datos móviles |
+| App cerrada | interrupted | Motivo: la app se cerró. | Reanudar |
+| Servidor no disponible o error HTTP | failed | Motivo: el servidor no respondió. | Reintentar |
+| Sin espacio | failed | Motivo: no hay espacio suficiente en el dispositivo. | Reintentar |
+| Cabecera, tamaño o suma no coinciden | check-failed | Motivo: el archivo no corresponde a esta versión de la app y se descartó. | Reintentar |
+
+### Estados de buscar.html
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | an empty field with focus; the "Busca por significado" block; Reina Valera 1909 active with vectors | AC-FR013-01 |
+| preparing | the query "fue la luz"; Génesis 1:3 under "Coincidencias exactas"; the meaning section with the spinner and "Preparando la búsqueda…" | AC-FR013-01, AC-FR038-01 |
+| searching (propuesta) | the query "El Señor es mi pastor"; three skeleton rows | AC-FR013-01 |
+| results | airplane mode; the query "El Señor es mi pastor"; 7 meaning rows (Salmos 23:1 Muy relevante; 23:2, 23:3 and 23:4 Relevante; 23:6, 23:5 and Juan 3:16 Posible); the note on the maximum | AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02 |
+| exact | the query "fue la luz"; Génesis 1:3 with "coincidencia exacta", "fué la luz" in bold and Muy relevante; "Por significado": Génesis 1:4 and 1:5 Relevante, 1:2 and 1:1 Posible | AC-FR038-01, AC-FR015-01 |
+| reference | the query "Juan 3:16" after returning from the reader; the pinned row "Ir a Juan 3:16"; "Relacionados con Juan 3:16": Mateo 1:1 and Salmos 23:1 Posible | AC-FR016-01 |
+| related | an arrival from S-08 with the text of Génesis 1:3 as the query; Génesis 1:4 Muy relevante, 1:5 Relevante and 1:2 Posible; 1:3 left out | AC-FR015-01 |
+| empty | the query "qwerty"; "No se encontraron pasajes" | AC-FR013-01 |
+| unavailable | the query "fue la luz"; the banner "La búsqueda no está disponible" with Ir a Leer and Reintentar; Génesis 1:3 still under "Coincidencias exactas" | AC-FR017-01 |
+| no-vectors | Reina Valera 1909 with no vectors and no query; the S-12 card in its offer state (Wi-Fi) | AC-FR045-01 |
+
+### Estados de vector-download.html
+
+The background is always S-11 with Reina Valera 1909 active and the query "fue la luz" (Génesis 1:3 under "Coincidencias exactas"). The only exception is offer-1858, which uses Reina Valera 1858 with the query "engendró" (Mateo 1:2 and 1:3).
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| offer | the card on Wi-Fi, "unos 12 MB", Descargar | AC-FR045-01 |
+| offer-mobile | the --warning mobile-data line; "Descargar con datos móviles" | AC-FR045-01 |
+| offer-offline | "Sin conexión…"; Descargar disabled | AC-FR046-01 |
+| offer-1858 | the card for Reina Valera 1858, "unos 3 MB" | AC-FR045-01 |
+| downloading | the bar at 40 %, "4,8 MB de 12 MB · 40 %", Pausar and Cancelar; no meaning results | AC-FR045-01 |
+| paused | "En pausa · 4,8 MB de 12 MB", Reanudar and Cancelar | AC-FR046-01 |
+| verifying | "Comprobando el archivo…", an indeterminate bar, no actions; semantic search still off | AC-FR045-01, AC-FR045-02 |
+| done | "Búsqueda por significado lista"; "Por significado" now shown under the exact match | AC-FR045-01 |
+| interrupted | "La descarga se interrumpió", "Motivo: se perdió la conexión.", Reanudar; exact match still shown | AC-FR046-01 |
+| failed | "No se pudo descargar", "Motivo: no hay espacio suficiente en el dispositivo.", Reintentar | AC-FR046-01 |
+| check-failed | "El archivo no es válido", its reason, Reintentar; semantic search off | AC-FR045-02 |
+
+### Textos (TASK-037)
+
+| Elemento | Texto | Estado |
+| --- | --- | --- |
+| No disponible | La búsqueda no está disponible | SPEC (FR-017, verbatim) |
+| Marca exacta | coincidencia exacta | SPEC (FR-038, verbatim) |
+| Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
+| Acción de S-08 | Buscar pasajes relacionados | SPEC (FR-010) |
+| Texto bíblico | Génesis 1:1-5, Salmos 23:1-6, Juan 3:16 and Mateo 1:1 (1909); Mateo 1:2-3 (1858), from existing mockups | datos |
+| Título y campo | Buscar; Busca una idea, una referencia o unas palabras; Borrar búsqueda | (propuesta) |
+| Secciones | Coincidencias exactas; Por significado; Relacionados con Juan 3:16 | (propuesta; the first from Decisions group E) |
+| Relevancia | Muy relevante, Relevante, Posible | (propuesta; Decisions group E) |
+| Botones de fila | Abrir capítulo; Ver las N coincidencias exactas | (propuesta; Abrir capítulo as in S-15, Q10) |
+| Referencia | Ir a Juan 3:16 | (propuesta) |
+| Máximo | Se muestran hasta 15 resultados. Puedes cambiarlo en Ajustes > Buscar.; Ajustes de búsqueda | (propuesta) |
+| Carga | Preparando la búsqueda…; Buscando… | (propuesta; the first from screen decision Q7) |
+| Inicio y vacío | Busca por significado; Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas.; No se encontraron pasajes; Prueba con otras palabras o con una referencia, como «Juan 3:16». | (propuesta) |
+| No disponible, cuerpo y acciones | Puedes seguir leyendo. Las coincidencias exactas siguen funcionando.; Ir a Leer; Reintentar | (propuesta) |
+| Consultas de ejemplo | El Señor es mi pastor; fue la luz; engendró; qwerty | datos (sample queries) |
+| S-12 oferta | Búsqueda por significado; the body of the offer; Conectado a Wi-Fi; Estás usando datos móviles. La descarga usa unos 12 MB de tu plan.; Sin conexión. Conéctate a internet para descargar.; Descargar; Descargar con datos móviles | (propuesta) |
+| S-12 progreso | Descargando la búsqueda por significado; 4,8 MB de 12 MB · 40 %; En pausa · 4,8 MB de 12 MB; Pausar; Reanudar; Cancelar; Comprobando el archivo… | (propuesta) |
+| S-12 resultado | Búsqueda por significado lista; Ya puedes buscar por significado en Reina Valera 1909.; Cerrar aviso | (propuesta) |
+| S-12 fallos | La descarga se interrumpió; No se pudo descargar; El archivo no es válido; the six reasons in "Motivos"; Puedes seguir leyendo y buscar coincidencias exactas.; Reintentar; Reanudar con datos móviles | (propuesta) |
+| Estado en S-18 | Búsqueda por significado: requiere descarga | (propuesta; screen decision Q6) |
+| Anuncios (TalkBack) | Descarga de la búsqueda por significado, 40 %; 7 resultados; 1 coincidencia exacta | (propuesta) |
+
+### AC de las maquetas (TASK-037)
+
+buscar.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR013-01 | Una sola caja para significado, referencia y palabras exactas; se envía con la tecla de búsqueda (grupo E). |
+| 2 | AC-FR015-01 | Fila: referencia, texto del versículo, relevancia y Abrir capítulo. |
+| 3 | AC-FR015-01 | Relevancia: barra fina y etiqueta Muy relevante, Relevante o Posible (grupo E). |
+| 4 | AC-FR015-02 | Abrir capítulo abre el lector en ese versículo. |
+| 5 | AC-FR038-01 | Sección "Coincidencias exactas" arriba, con la marca "coincidencia exacta". |
+| 6 | AC-FR016-01 | Una referencia abre el pasaje; al volver, la fila "Ir a Juan 3:16" y los resultados relacionados. |
+| 7 | AC-FR014-01 | Funciona en modo avión: ningún aviso de red y ninguna petición. |
+| 8 | AC-FR013-01 | Hasta 15 resultados por defecto; se cambia en Ajustes > Buscar. |
+| 9 | AC-FR013-01 | "Preparando la búsqueda…" mientras carga el modelo (Q7). |
+| 10 | AC-FR017-01 | "La búsqueda no está disponible"; la lectura sigue disponible. |
+| 11 | AC-FR045-01 | Versión sin vectores: tarjeta S-12 (Q6); las coincidencias exactas siguen. |
+| 12 | AC-FR013-01 | Sin resultados. |
+
+vector-download.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR045-01 | Tarjeta: tamaño aproximado y tipo de red. |
+| 2 | AC-FR045-01 | Descargar confirma; con datos móviles la confirmación es explícita. |
+| 3 | AC-FR045-01 | Progreso con Pausar y Cancelar. |
+| 4 | AC-FR045-01 | "Comprobando el archivo…": la búsqueda por significado sigue apagada hasta pasar la comprobación. |
+| 5 | AC-FR046-01 | Interrumpida: motivo y Reanudar; lectura y coincidencias exactas disponibles. |
+| 6 | AC-FR046-01 | Fallida: motivo y Reintentar. |
+| 7 | AC-FR045-02 | Archivo no válido: se descarta y la búsqueda por significado sigue apagada. |
+| 8 | AC-FR045-01 | Lista: aparecen los resultados por significado. |
+
+### Accesibilidad (TASK-037)
+
+- TalkBack, the field: the accessible name is "Buscar" with the placeholder as a hint. The keyboard action is announced as "Buscar". The clear button is labelled "Borrar búsqueda" (propuesta).
+- TalkBack, results: each section header is a heading. A result row is one node that reads the reference, the relevance label, "coincidencia exacta" when present, and the verse text. Abrir capítulo is a separate node labelled "Abrir capítulo, Salmos 23:1" (propuesta). The pinned row reads "Ir a Juan 3:16". The bar is aria-hidden.
+- Live regions (polite): "Buscando…", "Preparando la búsqueda…", the result count when results arrive ("7 resultados", "1 coincidencia exacta"), the unavailable banner, and the S-12 changes (download started, 25, 50 and 75 %, verifying, done, and each failure with its reason). The bar is a progressbar with the name "Descarga de la búsqueda por significado" and its value, and it does not announce every tick.
+- Focus: after a submit the focus stays in the field. After back from S-02 it returns to the Abrir capítulo button or the pinned row that was used. When the S-12 card changes state, focus stays on the card's primary action.
+- Touch targets: the field, the clear button, Abrir capítulo, the pinned row, "Ver las N coincidencias exactas", the note button and every card button are at least 48x48 dp. The chip and the bar are not interactive.
+- Font scale 200 %: the relevance indicator moves under the reference, line 3 wraps with Abrir capítulo on its own line, the verse text is never truncated (the pinned row may wrap to two lines), the card actions wrap, and the status line wraps.
+- No color-only signal: the relevance has words; the exact match is a chip with words and an icon; the mobile-data notice has i-wifi and words; errors have i-error and words; the progress has a percent and MB text.
+- Contrast: every pair is in the Contrast table: --accent on --surface (chip) 9.98 / 6.74 / 8.65; --muted on --surface 4.96 / 6.27 / 5.00; --warning on --surface 5.83 / 9.96 / 6.02; --success on --surface 6.30 / 9.42 / 5.46; --error on --surface 6.43 / 9.38 / 5.57. The bar and the progress fill are decorative next to their text, so WCAG 1.4.11 does not apply to them.
+- Reduced motion: the spinner, the skeletons and the indeterminate bar are static, and the --selection fade on arrival in S-02 is replaced by a static highlight.
+
+### Plan de maquetas (TASK-037)
+
+These rules are for the later Code stage. Both files follow every rule in Mockup conventions, with the shared CSS, sprite and JavaScript copied byte for byte at v1. The titles are "Evangeliza · S-11 Buscar (maqueta)" and "Evangeliza · S-12 Descarga de vectores (maqueta)". The tab bar shows Buscar as current. The progress bar and the relevance bar are per-file CSS that uses tokens only.
+
+- Bible data: reuse only rows that are already verbatim in `docs/design/reader.html` and `docs/design/history.html`: `rv_1909` Génesis 1:1-8, Salmos 23:1-6, Juan 3:16 and Mateo 1:1, and `rv_1858` Juan 3:16 and Mateo 1:1-3. No other scripture text appears.
+- Example queries: the AC queries "Jesús lloró" (AC-FR038-01) and "El perdón de los enemigos" (US-004) match verses that are not in the allowed rows. So "fue la luz" stands in for the exact case (it also shows that "fue" matches "fué"), and "El Señor es mi pastor" stands in for the meaning case. "El perdón de los enemigos" appears only as an example in the default text. The state captions say this, and they say that the relevance labels are examples and not computed.
+- Annotations: buscar.html carries 1 to 12 and vector-download.html carries 1 to 8, as in "AC de las maquetas". The mockup note of each file carries `data-ac="AC-FR027-03"`.
+- Handoffs, buscar.html: Enter in the field moves an empty or new query to the matching sample state ("fue la luz" to exact, "Juan 3:16" to reference, any other text to results), and the clear button returns to default. Abrir capítulo on a Génesis 1 row opens reader.html in state default. On a Salmos 23 row it opens reader.html in state resume. On Juan 3:16 and on the pinned row it opens verse-menu.html in state juan-1909, which shows Juan 3:16 in Reina Valera 1909 with its sample Amarillo highlight. On Mateo 1:1 it shows a hint. In reference, a chrome caption explains that the reader opened first. "Ajustes de búsqueda", "Ir a Leer" and Reintentar show hints, or open reader.html for Ir a Leer. In no-vectors, Descargar opens vector-download.html in state downloading. A chrome link opens picker.html in state na-chapter, for the "Juan 22" case.
+- Handoffs, vector-download.html: Descargar goes to downloading, Pausar to paused, Reanudar to downloading, Cancelar to offer, Reintentar to downloading, and the close button in done to buscar.html in state exact. The states are static, with no timer, so the audit can step through them. verifying and done are reached from the state selector.
+- Each file has no external resource. The external-request grep of TASK-035 must print nothing, and `#audit=1` must report PASS at 412 and 360 dp.
+
+### Cobertura de AC (TASK-037)
+
+| AC | Archivo y elemento |
+| --- | --- |
+| AC-FR013-01 | buscar.html, the field, the results state, the note on the maximum, preparing, searching and empty (annotations 1, 8, 9 and 12); the 2-second budget is measured in the app |
+| AC-FR014-01 | buscar.html, the results state in airplane mode with no network notice (annotation 7) |
+| AC-FR015-01 | buscar.html, the result row and the relevance indicator (annotations 2 and 3) |
+| AC-FR015-02 | buscar.html, Abrir capítulo to reader.html or verse-menu.html (annotation 4) |
+| AC-FR016-01 | buscar.html, the reference state and the pinned row (annotation 6); "Referencia directa" |
+| AC-FR017-01 | buscar.html, the unavailable state (annotation 10) |
+| AC-FR038-01 | buscar.html, the exact state with the "coincidencia exacta" chip (annotation 5), using the stand-in query |
+| AC-FR045-01 | buscar.html, no-vectors (annotation 11); vector-download.html, offer to done (annotations 1 to 4 and 8) |
+| AC-FR045-02 | vector-download.html, the check-failed state (annotation 7) |
+| AC-FR046-01 | vector-download.html, interrupted, failed and offer-offline, with the exact match still shown (annotations 5 and 6) |
+| AC-FR027-03 | the note of each file and the approval in TASK-042 |
+
+### Defaults to confirm at the TASK-042 review (TASK-037)
+
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+
+- W-1 (reference on submit): S-02 opens at once at the verse, and S-11 keeps the pinned row and the related results for the return. The alternative is to stay in S-11 with only the pinned row, which does not meet "Juan 3:16 opens" literally.
+- W-2 (meaning results for a reference): the related passages of the referenced verses, with those verses left out. The alternative is to embed the typed reference text.
+- W-3 (reference form): full book names from the version's book table, with accents and capitals ignored; chapter, verse and range. A book name alone is searched as words. Abbreviations go to the search Work Item.
+- W-4 (duplicates): a verse is shown once, in "Coincidencias exactas", with its relevance label.
+- W-5 (exact section): at most 5 rows in canonical order, then "Ver las N coincidencias exactas". The maximum setting counts only meaning results.
+- W-6 (emphasis): the matched words are bold in exact rows only.
+- W-7 (relevance): three labels with a fixed bar fill of 3/3, 2/3 and 1/3, and a floor below which a verse is not shown. The thresholds are set on the test query set (RSK-005). The alternative is to show only the rank.
+- W-8 (row tap): only Abrir capítulo is interactive; the verse text is not.
+- W-9 (verse text in results): not clamped.
+- W-10 (unavailable): exact matches still show under the banner. The alternative is to hide all results.
+- W-11 (preparing): exact matches show at once, and the meaning results run when the model is ready.
+- W-12 (network): no Wi-Fi-only rule. On mobile data the card warns, and the button reads "Descargar con datos móviles". Offline disables the button. The alternatives are Wi-Fi only with an override in Ajustes > Buscar, or no network notice.
+- W-13 (Wi-Fi lost): the download pauses and offers "Reanudar con datos móviles".
+- W-14 (cancel): no dialog; the partial file is deleted. Pausar keeps it.
+- W-15 (lifetime): the download continues while the app runs, and a closed app shows interrupted on the next opening. A download that continues after the app closes would need a background mechanism, possibly a new dependency, which needs the user's approval in its Work Item.
+- W-16 (check failed): the file is deleted, semantic search stays off, and Reintentar starts from zero.
+- W-17 (sizes): shown from the remote metadata. The mockup shows "unos 12 MB" and "unos 3 MB".
+- W-18 (done): the card stays until the next query or until it is closed, and a query on screen runs again.
+- W-19 (source): the card does not name the hosting repository. S-18 or S-23 may name it.
+- W-20 (focus): the field takes focus with the keyboard open only when the tab opens with no query.
+- W-21 (related search): the selected verses are left out of their own results.
+
+### Points for the user (TASK-037)
+
+These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
+
+- Wi-Fi: no requirement or ADR limits the vector download to Wi-Fi. W-12 is a proposal, and the user decides between it, Wi-Fi only, or no notice.
+- Relevance thresholds: the three labels need thresholds calibrated on the approved test query set (RSK-005, AC-FR013-02). Until then the mockup labels are examples only.
+- Example queries: the verses for "Jesús lloró" and "El perdón de los enemigos" are not in the mockup data, so stand-ins are used. The mockups show the layout and say nothing about search quality.
+- FR-017 and exact search: W-10 shows exact matches under "La búsqueda no está disponible". The user decides whether that message should hide every result instead.
+- FR-045 trigger: FR-045 says the offer comes when the Reader selects a version. The design shows it as the S-18 status line (Q6) and the S-12 card, not as a prompt at the moment of selection. The user confirms that this meets FR-045.
+- Network state: telling Wi-Fi from mobile data needs the Android normal permission ACCESS_NETWORK_STATE (no runtime prompt) in the later Work Item. It is not a dependency, but it is a manifest change for that Work Item.
+- AC-FR045-02 speaks of loading an index. The design applies the same check right after the download as well.
