@@ -133,3 +133,12 @@ Record completed Work Items and their associated tasks here after verification. 
 - No .env value was read.
 
 - TASK-030: no asset pack was prototyped, because the base module is far below its limit (at most 120718544 bytes against 500MB). `docs/spikes/rsk-018-play-size.md` records the limits, sizes, the chosen delivery (everything in the install, adr-006) and `Verdict: PASS`. WI-011 is complete.
+
+## 2026-12-16
+
+### WI-013 — Design the Release 1 UX/UI (from TASK-033)
+
+- TASK-033: `docs/DESIGN.md` now holds, after the unchanged Decisions section, the screen inventory S-01 to S-24 (each with its FR and AC IDs, entry points, back behavior and mockup file), the navigation map, the first-run flow and the mapping of the 31 Release 1 FRs (FR-002 to FR-027, FR-034, FR-035, FR-038, FR-045, FR-046). The inventory has 20 own-file views plus `index.html`, so TASK-041 must find 21 HTML files.
+- The user answered Q1, Q2, Q5 and Q10 on 2026-12-16: eight verse-menu actions with Compartir added, one Leer drawer with two tabs, a settings list with six sub-screens, and two sheets for the citation preview and the answer. The other questions (Q1b, Q1c, Q3, Q4, Q6 to Q9, Q11, Q12) use defaults that are recorded in the Screen decisions subsection and are to be confirmed at the TASK-042 review. The Decisions section is unchanged.
+- Verification: the Release 1 FR check found 31 FRs in SPEC.md and none missing from the mapping; `git diff -U0 master -- docs/DESIGN.md` shows no removed line; `validate_config.py check`, `render --verify` and `python -m unittest discover -s tests` pass (172 tests); the gate result is reported in the pull request.
+- No .env value was read.

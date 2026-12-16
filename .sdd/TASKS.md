@@ -333,7 +333,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-033 — Write the screen inventory, navigation map, and first-run flow
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-032
 - **Acceptance criteria:** AC-FR027-03, AC-FR002-01
