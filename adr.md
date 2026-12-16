@@ -597,7 +597,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
       - `verse_id` TEXT NOT NULL.
       - `text` TEXT NOT NULL: verbatim.
       - `normalized_text` TEXT NOT NULL: normalizer output.
-      - PK (`version_code`, `book`, `chapter`, `verse`). It orders rows so that a chapter, book or testament is one contiguous range.
+      - PK (`version_code`, `book`, `chapter`, `verse`). Its index returns a chapter, book or testament as one contiguous range in verse order, and the importer inserts rows in that order. SQLite does not otherwise guarantee row order, so every query that needs it says `ORDER BY`.
       - UNIQUE INDEX `index_verse_version_code_verse_id` (`version_code`, `verse_id`), for lookups by verse ID.
       - FK `version_code` → `bible_version.code`, CASCADE, DEFERRED.
       - No index on `normalized_text`. WI-022 chooses a scan or FTS, and FTS needs schema approval.
@@ -661,6 +661,8 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
     - The old-spelling map comes in WI-022, as normalizer v2.
   - **Errors**: new `ErrorCode` values `STORAGE_FULL("storage_full")`, `DATA_DAMAGED("data_damaged")` and `TIMEOUT("timeout")`.
     - The data layer turns SQLite and IO exceptions into `DomainException`.
+    - On the first-run screen, `storage_full` shows the "no hay espacio" reason and `data_damaged` the "datos dañados" reason. `timeout`, `storage` and `unknown` show the error banner without a reason line.
+    - The screen's second step, "Preparando el índice", runs `PRAGMA optimize` and reads back the version rows; search indexing arrives with WI-021 and WI-022.
     - Logs carry the error code, version code, CSV line and reason, row and byte counts, elapsed time and a run ID. They never carry verse or license text.
   - **Limits**:
     - Reads and single writes: 5 s.
