@@ -131,3 +131,5 @@ Record completed Work Items and their associated tasks here after verification. 
 - Provisional comparison for TASK-030 (the verdict is left to TASK-030): with the RVG text, the two other texts, the model and an upper-bound vectors file all in the base module, the compressed download is at most 120718544 bytes against 500MB for the base module (L1) and 4GB for the install total (L3), so the install fits Google Play's documented hard limits in both variants and no asset pack is needed to meet them. The bundletool figure is an estimate, "similar (but not identical)" to Play Console.
 - No master build file changed (the `noCompress` edit existed only in the removed worktree), no Kotlin, Gradle or CI change. The user's untracked file and the four modified lockfiles are not part of this change.
 - No .env value was read.
+
+- TASK-030: no asset pack was prototyped, because the base module is far below its limit (at most 120718544 bytes against 500MB). `docs/spikes/rsk-018-play-size.md` records the limits, sizes, the chosen delivery (everything in the install, adr-006) and `Verdict: PASS`. WI-011 is complete.
