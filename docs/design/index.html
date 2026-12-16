@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evangeliza · Índice de maquetas</title>
+<style>
+/* índice: colores solo de los bloques de tema */
+:root{--font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-read:Georgia,"Iowan Old Style","Palatino Linotype",serif;--font-black:"UnifrakturCook","Old English Text MT","Blackadder ITC",Georgia,serif}
+[data-theme=light]{--bg:#fbf7f0;--surface:#fffdf8;--ink:#2a2220;--muted:#7a6c66;--accent:#7b1e2f;--on-accent:#fff7ee;--line:#e8dfd2;--error:#b3261e;--on-error:#fff7ee;--success:#2e6b3a;--warning:#8a5a00;--hl-y:#f7e7a1;--hl-g:#cfe8c4;--hl-b:#c9def2;--hl-p:#f1cfe0;--selection:#e4d0cd;--inverse-surface:#2a2220;--on-inverse:#fff7ee;--scrim:#140a0559;--page:#e9e2d6;--shadow:0 6px 24px rgba(60,30,20,.14)}
+[data-theme=dark]{--bg:#17120f;--surface:#211a16;--ink:#ece2d6;--muted:#a89a8e;--accent:#e08a97;--on-accent:#2a0d14;--line:#372c25;--error:#ffab91;--on-error:#2a0d14;--success:#9ccc9c;--warning:#e6c07a;--hl-y:#403714;--hl-g:#263b22;--hl-b:#21384e;--hl-p:#51293d;--selection:#3b2827;--inverse-surface:#ece2d6;--on-inverse:#2a2220;--scrim:#00000099;--page:#0c0907;--shadow:0 6px 24px rgba(0,0,0,.5)}
+[data-theme=sepia]{--bg:#f1e4c8;--surface:#f7ecd4;--ink:#3b2d1e;--muted:#73624b;--accent:#7b1e2f;--on-accent:#fff4e2;--line:#dccaa4;--error:#b3261e;--on-error:#fff4e2;--success:#2e6b3a;--warning:#7a5000;--hl-y:#ecd37c;--hl-g:#c3d9a6;--hl-b:#b8cfdc;--hl-p:#e3bfb8;--selection:#dcc0ac;--inverse-surface:#2a2220;--on-inverse:#fff7ee;--scrim:#140a0559;--page:#dfcfae;--shadow:0 6px 24px rgba(70,45,10,.18)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-ui)}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
+.head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mark{flex:none;width:48px;height:48px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-family:var(--font-black);font-size:32px;line-height:1}
+.head h1{margin:0;font:600 26px/32px var(--font-read)}
+.lead{margin:4px 0 0;color:var(--muted);max-width:720px}
+.themes{display:flex;gap:8px;margin:16px 0 0}
+.themes button{min-width:48px;min-height:48px;padding:0 16px;border:1px solid var(--muted);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.themes button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.note{margin:16px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+section{margin-top:32px}
+h2{margin:0 0 12px;font:600 18px/24px var(--font-ui);color:var(--ink)}
+.cards{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.open{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-height:48px;color:var(--accent);text-decoration:none}
+.sid{font-weight:700}
+.ctitle{font:600 16px/24px var(--font-ui);color:var(--ink)}
+.file{color:var(--muted);font-size:13px}
+.acs{color:var(--muted);font-size:12px;line-height:16px}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600}
+.states{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.states a{display:inline-flex;align-items:center;min-height:48px;padding:0 12px;border:1px solid var(--muted);border-radius:999px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:13px}
+.after{margin:12px 0 0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{margin-top:32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+<header class="head">
+<div class="mark" aria-hidden="true">E</div>
+<div>
+<h1>Maquetas de Evangeliza</h1>
+<p class="lead">Diseño de la versión 1 (FR-027, WI-013): 20 maquetas y este índice. Todas funcionan sin conexión y muestran los temas Claro, Oscuro y Sepia, sus estados y sus anotaciones de AC.</p>
+</div>
+</header>
+<div class="themes" role="group" aria-label="Tema">
+<button type="button" data-t="light" aria-pressed="true">Claro</button>
+<button type="button" data-t="dark" aria-pressed="false">Oscuro</button>
+<button type="button" data-t="sepia" aria-pressed="false">Sepia</button>
+</div>
+<p class="note">Cada maqueta lleva además AC-FR027-03: el conjunto se presenta para su aprobación en TASK-042. Los grupos siguen las pestañas de la barra inferior y el mapa de navegación de docs/DESIGN.md.</p>
+<main>
+<section aria-labelledby="g-arranque">
+<h2 id="g-arranque">Arranque</h2>
+<ul class="cards">
+<li class="card" data-file="first-run.html" data-screens="S-01" data-ac="AC-FR002-01 AC-FR027-01">
+<a class="open" href="first-run.html"><span class="sid">S-01</span><span class="ctitle">Preparando tu Biblia</span></a>
+<span class="file">first-run.html</span>
+<span class="acs">AC-FR002-01, AC-FR027-01</span>
+<details><summary>Estados (4)</summary><ul class="states">
+<li><a href="first-run.html#state=copying">Copiando el texto</a></li>
+<li><a href="first-run.html#state=indexing">Preparando el índice</a></li>
+<li><a href="first-run.html#state=error">Error de importación</a></li>
+<li><a href="first-run.html#state=done">Lista</a></li>
+</ul></details>
+</li>
+</ul>
+<p class="after">Después de la importación: <a href="reader.html#state=first-run">S-03 Tarjeta de las cuatro pestañas (reader.html, estado first-run)</a>.</p>
+</section>
+<section aria-labelledby="g-leer">
+<h2 id="g-leer">Leer</h2>
+<ul class="cards">
+<li class="card" data-file="reader.html" data-screens="S-02 S-03" data-ac="AC-FR002-01 AC-FR003-01 AC-FR004-01 AC-FR004-02 AC-FR005-01 AC-FR011-01 AC-FR027-01">
+<a class="open" href="reader.html"><span class="sid">S-02, S-03</span><span class="ctitle">Lector</span></a>
+<span class="file">reader.html</span>
+<span class="acs">AC-FR002-01, AC-FR003-01, AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR011-01, AC-FR027-01</span>
+<details><summary>Estados (6)</summary><ul class="states">
+<li><a href="reader.html#state=default">Génesis 1 (predeterminado)</a></li>
+<li><a href="reader.html#state=first-run">Primera vez: tarjeta S-03</a></li>
+<li><a href="reader.html#state=resume">Reanudar: Salmos 23</a></li>
+<li><a href="reader.html#state=offline">Sin conexión</a></li>
+<li><a href="reader.html#state=loading">Cargando el capítulo</a></li>
+<li><a href="reader.html#state=error">Error al abrir el capítulo</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="picker.html" data-screens="S-04 S-05" data-ac="AC-FR003-01 AC-FR003-02 AC-FR007-01">
+<a class="open" href="picker.html"><span class="sid">S-04, S-05</span><span class="ctitle">Selector de libro y capítulo</span></a>
+<span class="file">picker.html</span>
+<span class="acs">AC-FR003-01, AC-FR003-02, AC-FR007-01</span>
+<details><summary>Estados (8)</summary><ul class="states">
+<li><a href="picker.html#state=books">Libros (predeterminado)</a></li>
+<li><a href="picker.html#state=chapters">Capítulos de Juan</a></li>
+<li><a href="picker.html#state=verses">Versículos de Juan 3</a></li>
+<li><a href="picker.html#state=nt-only">Reina Valera 1858 (solo NT)</a></li>
+<li><a href="picker.html#state=na-book">Pasaje no disponible: libro (S-05)</a></li>
+<li><a href="picker.html#state=na-chapter">Pasaje no disponible: capítulo (S-05)</a></li>
+<li><a href="picker.html#state=loading">Cargando libros</a></li>
+<li><a href="picker.html#state=error">Error al cargar</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="history.html" data-screens="S-06" data-ac="AC-FR005-02">
+<a class="open" href="history.html"><span class="sid">S-06</span><span class="ctitle">Historial</span></a>
+<span class="file">history.html</span>
+<span class="acs">AC-FR005-02</span>
+<details><summary>Estados (5)</summary><ul class="states">
+<li><a href="history.html#state=default">Historial (predeterminado)</a></li>
+<li><a href="history.html#state=nt-active">Con Reina Valera 1858 activa</a></li>
+<li><a href="history.html#state=empty">Vacío (propuesta)</a></li>
+<li><a href="history.html#state=loading">Cargando (propuesta)</a></li>
+<li><a href="history.html#state=error">Error al cargar (propuesta)</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="annotations.html" data-screens="S-07" data-ac="AC-FR011-01 AC-FR011-02">
+<a class="open" href="annotations.html"><span class="sid">S-07</span><span class="ctitle">Marcadores y notas</span></a>
+<span class="file">annotations.html</span>
+<span class="acs">AC-FR011-01, AC-FR011-02</span>
+<details><summary>Estados (5)</summary><ul class="states">
+<li><a href="annotations.html#state=default">Marcadores y notas (predeterminado)</a></li>
+<li><a href="annotations.html#state=nt-active">Con Reina Valera 1858 activa</a></li>
+<li><a href="annotations.html#state=empty">Vacío (propuesta)</a></li>
+<li><a href="annotations.html#state=loading">Cargando (propuesta)</a></li>
+<li><a href="annotations.html#state=error">Error al cargar (propuesta)</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="verse-menu.html" data-screens="S-08" data-ac="AC-FR010-01 AC-FR010-02 AC-FR011-01 AC-FR011-02 AC-FR012-01">
+<a class="open" href="verse-menu.html"><span class="sid">S-08</span><span class="ctitle">Menú del versículo</span></a>
+<span class="file">verse-menu.html</span>
+<span class="acs">AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01</span>
+<details><summary>Estados (10)</summary><ul class="states">
+<li><a href="verse-menu.html#state=default">Menú abierto (predeterminado)</a></li>
+<li><a href="verse-menu.html#state=multi">Varios versículos</a></li>
+<li><a href="verse-menu.html#state=non-contiguous">Selección no contigua (propuesta)</a></li>
+<li><a href="verse-menu.html#state=highlight">Resaltar: franja de colores</a></li>
+<li><a href="verse-menu.html#state=applied">Marcas ya aplicadas</a></li>
+<li><a href="verse-menu.html#state=copied">Versículo copiado</a></li>
+<li><a href="verse-menu.html#state=indicators">Indicadores</a></li>
+<li><a href="verse-menu.html#state=juan-1909">Juan 3:16, Reina Valera 1909</a></li>
+<li><a href="verse-menu.html#state=juan-1858">Juan 3:16, Reina Valera 1858</a></li>
+<li><a href="verse-menu.html#state=write-error">Fallo de escritura</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="note-editor.html" data-screens="S-09 S-10" data-ac="AC-FR011-01 AC-FR011-02 AC-FR012-01">
+<a class="open" href="note-editor.html"><span class="sid">S-09, S-10</span><span class="ctitle">Editor de nota</span></a>
+<span class="file">note-editor.html</span>
+<span class="acs">AC-FR011-01, AC-FR011-02, AC-FR012-01</span>
+<details><summary>Estados (11)</summary><ul class="states">
+<li><a href="note-editor.html#state=new">Nota nueva</a></li>
+<li><a href="note-editor.html#state=editing">Con texto</a></li>
+<li><a href="note-editor.html#state=existing">Nota existente</a></li>
+<li><a href="note-editor.html#state=saved">Nota guardada</a></li>
+<li><a href="note-editor.html#state=discard">Descartar (S-10)</a></li>
+<li><a href="note-editor.html#state=saving">Guardando (propuesta)</a></li>
+<li><a href="note-editor.html#state=write-error">Fallo de escritura</a></li>
+<li><a href="note-editor.html#state=remove-note">Quitar nota (S-10)</a></li>
+<li><a href="note-editor.html#state=remove-bookmark">Quitar marcador (S-10)</a></li>
+<li><a href="note-editor.html#state=remove-highlight">Quitar resaltado (S-10)</a></li>
+<li><a href="note-editor.html#state=remove-error">Fallo al quitar (propuesta)</a></li>
+</ul></details>
+</li>
+</ul>
+</section>
+<section aria-labelledby="g-buscar">
+<h2 id="g-buscar">Buscar</h2>
+<ul class="cards">
+<li class="card" data-file="buscar.html" data-screens="S-11" data-ac="AC-FR013-01 AC-FR014-01 AC-FR015-01 AC-FR015-02 AC-FR016-01 AC-FR017-01 AC-FR038-01 AC-FR046-01">
+<a class="open" href="buscar.html"><span class="sid">S-11</span><span class="ctitle">Buscar</span></a>
+<span class="file">buscar.html</span>
+<span class="acs">AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR038-01, AC-FR046-01</span>
+<details><summary>Estados (10)</summary><ul class="states">
+<li><a href="buscar.html#state=default">Predeterminado</a></li>
+<li><a href="buscar.html#state=preparing">Preparando la búsqueda</a></li>
+<li><a href="buscar.html#state=searching">Buscando (propuesta)</a></li>
+<li><a href="buscar.html#state=results">Resultados, modo avión</a></li>
+<li><a href="buscar.html#state=exact">Coincidencia exacta</a></li>
+<li><a href="buscar.html#state=reference">Referencia directa</a></li>
+<li><a href="buscar.html#state=related">Pasajes relacionados (desde S-08)</a></li>
+<li><a href="buscar.html#state=empty">Sin resultados</a></li>
+<li><a href="buscar.html#state=unavailable">La búsqueda no está disponible</a></li>
+<li><a href="buscar.html#state=no-vectors">Versión sin vectores</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="vector-download.html" data-screens="S-12" data-ac="AC-FR045-01 AC-FR045-02 AC-FR046-01">
+<a class="open" href="vector-download.html"><span class="sid">S-12</span><span class="ctitle">Descarga de vectores</span></a>
+<span class="file">vector-download.html</span>
+<span class="acs">AC-FR045-01, AC-FR045-02, AC-FR046-01</span>
+<details><summary>Estados (11)</summary><ul class="states">
+<li><a href="vector-download.html#state=offer">Oferta en Wi-Fi</a></li>
+<li><a href="vector-download.html#state=offer-mobile">Oferta con datos móviles</a></li>
+<li><a href="vector-download.html#state=offer-offline">Oferta sin conexión</a></li>
+<li><a href="vector-download.html#state=offer-1858">Oferta de Reina Valera 1858</a></li>
+<li><a href="vector-download.html#state=downloading">Descargando</a></li>
+<li><a href="vector-download.html#state=paused">En pausa</a></li>
+<li><a href="vector-download.html#state=verifying">Comprobando el archivo</a></li>
+<li><a href="vector-download.html#state=done">Lista</a></li>
+<li><a href="vector-download.html#state=interrupted">Interrumpida</a></li>
+<li><a href="vector-download.html#state=failed">Fallida</a></li>
+<li><a href="vector-download.html#state=check-failed">Archivo no válido</a></li>
+</ul></details>
+</li>
+</ul>
+</section>
+<section aria-labelledby="g-argumentar">
+<h2 id="g-argumentar">Argumentar</h2>
+<ul class="cards">
+<li class="card" data-file="argumentar.html" data-screens="S-13 S-14" data-ac="AC-FR019-01 AC-FR020-01 AC-FR021-01 AC-FR021-02 AC-FR021-03 AC-FR025-02 AC-FR027-01 AC-FR034-02">
+<a class="open" href="argumentar.html"><span class="sid">S-13, S-14</span><span class="ctitle">Argumentar</span></a>
+<span class="file">argumentar.html</span>
+<span class="acs">AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR025-02, AC-FR027-01, AC-FR034-02</span>
+<details><summary>Estados (11)</summary><ul class="states">
+<li><a href="argumentar.html#state=notice">Aviso de privacidad (primera vez)</a></li>
+<li><a href="argumentar.html#state=empty">Chat nuevo</a></li>
+<li><a href="argumentar.html#state=from-verse">Desde un versículo</a></li>
+<li><a href="argumentar.html#state=sending">Enviando</a></li>
+<li><a href="argumentar.html#state=answer">Respuesta</a></li>
+<li><a href="argumentar.html#state=dropped">Citas omitidas</a></li>
+<li><a href="argumentar.html#state=dropped-details">Citas omitidas: detalles</a></li>
+<li><a href="argumentar.html#state=offline">Sin conexión</a></li>
+<li><a href="argumentar.html#state=auth">Clave no válida</a></li>
+<li><a href="argumentar.html#state=rate-limit">Límite de uso</a></li>
+<li><a href="argumentar.html#state=timeout">Tiempo agotado</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="citation-preview.html" data-screens="S-15" data-ac="AC-FR019-01">
+<a class="open" href="citation-preview.html"><span class="sid">S-15</span><span class="ctitle">Vista previa de cita</span></a>
+<span class="file">citation-preview.html</span>
+<span class="acs">AC-FR019-01</span>
+<details><summary>Estados (3)</summary><ul class="states">
+<li><a href="citation-preview.html#state=chip">Chip de cita</a></li>
+<li><a href="citation-preview.html#state=default">Vista previa</a></li>
+<li><a href="citation-preview.html#state=range">Varios versículos</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="answer-sheet.html" data-screens="S-24" data-ac="AC-FR019-01 AC-FR034-01">
+<a class="open" href="answer-sheet.html"><span class="sid">S-24</span><span class="ctitle">Hoja de la respuesta</span></a>
+<span class="file">answer-sheet.html</span>
+<span class="acs">AC-FR019-01, AC-FR034-01</span>
+<details><summary>Estados (3)</summary><ul class="states">
+<li><a href="answer-sheet.html#state=default">Hoja de la respuesta</a></li>
+<li><a href="answer-sheet.html#state=copied">Copiada</a></li>
+<li><a href="answer-sheet.html#state=saved">Guardada</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="saved-chats.html" data-screens="S-16" data-ac="AC-FR034-01 AC-FR034-02 AC-FR035-01 AC-FR035-02 AC-FR035-03">
+<a class="open" href="saved-chats.html"><span class="sid">S-16</span><span class="ctitle">Chats guardados</span></a>
+<span class="file">saved-chats.html</span>
+<span class="acs">AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03</span>
+<details><summary>Estados (12)</summary><ul class="states">
+<li><a href="saved-chats.html#state=default">Predeterminado</a></li>
+<li><a href="saved-chats.html#state=menu">Menú de opciones</a></li>
+<li><a href="saved-chats.html#state=confirm-delete">Confirmar borrar un chat</a></li>
+<li><a href="saved-chats.html#state=deleted">Chat borrado</a></li>
+<li><a href="saved-chats.html#state=confirm-delete-all">Confirmar Borrar todo</a></li>
+<li><a href="saved-chats.html#state=empty">Sin chats</a></li>
+<li><a href="saved-chats.html#state=saving-off">Guardar historial apagado</a></li>
+<li><a href="saved-chats.html#state=delete-error">Fallo al borrar</a></li>
+<li><a href="saved-chats.html#state=rename">Cambiar nombre (propuesta)</a></li>
+<li><a href="saved-chats.html#state=loading">Cargando (propuesta)</a></li>
+<li><a href="saved-chats.html#state=load-error">Error al cargar (propuesta)</a></li>
+<li><a href="saved-chats.html#state=rename-error">Fallo al cambiar el nombre (propuesta)</a></li>
+</ul></details>
+</li>
+</ul>
+</section>
+<section aria-labelledby="g-ajustes">
+<h2 id="g-ajustes">Ajustes</h2>
+<ul class="cards">
+<li class="card" data-file="settings.html" data-screens="S-17" data-ac="AC-FR027-01">
+<a class="open" href="settings.html"><span class="sid">S-17</span><span class="ctitle">Ajustes</span></a>
+<span class="file">settings.html</span>
+<span class="acs">AC-FR027-01</span>
+<details><summary>Estados (1)</summary><ul class="states">
+<li><a href="settings.html#state=default">Predeterminado</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="settings-versions.html" data-screens="S-18" data-ac="AC-FR006-01 AC-FR006-02 AC-FR007-01 AC-FR007-02 AC-FR008-01 AC-FR009-01">
+<a class="open" href="settings-versions.html"><span class="sid">S-18</span><span class="ctitle">Versiones</span></a>
+<span class="file">settings-versions.html</span>
+<span class="acs">AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01</span>
+<details><summary>Estados (6)</summary><ul class="states">
+<li><a href="settings-versions.html#state=default">Predeterminado</a></li>
+<li><a href="settings-versions.html#state=loading">Cargando una versión</a></li>
+<li><a href="settings-versions.html#state=switched">Versión cambiada</a></li>
+<li><a href="settings-versions.html#state=confirm-1858">Aviso de Reina Valera 1858</a></li>
+<li><a href="settings-versions.html#state=active-1858">Reina Valera 1858 activa</a></li>
+<li><a href="settings-versions.html#state=load-error">Fallo al cargar</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="settings-reading.html" data-screens="S-19" data-ac="AC-FR004-01 AC-FR004-02">
+<a class="open" href="settings-reading.html"><span class="sid">S-19</span><span class="ctitle">Lectura</span></a>
+<span class="file">settings-reading.html</span>
+<span class="acs">AC-FR004-01, AC-FR004-02</span>
+<details><summary>Estados (2)</summary><ul class="states">
+<li><a href="settings-reading.html#state=default">Predeterminado</a></li>
+<li><a href="settings-reading.html#state=write-error">Fallo de escritura</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="settings-search.html" data-screens="S-20" data-ac="AC-FR013-01">
+<a class="open" href="settings-search.html"><span class="sid">S-20</span><span class="ctitle">Buscar (ajustes)</span></a>
+<span class="file">settings-search.html</span>
+<span class="acs">AC-FR013-01</span>
+<details><summary>Estados (4)</summary><ul class="states">
+<li><a href="settings-search.html#state=default">Predeterminado</a></li>
+<li><a href="settings-search.html#state=min">Mínimo</a></li>
+<li><a href="settings-search.html#state=max">Máximo</a></li>
+<li><a href="settings-search.html#state=write-error">Fallo de escritura (propuesta)</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="settings-ai.html" data-screens="S-21" data-ac="AC-FR021-03 AC-FR023-01 AC-FR024-01 AC-FR024-02 AC-FR025-02">
+<a class="open" href="settings-ai.html"><span class="sid">S-21</span><span class="ctitle">IA</span></a>
+<span class="file">settings-ai.html</span>
+<span class="acs">AC-FR021-03, AC-FR023-01, AC-FR024-01, AC-FR024-02, AC-FR025-02</span>
+<details><summary>Estados (8)</summary><ul class="states">
+<li><a href="settings-ai.html#state=default">Predeterminado</a></li>
+<li><a href="settings-ai.html#state=gemini">Otro proveedor</a></li>
+<li><a href="settings-ai.html#state=typing">Escribiendo la clave</a></li>
+<li><a href="settings-ai.html#state=revealed">Clave visible</a></li>
+<li><a href="settings-ai.html#state=own-key">Con clave propia</a></li>
+<li><a href="settings-ai.html#state=confirm-remove">Confirmar quitar la clave</a></li>
+<li><a href="settings-ai.html#state=auth-error">Llegada por error de autenticación</a></li>
+<li><a href="settings-ai.html#state=write-error">Fallo de escritura (propuesta)</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="settings-privacy.html" data-screens="S-22" data-ac="AC-FR034-01 AC-FR035-01">
+<a class="open" href="settings-privacy.html"><span class="sid">S-22</span><span class="ctitle">Privacidad</span></a>
+<span class="file">settings-privacy.html</span>
+<span class="acs">AC-FR034-01, AC-FR035-01</span>
+<details><summary>Estados (5)</summary><ul class="states">
+<li><a href="settings-privacy.html#state=default">Predeterminado</a></li>
+<li><a href="settings-privacy.html#state=saving-off">Guardar historial apagado</a></li>
+<li><a href="settings-privacy.html#state=confirm-delete-all">Confirmar Borrar todo</a></li>
+<li><a href="settings-privacy.html#state=deleted-all">Todo borrado</a></li>
+<li><a href="settings-privacy.html#state=delete-error">Fallo al borrar</a></li>
+</ul></details>
+</li>
+<li class="card" data-file="settings-about.html" data-screens="S-23" data-ac="AC-FR027-01">
+<a class="open" href="settings-about.html"><span class="sid">S-23</span><span class="ctitle">Licencias y acerca de</span></a>
+<span class="file">settings-about.html</span>
+<span class="acs">AC-FR027-01</span>
+<details><summary>Estados (1)</summary><ul class="states">
+<li><a href="settings-about.html#state=default">Predeterminado</a></li>
+</ul></details>
+</li>
+</ul>
+</section>
+</main>
+<footer>Índice de TASK-041. Abre cada archivo en un navegador; no hace falta conexión.</footer>
+</div>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('a[href*=".html"]'));
+  links.forEach(function (a) { a.setAttribute('data-href', a.getAttribute('href')); });
+  function fromHash() {
+    var m = /(?:^|[#&])theme=(light|dark|sepia)/.exec(location.hash);
+    return m ? m[1] : 'light';
+  }
+  function set(x) {
+    document.body.setAttribute('data-theme', x);
+    [].forEach.call(document.querySelectorAll('.themes button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === x));
+    });
+    links.forEach(function (a) {
+      var o = a.getAttribute('data-href');
+      a.setAttribute('href', x === 'light' ? o : o + (o.indexOf('#') < 0 ? '#' : '&') + 'theme=' + x);
+    });
+    try { history.replaceState(null, '', '#theme=' + x); } catch (e) { /* algunos navegadores lo bloquean en archivos locales */ }
+  }
+  [].forEach.call(document.querySelectorAll('.themes button'), function (b) {
+    b.addEventListener('click', function () { set(b.getAttribute('data-t')); });
+  });
+  set(fromHash());
+}());
+</script>
+</body>
+</html>

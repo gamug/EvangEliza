@@ -546,7 +546,6 @@ function icon(id, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
 }
 var $ = function (id) { return document.getElementById(id); };
-var S17 = 'se vuelve a Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.';
 function setBig(phone) {
   phone.classList.toggle('big', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) >= 2);
 }
@@ -556,8 +555,8 @@ function wireTabs(root) {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
       else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.hint('se abre la pestaña Argumentar (argumentar.html, TASK-038).');
-      else MK.hint('se abre Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.');
+      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else MK.open('settings.html');
     });
   });
 }

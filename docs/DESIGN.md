@@ -3076,3 +3076,438 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 - Privacy wording in three places (S-14, S-21 and S-22): S-14 says "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA.", S-21 says "Al preguntar, se envían tu pregunta y los versículos encontrados a [proveedor]." and S-22 says "Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste.". The three say the same, with different words and word order, and only S-22 says "solo". Proposal for the user: use one sentence (the S-14 one, with the provider name where the screen knows it) in all three. This is Y-16 and no mockup is changed here.
 - Missing states (Y-9): five proposed states add work to TASK-041. The user may drop any of them, and the matrix then says "n/a" with the reason.
 - Release 1 strings that come from user decisions (Evangeliza, group L; Ajustes, group B) are still marked propuesta, because TASK-042 approves the whole inventory at once.
+
+## Índice, Ajustes y revisión del conjunto (TASK-041)
+
+TASK-041 completes `docs/design/index.html`, builds the three Settings mockups that no earlier task had (S-17 `settings.html`, S-20 `settings-search.html`, S-23 `settings-about.html`) and checks the whole set of 20 mockups plus the index for AC-FR027-03. On 2026-12-16 the user widened TASK-041 to build those three screens, asked for the index grouped by the areas of the bottom bar, and chose option C: wire the links that were hints AND fix the copy inconsistencies that TASK-040 listed (Y-5 to Y-8, Y-11, Y-15, Y-16). The user also chose to skip the failure state of S-24 (answer-sheet.html). No dependency, ADR, schema, CI, hook or secret changes; the shared CSS, sprite and JS blocks stay at v1 and are byte-identical in the 20 mockups.
+
+The TASK-040 sections above are not edited. Where this section corrects them, the "Correcciones (TASK-041)" table below says so, and this section wins.
+
+### S-17: settings.html
+
+Purpose and entry: Screen inventory row S-17 (PRODUCT.md:464, DESIGN.md:63). It is the root of the Ajustes tab and opens from the Ajustes tab of every mockup.
+
+- Top bar with the title "Ajustes" and no back button (tab root; Q11 returns to Leer with its state).
+- One list of six rows, in the order of group G: Versiones (i-book), Lectura ("Aa" in the reading font), Buscar (i-search), IA (i-sparkle), Privacidad (i-eye-off) and Licencias y acerca de (i-info). Each row has a decorative leading icon in --accent, the title and a trailing chevron in --muted; there are no value subtitles (Z-4). A row is 56 dp high and opens its mockup.
+- The bottom bar stays visible with Ajustes current. The tabs open reader.html, buscar.html and argumentar.html; the Ajustes tab says the user is already at the root.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | the six rows in the order of group G, tab bar visible | AC-FR027-01 |
+
+The list is fixed, so there is no loading, empty, error or offline state (Z-5).
+
+AC de la maqueta:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR027-01 | Seis secciones en el orden del grupo G; cada fila abre su subpantalla. |
+| 2 | AC-FR027-01 | Raíz de la pestaña Ajustes: la barra inferior sigue visible y Atrás vuelve a Leer (Q11 de pantallas). |
+
+### S-20: settings-search.html
+
+Purpose and entry: Screen inventory row S-20 (DESIGN.md:50). It opens from S-17 and from "Ajustes de búsqueda" in buscar.html; back opens S-17.
+
+- Top bar with i-back ("Volver a Ajustes") and the title "Buscar".
+- .list-h "Máximo de resultados", then a stepper: a "−" button, the value "15 resultados" with six dots below it (the current step is filled), and a "+" button. Both buttons are 48 dp and carry the labels "Menos resultados" and "Más resultados".
+- Each tap changes the maximum by 5, from 5 to 30, and saves at once (Z-6). At 5 the "−" button is disabled and at 30 the "+" button is disabled. At a large system scale the value moves under the buttons.
+- Two captions in --type-caption: "Entre 5 y 30. Predeterminado: 15." and "Se aplica a la sección «Por significado» de Buscar." (Z-7; exact matches do not change, S-11).
+- Write failure (FR-012): the value returns to 15 and the snackbar "No se pudo guardar" with Reintentar is shown; Reintentar saves 20.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | 15 resultados, the third dot filled; each tap moves by 5 | AC-FR013-01 |
+| min | 5 resultados; "−" disabled | AC-FR013-01 |
+| max | 30 resultados; "+" disabled | AC-FR013-01 |
+| write-error | the snackbar "No se pudo guardar" with Reintentar; the value stays 15 | AC-FR013-01, AC-FR027-01 |
+
+AC de la maqueta:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR013-01 | Máximo de resultados de 5 a 30, 15 por defecto, en pasos de 5 (grupo E). |
+| 2 | AC-FR013-01 | Buscar muestra hasta ese número de resultados por significado; las coincidencias exactas no cambian (S-11). |
+
+### S-23: settings-about.html
+
+Purpose and entry: Screen inventory row S-23. It opens from S-17; back opens S-17.
+
+- Top bar with i-back ("Volver a Ajustes") and the title "Licencias y acerca de".
+- An about card: the "E" mark in the black-letter font on an --accent square, the name "Evangeliza" (group L) and "Versión 1.0.0" (a sample, Z-9).
+- Three sections, each a .list-h and a list of text rows (name and note, never clamped; Z-8): "Textos bíblicos" (Reina Valera Gómez 2004, Reina Valera 1909, Reina Valera 1858, with the license notes of Versiones, FR-008), "Fuentes" (Fuente de lectura, Letra capital) and "Software de terceros" (Modelo de búsqueda por significado, Bibliotecas de la app). The notes of the last two sections are marked placeholders until the sources are approved in TASK-042 and the libraries are added in WI-014.
+- The rows are not interactive: there is no license viewer in version 1 of the mockup.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | the about card and the three sections | AC-FR027-01 |
+
+The text is fixed, so there is no loading, empty, error or offline state (Z-5).
+
+AC de la maqueta:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR027-01 | Nombre y marca de la app (grupo L). |
+| 2 | AC-FR027-01 | Licencias de los textos bíblicos, las mismas notas de Versiones (FR-008). |
+| 3 | AC-FR027-01 | Licencias de terceros, incluidas las fuentes (Q5 de pantallas). |
+
+### Estados añadidos (TASK-041)
+
+Y-9 asked for five proposed states and the user kept them (2026-12-16). They are built as follows; each is marked "(propuesta)" in the state selector.
+
+- note-editor.html `saving` (S-09): when the save takes more than 300 ms, Guardar reads "Guardando…" and is disabled. The text does not change and no partial note is left (AC-FR011-01). The mockup has no timer; tapping outside does nothing while saving.
+- note-editor.html `remove-error` (S-10): removing the note failed. The S-10 dialog is closed, the note stays and the editor is open; the snackbar "No se pudo guardar" offers Reintentar, which repeats the removal (FR-012, AC-FR012-01). A failed removal of a bookmark or a highlight is the `write-error` of S-08 (Z-15).
+- saved-chats.html `loading` (S-16): after 300 ms the list shows three skeleton rows, as in S-06, and Borrar todo is disabled until the data arrives.
+- saved-chats.html `load-error` (S-16): the list is replaced by "No se pudieron cargar tus chats" with Reintentar (an alert block); no chat is deleted (AC-FR027-01).
+- saved-chats.html `rename-error` (S-16): the new name was not saved; the row keeps its old title, the row leaves rename mode and the snackbar "No se pudo guardar" offers Reintentar (Z-14).
+- settings-ai.html `write-error` (S-21): the tap on Google Gemini was not saved. DeepSeek stays chosen, the key does not change and the snackbar "No se pudo guardar" offers Reintentar, which applies Google Gemini (Z-16).
+- settings-search.html `write-error` (S-20): described above.
+- answer-sheet.html (S-24): the failure of Copiar, Compartir or Guardar is not drawn, because the user dropped it on 2026-12-16 (Y-9). The matrix keeps the reason "n/a".
+
+Matrix rows of TASK-041. Each row replaces the row of the same screen in "Matriz de estados (TASK-040)"; the other rows stay as they are.
+
+| Pantalla | Carga | Vacío | Error | Sin conexión | Archivo y estados |
+| --- | --- | --- | --- | --- | --- |
+| S-09 Editor de nota | saving (propuesta) | new (campo vacío, Guardar deshabilitado) | write-error | n/a: datos locales | note-editor.html: new, editing, saving, existing, saved, discard, write-error, remove-note, remove-bookmark, remove-highlight, remove-error |
+| S-10 Confirmar quitar marca | n/a: diálogo | n/a: diálogo | remove-error (propuesta) | n/a: datos locales | note-editor.html: remove-note, remove-bookmark, remove-highlight, remove-error |
+| S-16 Chats guardados | loading (propuesta) | empty | delete-error; load-error (propuesta); rename-error (propuesta) | n/a: datos locales | saved-chats.html: default, menu, confirm-delete, deleted, confirm-delete-all, empty, saving-off, delete-error, rename, loading, load-error, rename-error |
+| S-17 Ajustes | n/a: lista fija | n/a: lista fija | n/a: no hay datos que fallen | n/a: no usa red | settings.html: default |
+| S-20 Buscar (ajustes) | n/a: ajuste local que se aplica al instante | n/a: siempre hay un valor | write-error (propuesta) | n/a: datos locales | settings-search.html: default, min, max, write-error |
+| S-21 IA | n/a: no hay comprobación en línea (X-18) | n/a: el campo vacío es el uso de la clave incluida (default) | auth-error (llegada); write-error (propuesta) | n/a: guardar no usa red (X-18) | settings-ai.html: default, gemini, typing, revealed, own-key, confirm-remove, auth-error, write-error |
+| S-23 Licencias y acerca de | n/a: texto fijo | n/a: texto fijo | n/a: no hay datos que fallen | n/a: no usa red | settings-about.html: default |
+
+### index.html
+
+`docs/design/index.html` is the 21st file. It is not a phone mockup: it has no shared mockup blocks and no `MK` object, and it is self-contained and offline (no web address, no font file, no image). It carries the three theme blocks of reader.html byte for byte and uses no other color; the page reads the tokens --bg, --ink, --muted, --accent, --on-accent, --surface and --line. The default theme is Claro; the switch with Claro, Oscuro and Sepia (48 x 48 dp targets) sets the theme and writes it into the fragment (`#theme=dark`), and every link to a mockup carries `theme=` so the mockup opens in the same theme.
+
+Structure: a header with the mark "E", the title "Maquetas de Evangeliza" and a lead line; the theme switch; a note that every mockup also carries AC-FR027-03; five sections, one `<h2>` each, with a grid of cards; a footer. Each card shows the screen IDs, the title, the file name, the AC IDs, a link that opens the mockup, and a "Estados (N)" disclosure with one link per state (`file.html#state=id`, labelled with the state selector label of the mockup). The grid is `repeat(auto-fill, minmax(min(100%, 300px), 1fr))`. The IDs and AC lists come from the screen inventory (own row plus the "estado en" rows of the same file), and the check enforces that they are equal.
+
+| Grupo | Cards | Pantallas |
+| --- | --- | --- |
+| Arranque | first-run.html (+ enlace al estado first-run de reader.html) | S-01 (S-03 como enlace) |
+| Leer | reader.html, picker.html, history.html, annotations.html, verse-menu.html, note-editor.html | S-02 a S-10 |
+| Buscar | buscar.html, vector-download.html | S-11, S-12 |
+| Argumentar | argumentar.html, citation-preview.html, answer-sheet.html, saved-chats.html | S-13 a S-16, S-24 |
+| Ajustes | settings.html, settings-versions.html, settings-reading.html, settings-search.html, settings-ai.html, settings-privacy.html, settings-about.html | S-17 a S-23 |
+
+That makes 20 cards (1 + 6 + 2 + 4 + 7). The index is mockup chrome, not app copy: it is excluded from the copy inventory and from the state matrix (Z-17).
+
+### Revisión del conjunto (TASK-041)
+
+The scripts are in the session scratchpad and are not committed: a browser harness loads each of the 20 mockups in an iframe at 412 dp, light theme, scale 100 %, and for every state reads the visible text nodes, the `aria-label` and the placeholders of the phone (skipping the mockup chrome); a Python script compares them with the inventory, the matrix, the CSV files and the static rules. The procedure for a copy mismatch, in order: (a) the element is mockup chrome with an `mk-` class: the extractor exclusion is fixed; (b) the string is a variant of a SPEC string in its SPEC role: the mockup is fixed to the SPEC text; (c) it differs from the inventory row of the same element only in whitespace, quotes, "..." instead of "…" or "-" instead of "−": the mockup is fixed to the inventory text; (d) anything else: a row is added to the "Adiciones al inventario de textos (TASK-041)" table, with the screen ID of the file, the type from the kind of text (text, aria-label, placeholder) and the status of the TASK-040 rules. The script was run again until it printed 0 mismatches.
+
+| Comprobación | Resultado | Detalle |
+| --- | --- | --- |
+| 1 Archivos e inventario | PASS | 21 archivos en docs/design; las 20 filas con archivo propio del inventario de pantallas son los 20 mockups; el índice es el 21. |
+| 2 Índice | PASS | 20 tarjetas en 5 grupos en el orden indicado; data-screens y data-ac iguales al inventario; 127 enlaces de estado (126 estados y el enlace al estado first-run de reader.html), todos con un estado existente de su archivo; todos los estados de cada archivo enlazados. |
+| 3 Temas | PASS | Los tres bloques [data-theme] de los 21 archivos igualan la tabla Color tokens (20 tokens, más --shadow); el índice no tiene hex ni rgba fuera de ellos. |
+| 4 Bloques compartidos | PASS | CSS, sprite y JS v1 idénticos a reader.html en los 20 mockups (CRLF normalizado). |
+| 5 Textos | PASS | 4008 textos de 126 estados leídos; 0 MISMATCH; 3 WARN (filas del inventario que ningún estado muestra: "Clave guardada", "Ahora lees en Reina Valera 1858" y "Versículo guardado", avisos que la maqueta solo muestra al tocar); los literales de MK.snack son filas del inventario; ningún texto sustituido sigue apareciendo. |
+| 6 Estados | PASS | Todos los estados de la matriz (TASK-040 con las filas de TASK-041) están en el selector de cada archivo, y todos los del selector están en la matriz (126 estados). |
+| 7 Biblia | PASS | 83 filas BIBLE en los 20 archivos, todas iguales a `bible/rv_1909.csv` o `bible/rv_1858.csv`; ningún texto de RVG 2004. |
+| 8 Reglas estáticas | PASS | 125 comprobaciones: UTF-8 y LF, DOCTYPE y lang, títulos, primera línea y ausencia de hex en el CSS por archivo, sin referencias externas ni xmlns, HTML equilibrado, ids únicos, referencias aria, anotaciones iguales a la leyenda (también las creadas por JS), AC existentes en SPEC.md, y todos los destinos de MK.open, data-go y href existen. |
+| Búsqueda de referencias externas | PASS | `grep -nEi 'https?:|@import|<link|<script[^>]*src|url\(' docs/design/*.html` no imprime nada; tampoco "ninguna tarea", "Inténtalo de nuevo", "Cerrar el selector", "en Rosa." ni "Al preguntar". |
+| Auditoría `#audit=1` y `#audit=strict` | PASS | Los 20 mockups imprimen PASS en ambos modos (412 y 360 dp, 100 % y 200 %), sin ninguna línea AVISO ni FAIL, en Edge 159.0.4402.55 sin conexión (todas las peticiones que no son de archivo bloqueadas). |
+| Capturas sin conexión | PASS | 18 capturas de los tres archivos nuevos (cada estado, la vista Comparar temas, oscuro a 360 dp con escala 200 % y anotaciones) y del índice (oscuro a 1280 y a 520 px, claro a 1280 px). |
+
+
+Fixes of the review, by rule:
+
+- Rule (a), (b), (c): none needed. No `mk-` element leaked into the extraction, no string was a variant of a SPEC string, and none differed from its inventory row only in whitespace or punctuation.
+- Rule (d), rows added because the check found a string without a row: picker.html "Capítulo N", "Versículo N" and ", lectura actual" (TalkBack labels of the grids and of the current book); the snackbars "Clave guardada" (settings-ai.html), "Ahora lees en Reina Valera 1858" (settings-versions.html) and "Versículo guardado" (verse-menu.html, the Guardar action in the verse menu), which no state shows long enough to be read and which are therefore the 3 WARN rows. The other additions are the rows that the new screens, the gap states and option C introduce.
+- The first run of the check, before the additions table was written, printed 266 MISMATCH lines; they were the strings of the three new files, the gap states, the option C changes and the picker patterns above. After the table was written it printed 0.
+- The matcher accepts N and <variable> in an inventory text as a pattern (a number or any text), because the TASK-040 rules write variables that way and the picker labels one per chapter and per verse (Z-12).
+- vector-download.html: the marker 4 of the `verifying` state declared AC-FR045-01 and AC-FR045-02 in the markup, while its legend and the "AC de las maquetas (TASK-037)" table give AC-FR045-01 only (AC-FR045-02 is marker 7). The check "annotations equal the legend" found it and the markup was aligned with the legend and the table.
+
+Warnings: the audit under `#audit=strict` printed no AVISO line in any of the 20 files, so the 200 % tab bar labels noted in Y-10 are not reported by the audit; Y-10 and Y-12 stay open (Z-2).
+
+### Adiciones al inventario de textos (TASK-041)
+
+The rows below are added to the inventory of "Inventario de textos (TASK-040)" with the same columns, types and statuses. For a file, the inventory is the TASK-040 table plus these rows, minus the rows of "Filas sustituidas (TASK-041)". A text with a variable is written with N (a number) and matches every number.
+
+New screens (S-17, S-20, S-23):
+
+#### S-17: settings.html
+
+11 textos: 1 SPEC, 10 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-17 | Ajustes | visible | propuesta |
+| S-17 | Versiones | visible | propuesta |
+| S-17 | Aa | visible | propuesta |
+| S-17 | Lectura | visible | propuesta |
+| S-17 | Buscar | visible | propuesta |
+| S-17 | IA | visible | propuesta |
+| S-17 | Privacidad | visible | propuesta |
+| S-17 | Licencias y acerca de | visible | propuesta |
+| S-17 | Leer | visible | propuesta |
+| S-17 | Argumentar | visible | SPEC |
+| S-17 | Navegación principal | etiqueta TalkBack | propuesta |
+
+#### S-20: settings-search.html
+
+18 textos: 2 SPEC, 16 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-20 | Buscar | visible | propuesta |
+| S-20 | Máximo de resultados | visible | propuesta |
+| S-20 | − | visible | propuesta |
+| S-20 | 15 resultados | visible | propuesta |
+| S-20 | + | visible | propuesta |
+| S-20 | Entre 5 y 30. Predeterminado: 15. | visible | propuesta |
+| S-20 | Se aplica a la sección «Por significado» de Buscar. | visible | propuesta |
+| S-20 | Leer | visible | propuesta |
+| S-20 | Ajustes | visible | propuesta |
+| S-20 | 5 resultados | visible | propuesta |
+| S-20 | 30 resultados | visible | propuesta |
+| S-20 | Reintentar | visible | propuesta |
+| S-20 | Argumentar | visible | SPEC |
+| S-20 | No se pudo guardar | visible | SPEC |
+| S-20 | Volver a Ajustes | etiqueta TalkBack | propuesta |
+| S-20 | Menos resultados | etiqueta TalkBack | propuesta |
+| S-20 | Más resultados | etiqueta TalkBack | propuesta |
+| S-20 | Navegación principal | etiqueta TalkBack | propuesta |
+
+#### S-23: settings-about.html
+
+25 textos: 4 SPEC, 16 propuesta, 5 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-23 | Licencias y acerca de | visible | propuesta |
+| S-23 | E | visible | propuesta |
+| S-23 | Evangeliza | visible | propuesta |
+| S-23 | Versión 1.0.0 | visible | propuesta |
+| S-23 | Textos bíblicos | visible | propuesta |
+| S-23 | Reina Valera Gómez 2004 | visible | SPEC |
+| S-23 | Reina Valera 1909 | visible | SPEC |
+| S-23 | Reina Valera 1858 | visible | SPEC |
+| S-23 | Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, propuesta) | visible | datos |
+| S-23 | Dominio público (texto de la licencia, propuesta) | visible | datos |
+| S-23 | Fuentes | visible | propuesta |
+| S-23 | Fuente de lectura | visible | propuesta |
+| S-23 | Letra capital | visible | propuesta |
+| S-23 | Nombre y licencia de la fuente elegida (texto de la licencia, propuesta) | visible | datos |
+| S-23 | Software de terceros | visible | propuesta |
+| S-23 | Modelo de búsqueda por significado | visible | propuesta |
+| S-23 | Nombre y licencia del modelo (texto de la licencia, propuesta) | visible | datos |
+| S-23 | Bibliotecas de la app | visible | propuesta |
+| S-23 | Lista de bibliotecas y sus licencias (texto de la licencia, propuesta) | visible | datos |
+| S-23 | Leer | visible | propuesta |
+| S-23 | Buscar | visible | propuesta |
+| S-23 | Ajustes | visible | propuesta |
+| S-23 | Argumentar | visible | SPEC |
+| S-23 | Volver a Ajustes | etiqueta TalkBack | propuesta |
+| S-23 | Navegación principal | etiqueta TalkBack | propuesta |
+
+Gap states and option C (the rows that the mockups now show or that the check found):
+
+#### S-02, S-03: reader.html
+
+2 textos: 0 SPEC, 2 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-02, S-03 | Cargando Génesis 1… | etiqueta TalkBack | propuesta |
+| S-02, S-03 | Tu posición de lectura no cambió. | visible | propuesta |
+
+#### S-04, S-05: picker.html
+
+5 textos: 0 SPEC, 5 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-04, S-05 | Cargando libros… | etiqueta TalkBack | propuesta |
+| S-04, S-05 | Cerrar selector | etiqueta TalkBack | propuesta |
+| S-04, S-05 | Capítulo N | etiqueta TalkBack | propuesta |
+| S-04, S-05 | Versículo N | etiqueta TalkBack | propuesta |
+| S-04, S-05 | , lectura actual | etiqueta TalkBack | propuesta |
+
+#### S-06: history.html
+
+1 textos: 0 SPEC, 1 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-06 | Cargando historial… | etiqueta TalkBack | propuesta |
+
+#### S-07: annotations.html
+
+1 textos: 0 SPEC, 1 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-07 | Cargando marcadores y notas… | etiqueta TalkBack | propuesta |
+
+#### S-08: verse-menu.html
+
+9 textos: 0 SPEC, 9 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-08 | Selecciona versículos seguidos para añadir una nota. | visible | propuesta |
+| S-08 | Versículo guardado | visible | propuesta |
+| S-08 | Resaltado en amarillo. | visible | propuesta |
+| S-08 | Resaltado en azul. | visible | propuesta |
+| S-08 | Resaltado en rosa. Guardado. Con nota. | visible | propuesta |
+| S-08 | Resaltado en verde. | visible | propuesta |
+| S-08 | Resaltado en amarillo. Seleccionado. | visible | propuesta |
+| S-08 | Resaltado en rosa. Guardado. Con nota. Seleccionado. | visible | propuesta |
+| S-08 | Resaltado en amarillo. Guardado. Con nota. | visible | propuesta |
+
+#### S-09, S-10: note-editor.html
+
+2 textos: 0 SPEC, 2 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-09, S-10 | Génesis 1:6 dejará de estar resaltado en rosa. | visible | propuesta |
+| S-09 | Guardando… | visible | propuesta |
+
+#### S-16: saved-chats.html
+
+7 textos: 1 SPEC, 3 propuesta, 3 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-16 | 10:42 a. m. | visible | datos |
+| S-16 | 7:15 p. m. | visible | datos |
+| S-16 | lun. | visible | datos |
+| S-16 | Cancelar el cambio de nombre | etiqueta TalkBack | propuesta |
+| S-16 | Cargando chats… | etiqueta TalkBack | propuesta |
+| S-16 | No se pudieron cargar tus chats | visible | propuesta |
+| S-16 | No se pudo guardar | visible | SPEC |
+
+#### S-18: settings-versions.html
+
+1 textos: 0 SPEC, 1 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-18 | Ahora lees en Reina Valera 1858 | visible | propuesta |
+
+#### S-21: settings-ai.html
+
+5 textos: 1 SPEC, 4 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-21 | Tu pregunta y los versículos que la app encuentre se envían a DeepSeek. | visible | propuesta |
+| S-21 | Tu pregunta y los versículos que la app encuentre se envían a Google Gemini. | visible | propuesta |
+| S-21 | No se pudo guardar | visible | SPEC |
+| S-21 | Reintentar | visible | propuesta |
+| S-21 | Clave guardada | visible | propuesta |
+
+#### S-22: settings-privacy.html
+
+2 textos: 0 SPEC, 2 propuesta, 0 datos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-22 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. | visible | propuesta |
+| S-22 | No hay chats guardados. | visible | propuesta |
+
+Totales: the three new screens add 54 textos (7 SPEC, 42 propuesta, 5 datos). The gap states and option C add 35 textos (2 SPEC, 30 propuesta, 3 datos), of which 7 are colour rows of S-08. Together, TASK-041 adds 89 textos: 9 SPEC, 72 propuesta, 8 datos. The total of the 17 mockups of TASK-040 (802 textos) is not edited; the inventory of the 20 mockups is that table plus these additions, minus the 23 replaced rows.
+
+
+#### Filas sustituidas (TASK-041)
+
+Each row replaces one row of the TASK-040 tables of that file (option C).
+
+| Archivo | Texto anterior | Texto nuevo |
+| --- | --- | --- |
+| reader.html | Cargando Génesis 1 | Cargando Génesis 1… |
+| reader.html | Tu posición de lectura no cambió. Inténtalo de nuevo. | Tu posición de lectura no cambió. |
+| picker.html | Cargando libros | Cargando libros… |
+| picker.html | Inténtalo de nuevo. | — (quitado) |
+| picker.html | Cerrar el selector | Cerrar selector |
+| history.html | Cargando historial | Cargando historial… |
+| annotations.html | Cargando marcadores y notas | Cargando marcadores y notas… |
+| verse-menu.html | Selecciona versículos seguidos para añadir una nota | Selecciona versículos seguidos para añadir una nota. |
+| verse-menu.html | Resaltado en Amarillo. | Resaltado en amarillo. |
+| verse-menu.html | Resaltado en Azul. | Resaltado en azul. |
+| verse-menu.html | Resaltado en Rosa. Guardado. Con nota. | Resaltado en rosa. Guardado. Con nota. |
+| verse-menu.html | Resaltado en Verde. | Resaltado en verde. |
+| verse-menu.html | Resaltado en Amarillo. Seleccionado. | Resaltado en amarillo. Seleccionado. |
+| verse-menu.html | Resaltado en Rosa. Guardado. Con nota. Seleccionado. | Resaltado en rosa. Guardado. Con nota. Seleccionado. |
+| verse-menu.html | Resaltado en Amarillo. Guardado. Con nota. | Resaltado en amarillo. Guardado. Con nota. |
+| note-editor.html | Génesis 1:6 dejará de estar resaltado en Rosa. | Génesis 1:6 dejará de estar resaltado en rosa. |
+| saved-chats.html | 10:42 | 10:42 a. m. |
+| saved-chats.html | 19:15 | 7:15 p. m. |
+| saved-chats.html | lun 08:30 | lun. |
+| settings-ai.html | Al preguntar, se envían tu pregunta y los versículos encontrados a DeepSeek. | Tu pregunta y los versículos que la app encuentre se envían a DeepSeek. |
+| settings-ai.html | Al preguntar, se envían tu pregunta y los versículos encontrados a Google Gemini. | Tu pregunta y los versículos que la app encuentre se envían a Google Gemini. |
+| settings-privacy.html | Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste. | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. |
+| settings-privacy.html | No hay chats guardados | No hay chats guardados. |
+
+### Correcciones (TASK-041)
+
+Earlier sections of this file are not edited (it is append-only). The statements below were true when they were written and are corrected here; the corrections win. Line numbers are those of the file before this section was added.
+
+| Línea | Afirmación anterior | Corrección |
+| --- | --- | --- |
+| :1603, :1609, :1883, :1941 | No task builds S-17, S-20, S-23 or S-24; the mockups show hints for them | S-24 was built by TASK-038 and S-17, S-20 and S-23 by TASK-041. The hints are replaced by links that open the mockups |
+| :1609, :1883, :1947 | Back from a sub-screen, the Aa button and "Ajustes de búsqueda" show hints | They open settings.html, settings-reading.html and settings-search.html; the tabs of the TASK-035 to TASK-039 files open the target mockup (Z-18, Z-19) |
+| :1956, :1982, :1985, :1988, :3045, :3075 | S-17, S-20 and S-23 are "sin asignar", "ninguna tarea lo construye" or "not covered" | Replaced by the matrix rows of "Estados añadidos (TASK-041)" and the additions of the inventory |
+| :1689, :1913, :1946, :2998 | `bible/` is not in this checkout or in the repository | `bible/` is in the working copy, ignored by git and never committed. TASK-041 compared every BIBLE row of the 20 files with the CSV. The license notes stay placeholders until TASK-042 |
+| :1975, :1981, :1986, :2004-2011 | The gap states saving, remove-error, loading, load-error and write-error are "falta (propuesta)" and not built | They are built (plus rename-error), except the failure of S-24, which the user dropped |
+| :2028 | TASK-041 checks that every visible string is in the inventory | Done with the procedure of "Revisión del conjunto (TASK-041)" |
+| :1954, :3036, :3063 | TASK-041 adds an overlap check to a shared JS v2 (Y-12) and aligns the tab bar (Y-10) | Not done: there is no shared v2 in this task (Z-2). Y-10 and Y-12 remain open for the user |
+| :2031 | 802 textos, 65 SPEC, 579 propuesta, 158 datos | Plus the additions of this section |
+| :627, :2989 | "Inténtalo de nuevo." before Reintentar | Removed in reader.html and picker.html (Y-7) |
+| :2990 | TalkBack loading labels without an ellipsis | They end with "…" (Y-6) |
+| :2991, :2994 | Close labels "Cerrar el selector" and "Cancelar" | "Cerrar selector" and "Cancelar el cambio de nombre" (Y-8) |
+| :2992 | saved-chats.html times "10:42", "19:15" and "lun 08:30" | "10:42 a. m.", "7:15 p. m." and "lun." (Y-5, Z-20) |
+| :2993, :2974 | "No hay chats guardados" without a period | With a period in settings-privacy.html; the hint under a disabled "Añadir nota" has one too (Y-11) |
+| :2995, :902 | "Resaltado en Rosa." and "dejará de estar resaltado en Rosa." | Lowercase colour names in sentences (Y-15); the swatch labels keep the capital |
+| :1728, :1747, :3076 | Three privacy sentences (S-14, S-21, S-22) | One sentence in the three places (Y-16, Z-21) |
+| :1996 | history.html state labels "Vacío", "Cargando" and "Error al cargar" | They carry "(propuesta)" like the other files |
+| :3038 | The "coincidencia exacta" chip is read after the verse text | It is read right after the relevance label through a hidden text, and the visual chip is hidden from TalkBack (Z-22) |
+| :1689, :1913 | The app shows each CSV license header verbatim (X-6) | The app shows a Spanish note written faithfully from each CSV header (Z-24); the user decides |
+
+### Defaults to confirm at the TASK-042 review (TASK-041)
+
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review (2026-12-16)".
+
+- Z-1: this file stays append-only; the "Correcciones (TASK-041)" table supersedes stale lines.
+- Z-2: no shared v2 in TASK-041; Y-10 and Y-12 are not applied.
+- Z-3: Bible text appears only verbatim from `bible/rv_1909.csv` or `bible/rv_1858.csv`; the three new files have none.
+- Z-4: the S-17 rows have a title, a decorative icon and a chevron, and no value subtitles.
+- Z-5: S-17 and S-23 have only the default state (fixed content).
+- Z-6: the S-20 stepper moves in steps of 5, reads "N resultados", saves at once, and a write failure shows the snackbar.
+- Z-7: the S-20 maximum applies only to "Por significado".
+- Z-8: S-23 content and the structure of the placeholders; its rows are text, with no license viewer.
+- Z-9: "Versión 1.0.0" is a sample.
+- Z-10: the index is grouped by the bottom bar (S-15, S-16 and S-24 under Argumentar, S-12 under Buscar, S-03 as a state link under Arranque).
+- Z-11: the index links every state, and the theme travels in the fragment.
+- Z-12: segmentation and matching of the copy check (text nodes, aria-label and placeholder of visible elements; exact match, or a substring of 12 characters or more of an inventory text or of a verse of the file; N and <variable> in an inventory text match any number or text; picker book names and digits), and the mismatch rules (a) to (d).
+- Z-13: the S-16 loading and load-error copy, with "Cargando chats…" and an ellipsis (Y-6).
+- Z-14: rename-error keeps the old title and leaves rename mode.
+- Z-15: remove-error shows the removal of a note; the failure of a bookmark or a highlight is the write-error of S-08.
+- Z-16: the settings-ai write-error shows a failed provider choice; a failed Guardar clave uses the same snackbar and is not drawn.
+- Z-17: the index is excluded from the copy inventory and the matrix.
+- Z-18: every sub-screen back and every link to S-17, S-19, S-20 or S-21 opens that mockup; in the mockup, back from a sub-screen always opens settings.html, while the app returns to the origin per Q11.
+- Z-19: the tab buttons of the TASK-035 to TASK-038 files open the target mockup.
+- Z-20: the S-16 times are "10:42 a. m.", "7:15 p. m." and "lun." (Y-5).
+- Z-21: the privacy wording is the S-14 sentence; S-21 names the provider; S-22 says "al proveedor de IA elegido en Ajustes > IA"; "solo" is dropped (Y-16).
+- Z-22: the "coincidencia exacta" chip is read right after the relevance label through a hidden text, and the visual chip is hidden from TalkBack (A-8).
+- Z-23: lowercase colour names (Y-15) apply only to app strings; the chrome captions are unchanged.
+- Z-24: the license note in the app is a Spanish note written faithfully from each CSV header (for example "Dominio público." for 1909 and 1858), not the English header verbatim. It supersedes X-6 "verbatim"; the placeholders stay until TASK-042. This is also a point for the user.
+
+Confirmed by the user on 2026-12-16: the widening of TASK-041 to build S-17, S-20 and S-23, option C (links and copy fixes), and skipping the failure state of S-24. Y-5 to Y-8, Y-11, Y-15 and Y-16 are now applied; Y-10 and Y-12 are not applied.
+
+### Points for the user (TASK-041)
+
+- Tab bar at 200 % (Y-10) and the overlap audit (Y-12) still need a shared v2 bump of all 20 files. Under `#audit=strict` the mockups print no AVISO line, but the overlap is not measured.
+- The CSV license headers are one-line English text ("This Bible is in the Public Domain."), which conflicts with the Spanish UI. The user chooses a Spanish note or the verbatim header; the default is Z-24.
+- The placeholders of S-23 for the fonts, the search model and the libraries depend on TASK-042 and WI-014.
+- Confirm the step of 5 of the S-20 stepper.
+- The inventory additions stay propuesta until TASK-042.

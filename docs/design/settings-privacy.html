@@ -241,7 +241,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <div class="cmain">
 <p class="cl">Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo.</p>
 <p class="cl">No necesitas una cuenta.</p>
-<p class="cl">Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste.</p>
+<p class="cl">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA.</p>
 <p class="cl">Tus búsquedas no salen del dispositivo.</p>
 </div>
 </section>
@@ -566,7 +566,6 @@ function icon(id, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
 }
 var $ = function (id) { return document.getElementById(id); };
-var S17 = 'se vuelve a Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.';
 function setBig(phone) {
   phone.classList.toggle('big', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) >= 2);
 }
@@ -576,8 +575,8 @@ function wireTabs(root) {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
       else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.hint('se abre la pestaña Argumentar (argumentar.html, TASK-038).');
-      else MK.hint('se abre Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.');
+      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else MK.open('settings.html');
     });
   });
 }
@@ -596,7 +595,7 @@ function render(s) {
   var gone = s === 'deleted-all';
   var d = $('delAll');
   d.disabled = gone;
-  $('delSub').textContent = gone ? 'No hay chats guardados' : 'Borra los 3 chats guardados.';
+  $('delSub').textContent = gone ? 'No hay chats guardados.' : 'Borra los 3 chats guardados.';
 }
 function cancel() { MK.go('default'); $('delAll').focus({ preventScroll: true }); }
 
@@ -612,7 +611,7 @@ $('dscrim').addEventListener('click', cancel);
 $('dOk').addEventListener('click', function () { MK.go('deleted-all'); });
 $('retryBtn').addEventListener('click', function () { MK.go('deleted-all'); });
 $('lnkErr').addEventListener('click', function (e) { e.preventDefault(); MK.go('delete-error'); });
-$('backBtn').addEventListener('click', function () { MK.hint(S17); });
+$('backBtn').addEventListener('click', function () { MK.open('settings.html'); });
 wireTabs($('phone'));
 
 MK.init({
@@ -629,7 +628,7 @@ MK.init({
   },
   onBack: function () {
     if (MK.state() === 'confirm-delete-all') cancel();
-    else MK.hint(S17);
+    else MK.open('settings.html');
   }
 });
 

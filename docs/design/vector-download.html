@@ -654,7 +654,7 @@ function wireTabs(root) {
   root.querySelectorAll('.tab[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (b.getAttribute('data-go') === 'reader.html') MK.open('reader.html');
-      else MK.hint('se abre la pestaña ' + b.textContent.trim() + ' (' + b.getAttribute('data-go') + ').');
+      else MK.open(b.getAttribute('data-go'));
     });
   });
 }
@@ -719,7 +719,7 @@ function card(s) {
       : [btn('btn-outline', 'pause', 'Pausar', 'paused'), btn('btn-text', '', 'Cancelar', 'offer')];
   } else if (s === 'verifying') {
     title = 'Comprobando el archivo…';
-    tail = h('div', { 'class': 'cprog', 'data-ann': '4', 'data-ac': 'AC-FR045-01 AC-FR045-02' });
+    tail = h('div', { 'class': 'cprog', 'data-ann': '4', 'data-ac': 'AC-FR045-01' });
     var vb = h('div', { 'class': 'pbar ind', role: 'progressbar', 'aria-label': 'Comprobación del archivo', 'aria-valuemin': '0', 'aria-valuemax': '100' });
     vb.appendChild(h('i'));
     tail.appendChild(vb);

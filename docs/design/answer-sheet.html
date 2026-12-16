@@ -648,7 +648,7 @@ function wireTabs(root) {
     b.addEventListener('click', function () {
       var g = b.getAttribute('data-go');
       if (g === 'reader.html' || g === 'buscar.html') MK.open(g);
-      else MK.hint('se abre la pestaña Ajustes (settings.html).');
+      else MK.open('settings.html');
     });
   });
 }

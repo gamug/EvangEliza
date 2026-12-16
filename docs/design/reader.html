@@ -214,7 +214,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 </nav>
 </div>
 <div class="read" data-states="loading" aria-busy="true" data-ann="6" data-ac="AC-FR003-01">
-<span class="sr">Cargando Génesis 1</span>
+<span class="sr">Cargando Génesis 1…</span>
 <span class="skel" style="width:40%;margin:0 auto 14px"></span>
 <span class="skel" style="width:100%"></span>
 <span class="skel" style="width:96%"></span>
@@ -227,7 +227,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <span class="skel" style="width:0%"></span>
 </div>
 <div class="read" data-states="error" data-ann="7" data-ac="AC-FR027-01">
-<div class="empty is-error" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span class="empty-title">No se pudo abrir este capítulo</span><span>Tu posición de lectura no cambió. Inténtalo de nuevo.</span><button class="btn" id="retryBtn" type="button">Reintentar</button></div>
+<div class="empty is-error" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span class="empty-title">No se pudo abrir este capítulo</span><span>Tu posición de lectura no cambió.</span><button class="btn" id="retryBtn" type="button">Reintentar</button></div>
 </div>
 <div class="card" id="tabCard" role="note" aria-labelledby="tabCardT" data-states="first-run" data-ann="8" data-ac="AC-FR027-01">
 <div style="flex:1"><span class="card-title" id="tabCardT">Cuatro pestañas</span>Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA.</div>
@@ -545,7 +545,7 @@ function icon(id, cls) {
 function wireTabs(root) {
   root.querySelectorAll('.tab[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
-      MK.hint('se abre la pestaña ' + b.textContent.trim() + ' (' + b.getAttribute('data-go') + ').');
+      MK.open(b.getAttribute('data-go'));
     });
   });
 }
@@ -625,7 +625,7 @@ function render(c) {
 var phoneEl = $('phone');
 $('menuBtn').addEventListener('click', function () { MK.open('history.html'); });
 $('titleBtn').addEventListener('click', function () { MK.open('picker.html'); });
-$('aaBtn').addEventListener('click', function () { MK.hint('se abre Ajustes > Lectura (S-19, settings-reading.html).'); });
+$('aaBtn').addEventListener('click', function () { MK.open('settings-reading.html'); });
 $('retryBtn').addEventListener('click', function () { MK.go('default'); });
 $('prevBtn').addEventListener('click', function () { neighbour(cur.c, -1); });
 $('nextBtn').addEventListener('click', function () { neighbour(cur.c, 1); });

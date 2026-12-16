@@ -270,6 +270,8 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <button class="row nrow" id="newChat" type="button" data-ann="7" data-ac="AC-FR034-02"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="row-main"><span class="row-title">Nuevo chat</span></span></button>
 <div id="lists" data-ann="1" data-ac="AC-FR034-02"></div>
 <div class="empty" id="emptyBox" hidden data-ann="6" data-ac="AC-FR034-02"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="empty-title">Aún no tienes chats guardados</span><span id="emptyBody">Tus preguntas en Argumentar aparecerán aquí.</span></div>
+<div id="loadBox" data-states="loading" aria-busy="true" data-ann="8" data-ac="AC-FR027-01"><span class="sr">Cargando chats…</span><div class="row"><span class="row-main"><span class="skel" style="width:80%;margin:0"></span><span class="skel" style="width:30%;margin:0"></span></span></div><div class="row"><span class="row-main"><span class="skel" style="width:80%;margin:0"></span><span class="skel" style="width:30%;margin:0"></span></span></div><div class="row"><span class="row-main"><span class="skel" style="width:80%;margin:0"></span><span class="skel" style="width:30%;margin:0"></span></span></div></div>
+<div class="empty is-error" id="loadErr" role="alert" data-states="load-error" data-ann="8" data-ac="AC-FR027-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span class="empty-title">No se pudieron cargar tus chats</span><button class="btn" id="loadRetry" type="button">Reintentar</button></div>
 </div>
 <div class="dfoot" id="dfoot">
 <div class="fsw" data-ann="4" data-ac="AC-FR034-01">
@@ -297,6 +299,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 </div>
 <div class="snack" id="snackG" role="status" aria-live="polite"></div>
 <div class="snack on snack-err" id="snackErr" role="status" aria-live="polite" data-states="delete-error" data-ann="5" data-ac="AC-FR035-03"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span>No se pudo borrar</span><button class="btn-text" id="retryBtn" type="button">Reintentar</button></div>
+<div class="snack on snack-err" id="snackRn" role="status" aria-live="polite" data-states="rename-error"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span>No se pudo guardar</span><button class="btn-text" id="rnRetry" type="button">Reintentar</button></div>
 <div class="sr" id="live" role="status" aria-live="polite"></div>
 </div>
 <div class="mk-compare" id="mk-compare" hidden></div>
@@ -311,6 +314,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <li data-ann="5" data-ac="AC-FR035-03">Fallo al borrar: los datos se conservan y se muestra un error.</li>
 <li data-ann="6" data-ac="AC-FR034-02">Estado vacío.</li>
 <li data-ann="7" data-ac="AC-FR034-02">Nuevo chat y Cambiar nombre (grupo B); abrir un chat lleva a Argumentar.</li>
+<li data-ann="8" data-ac="AC-FR027-01">Carga de la lista y error al cargar, con Reintentar (propuesta).</li>
 </ol>
 <p class="mk-linkrow">Caso con fallo al borrar: <a href="#" id="lnkErr">abrir el estado delete-error</a>.</p>
 </section>
@@ -601,7 +605,6 @@ function icon(id, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
 }
 var $ = function (id) { return document.getElementById(id); };
-var S17 = 'se vuelve a Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.';
 function setBig(phone) {
   phone.classList.toggle('big', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) >= 2);
 }
@@ -611,15 +614,15 @@ function wireTabs(root) {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
       else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.hint('se abre la pestaña Argumentar (argumentar.html, TASK-038).');
-      else MK.hint('se abre Ajustes (S-17, settings.html); ninguna tarea lo construye todavía.');
+      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else MK.open('settings.html');
     });
   });
 }
 var CH = [
-  { id: 1, g: 'Hoy', t: '10:42', title: '¿Qué enseña la Biblia sobre la fe y las obras?' },
-  { id: 2, g: 'Ayer', t: '19:15', title: 'El perdón de los enemigos' },
-  { id: 3, g: 'Esta semana', t: 'lun 08:30', title: '¿Qué significa nacer de nuevo?' }
+  { id: 1, g: 'Hoy', t: '10:42 a. m.', title: '¿Qué enseña la Biblia sobre la fe y las obras?' },
+  { id: 2, g: 'Ayer', t: '7:15 p. m.', title: 'El perdón de los enemigos' },
+  { id: 3, g: 'Esta semana', t: 'lun.', title: '¿Qué significa nacer de nuevo?' }
 ];
 var DRAWER_HINT = 'el cajón se cierra y vuelve a Argumentar (S-13, argumentar.html, TASK-038).';
 var M = null;
@@ -662,7 +665,7 @@ function chatRow(c) {
       if (inp.value.trim()) c.title = inp.value.trim();
       MK.go('default');
     });
-    var no = h('button', { 'class': 'iconbtn', type: 'button', 'aria-label': 'Cancelar' });
+    var no = h('button', { 'class': 'iconbtn', type: 'button', 'aria-label': 'Cancelar el cambio de nombre' });
     no.innerHTML = icon('close');
     no.addEventListener('click', function () { MK.go('default'); });
     line.appendChild(ok);
@@ -710,15 +713,16 @@ function placeMenu() {
 }
 function render(s) {
   var has = M.ids.length > 0;
-  $('lists').hidden = !has;
-  $('emptyBox').hidden = has;
+  var busy = s === 'loading' || s === 'load-error';
+  $('lists').hidden = !has || busy;
+  $('emptyBox').hidden = has || busy;
   $('emptyBody').textContent = M.on ? 'Tus preguntas en Argumentar aparecerán aquí.' : 'Guardar historial está desactivado.';
   paintLists();
   var sw = $('swSave');
   sw.setAttribute('aria-checked', String(M.on));
   $('fnote').hidden = M.on;
   var da = $('delAll');
-  da.disabled = !has;
+  da.disabled = !has || busy;
   $('pmenu').hidden = !M.menu;
   $('pcatch').hidden = !M.menu;
   $('ddB').textContent = '«' + find(sel).title + '» se borrará de este dispositivo. No se puede deshacer.';
@@ -756,6 +760,8 @@ $('swSave').addEventListener('click', function () {
   else { M.on = !M.on; render(s); }
 });
 $('retryBtn').addEventListener('click', function () { MK.go('deleted'); });
+$('loadRetry').addEventListener('click', function () { MK.go('default'); });
+$('rnRetry').addEventListener('click', function () { MK.go('default'); });
 $('lnkErr').addEventListener('click', function (e) { e.preventDefault(); MK.go('delete-error'); });
 wireTabs($('phone'));
 
@@ -769,7 +775,10 @@ MK.init({
     ['empty', 'Sin chats', 'Estado vacío con Borrar todo desactivado (AC-FR035-01). Con Guardar historial apagado, el texto dice «Guardar historial está desactivado.»'],
     ['saving-off', 'Guardar historial apagado', 'Los chats ya guardados se conservan; los nuevos no se guardarán. Activar o desactivar no abre ningún diálogo (AC-FR034-01).'],
     ['delete-error', 'Fallo al borrar', 'Los tres chats siguen en la lista y Reintentar repite el mismo borrado (AC-FR035-03).'],
-    ['rename', 'Cambiar nombre (propuesta)', 'La fila elegida (la primera si se abre desde el selector) pasa a campo de texto con Guardar nombre y Cancelar. Si falla el guardado, el aviso «No se pudo guardar» conserva el nombre anterior (AC-FR034-02).']
+    ['rename', 'Cambiar nombre (propuesta)', 'La fila elegida (la primera si se abre desde el selector) pasa a campo de texto con Guardar nombre y Cancelar. Si falla el guardado, el aviso «No se pudo guardar» conserva el nombre anterior (AC-FR034-02).'],
+    ['loading', 'Cargando (propuesta)', 'Si la lista tarda más de 300 ms, se ven filas de carga, como en el historial (S-06); Borrar todo queda desactivado hasta que llegan los datos.'],
+    ['load-error', 'Error al cargar (propuesta)', 'No se pudo leer la lista: el aviso con Reintentar sustituye las filas y ningún chat se borra (AC-FR027-01).'],
+    ['rename-error', 'Fallo al cambiar el nombre (propuesta)', 'No se pudo guardar el nombre nuevo: la fila conserva el nombre anterior y el aviso «No se pudo guardar» ofrece Reintentar, que repite el guardado (FR-012).']
   ],
   onState: function (s) {
     if (s !== lastState || !M) { setup(s); lastState = s; }

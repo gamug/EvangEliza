@@ -211,7 +211,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <main class="mk-stage" id="mk-stage">
 <div class="phone" id="phone" data-tabbar="off">
 <div class="topbar">
-<button class="iconbtn" id="backBtn" type="button" aria-label="Cerrar el selector" data-ann="1" data-ac="AC-FR003-01"><svg class="ic" aria-hidden="true"><use id="backUse" href="#i-close"/></svg></button>
+<button class="iconbtn" id="backBtn" type="button" aria-label="Cerrar selector" data-ann="1" data-ac="AC-FR003-01"><svg class="ic" aria-hidden="true"><use id="backUse" href="#i-close"/></svg></button>
 <div class="ptitle"><h1 id="pTitle">Elegir libro</h1><small id="pVer">Reina Valera 1909</small></div>
 <span class="spacer"></span>
 </div>
@@ -241,7 +241,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <ul class="grid" id="vGrid" style="--grid-min:56px" aria-label="Versículos"></ul>
 </section>
 <section data-states="loading" aria-busy="true">
-<span class="sr">Cargando libros</span>
+<span class="sr">Cargando libros…</span>
 <span class="skel" style="width:40%;margin:var(--space-xl) var(--space-lg) var(--space-sm)"></span>
 <ul class="grid" style="--grid-min:96px">
 <li><span class="skel skel-cell"></span></li>
@@ -264,7 +264,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <li><span class="skel skel-cell"></span></li>
 </ul>
 </section>
-<div class="empty is-error" role="alert" data-states="error" data-ann="7" data-ac="AC-FR027-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span class="empty-title">No se pudo cargar la lista de libros</span><span>Inténtalo de nuevo.</span><button class="btn" id="retryBtn" type="button">Reintentar</button></div>
+<div class="empty is-error" role="alert" data-states="error" data-ann="7" data-ac="AC-FR027-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span class="empty-title">No se pudo cargar la lista de libros</span><button class="btn" id="retryBtn" type="button">Reintentar</button></div>
 </div>
 </div>
 <div class="mk-compare" id="mk-compare" hidden></div>
@@ -652,7 +652,7 @@ function render(s) {
   $('pVer').textContent = sub;
 
   var bb = $('backBtn');
-  var closeLabel = 'Cerrar el selector';
+  var closeLabel = 'Cerrar selector';
   bb.setAttribute('aria-label', closing ? closeLabel : (cur.step === 'verses' ? 'Volver a los capítulos' : 'Volver a los libros'));
   $('backUse').setAttribute('href', closing ? '#i-close' : '#i-back');
 
