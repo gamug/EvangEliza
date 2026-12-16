@@ -509,3 +509,193 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Rejected Options**: Hilt: compile-time checked graph and scoping, but it needs KSP or kapt and a Gradle plugin, which is too heavy for one small graph. Koin: no code generation, but a runtime library whose graph errors show up only at run time, with no gain over a hand-written container. DataStore Preferences: suited to key-value settings, but a second storage library next to the Room that adr-003 already chose. Emulator tests in CI: they catch UI regressions, but they slow CI and change it, which the user declined for Release 1. Type-safe Navigation routes: they need the kotlinx-serialization plugin and runtime. Navigation 3 (`androidx.navigation3`): a different API from the Navigation Compose that `.sdd/TASKS.md` TASK-043 names.
 - **Traceability**: `FR-027`, `WI-014`, `TASK-043`, `AC-FR027-01`, adr-003, Q9, Q10, Q20
 - **External Docs**: https://developer.android.com/develop/ui/compose/bom/bom-mapping, https://developer.android.com/jetpack/androidx/releases/navigation, https://developer.android.com/jetpack/androidx/releases/lifecycle, https://github.com/Kotlin/kotlinx.coroutines, https://robolectric.org/
+
+### `adr-016`: Add Room with KSP and the Room Gradle plugin, define Room schema v1, deliver the Bible text as build-time assets with a first-launch import, and set normalizer v1
+
+- **Status**: Proposed
+- **Proposed on**: 2026-12-16
+- **Approved by**: N/A
+- **Approved on**: N/A
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**:
+  - adr-003 chose Room over SQLite, but Room is not in `gradle/libs.versions.toml`.
+  - adr-015 left three things to WI-015: Room's code generator, the Robolectric version and its SDK jar in CI, and the persistent settings store.
+  - adr-009 identifies verses as `b-c-v`. The CSV "Verse ID" is a running number within each file, so verse identity comes from Book Number, Chapter and Verse.
+  - The three CSVs in the git-ignored `bible/` folder share one layout:
+    - title on line 1, license on line 4, header on line 6;
+    - UTF-8 without BOM, LF line endings;
+    - text always quoted, with `""` escapes; Book Name quoted when it has a space.
+    - `rv_1858` has 7957 rows, books 40 to 66. `rv_1909` and `rvg_2004` have 31102 rows each.
+  - The text has acute, circumflex and diaeresis accents, ñ, ¿, ¡, brackets, and soft hyphens.
+  - PLAN.md leaves Q8 (text delivery) and Q18 (ñ) to TASK-047.
+  - The constitution requires: migration-driven schema changes (:120), explicit timeouts and limits (:123), persistence behind repositories (:125), structured logs with error codes (:126), and lockfiles enforced in CI (:15).
+- **Decision Drivers**:
+  - **Business goal**: reading works offline from the first launch, and annotations survive a change of version (FR-002, FR-011).
+  - **Technical constraint**:
+    - Kotlin 2.5.0 and AGP 9.5.3 with built-in Kotlin; JDK 17; minSdk 26.
+    - `lockAllConfigurations()` in every module.
+    - `domain` imports no Android and no ORM.
+    - The licensed text never enters git.
+  - **Quality attribute**:
+    - An import is transactional and idempotent and leaves no partial version.
+    - DAO tests count toward the 80 % gate.
+    - The build is reproducible.
+- **Considered Options**:
+  1. Room 2.8.x with KSP and the Room Gradle plugin, one database, and CSV assets generated at build time and imported on first launch.
+  2. The same, with a prebuilt SQLite asset loaded through `createFromAsset`.
+  3. The same, with the text downloaded on first launch.
+  4. Two database files, one for the Bible and one for user data.
+  5. Room 3.x.
+- **Decision**: Adopt option 1.
+  - **Libraries** (all in the catalog; versions verified on the Google Maven and Maven Central metadata on 2026-12-16):
+    - `androidx.room:room-runtime` 2.8.5, Apache 2.0; plus `room-ktx` 2.8.5 if `withTransaction` still lives there.
+    - `androidx.room:room-compiler` 2.8.5, through `ksp`.
+    - Gradle plugins `androidx.room` 2.8.5 and `com.google.devtools.ksp` 2.3.16, Apache 2.0, declared `apply false` at the root and applied in `app`.
+    - `org.robolectric:robolectric` 4.18.1, MIT, `testImplementation` only.
+    - KSP option `room.generateKotlin=true`.
+    - `core` gets none of these.
+  - **Robolectric**:
+    - Tests pin `sdk=35`, the highest level that Robolectric 4.18.1 runs on the JDK 17 toolchain (its SDK 36 and 37 need JDK 21). This corrects the `sdk=36` of adr-015.
+    - The matching `org.robolectric:android-all-instrumented` 15-robolectric-14663667-2-i7 jar is a locked dependency in a `robolectricSdk` configuration.
+    - Tests run with `robolectric.offline=true` and point at that jar, so it is in the lockfile and the existing Gradle cache. CI is unchanged.
+  - **Schema export**: `room { schemaDirectory("$projectDir/schemas") }`. `app/schemas/.../1.json` is committed.
+  - **Schema v1**, database `evangeliza.db`, version 1.
+    - Common rules:
+      - Times are INTEGER UTC epoch milliseconds.
+      - Every `verse_id` is TEXT in canonical `b-c-v` form: decimal, no leading zeros, book 1 to 66.
+      - Enumerations are stored as fixed lowercase TEXT codes, never as ordinals.
+      - User tables have no foreign key to Bible tables, so a re-import never touches user data.
+    - `bible_version`. Its row is written last in the import transaction and marks a complete import; a version without a row is not available.
+      - `code` TEXT PK: the CSV file stem, `rvg_2004`, `rv_1909` or `rv_1858`.
+      - `name` TEXT NOT NULL: display name from the app's catalog.
+      - `coverage` TEXT NOT NULL: `full` or `new_testament`.
+      - `license_note` TEXT NOT NULL: CSV line 4, verbatim.
+      - `normalization_version` INTEGER NOT NULL.
+      - `verse_count` INTEGER NOT NULL.
+      - `source_sha256` TEXT NOT NULL.
+      - `imported_at` INTEGER NOT NULL.
+    - `bible_book`:
+      - `version_code` TEXT NOT NULL.
+      - `book_number` INTEGER NOT NULL.
+      - `name` TEXT NOT NULL: CSV Book Name.
+      - `testament` TEXT NOT NULL: `old` for books 1 to 39, `new` for 40 to 66.
+      - `chapter_count` INTEGER NOT NULL.
+      - PK (`version_code`, `book_number`).
+      - FK `version_code` → `bible_version.code`, ON DELETE CASCADE, DEFERRABLE INITIALLY DEFERRED.
+    - `verse`:
+      - `version_code` TEXT NOT NULL.
+      - `book` INTEGER NOT NULL.
+      - `chapter` INTEGER NOT NULL.
+      - `verse` INTEGER NOT NULL.
+      - `verse_id` TEXT NOT NULL.
+      - `text` TEXT NOT NULL: verbatim.
+      - `normalized_text` TEXT NOT NULL: normalizer output.
+      - PK (`version_code`, `book`, `chapter`, `verse`). It orders rows so that a chapter, book or testament is one contiguous range.
+      - UNIQUE INDEX `index_verse_version_code_verse_id` (`version_code`, `verse_id`), for lookups by verse ID.
+      - FK `version_code` → `bible_version.code`, CASCADE, DEFERRED.
+      - No index on `normalized_text`. WI-022 chooses a scan or FTS, and FTS needs schema approval.
+    - `setting`: `key` TEXT PK, `value` TEXT NOT NULL. The repository serializes and validates typed values.
+    - `reading_position`: a single row.
+      - `slot` INTEGER PK, always 0.
+      - `version_code` TEXT NOT NULL.
+      - `verse_id` TEXT NOT NULL.
+      - `updated_at` INTEGER NOT NULL.
+    - `reading_history`:
+      - `id` INTEGER PK AUTOINCREMENT.
+      - `version_code` TEXT NOT NULL.
+      - `verse_id` TEXT NOT NULL.
+      - `visited_at` INTEGER NOT NULL.
+      - INDEX (`visited_at`).
+      - WI-017 caps the number of rows.
+    - `bookmark`: `verse_id` TEXT PK, `created_at` INTEGER NOT NULL.
+    - `highlight`:
+      - `verse_id` TEXT PK.
+      - `color` TEXT NOT NULL: `yellow`, `green`, `blue` or `pink`.
+      - `created_at` INTEGER NOT NULL.
+      - `updated_at` INTEGER NOT NULL.
+    - `note` (one per verse):
+      - `verse_id` TEXT PK.
+      - `body` TEXT NOT NULL.
+      - `created_at` INTEGER NOT NULL.
+      - `updated_at` INTEGER NOT NULL.
+    - `conversation`:
+      - `id` INTEGER PK AUTOINCREMENT.
+      - `title` TEXT NOT NULL.
+      - `created_at` INTEGER NOT NULL.
+      - `updated_at` INTEGER NOT NULL.
+      - INDEX (`updated_at`).
+    - `message`:
+      - `id` INTEGER PK AUTOINCREMENT.
+      - `conversation_id` INTEGER NOT NULL.
+      - `position` INTEGER NOT NULL.
+      - `role` TEXT NOT NULL: `user` or `assistant`.
+      - `content` TEXT NOT NULL: the raw answer, with `[v:b-c-v]` tags.
+      - `created_at` INTEGER NOT NULL.
+      - UNIQUE INDEX (`conversation_id`, `position`).
+      - FK `conversation_id` → `conversation.id`, CASCADE.
+    - `message_verse`: the verses sent with a question, used to re-verify citations under FR-019.
+      - `message_id` INTEGER NOT NULL.
+      - `verse_id` TEXT NOT NULL.
+      - `version_code` TEXT NOT NULL.
+      - PK (`message_id`, `verse_id`).
+      - FK `message_id` → `message.id`, CASCADE.
+  - **Text delivery (Q8)**:
+    - A `copy<Variant>BibleAssets` task copies `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv`, if present, from `bible/` into a generated assets folder under `build/`.
+    - It writes `bible/manifest.properties` with `format=1`, `<code>.bytes` and `<code>.sha256`, sorted, with no timestamp.
+    - A missing file makes that version unavailable in debug builds. The release variant fails with an explicit message.
+    - The app imports on first launch: one transaction per version, off the UI thread, with progress as a Flow. It skips versions already stored with the current normalization version.
+  - **Normalizer v1 (Q18)**: `NORMALIZATION_VERSION = 1`.
+    - Lowercase with the root locale.
+    - Decompose to NFD. Drop every nonspacing mark, except that n followed by a combining tilde becomes ñ (ñ stays distinct).
+    - Remove format characters, such as the soft hyphen and zero-width characters.
+    - Map every other non-letter, non-digit character to a space.
+    - Collapse spaces and trim.
+    - The output is idempotent.
+    - The old-spelling map comes in WI-022, as normalizer v2.
+  - **Errors**: new `ErrorCode` values `STORAGE_FULL("storage_full")`, `DATA_DAMAGED("data_damaged")` and `TIMEOUT("timeout")`.
+    - The data layer turns SQLite and IO exceptions into `DomainException`.
+    - Logs carry the error code, version code, CSV line and reason, row and byte counts, elapsed time and a run ID. They never carry verse or license text.
+  - **Limits**:
+    - Reads and single writes: 5 s.
+    - One version import: 120 s, checked against the TASK-052 measurement.
+    - Batches of 500 rows, with cancellation checks between batches.
+    - No automatic retry; the user's "Reintentar" is the bounded retry.
+    - Circuit breakers do not apply to a database inside the app.
+  - **Migrations**:
+    - Every change after v1 is a numbered migration with a migration test. Destructive fallback is never used.
+    - Bible tables may be rebuilt inside a migration and re-imported. User tables are always migrated.
+  - **Settings**: the `setting` table is created in v1. The `SettingsRepository` interface and its Room implementation arrive in WI-017. This records that WI-014 missed adr-015:498.
+- **Consequences (Positive)**:
+  - Reading works offline from the first launch, and no licensed text is in git or in CI.
+  - Annotations survive a version change or a re-import.
+  - One schema JSON is the baseline for every later migration.
+  - The Robolectric SDK jar is locked and cached like any other dependency.
+  - Damaged or truncated assets are detected.
+  - Imports are atomic per version.
+- **Consequences (Trade-offs)**:
+  - KSP adds a code-generation step to the build.
+  - Each verse is stored twice (text and normalized text) plus a verse-ID index. The on-device database is estimated at 25 to 35 MB, not measured.
+  - First launch parses about 70k rows. The time is measured in TASK-052.
+  - Debug APKs built locally contain the licensed text.
+  - Robolectric runs SDK 35, not targetSdk 36.
+  - User tables designed now may need migrations when WI-017, WI-019 and WI-032 are designed.
+- **Mitigation**:
+  - The import time is measured on an API 26 emulator.
+  - The timeouts are revised against that measurement, with your approval.
+  - A local-only check parses the real files and validates verse order and uniqueness.
+  - The release build fails without the files.
+  - WI-036 requires your license confirmation before a Play upload.
+- **Rejected Options**:
+  - Prebuilt SQLite asset: the build would need a JDBC dependency and a schema copy that must stay in sync with Room.
+  - Download on first launch: contradicts offline use and adr-006.
+  - Two databases: more code for little gain before release.
+  - Room 3.x: stable (3.0.3) on 2026-12-16, but it moves to the `androidx.room3` package and a driver-based API, and adr-003 and this design assume the 2.x API. Moving to it later is its own decision.
+- **Traceability**: `FR-002`, `FR-005`, `FR-009`, `FR-011`, `FR-034`, `FR-038`, `WI-015`, `TASK-047`, `AC-FR002-01`, `AC-FR011-01`, `AC-FR038-02`, adr-003, adr-006, adr-009, adr-015, Q8, Q9, Q10, Q18
+- **External Docs**: https://developer.android.com/jetpack/androidx/releases/room, https://github.com/google/ksp/releases, https://robolectric.org/, https://github.com/robolectric/robolectric/releases

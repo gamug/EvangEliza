@@ -209,7 +209,7 @@ Old tab names in PRODUCT.md map to the Group B tabs: "La Biblia" (PRODUCT.md:50,
 
 ## First-run flow
 
-1. First launch with no version in the database shows S-01. The CSV texts are copied into the assets at build time and imported on first launch (PLAN.md:140; the Q8 text delivery is still pending approval in TASK-047). The importer runs off the UI thread, is transactional and idempotent, and leaves no partial version (PLAN.md:280). All three versions are imported (PLAN.md:285).
+1. First launch with no version in the database shows S-01. The CSV texts are copied into the assets at build time and imported on first launch (PLAN.md, Q8, approved on 2026-12-16; adr-016). The importer runs off the UI thread, is transactional and idempotent, and leaves no partial version (PLAN.md:280). All three versions are imported (PLAN.md:285).
 2. S-01 shows the app mark, a short message with no verse text, its steps (preparing the text, indexing) and an estimated progress (DESIGN.md:68). Its error state with retry is specified in TASK-039 (TASKS.md:417).
 3. The default active version is Reina Valera Gómez 2004 (adr.md:174). Its model and vectors ship in the install (adr.md:180; docs/spikes/rsk-018-play-size.md, section "Delivery chosen"), so offline search works from the first launch (adr.md:184).
 4. Model loading runs off the UI thread (PLAN.md:110, :135). Per Q7 it loads in the background after the reader opens, and S-11 shows "Preparando la búsqueda…" until it is ready.
