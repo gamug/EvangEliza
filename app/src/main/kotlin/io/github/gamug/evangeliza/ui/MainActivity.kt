@@ -3,15 +3,17 @@ package io.github.gamug.evangeliza.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.ui.res.stringResource
-import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.ui.theme.AppTheme
+import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The settings store will provide this later.
+        val theme = AppTheme.Default
+        applySystemBars(theme)
         setContent {
-            BasicText(text = stringResource(R.string.app_name))
+            EvangelizaTheme(theme = theme) { AppShell() }
         }
     }
 }

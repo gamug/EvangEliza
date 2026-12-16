@@ -1,16 +1,14 @@
 package io.github.gamug.evangeliza.ui.themesample
 
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import io.github.gamug.evangeliza.ui.applySystemBars
 import io.github.gamug.evangeliza.ui.theme.AppTheme
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import io.github.gamug.evangeliza.ui.theme.ReaderFontSize
@@ -36,14 +34,5 @@ class ThemeSampleActivity : ComponentActivity() {
                 )
             }
         }
-    }
-
-    private fun applySystemBars(theme: AppTheme) {
-        val style = if (theme.isDark) {
-            SystemBarStyle.dark(Color.TRANSPARENT)
-        } else {
-            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        }
-        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 }

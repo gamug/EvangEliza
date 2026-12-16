@@ -215,3 +215,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - UnifrakturCook, upstream `UnifrakturCook-Bold.ttf`, 42,688 bytes, SHA-256 `ea002fa9c65f1a612af100e00d87ab65f16381f450020ec3d021f3dbf79a6dcd`. Copyright (c) 2010, j. 'mach' wust, with Reserved Font Name UnifrakturCook. Copyright (c) 2009, Peter Wiegel.
 - The stale placeholder-font sentence of the Typography section of `docs/DESIGN.md` was updated (approved by the user with the merge of this task, 2026-12-16).
 - No new dependency. Verification: the gate with `jacocoCoverageVerification` passes (75 tests in `app`) and gitleaks finds no leaks. The user ran the device checklist over USB on the Galaxy S24 FE with the debug APK of commit `9cfc380` on 2026-12-16, and every item passed.
+
+### WI-014 — TASK-046: the navigation shell
+
+- Added the four-tab shell (Leer, Buscar, Argumentar, Ajustes) with the mockup icons as vector drawables, a bottom bar that matches the mockups (accent and bold for the selected tab), title-only placeholder screens, Spanish string resources, and `EvangelizaTheme` with edge-to-edge in `MainActivity`.
+- Back at the root of Buscar, Argumentar or Ajustes returns to Leer and keeps that tab's state (user's decision of 2026-12-16). `docs/DESIGN.md` now says that the bottom bar's selected tab is bold and accent colored, and that tabs inside a panel are underlined.
+- No new dependency. Verification: the gate with `jacocoCoverageVerification` passes and gitleaks finds no leaks. On an API 26 emulator (google_apis x86_64) the 10 UI tests of the `ui` package pass, and a manual check of the launch screen, rotation, 200% font, Back and the debug theme sample passed. The full instrumented suite on the API 37 emulator and the phone check are pending.

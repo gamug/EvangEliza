@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">Evangeliza</string>
+    <string name="tab_leer">Leer</string>
+    <string name="tab_buscar">Buscar</string>
+    <string name="tab_argumentar">Argumentar</string>
+    <string name="tab_ajustes">Ajustes</string>
 </resources>
