@@ -254,3 +254,193 @@ Old tab names in PRODUCT.md map to the Group B tabs: "La Biblia" (PRODUCT.md:50,
 | FR-046 | S-12, S-11 (exact search stays available) | resume logic (WI-025) |
 
 Completeness: the Release 1 requirements in SPEC.md:23-67 are FR-002 to FR-027 (26 requirements) plus FR-034, FR-035, FR-038, FR-045 and FR-046, which makes 31. FR-001 (initialization, SPEC.md:5-15) is excluded. The requirements FR-028 to FR-033, FR-036, FR-037 and FR-039 to FR-044 belong to later releases (SPEC.md:49-65) and are excluded. The disabled "Añadir a sermón" in S-08 points ahead to FR-030 (Release 2; DESIGN.md:44).
+
+## Visual system
+
+TASK-034 (AC-FR027-03, AC-FR004-01, AC-FR004-02). This section follows Decisions groups M, C and J and the reader preview the user approved on 2026-12-16. The values that changed from the preview are listed in "Changes from the approved preview" and are confirmed at TASK-042. The font tokens are placeholders until TASK-042.
+
+### Token naming
+
+Every token is a CSS custom property (for example --on-accent), declared in [data-theme=light|dark|sepia] blocks in the mockups. Compose (WI-014) uses the same name in camelCase without dashes (--on-accent becomes onAccent, --hl-y becomes hlY) and the same hex: CSS #RRGGBB is Color(0xFFRRGGBB) and CSS #RRGGBBAA is Color(0xAARRGGBB). Dynamic color is off (group J). --page is mockup-only (the backdrop outside the phone frame) and has no Compose token.
+
+### Color tokens
+
+| Token | Light | Dark | Sepia | Use |
+| --- | --- | --- | --- | --- |
+| --bg | #fbf7f0 | #17120f | #f1e4c8 | screen and reading background |
+| --surface | #fffdf8 | #211a16 | #f7ecd4 | sheets, cards, tab bar, chips |
+| --ink | #2a2220 | #ece2d6 | #3b2d1e | reading text, primary text, icons |
+| --muted | #7a6c66 | #a89a8e | #73624b | secondary text, inactive tabs, field and swatch outlines |
+| --accent | #7b1e2f | #e08a97 | #7b1e2f | verse numbers, initial, links, active tab, chip text, focus ring |
+| --on-accent | #fff7ee | #2a0d14 | #fff4e2 | text and icons on accent fills |
+| --line | #e8dfd2 | #372c25 | #dccaa4 | decorative dividers and borders; pressed and hover fill |
+| --error | #b3261e | #ffab91 | #b3261e | error text and icons (always with an icon and words) |
+| --on-error | #fff7ee | #2a0d14 | #fff4e2 | text on destructive buttons |
+| --success | #2e6b3a | #9ccc9c | #2e6b3a | "Verificada" label, done states |
+| --warning | #8a5a00 | #e6c07a | #7a5000 | Wi-Fi and size notice in the vector download |
+| --hl-y | #f7e7a1 | #403714 | #ecd37c | highlight Amarillo |
+| --hl-g | #cfe8c4 | #263b22 | #c3d9a6 | highlight Verde |
+| --hl-b | #c9def2 | #21384e | #b8cfdc | highlight Azul |
+| --hl-p | #f1cfe0 | #51293d | #e3bfb8 | highlight Rosa |
+| --selection | #e4d0cd | #3b2827 | #dcc0ac | selected-verse background |
+| --inverse-surface | #2a2220 | #ece2d6 | #2a2220 | snackbar container |
+| --on-inverse | #fff7ee | #2a2220 | #fff7ee | snackbar text |
+| --scrim | #140a0559 | #00000099 | #140a0559 | behind modal sheets and dialogs |
+| --page | #e9e2d6 | #0c0907 | #dfcfae | mockup backdrop only |
+
+### Changes from the approved preview
+
+| Token or rule | Preview value | New value | Reason |
+| --- | --- | --- | --- |
+| Sepia --muted | #7d6a52 | #73624b | The preview value fails AA 4.5; darkened about 8% per channel, same hue. |
+| Dark --hl-y, --hl-g, --hl-b, --hl-p | #5b4f1d, #2f4a2a, #27425c, #5a2d44 | #403714, #263b22, #21384e, #51293d | The accent verse number on the old fills failed 4.5 and ink on the old yellow missed AAA 7.0; darkened, same hue. |
+| --selection | color-mix(accent 18%, transparent) | an opaque hex equal to that 18% mix over each theme's --bg | Compose uses one solid color. |
+| Dark --line | a dead duplicate declaration --line:#33292300 | removed; the effective value #372c25 is unchanged | Cleanup. |
+| Highlight swatch ring | --line | --muted | WCAG 1.4.11 needs 3:1 for a component boundary. |
+| Touch targets | icon buttons 40 dp, chapter pills and swatches smaller | icon buttons: visual 40 dp, target 48 dp; chapter pills: minimum height 48 dp; swatches: visual 30 dp, target 48 dp | Every interactive element is at least 48 dp. |
+| Off-scale sizes | sheet action text 13.5, action button radius 14 | 14 sp (--type-body), 12 dp (--radius-md) | Rounded to the tokens. |
+| New tokens with no preview value | none | --error, --on-error, --success, --warning, --inverse-surface, --on-inverse, per-theme --scrim | The preview hard-coded #2a2220 and #fff7ee in the snackbar; dark uses the inverse pair (Q1 default); the dark scrim alpha is stronger. |
+
+All other preview values are kept exactly. The contrast script forced no further change.
+
+Three design questions use defaults that are not yet confirmed by the user. Each is recorded as "default, to be confirmed at the TASK-042 review". Q1 (default, to be confirmed at the TASK-042 review): the dark snackbar uses --inverse-surface #ece2d6 with --on-inverse #2a2220, while light and sepia keep #2a2220 and #fff7ee. Q2 (default, to be confirmed at the TASK-042 review): the verse number is 0.55 em with a 10 sp minimum. Q3 (default, to be confirmed at the TASK-042 review): a selected and highlighted verse keeps the highlight background and adds a 2 dp --accent ring.
+
+### Contrast
+
+The ratios use the WCAG 2.x relative luminance. Targets: 7.0 (AAA) for reading text; 4.5 (AA) for normal text; 3.0 for large text (at least 18.66 sp bold or 24 sp), UI components and focus indicators. Disabled controls (opacity .45) are exempt (WCAG 1.4.3) but are still labelled for TalkBack. Verses are inline text runs and use the WCAG 2.5.8 inline exception; the verse menu is also reachable through TalkBack actions.
+
+The 75 rows below (25 pairs for each of 3 themes) are the output of a script that is not committed; none fails and the lowest ratio is 4.65 (dark --accent on --hl-y). The dark inverse pair is the Q1 default.
+
+| Theme | Foreground | Background | Ratio | Target | Result |
+| --- | --- | --- | --- | --- | --- |
+| light | --ink #2a2220 | --bg #fbf7f0 | 14.59 | 7 | PASS |
+| light | --ink #2a2220 | --surface #fffdf8 | 15.32 | 7 | PASS |
+| light | --ink #2a2220 | --selection #e4d0cd | 10.54 | 7 | PASS |
+| light | --ink #2a2220 | --hl-y #f7e7a1 | 12.54 | 7 | PASS |
+| light | --ink #2a2220 | --hl-g #cfe8c4 | 11.86 | 7 | PASS |
+| light | --ink #2a2220 | --hl-b #c9def2 | 11.29 | 7 | PASS |
+| light | --ink #2a2220 | --hl-p #f1cfe0 | 10.93 | 7 | PASS |
+| light | --ink #2a2220 | --line #e8dfd2 | 11.81 | 4.5 | PASS |
+| light | --muted #7a6c66 | --bg #fbf7f0 | 4.72 | 4.5 | PASS |
+| light | --muted #7a6c66 | --surface #fffdf8 | 4.96 | 4.5 | PASS |
+| light | --accent #7b1e2f | --bg #fbf7f0 | 9.50 | 4.5 | PASS |
+| light | --accent #7b1e2f | --surface #fffdf8 | 9.98 | 4.5 | PASS |
+| light | --on-accent #fff7ee | --accent #7b1e2f | 9.57 | 4.5 | PASS |
+| light | --accent #7b1e2f | --hl-y #f7e7a1 | 8.17 | 4.5 | PASS |
+| light | --accent #7b1e2f | --hl-g #cfe8c4 | 7.73 | 4.5 | PASS |
+| light | --accent #7b1e2f | --hl-b #c9def2 | 7.35 | 4.5 | PASS |
+| light | --accent #7b1e2f | --hl-p #f1cfe0 | 7.13 | 4.5 | PASS |
+| light | --accent #7b1e2f | --selection #e4d0cd | 6.86 | 4.5 | PASS |
+| light | --error #b3261e | --bg #fbf7f0 | 6.12 | 4.5 | PASS |
+| light | --error #b3261e | --surface #fffdf8 | 6.43 | 4.5 | PASS |
+| light | --on-error #fff7ee | --error #b3261e | 6.16 | 4.5 | PASS |
+| light | --success #2e6b3a | --surface #fffdf8 | 6.30 | 4.5 | PASS |
+| light | --warning #8a5a00 | --surface #fffdf8 | 5.83 | 4.5 | PASS |
+| light | --on-inverse #fff7ee | --inverse-surface #2a2220 | 14.68 | 4.5 | PASS |
+| light | --success #2e6b3a | --bg #fbf7f0 | 5.99 | 4.5 | PASS |
+| dark | --ink #ece2d6 | --bg #17120f | 14.53 | 7 | PASS |
+| dark | --ink #ece2d6 | --surface #211a16 | 13.41 | 7 | PASS |
+| dark | --ink #ece2d6 | --selection #3b2827 | 10.81 | 7 | PASS |
+| dark | --ink #ece2d6 | --hl-y #403714 | 9.25 | 7 | PASS |
+| dark | --ink #ece2d6 | --hl-g #263b22 | 9.48 | 7 | PASS |
+| dark | --ink #ece2d6 | --hl-b #21384e | 9.43 | 7 | PASS |
+| dark | --ink #ece2d6 | --hl-p #51293d | 9.46 | 7 | PASS |
+| dark | --ink #ece2d6 | --line #372c25 | 10.59 | 4.5 | PASS |
+| dark | --muted #a89a8e | --bg #17120f | 6.80 | 4.5 | PASS |
+| dark | --muted #a89a8e | --surface #211a16 | 6.27 | 4.5 | PASS |
+| dark | --accent #e08a97 | --bg #17120f | 7.30 | 4.5 | PASS |
+| dark | --accent #e08a97 | --surface #211a16 | 6.74 | 4.5 | PASS |
+| dark | --on-accent #2a0d14 | --accent #e08a97 | 7.08 | 4.5 | PASS |
+| dark | --accent #e08a97 | --hl-y #403714 | 4.65 | 4.5 | PASS |
+| dark | --accent #e08a97 | --hl-g #263b22 | 4.77 | 4.5 | PASS |
+| dark | --accent #e08a97 | --hl-b #21384e | 4.74 | 4.5 | PASS |
+| dark | --accent #e08a97 | --hl-p #51293d | 4.76 | 4.5 | PASS |
+| dark | --accent #e08a97 | --selection #3b2827 | 5.43 | 4.5 | PASS |
+| dark | --error #ffab91 | --bg #17120f | 10.17 | 4.5 | PASS |
+| dark | --error #ffab91 | --surface #211a16 | 9.38 | 4.5 | PASS |
+| dark | --on-error #2a0d14 | --error #ffab91 | 9.85 | 4.5 | PASS |
+| dark | --success #9ccc9c | --surface #211a16 | 9.42 | 4.5 | PASS |
+| dark | --warning #e6c07a | --surface #211a16 | 9.96 | 4.5 | PASS |
+| dark | --on-inverse #2a2220 | --inverse-surface #ece2d6 | 12.18 | 4.5 | PASS |
+| dark | --success #9ccc9c | --bg #17120f | 10.21 | 4.5 | PASS |
+| sepia | --ink #3b2d1e | --bg #f1e4c8 | 10.55 | 7 | PASS |
+| sepia | --ink #3b2d1e | --surface #f7ecd4 | 11.33 | 7 | PASS |
+| sepia | --ink #3b2d1e | --selection #dcc0ac | 7.71 | 7 | PASS |
+| sepia | --ink #3b2d1e | --hl-y #ecd37c | 8.97 | 7 | PASS |
+| sepia | --ink #3b2d1e | --hl-g #c3d9a6 | 8.73 | 7 | PASS |
+| sepia | --ink #3b2d1e | --hl-b #b8cfdc | 8.23 | 7 | PASS |
+| sepia | --ink #3b2d1e | --hl-p #e3bfb8 | 7.85 | 7 | PASS |
+| sepia | --ink #3b2d1e | --line #dccaa4 | 8.24 | 4.5 | PASS |
+| sepia | --muted #73624b | --bg #f1e4c8 | 4.66 | 4.5 | PASS |
+| sepia | --muted #73624b | --surface #f7ecd4 | 5.00 | 4.5 | PASS |
+| sepia | --accent #7b1e2f | --bg #f1e4c8 | 8.06 | 4.5 | PASS |
+| sepia | --accent #7b1e2f | --surface #f7ecd4 | 8.65 | 4.5 | PASS |
+| sepia | --on-accent #fff4e2 | --accent #7b1e2f | 9.32 | 4.5 | PASS |
+| sepia | --accent #7b1e2f | --hl-y #ecd37c | 6.85 | 4.5 | PASS |
+| sepia | --accent #7b1e2f | --hl-g #c3d9a6 | 6.67 | 4.5 | PASS |
+| sepia | --accent #7b1e2f | --hl-b #b8cfdc | 6.28 | 4.5 | PASS |
+| sepia | --accent #7b1e2f | --hl-p #e3bfb8 | 6.00 | 4.5 | PASS |
+| sepia | --accent #7b1e2f | --selection #dcc0ac | 5.89 | 4.5 | PASS |
+| sepia | --error #b3261e | --bg #f1e4c8 | 5.19 | 4.5 | PASS |
+| sepia | --error #b3261e | --surface #f7ecd4 | 5.57 | 4.5 | PASS |
+| sepia | --on-error #fff4e2 | --error #b3261e | 6.00 | 4.5 | PASS |
+| sepia | --success #2e6b3a | --surface #f7ecd4 | 5.46 | 4.5 | PASS |
+| sepia | --warning #7a5000 | --surface #f7ecd4 | 6.02 | 4.5 | PASS |
+| sepia | --on-inverse #fff7ee | --inverse-surface #2a2220 | 14.68 | 4.5 | PASS |
+| sepia | --success #2e6b3a | --bg #f1e4c8 | 5.08 | 4.5 | PASS |
+
+### Typography
+
+Font families are placeholders until TASK-042, and no font file is added. --font-ui is `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` (Compose FontFamily.Default; final, group M). --font-read is `Georgia, "Iowan Old Style", "Palatino Linotype", serif` (FontFamily.Serif; placeholder, approved in TASK-042). --font-black is `"UnifrakturCook", "Old English Text MT", "Blackadder ITC", Georgia, serif` (placeholder; the CSS name is used only if installed locally, and nothing is downloaded).
+
+Candidates for TASK-042, not added now (each is a bundled dependency with a license, and the user decides): for the initial, UnifrakturCook, Pirata One and Grenze Gotisch; for the reading serif, Source Serif 4 and Literata. The expected license of each is the SIL Open Font License 1.1, but the license of each is to be verified in TASK-042. Each candidate must cover Spanish: á é í ó ú ü ñ, Á É Í Ó Ú Ñ, ¿ ¡ « ».
+
+Reading scale (--font-read): --type-read-body is --fs / --lh, weight 400, paragraph gap 0.9 em, hyphens auto. --type-read-title is 26/32, weight 600 (book name). --type-read-quote is 17 sp with line height 1.5 (25.5), weight 400 (the Argumentar quoted verse block, indented 16 dp).
+
+UI scale (--font-ui, in sp):
+
+- --type-title-lg 22/28, weight 600 (full-screen titles)
+- --type-title 16/24, weight 600 (top bar title)
+- --type-subtitle 15/20, weight 600 (sheet and card titles)
+- --type-body 14/20, weight 400 (body UI, buttons, sheet actions)
+- --type-body-sm 13/18, weight 400 (cards, chapter label, snackbar)
+- --type-caption 12/16, weight 400 (reference line under a sheet title)
+- --type-label 11/16, letter-spacing 0.04 em, weight 400 and 700 when active (tab labels, top-bar version subtitle)
+
+All sizes are sp and follow the system font scale; layouts must survive 200% (group J).
+
+Reader font-size steps (AC-FR004-02): --fs index 0 to 6 is 14, 16, 18, 19 (default, index 3), 22, 26 and 30 sp. The computed line height per step at the line-height steps 1.3, 1.5 and 1.7 (in sp):
+
+| --fs | 1.3 | 1.5 | 1.7 |
+| --- | --- | --- | --- |
+| 14 | 18.2 | 21 | 23.8 |
+| 16 | 20.8 | 24 | 27.2 |
+| 18 | 23.4 | 27 | 30.6 |
+| 19 | 24.7 | 28.5 | 32.3 |
+| 22 | 28.6 | 33 | 37.4 |
+| 26 | 33.8 | 39 | 44.2 |
+| 30 | 39 | 45 | 51 |
+
+The line-height steps --lh are 1.3, 1.5 (default) and 1.7; in Compose, lineHeight is x.em. The Spanish labels are "Ajustado", "Normal" and "Amplio" (propuesta); the final copy is in TASK-040. Theme and font size apply immediately and persist across restarts (AC-FR004-01, AC-FR004-02); persistence is non-visual (WI-014 and later).
+
+### Verse number and decorative initial
+
+Verse number: --font-ui, 0.55 em of --fs with a 10 sp minimum (Q2 default; it only changes steps 14, 16 and 18), weight 700, --accent. It is a superscript (CSS vertical-align .7em; Compose BaselineShift.Superscript, tuned visually) with a right margin of 0.18 em. It is not selectable or copyable as text. TalkBack reads "versículo N" (final copy in TASK-040).
+
+Selected verse: --selection background and a 2 dp ring in --selection, radius --radius-xs. Highlighted verse: --hl-* background. A bookmark shows the ribbon icon in --accent and a note shows a dot in the margin, so color is never the only signal (group C). Selected and highlighted verse (Q3 default): keeps the highlight background and adds a 2 dp --accent ring.
+
+Decorative initial (start of each book only, per group C; the preview used chapter 1): --font-black, 4.1 em of --fs, line height 0.78, --accent. It floats left with padding 0.06 em at the top and 0.09 em on the right and spans about two body lines. It is aria-hidden, and TalkBack reads the full first word.
+
+### Spacing, shapes, elevation, motion, touch targets
+
+Spacing (4 dp grid): --space-2xs 2, --space-xs 4, --space-sm 8, --space-md 12, --space-lg 16, --space-xl 24, --space-2xl 32, --space-3xl 48; --reader-pad-x 24, --reader-pad-top 20, --reader-pad-bottom 28; --topbar-h 56, --tabbar-h 64. Density is airy (group M).
+
+Shapes (dp): --radius-xs 4 (verse highlight and selection), --radius-sm 8 (small controls), --radius-md 12 (icon buttons, snackbar, sheet action buttons), --radius-lg 16 (cards), --radius-xl 24 (top corners of bottom sheets), --radius-full 999 (chips, chapter pills, swatches). The grab handle is 40x4 dp, radius 2, in --line.
+
+Elevation: --shadow is `0 6px 24px rgba(60,30,20,.14)` in light, `0 6px 24px rgba(0,0,0,.5)` in dark and `0 6px 24px rgba(70,45,10,.18)` in sepia. It is used on cards, bottom sheets and snackbars. The top bar and tab bar have no shadow, only a 1 dp --line border. The Compose equivalents are 2 dp for cards, 6 dp for snackbars and 8 dp for sheets, with the shadow color set to the rgba above (it applies on API 28 and later; API 26 and 27 show the default black shadow, which is acceptable).
+
+Motion: --motion-fast 150 ms (press states), --motion-medium 200 ms (fades, scrim, snackbar, highlight change), --motion-sheet 250 ms (sheet slide, chapter swipe settle), --ease-standard cubic-bezier(0.25,0.1,0.25,1) (Compose CubicBezierEasing(0.25f,0.1f,0.25f,1f)). With reduced motion (CSS prefers-reduced-motion, Android animator duration scale 0) slides are instant and fades last 0 ms.
+
+Touch targets: every interactive element is at least 48x48 dp even when the visual is smaller, and adjacent targets do not overlap. Inline verse text is the only exception.
+
+Compose mapping (guidance for WI-014, non-binding), Material 3 role to token: primary is --accent; onPrimary is --on-accent; background is --bg; onBackground is --ink; surface is --surface; onSurface is --ink; onSurfaceVariant is --muted; outline is --muted; outlineVariant is --line; error is --error; onError is --on-error; inverseSurface is --inverse-surface; inverseOnSurface is --on-inverse; scrim is --scrim. --hl-*, --selection, --success and --warning live in a custom EvangelizaColors CompositionLocal.
