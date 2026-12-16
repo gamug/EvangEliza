@@ -355,7 +355,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-035 — Specify and mock up the reader, picker, and history
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-034
 - **Acceptance criteria:** AC-FR027-03, AC-FR003-01, AC-FR003-02, AC-FR005-02, AC-FR002-01
