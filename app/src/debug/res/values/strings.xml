@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="theme_sample_label">Evangeliza · Temas (debug)</string>
+    <string name="theme_sample_tema">Tema</string>
+    <string name="theme_sample_claro">Claro</string>
+    <string name="theme_sample_oscuro">Oscuro</string>
+    <string name="theme_sample_sepia">Sepia</string>
+    <string name="theme_sample_tamano">Tamaño</string>
+    <string name="theme_sample_size_format">%1$d sp</string>
+    <string name="theme_sample_interlineado">Interlineado</string>
+    <string name="theme_sample_ajustado">Ajustado 1.3</string>
+    <string name="theme_sample_normal">Normal 1.5</string>
+    <string name="theme_sample_amplio">Amplio 1.7</string>
+    <string name="theme_sample_genesis">Génesis</string>
+    <string name="theme_sample_coverage">á é í ó ú ü ñ Á É Í Ó Ú Ñ ¿ ¡ « »</string>
+</resources>
