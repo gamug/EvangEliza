@@ -396,7 +396,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-038 — Specify and mock up Argumentar and the citation preview
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-037
 - **Acceptance criteria:** AC-FR027-03, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-03
