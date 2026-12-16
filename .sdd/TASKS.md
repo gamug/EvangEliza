@@ -409,7 +409,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-039 — Specify and mock up saved chats, Settings, and the first-run import
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-038
 - **Acceptance criteria:** AC-FR027-03, AC-FR002-01, AC-FR006-01, AC-FR007-01, AC-FR008-01, AC-FR009-01, AC-FR023-01, AC-FR024-01, AC-FR034-01, AC-FR035-01
