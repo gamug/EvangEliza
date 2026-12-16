@@ -384,7 +384,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-037 — Specify and mock up Buscar and the vector download
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-036
 - **Acceptance criteria:** AC-FR027-03, AC-FR013-01, AC-FR015-01, AC-FR016-01, AC-FR017-01, AC-FR038-01, AC-FR045-01, AC-FR046-01
