@@ -465,7 +465,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-044 — Create the package skeleton and the boundary test
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-014
 - **Depends on:** TASK-043
 - **Acceptance criteria:** AC-FR027-01
