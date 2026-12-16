@@ -1759,7 +1759,7 @@ This inventory lists every visible app string of the 14 mockups, with its screen
 - The tables were generated once from the visible text of every state of the 14 mockups, by a script that needs a browser and is not committed. The counts are not checked by any test. TASK-041 checks that every visible string of a mockup is in the inventory, and regenerates the tables if a mockup changes.
 - System UI is excluded: the Android share sheet, the Android 13 clipboard confirmation, the keyboard and the system dialogs are not in the inventory.
 
-Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
+Total de las 14 maquetas: 655 textos, 56 SPEC, 479 propuesta, 120 datos.
 
 #### S-01: first-run.html
 
@@ -1790,7 +1790,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 
 #### S-02, S-03: reader.html
 
-53 textos: 2 SPEC, 46 propuesta, 5 datos. Además, 14 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+53 textos: 2 SPEC, 36 propuesta, 15 datos. Además, 14 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -1799,22 +1799,22 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-02, S-03 | Aa | visible | propuesta |
 | S-02, S-03 | Génesis | visible | propuesta |
 | S-02, S-03 | Capítulo 1 | visible | propuesta |
-| S-02, S-03 | E | visible | propuesta |
-| S-02, S-03 | 1 | visible | propuesta |
-| S-02, S-03 | Versículo 1. E | visible | propuesta |
-| S-02, S-03 | 2 | visible | propuesta |
+| S-02, S-03 | E | visible | datos |
+| S-02, S-03 | 1 | visible | datos |
+| S-02, S-03 | Versículo 1. E | visible | datos |
+| S-02, S-03 | 2 | visible | datos |
 | S-02, S-03 | Versículo 2. | visible | propuesta |
-| S-02, S-03 | 3 | visible | propuesta |
+| S-02, S-03 | 3 | visible | datos |
 | S-02, S-03 | Versículo 3. | visible | propuesta |
-| S-02, S-03 | 4 | visible | propuesta |
+| S-02, S-03 | 4 | visible | datos |
 | S-02, S-03 | Versículo 4. | visible | propuesta |
-| S-02, S-03 | 5 | visible | propuesta |
+| S-02, S-03 | 5 | visible | datos |
 | S-02, S-03 | Versículo 5. | visible | propuesta |
-| S-02, S-03 | 6 | visible | propuesta |
+| S-02, S-03 | 6 | visible | datos |
 | S-02, S-03 | Versículo 6. | visible | propuesta |
-| S-02, S-03 | 7 | visible | propuesta |
+| S-02, S-03 | 7 | visible | datos |
 | S-02, S-03 | Versículo 7. | visible | propuesta |
-| S-02, S-03 | 8 | visible | propuesta |
+| S-02, S-03 | 8 | visible | datos |
 | S-02, S-03 | Versículo 8. | visible | propuesta |
 | S-02, S-03 | Anterior | visible | propuesta |
 | S-02, S-03 | Génesis 2 | visible | datos |
@@ -1887,19 +1887,19 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 
 #### S-06: history.html
 
-48 textos: 3 SPEC, 37 propuesta, 8 datos. Además, 12 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+48 textos: 3 SPEC, 30 propuesta, 15 datos. Además, 12 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-06 | Génesis 1 | visible | datos |
 | S-06 | Reina Valera 1909 | visible | SPEC |
 | S-06 | Aa | visible | propuesta |
-| S-06 | E | visible | propuesta |
-| S-06 | 1 | visible | propuesta |
-| S-06 | Versículo 1. E | visible | propuesta |
-| S-06 | 2 | visible | propuesta |
+| S-06 | E | visible | datos |
+| S-06 | 1 | visible | datos |
+| S-06 | Versículo 1. E | visible | datos |
+| S-06 | 2 | visible | datos |
 | S-06 | Versículo 2. | visible | propuesta |
-| S-06 | 3 | visible | propuesta |
+| S-06 | 3 | visible | datos |
 | S-06 | Versículo 3. | visible | propuesta |
 | S-06 | Leer | visible | propuesta |
 | S-06 | Buscar | visible | propuesta |
@@ -1929,8 +1929,8 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-06 | Juan 3:16, ayer, 9:02 p. m. | etiqueta TalkBack | propuesta |
 | S-06 | Mateo 1, lunes | etiqueta TalkBack | propuesta |
 | S-06 | Reina Valera 1858 | visible | SPEC |
-| S-06 | L | visible | propuesta |
-| S-06 | Versículo 1. L | visible | propuesta |
+| S-06 | L | visible | datos |
+| S-06 | Versículo 1. L | visible | datos |
 | S-06 | No está en Reina Valera 1858 | visible | propuesta |
 | S-06 | Génesis 1, hoy, 9:41 a. m., no está en Reina Valera 1858 | etiqueta TalkBack | propuesta |
 | S-06 | Salmos 23, hoy, 8:15 a. m., no está en Reina Valera 1858 | etiqueta TalkBack | propuesta |
@@ -1942,19 +1942,19 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 
 #### S-07: annotations.html
 
-46 textos: 3 SPEC, 35 propuesta, 8 datos. Además, 8 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+46 textos: 3 SPEC, 28 propuesta, 15 datos. Además, 8 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-07 | Génesis 1 | visible | datos |
 | S-07 | Reina Valera 1909 | visible | SPEC |
 | S-07 | Aa | visible | propuesta |
-| S-07 | E | visible | propuesta |
-| S-07 | 1 | visible | propuesta |
-| S-07 | Versículo 1. E | visible | propuesta |
-| S-07 | 2 | visible | propuesta |
+| S-07 | E | visible | datos |
+| S-07 | 1 | visible | datos |
+| S-07 | Versículo 1. E | visible | datos |
+| S-07 | 2 | visible | datos |
 | S-07 | Versículo 2. | visible | propuesta |
-| S-07 | 3 | visible | propuesta |
+| S-07 | 3 | visible | datos |
 | S-07 | Versículo 3. | visible | propuesta |
 | S-07 | Leer | visible | propuesta |
 | S-07 | Buscar | visible | propuesta |
@@ -1981,8 +1981,8 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-07 | Salmos 23:1, marcador. | etiqueta TalkBack | propuesta |
 | S-07 | Mateo 1 | visible | datos |
 | S-07 | Reina Valera 1858 | visible | SPEC |
-| S-07 | L | visible | propuesta |
-| S-07 | Versículo 1. L | visible | propuesta |
+| S-07 | L | visible | datos |
+| S-07 | Versículo 1. L | visible | datos |
 | S-07 | No está en Reina Valera 1858 | visible | propuesta |
 | S-07 | Génesis 1:6, marcador y nota. No está en Reina Valera 1858. | etiqueta TalkBack | propuesta |
 | S-07 | Génesis 1:4, marcador. No está en Reina Valera 1858. | etiqueta TalkBack | propuesta |
@@ -1995,7 +1995,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 
 #### S-08: verse-menu.html
 
-93 textos: 11 SPEC, 73 propuesta, 9 datos. Además, 11 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+93 textos: 11 SPEC, 63 propuesta, 19 datos. Además, 11 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -2004,27 +2004,27 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-08 | Aa | visible | propuesta |
 | S-08 | Génesis | visible | propuesta |
 | S-08 | Capítulo 1 | visible | propuesta |
-| S-08 | E | visible | propuesta |
-| S-08 | 1 | visible | propuesta |
-| S-08 | Versículo 1. E | visible | propuesta |
-| S-08 | 2 | visible | propuesta |
+| S-08 | E | visible | datos |
+| S-08 | 1 | visible | datos |
+| S-08 | Versículo 1. E | visible | datos |
+| S-08 | 2 | visible | datos |
 | S-08 | Versículo 2. | visible | propuesta |
 | S-08 | Resaltado en Amarillo. | visible | propuesta |
-| S-08 | 3 | visible | propuesta |
+| S-08 | 3 | visible | datos |
 | S-08 | Versículo 3. | visible | propuesta |
 | S-08 | Seleccionado. | visible | propuesta |
-| S-08 | 4 | visible | propuesta |
+| S-08 | 4 | visible | datos |
 | S-08 | Versículo 4. | visible | propuesta |
 | S-08 | Guardado. | visible | propuesta |
-| S-08 | 5 | visible | propuesta |
+| S-08 | 5 | visible | datos |
 | S-08 | Versículo 5. | visible | propuesta |
 | S-08 | Resaltado en Azul. | visible | propuesta |
-| S-08 | 6 | visible | propuesta |
+| S-08 | 6 | visible | datos |
 | S-08 | Versículo 6. | visible | propuesta |
 | S-08 | Resaltado en Rosa. Guardado. Con nota. | visible | propuesta |
-| S-08 | 7 | visible | propuesta |
+| S-08 | 7 | visible | datos |
 | S-08 | Versículo 7. | visible | propuesta |
-| S-08 | 8 | visible | propuesta |
+| S-08 | 8 | visible | datos |
 | S-08 | Versículo 8. | visible | propuesta |
 | S-08 | Resaltado en Verde. | visible | propuesta |
 | S-08 | Anterior | visible | propuesta |
@@ -2095,44 +2095,44 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 
 #### S-09, S-10: note-editor.html
 
-67 textos: 9 SPEC, 56 propuesta, 2 datos. Además, 8 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+67 textos: 9 SPEC, 46 propuesta, 12 datos. Además, 8 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-09, S-10 | Génesis 1 | visible | datos |
-| S-09, S-10 | Reina Valera 1909 | visible | SPEC |
-| S-09, S-10 | Aa | visible | propuesta |
-| S-09, S-10 | E | visible | propuesta |
-| S-09, S-10 | 1 | visible | propuesta |
-| S-09, S-10 | Versículo 1. E | visible | propuesta |
-| S-09, S-10 | 2 | visible | propuesta |
-| S-09, S-10 | Versículo 2. | visible | propuesta |
-| S-09, S-10 | 3 | visible | propuesta |
-| S-09, S-10 | Versículo 3. | visible | propuesta |
-| S-09, S-10 | 4 | visible | propuesta |
-| S-09, S-10 | Versículo 4. | visible | propuesta |
-| S-09, S-10 | 5 | visible | propuesta |
-| S-09, S-10 | Versículo 5. | visible | propuesta |
-| S-09, S-10 | 6 | visible | propuesta |
-| S-09, S-10 | Versículo 6. | visible | propuesta |
-| S-09, S-10 | 7 | visible | propuesta |
-| S-09, S-10 | Versículo 7. | visible | propuesta |
-| S-09, S-10 | 8 | visible | propuesta |
-| S-09, S-10 | Versículo 8. | visible | propuesta |
-| S-09, S-10 | Leer | visible | propuesta |
-| S-09, S-10 | Buscar | visible | propuesta |
-| S-09, S-10 | Argumentar | visible | SPEC |
-| S-09, S-10 | Ajustes | visible | propuesta |
+| S-08 | Génesis 1 | visible | datos |
+| S-08 | Reina Valera 1909 | visible | SPEC |
+| S-08 | Aa | visible | propuesta |
+| S-08 | E | visible | datos |
+| S-08 | 1 | visible | datos |
+| S-08 | Versículo 1. E | visible | datos |
+| S-08 | 2 | visible | datos |
+| S-08 | Versículo 2. | visible | propuesta |
+| S-08 | 3 | visible | datos |
+| S-08 | Versículo 3. | visible | propuesta |
+| S-08 | 4 | visible | datos |
+| S-08 | Versículo 4. | visible | propuesta |
+| S-08 | 5 | visible | datos |
+| S-08 | Versículo 5. | visible | propuesta |
+| S-08 | 6 | visible | datos |
+| S-08 | Versículo 6. | visible | propuesta |
+| S-08 | 7 | visible | datos |
+| S-08 | Versículo 7. | visible | propuesta |
+| S-08 | 8 | visible | datos |
+| S-08 | Versículo 8. | visible | propuesta |
+| S-08 | Leer | visible | propuesta |
+| S-08 | Buscar | visible | propuesta |
+| S-08 | Argumentar | visible | SPEC |
+| S-08 | Ajustes | visible | propuesta |
 | S-09, S-10 | Nota | visible | propuesta |
 | S-09, S-10 | Génesis 1:3 · Reina Valera 1909 | visible | propuesta |
 | S-09, S-10 | Tu nota | visible | propuesta |
 | S-09, S-10 | Cancelar | visible | propuesta |
 | S-09, S-10 | Guardar | visible | propuesta |
-| S-09, S-10 | Abrir historial y marcadores | etiqueta TalkBack | propuesta |
-| S-09, S-10 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
-| S-09, S-10 | Ajustes de lectura | etiqueta TalkBack | propuesta |
-| S-09, S-10 | Génesis, capítulo 1 | etiqueta TalkBack | propuesta |
-| S-09, S-10 | Navegación principal | etiqueta TalkBack | propuesta |
+| S-08 | Abrir historial y marcadores | etiqueta TalkBack | propuesta |
+| S-08 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | propuesta |
+| S-08 | Ajustes de lectura | etiqueta TalkBack | propuesta |
+| S-08 | Génesis, capítulo 1 | etiqueta TalkBack | propuesta |
+| S-08 | Navegación principal | etiqueta TalkBack | propuesta |
 | S-09, S-10 | Tu nota | etiqueta TalkBack | propuesta |
 | S-09, S-10 | Escribe tu nota | marcador de posición | propuesta |
 | S-09, S-10 | Génesis 1:6 · Reina Valera 1909 | visible | propuesta |
@@ -2142,26 +2142,26 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-09, S-10 | Lo que escribiste no se guardará. | visible | propuesta |
 | S-09, S-10 | Seguir editando | visible | propuesta |
 | S-09, S-10 | Descartar | visible | propuesta |
-| S-09, S-10 | No se pudo guardar | visible | SPEC |
-| S-09, S-10 | Reintentar | visible | propuesta |
+| S-08 | No se pudo guardar | visible | SPEC |
+| S-08 | Reintentar | visible | propuesta |
 | S-09, S-10 | ¿Quitar la nota? | visible | propuesta |
 | S-09, S-10 | La nota de Génesis 1:6 se borrará de este dispositivo. No se puede deshacer. | visible | propuesta |
-| S-09, S-10 | Quitar | visible | propuesta |
-| S-09, S-10 | Génesis 1:6 | visible | datos |
+| S-08 | Quitar | visible | propuesta |
+| S-08 | Génesis 1:6 | visible | datos |
 | S-08 | Copiar versículo | visible | SPEC |
-| S-09, S-10 | Guardado | visible | propuesta |
+| S-08 | Guardado | visible | propuesta |
 | S-08 | Resaltar | visible | SPEC |
-| S-09, S-10 | Rosa | visible | propuesta |
-| S-09, S-10 | Amarillo | visible | propuesta |
-| S-09, S-10 | Verde | visible | propuesta |
-| S-09, S-10 | Azul | visible | propuesta |
+| S-08 | Rosa | visible | propuesta |
+| S-08 | Amarillo | visible | propuesta |
+| S-08 | Verde | visible | propuesta |
+| S-08 | Azul | visible | propuesta |
 | S-08 | Añadir nota | visible | SPEC |
-| S-09, S-10 | Tiene una nota | visible | propuesta |
+| S-08 | Tiene una nota | visible | propuesta |
 | S-08 | Preguntar a la IA | visible | SPEC |
 | S-08 | Buscar pasajes relacionados | visible | SPEC |
 | S-08 | Añadir a sermón | visible | SPEC |
-| S-09, S-10 | Llegará en una próxima versión | visible | propuesta |
-| S-09, S-10 | Compartir | visible | propuesta |
+| S-08 | Llegará en una próxima versión | visible | propuesta |
+| S-08 | Compartir | visible | propuesta |
 | S-09, S-10 | ¿Quitar el marcador? | visible | propuesta |
 | S-09, S-10 | Génesis 1:6 dejará de estar en Marcadores y notas. | visible | propuesta |
 | S-09, S-10 | ¿Quitar el resaltado? | visible | propuesta |
@@ -2169,7 +2169,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 
 #### S-11: buscar.html
 
-66 textos: 4 SPEC, 48 propuesta, 14 datos. Además, 13 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+66 textos: 4 SPEC, 47 propuesta, 15 datos. Además, 13 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -2186,7 +2186,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-11 | Coincidencias exactas | visible | propuesta |
 | S-11 | Génesis 1:3 | visible | datos |
 | S-11 | fué la luz | visible | datos |
-| S-11 | . | visible | propuesta |
+| S-11 | . | visible | datos |
 | S-11 | coincidencia exacta | visible | SPEC |
 | S-11 | Abrir capítulo | visible | propuesta |
 | S-11 | Por significado | visible | propuesta |
@@ -2242,7 +2242,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 
 #### S-12: vector-download.html
 
-74 textos: 4 SPEC, 55 propuesta, 15 datos. Además, 6 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+74 textos: 4 SPEC, 53 propuesta, 17 datos. Además, 6 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -2255,7 +2255,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-12 | Coincidencias exactas | visible | propuesta |
 | S-12 | Génesis 1:3 | visible | datos |
 | S-12 | fué la luz | visible | datos |
-| S-12 | . | visible | propuesta |
+| S-12 | . | visible | datos |
 | S-12 | coincidencia exacta | visible | SPEC |
 | S-12 | Abrir capítulo | visible | propuesta |
 | S-12 | Leer | visible | propuesta |
@@ -2272,7 +2272,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-12 | Reina Valera 1858 | visible | SPEC |
 | S-12 | Para buscar por significado en Reina Valera 1858 hace falta descargar un archivo de unos 3 MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas. | visible | propuesta |
 | S-12 | Mateo 1:2 | visible | datos |
-| S-12 | Abraham | visible | propuesta |
+| S-12 | Abraham | visible | datos |
 | S-12 | engendró | visible | datos |
 | S-12 | á Isaac: é Isaac | visible | datos |
 | S-12 | á Jacob: y Jacob | visible | datos |
@@ -2405,7 +2405,7 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 
 #### S-19: settings-reading.html
 
-31 textos: 2 SPEC, 29 propuesta, 0 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
+31 textos: 2 SPEC, 25 propuesta, 4 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
@@ -2425,10 +2425,10 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-19 | Amplio | visible | propuesta |
 | S-19 | Vista previa | visible | propuesta |
 | S-19 | Génesis 1:1-2 · Reina Valera 1909 | visible | propuesta |
-| S-19 | E | visible | propuesta |
-| S-19 | 1 | visible | propuesta |
-| S-19 | Versículo 1. E | visible | propuesta |
-| S-19 | 2 | visible | propuesta |
+| S-19 | E | visible | datos |
+| S-19 | 1 | visible | datos |
+| S-19 | Versículo 1. E | visible | datos |
+| S-19 | 2 | visible | datos |
 | S-19 | Versículo 2. | visible | propuesta |
 | S-19 | Leer | visible | propuesta |
 | S-19 | Buscar | visible | propuesta |
@@ -2514,6 +2514,18 @@ Total de las 14 maquetas: 655 textos, 56 SPEC, 530 propuesta, 69 datos.
 | S-22 | No se pudo borrar | visible | propuesta |
 | S-22 | Reintentar | visible | propuesta |
 
+#### Textos solo de la app
+
+Cinco textos de TalkBack que los requisitos A-5, A-6 y A-9 nombran y que las maquetas no dibujan ni exponen en ningún estado. Cuentan aparte de los 14 archivos.
+
+| Pantalla | Texto | Tipo | Estado |
+| --- | --- | --- | --- |
+| S-04 | lectura actual (sufijo oculto de la fila actual: ", lectura actual") | etiqueta TalkBack | propuesta |
+| S-21 | N caracteres (la clave enmascarada se anuncia con su longitud) | etiqueta TalkBack | propuesta |
+| S-02 | Abrir menú del versículo (acción personalizada) | etiqueta TalkBack | propuesta |
+| S-08 | Añadir a la selección (acción personalizada) | etiqueta TalkBack | propuesta |
+| S-08 | Quitar de la selección (acción personalizada) | etiqueta TalkBack | propuesta |
+
 ### Reglas de redacción (TASK-040)
 
 These rules are derived from what the 14 mockups already do. Where the mockups disagree, the inconsistency is listed after the rules, with the default applied.
@@ -2521,13 +2533,13 @@ These rules are derived from what the 14 mockups already do. Where the mockups d
 - Sentence case for every title, label, button and tab ("Coincidencias exactas", "Chats guardados", "Licencias y acerca de"). Proper names keep their capitals (Reina Valera 1909, DeepSeek, Google Gemini, Biblia).
 - No exclamation marks and no "¡": a grep of the 14 files found none.
 - Questions only in dialog titles, with "¿" and "?" ("¿Quitar la nota?", "¿Borrar este chat?").
-- In-progress text ends with the ellipsis character U+2026, never three dots ("Cargando…", "Buscando…", "Guardando…", "Comprobando el archivo…", "Preparando la búsqueda…").
-- Full sentences end with a period, also in subtitles and bodies ("Guarda tus chats en este dispositivo."). Fragments, titles, buttons and labels have no final period ("Tiene una nota", "Reintentar").
+- A status that is one transient state ends with the ellipsis character U+2026, never three dots ("Cargando…", "Buscando…", "Guardando…", "Comprobando el archivo…", "Preparando la búsqueda…"). A named step in a step list ("Copiando el texto", "Preparando el índice") and the title of an active download ("Descargando la búsqueda por significado") have no ellipsis, because the progress line shows that they are running.
+- Full sentences in subtitles and bodies end with a period ("Guarda tus chats en este dispositivo."). Fragments, titles, buttons, labels, one-line status lines and snackbars have no final period ("Tiene una nota", "Reintentar", "Este proveedor necesita tu clave", "Ahora usas Google Gemini", "El archivo no es válido"). The subtitle "Selecciona versículos seguidos para añadir una nota" is a sentence and gets its period in TASK-041, like S-22 (Y-11).
 - Imperatives use "tú": "Elige", "Toca", "Escribe", "Revisa", "Conéctate", "Prueba". Buttons are infinitives ("Guardar", "Descargar", "Reintentar", "Quitar", "Borrar").
 - Retry is always "Reintentar". "Reanudar" is only for a paused or interrupted download, which continues from the partial file.
 - Dismissing a choice is "Cancelar". Closing a view or a card is "Cerrar" followed by its object without an article (Y-8). Back to a parent screen is "Volver a" plus the destination ("Volver a Ajustes", "Volver a los libros").
 - Destructive buttons name the action ("Quitar", "Borrar", "Borrar todo", "Descartar"), never "Aceptar" or "Sí".
-- Errors name what failed in the past tense with "No se pudo…" (FR-009 and FR-012 set this pattern), followed by the reason as "Motivo: …" where a reason exists (FR-046).
+- An error that reports a failed operation names it in the past tense with "No se pudo…" (FR-009 and FR-012 set this pattern), followed by the reason as "Motivo: …" where a reason is known (FR-046); "No se pudo borrar" has no reason line because the operation gives none. A rejected input or a missing prerequisite states the fact instead: "El proveedor rechazó la clave", "El archivo no es válido" (with its Motivo), "Este proveedor necesita tu clave".
 - Numbers: decimal comma ("4,8 MB"); a space before units and percent ("12 MB", "40 %", "200 %"); "·" (U+00B7) with spaces as a separator ("Paso 1 de 2 · 35 %", "Génesis 1:3 · Reina Valera 1909").
 - References: book, space, chapter, colon, verse; a range with a hyphen-minus and a list with ", " ("Génesis 1:1-3", "Génesis 1:1, 3").
 - Quoted examples and user content in sentences use « » ("como «Juan 3:16»", "«<título>» se borrará…").
@@ -2597,12 +2609,12 @@ Problemas conocidos de las maquetas:
 
 The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
 
-- Y-1 (SPEC status): SPEC only where the verbatim SPEC.md string serves the role SPEC.md names. Argumentar is SPEC (FR-018); Leer, Buscar and Ajustes are propuesta; Reina Valera Gómez 2004 is SPEC (SPEC.md:339), which replaces "PRODUCT (US-001)" in "Textos (TASK-039)".
+- Y-1 (SPEC status): SPEC only where the verbatim SPEC.md string serves the role SPEC.md names. Argumentar is SPEC (FR-018); Leer, Buscar and Ajustes are propuesta; Reina Valera Gómez 2004 is SPEC (SPEC.md:339). Where this section and an earlier section differ on a status, this section wins; the "PRODUCT (US-001)" status in "Textos (TASK-039)" is superseded, and the earlier text is not edited.
 - Y-2 ("Verificada" on citation chips): propuesta, not SPEC, because SPEC.md uses "Verificada" only in FR-036 (Release 4 cross-references). See Points for the user.
 - Y-3 (license notes): status datos, because the final text is each CSV header, verbatim (X-6); the mockup placeholders stay marked.
 - Y-4 (system UI): the share sheet, the clipboard confirmation of Android 13 and later, the keyboard and system dialogs are outside the copy inventory.
 - Y-5 (times): the app follows the device's 12- or 24-hour setting; the mockups use "9:41 a. m." and "lun.", and saved-chats.html is aligned in TASK-041.
-- Y-6 (ellipsis): every in-progress string ends with "…", the TalkBack loading labels too ("Cargando historial…").
+- Y-6 (ellipsis): every single-state in-progress string ends with "…", the TalkBack loading labels too ("Cargando historial…").
 - Y-7 (retry body): "Inténtalo de nuevo." is removed where a Reintentar button follows; "Tu posición de lectura no cambió." stays in reader.html.
 - Y-8 (close and cancel labels): "Cerrar" plus the object without an article: "Cerrar" for drawers (their pane title gives the context), "Cerrar menú", "Cerrar selector", "Cerrar aviso"; the rename cancel icon becomes "Cancelar el cambio de nombre".
 - Y-9 (missing states): TASK-041 adds the "falta (propuesta)" states of the matrix: saving and remove-error in note-editor.html, loading and load-error in saved-chats.html, and write-error in settings-ai.html.
