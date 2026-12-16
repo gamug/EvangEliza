@@ -115,3 +115,7 @@ Record completed Work Items and their associated tasks here after verification. 
 - Verdict: PASS (`docs/spikes/rsk-006-tokenizer-parity.md`), so the adr-005 Python build fallback is not needed. WI-009 is complete.
 - Other records: TASK-089 now re-runs `:core:tokenizerParity` on the approved query set; the PLAN WI-009 text records the approval of Q4; two line breaks in `.sdd/TASKS.md` (TASK-023 and TASK-024) were restored.
 - Verification: the stale `tokenizer-oracle/` failed with `STALE ... model_files missing` before regeneration; two `corpus` runs wrote the same `manifest.json`; `:core:tokenizerParity` passed; a one-id mutation of `rv_1909.jsonl` failed with `first difference at index 1` and `Verdict: FAIL`, the same change without the manifest rewrite failed with `CORRUPT`, and a missing bible folder failed with `MISSING`. `ktlintCheck detekt lint testDebugUnitTest assembleDebug`, `testDebugUnitTest jacocoCoverageVerification`, `gitleaks detect`, `validate_config.py check` and `render --verify` passed, and `python -m unittest discover -s tests` ran 172 tests, OK (164 `core` tests, none skipped). No .env value was read.
+
+### WI-013 — Design the Release 1 UX/UI (from TASK-032)
+
+- TASK-032: the brainstorming session with the user ran on 2026-12-15 through groups A to M, and `docs/DESIGN.md` now holds only the Decisions section with every answer, plus the open items. Awaiting the user's confirmation of the Decisions section before TASK-033 starts.
