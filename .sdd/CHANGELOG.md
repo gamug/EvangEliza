@@ -200,3 +200,8 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added WI-036 with TASK-119 (the upload key outside the repository, Play App Signing, the first manual internal testing release; needs the user's approval of the secrets handling) and TASK-120 (CI upload; needs its own ADR and approval of the CI and secrets changes). Updated the verification rules in `PLAN.md`, the TASK-045 action and verify line, and TASK-114 reuse is noted in the WI-036 text.
 - The application ID `io.github.gamug.evangeliza` becomes permanent at the first upload. A personal account needs a closed test before production. Licensed Bible text is never uploaded without the user's confirmation.
 - Verification: `validate_config.py check`, `render --verify` and `python -m unittest discover -s tests` pass.
+
+### WI-036 — TASK-119 paused, testing over USB
+
+- On 2026-12-16 the Play Console identity verification of the user's personal account was still pending, so no app could be created. The user paused TASK-119. The work is kept on `feat/wi-036-task-119` (PR #34, open): the signing config, the procedure and a signed bundle that was built and verified, not uploaded.
+- The user chose to test the app with the debug APK over USB meanwhile. `docs/ENVIRONMENT.md` describes it, and the local `CLAUDE.md` (git-ignored) records how to resume TASK-119.

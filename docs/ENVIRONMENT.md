@@ -191,6 +191,15 @@ The script runs `zipalign -c -P 16 -v 4` and an ELF check of every `lib/<abi>/*.
 - 1: a check failed, or the APK has no `.so` file.
 - 2: a setup step failed (APK, SDK or zipalign missing, or zipalign did not run).
 
+## Testing on the phone over USB
+
+Until the Play internal testing channel works (TASK-119 is paused while the Play Console verifies the account), UI tasks are checked with the debug APK.
+
+1. Build it: `./gradlew :app:assembleDebug`. The file is `app/build/outputs/apk/debug/app-debug.apk`.
+2. Copy route: connect the phone by USB, choose file transfer on the phone, copy the APK to the Downloads folder, open it with the Files app and allow that app to install unknown apps.
+3. adb route (faster for repeated builds): enable Developer options and USB debugging on the phone, accept the prompt, and run `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+4. The pull request lists what to check, and the CHANGELOG records the device and the build. A debug build is signed with the debug key, so it must be uninstalled before installing a build from Play.
+
 ## Play size measurement (bundletool)
 
 This section is not part of the quality gates, the Git hooks or CI. It measures how large the release bundle is for Google Play (WI-011, FR-013, AC-FR013-06, RSK-018) and runs by hand on the developer machine only. The bundletool jar is git-ignored (`/tools/bundletool/`) and never committed. The user approved the version on 2026-12-15.
