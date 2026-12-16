@@ -1329,3 +1329,356 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 - FR-045 trigger: FR-045 says the offer comes when the Reader selects a version. The design shows it as the S-18 status line (Q6) and the S-12 card, not as a prompt at the moment of selection. The user confirms that this meets FR-045.
 - Network state: telling Wi-Fi from mobile data needs the Android normal permission ACCESS_NETWORK_STATE (no runtime prompt) in the later Work Item. It is not a dependency, but it is a manifest change for that Work Item.
 - AC-FR045-02 speaks of loading an index. The design applies the same check right after the download as well.
+
+## Primer arranque, chats guardados y Ajustes (TASK-039)
+
+TASK-039 specifies and mocks up S-01 (first-run.html), S-16 (saved-chats.html), S-18 (settings-versions.html), S-19 (settings-reading.html), S-21 (settings-ai.html) and S-22 (settings-privacy.html) for AC-FR027-03, AC-FR002-01, AC-FR006-01, AC-FR007-01, AC-FR008-01, AC-FR009-01, AC-FR023-01, AC-FR024-01, AC-FR034-01 and AC-FR035-01. Where an element shows them, it also covers AC-FR004-01, AC-FR004-02, AC-FR007-02, AC-FR021-03, AC-FR024-02, AC-FR025-02, AC-FR026-01, AC-FR034-02, AC-FR035-02, AC-FR035-03 and AC-FR045-01. The shared rules are in Mockup conventions above. The only Bible text is Reina Valera 1909 Génesis 1:1-2 in the S-19 preview, copied from `docs/design/reader.html`. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-039)" as X-1 to X-28. This section adds no dependency, changes no ADR and changes no CI, hook or secret. It adds no icon to the shared sprite, which stays at v1. Two items are data shapes for later Work Items and need the user's confirmation before those Work Items use them: X-15 (one key per provider, WI-028) and X-22 (the scope of Borrar todo).
+
+S-17 (settings.html), S-20 (settings-search.html), S-23 (settings-about.html) and S-24 (answer-sheet.html) are not built in this task. In these mockups a tap toward them shows a hint ("En la app: …"). See "Points for the user (TASK-039)".
+
+### Controles comunes de Ajustes (TASK-039)
+
+The shared CSS has no switch, radio list, text field or progress bar. Each file that needs one declares it in its per-file style block, using tokens only. The six files use the same markup so that a later shared v2 can absorb it.
+
+- Sub-screen top bar: i-back (40 dp visual in a 48 dp target, label "Volver a Ajustes") and the title in --type-title. No action on the right. The tab bar stays visible with Ajustes current (screen decision Q5). In the mockup, back shows the hint that S-17 opens (settings.html is not built).
+- Section header: the shared .list-h, which is a heading for TalkBack.
+- Switch row: one `button role="switch" aria-checked` that spans the whole row (at least 56 dp). It holds the label in --type-body, an optional subtitle in --type-caption --muted, and the switch visual at the end. Track 52x32 dp with --radius-full. When on, the track is filled with --accent and the 24 dp thumb is --on-accent, at the end, with i-check at 16 dp in --accent. When off, the track is --surface with a 2 dp --muted border, and the 16 dp thumb is --muted, at the start. The thumb position and the check carry the state, so color is not the only signal. It moves over --motion-fast, and instantly with reduced motion.
+- Radio list: a `role="radiogroup"` labelled by its .list-h. Each row is `role="radio" aria-checked`, at least 56 dp tall. The 20 dp circle has a 2 dp --muted ring. When checked, the ring turns --accent, a 10 dp --accent dot appears, and the label weight is 600.
+- Text field: the visible label above it in --type-caption --muted, then a 56 dp box on --surface with a 1 dp --muted border and --radius-md. The focus ring is 2 dp --accent. Trailing buttons are 48 dp targets.
+- Progress bar: 4 dp tall, full width, --line track, --accent fill, --radius-full. It is the same as the S-12 bar.
+- Dialogs use the shared .dialog, .dialog-actions, .btn-text and .btn-danger. Focus starts on Cancelar in destructive dialogs. Back and a tap outside mean Cancelar. At 200 % the buttons stack, with the main button on top.
+- Snackbars with an icon and an action are built per file, as in verse-menu.html write-error: i-error, the text and a .btn-text action. They are polite live regions. An error snackbar stays 10 s, and stays until dismissed while TalkBack is on.
+
+### S-01: first-run.html
+
+Purpose and entry: the first import, Screen inventory row S-01. It is shown on the first launch when no version is in the database (First-run flow, steps 1 to 2). It is full screen, with no top bar and no tab bar (`data-tabbar="off"`). There is no in-app back. System back leaves the app, and the import continues while the process lives (X-3).
+
+- Layout: one centered column on --bg, with --space-2xl padding.
+- App mark (group L): a 72 dp square, --radius-lg, filled --accent, with the "E" in --font-black at 48 sp in --on-accent. It is aria-hidden. The final art is approved in TASK-042.
+- Under it: the name "Evangeliza" in --type-title-lg; the title "Preparando tu Biblia" in --type-subtitle; and a body in --type-body --muted: "Solo ocurre la primera vez y no necesita internet." There is no verse text (group H).
+- Steps (group H): an ordered list of two rows, each at least 48 dp, with an icon and a label in --type-body: "Copiando el texto" and "Preparando el índice". A done step shows i-check in --success, the current step the shared .spinner (static with reduced motion), and a pending step a 20 dp --muted ring. The current step has weight 600 and `aria-current="step"`.
+- Progress: the bar, then a line in --type-caption --muted: "Paso 1 de 2 · 35 %". The estimate is the percent. No time is shown, because no import time is measured (X-1).
+- Error: the steps and bar are replaced by the shared .banner.is-error: i-error, the title "No se pudo preparar tu Biblia", a reason line (see Motivos de S-01), the line "No quedó nada a medias.", and the action "Reintentar" (.btn, i-retry), which starts again from zero. The importer is transactional, so no partial version exists (PLAN.md:280).
+- Done: the steps all show i-check, the bar is full, and the title reads "Tu Biblia está lista". After about 800 ms the reader opens at Génesis 1 in the default version, Reina Valera Gómez 2004 (adr.md:174), with S-03 (X-2). This step uses no network: the reader reads the chapter from the local database (AC-FR002-01). In the mockup, a chrome link "Abrir el lector (reader.html, estado first-run)" stands in for the timer. The caption says the mockup reader shows Reina Valera 1909, because Gómez 2004 text never appears in a mockup.
+
+Motivos de S-01:
+
+| Causa | Motivo (propuesta) | Acción |
+| --- | --- | --- |
+| Sin espacio | Motivo: no hay espacio suficiente en el dispositivo. | Reintentar |
+| Datos de la app dañados | Motivo: los datos de la Biblia de la app están dañados. Reinstala la app. | Reintentar |
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| copying | step 1 current; "Paso 1 de 2 · 35 %"; chrome caption "Modo avión" | AC-FR002-01 |
+| indexing | step 1 done, step 2 current; "Paso 2 de 2 · 80 %" | AC-FR002-01 |
+| error | the error banner with "Motivo: no hay espacio suficiente en el dispositivo." and Reintentar | AC-FR027-01 |
+| done | both steps done; "Tu Biblia está lista"; chrome link to reader.html first-run; caption: offline, read from the local database | AC-FR002-01 |
+
+### S-16: saved-chats.html
+
+Purpose and entry: the Argumentar drawer, Screen inventory row S-16 (group B). It opens from the top-left menu icon of S-13. It closes with the scrim, the close button or Atrás, and an open dialog closes first.
+
+- Background: a static, inert copy of the Argumentar top bar (i-menu and the title "Argumentar") over an empty --bg area, with the tab bar showing Argumentar current, all behind the shared .scrim. Elements of S-13 (bubbles, chips, notes) are not drawn here. Opening a chat goes to argumentar.html (TASK-038), which is shown only as a hint.
+- Drawer (shared .drawer): the head with the title "Chats guardados" and i-close ("Cerrar"); then a "Nuevo chat" row (i-plus, 56 dp); then the list.
+- List: grouped by Hoy, Ayer and Esta semana (.list-h), newest first. Each row is at least 64 dp. The title in --type-body, weight 600, is the first question, clamped to two lines (X-25), and the time is in .row-meta. The open chat has `aria-current="true"`, the --selection background and weight 700. A trailing i-more button ("Opciones de <título>") opens a popup menu (per-file: --surface, --shadow, --radius-md, 48 dp items) with "Cambiar nombre" (i-edit) and "Borrar" (i-trash in --error, with the text in --error).
+- Rename (X-25): the row title becomes a text field with the current title. i-check ("Guardar nombre") saves and i-close ("Cancelar") cancels. A failed save shows the snackbar "No se pudo guardar" (FR-012) and keeps the old title.
+- Footer, fixed at the bottom of the drawer above a 1 dp --line border; at 200 % it scrolls with the list:
+- the switch row "Guardar historial", with the subtitle "Guarda tus chats en este dispositivo." It is the same setting as in S-22 and is on by default (X-20);
+- "Borrar todo" (.btn-text in --error, with i-trash), which is disabled at opacity .45 when there are no chats (X-26).
+- Saving off (AC-FR034-01): the chats already saved stay listed (X-21). A --muted note under the switch reads "Los chats nuevos no se guardarán." Turning the switch on or off opens no dialog (group I).
+- Delete one (AC-FR035-02): Borrar opens a dialog. Title "¿Borrar este chat?"; body "«<título>» se borrará de este dispositivo. No se puede deshacer."; buttons Cancelar and Borrar (.btn-danger). On success the row disappears and a polite live region says "Chat borrado". No snackbar is shown, because the change is visible (X-23). If it was the open chat, S-13 shows a new, empty chat.
+- Borrar todo (AC-FR035-01): a dialog. Title "¿Borrar todos los chats?"; body "Se borrarán 3 chats de este dispositivo. No se puede deshacer." (the number comes from the data); buttons Cancelar and Borrar todo (.btn-danger). Only chats are deleted (X-22). On success the empty block is shown.
+- Delete failure (AC-FR035-03): the dialog closes, every row stays, and the snackbar shows i-error, "No se pudo borrar" and Reintentar, which repeats the same deletion (X-24).
+- Empty: the shared .empty block with i-chat, "Aún no tienes chats guardados" and "Tus preguntas en Argumentar aparecerán aquí.". When saving is off, the body reads "Guardar historial está desactivado." instead.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | three chats (Hoy, Ayer, Esta semana), the first one open; Guardar historial on | AC-FR034-02 |
+| menu | the options popup open on the second row | AC-FR035-02 |
+| confirm-delete | the delete dialog for the second chat | AC-FR035-02 |
+| deleted | two rows remain | AC-FR035-02 |
+| confirm-delete-all | the Borrar todo dialog, "Se borrarán 3 chats…" | AC-FR035-01 |
+| empty | no chats; Borrar todo disabled | AC-FR035-01 |
+| saving-off | the switch off, the note, and the three chats still listed | AC-FR034-01 |
+| delete-error | three rows kept; snackbar "No se pudo borrar" with Reintentar | AC-FR035-03 |
+| rename (propuesta) | the first row as a field with Guardar nombre and Cancelar | AC-FR034-02 |
+
+### S-18: settings-versions.html
+
+Purpose and entry: the version list, Screen inventory row S-18. It opens from S-17 (Ajustes > Versiones; PRODUCT.md:90).
+
+- Body: a .list-h "Versión de la Biblia", then a radio list of three rows in this order: Reina Valera Gómez 2004, Reina Valera 1909 and Reina Valera 1858 (X-5).
+- Row (at least 96 dp, the radio on the start side): the name in --type-subtitle; the coverage in --type-caption --muted ("Biblia completa" or "Solo Nuevo Testamento"); the license note in --type-body-sm --ink, never clamped (AC-FR008-01; X-6); and the status line of the meaning search in --type-caption, with i-check in --success for "Búsqueda por significado: lista", or i-download in --muted for "Búsqueda por significado: requiere descarga" (screen decision Q6). The whole row is the radio target. The license text is not a separate control.
+- Download button (Q6, X-11): only the active row, when its vectors are missing, shows "Ver la descarga" (.btn-outline, i-download). It opens S-11 with the S-12 card. The download starts only from that card.
+- Selecting (X-8): a tap on another version keeps the current one checked and active while the new one loads. After 300 ms the tapped row shows the .spinner in place of its radio and "Cargando…". The other rows are disabled until the load ends.
+- Applied (AC-FR006-01): the new version is checked. The snackbar "Ahora lees en <versión>" is shown (X-10). The reader, Buscar and Argumentar use it, and it persists (AC-FR006-02, which is not visual). The reader shows the same passage in the new version within 1 second (US-001 scenario 1). That timing is measured in the app and is not drawn.
+- Reina Valera 1858 (AC-FR007-01, X-7): a tap opens a confirmation dialog before the load starts. Title "Solo Nuevo Testamento"; body "Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros." When the reading position is in the Old Testament, a second line is added: "Tu lectura pasará a Mateo 1." (AC-FR007-02). The buttons are Cancelar and "Usar Reina Valera 1858" (.btn, not destructive). Focus starts on the title. Cancelar and back keep the current version. While 1858 is active, its row shows "Solo Nuevo Testamento" in its coverage line.
+- Load failure (AC-FR009-01): the previous version stays checked and active, and the tapped row returns to unchecked. The snackbar shows i-error, "No se pudo cargar esta versión" (SPEC, verbatim) and Reintentar, which repeats the load (X-9).
+
+Notas de licencia: the app text is the title-and-license header of each CSV, verbatim (X-6). `bible/` is not in this checkout, so the mockup shows marked placeholders taken from PRODUCT.md:26-28: "Dominio público (texto de la licencia, propuesta)" for 1909 and 1858, and "Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, propuesta)" for Gómez 2004.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | Reina Valera 1909 active (caption: the reader is on Juan 3); 1909 and Gómez 2004 "lista", 1858 "requiere descarga"; three license notes | AC-FR008-01 |
+| loading | Gómez 2004 tapped and showing the spinner with "Cargando…"; 1909 still checked | AC-FR006-01 |
+| switched | Gómez 2004 checked; snackbar "Ahora lees en Reina Valera Gómez 2004"; caption: Juan 3 is shown in Gómez 2004 within 1 s, and the mockup shows no Gómez text | AC-FR006-01 |
+| confirm-1858 | the 1858 dialog over default | AC-FR007-01 |
+| active-1858 | 1858 checked, "Solo Nuevo Testamento", "requiere descarga" and "Ver la descarga" | AC-FR007-01, AC-FR045-01 |
+| load-error | 1909 still checked; snackbar "No se pudo cargar esta versión" with Reintentar | AC-FR009-01 |
+
+### S-19: settings-reading.html
+
+Purpose and entry: theme, font size and line spacing, Screen inventory row S-19. It opens from S-17, and from the "Aa" shortcut in S-02 (Q-2). Back returns to where it came from.
+
+- Tema: a radio list laid out as three cards in one row (two rows at 200 %). Each card is 48 dp or more, with --radius-lg and a 1 dp --muted border. The card carries its own `data-theme`, so it always shows that theme's --bg with "Aa" in --font-read and --ink. The name sits under it: "Claro", "Oscuro", "Sepia" (X-13). The checked card has a 2 dp --accent border and i-check. A choice applies to the whole app at once (AC-FR004-01).
+- Tamaño de letra: a stepper. "A−" and "A+" are .btn-outline at 48 dp, labelled "Reducir la letra" and "Aumentar la letra". Between them, the value "Paso 4 de 7" in --type-body and seven 8 dp dots: the current one filled --accent, the others with a --muted ring. The steps are 14, 16, 18, 19 (default), 22, 26 and 30 sp (AC-FR004-02). The button at each end is disabled.
+- Interlineado: a three-option radio row of 48 dp segments: "Ajustado", "Normal" and "Amplio" (Visual system).
+- Vista previa: a .card with the reference line "Génesis 1:1-2 · Reina Valera 1909" in --type-caption --muted, then the text in --type-read-body with the decorative initial (group C). In the app it shows the active version. It follows the size and spacing at once.
+- Write failure: the control returns to the previous value, and the snackbar shows "No se pudo guardar" (FR-012) with Reintentar.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | the theme, step and spacing from the toolbar; the preview | AC-FR004-01, AC-FR004-02 |
+| write-error | the previous value kept; snackbar "No se pudo guardar" with Reintentar | AC-FR027-01 |
+
+### S-21: settings-ai.html
+
+Purpose and entry: provider and key, Screen inventory row S-21. It opens from S-17 (Ajustes > IA), and from the authentication error in S-13 (AC-FR021-03 target). Back returns to where it came from (screen decision Q11).
+
+- Proveedor: a radio list with DeepSeek, OpenAI, Google Gemini and Anthropic Claude (SPEC FR-023, in this order). Each row shows only the name. No URL and no model are shown, and they are not in TalkBack labels either (AC-FR023-01). The default is DeepSeek (PRODUCT.md:1217; X-14). A tap selects and saves at once, with the snackbar "Ahora usas <proveedor>". The preset URL and model are set from the preset table (adr.md:214). On a write failure the previous provider stays and "No se pudo guardar" is shown.
+- Estado de la clave (group G): a line under the list, with i-key and the status in --type-body-sm: "Usando la clave incluida", or "Usando tu clave" with i-check in --success. For a provider other than the default with no key of the user's: "Este proveedor necesita tu clave" with i-info (X-16).
+- Field "Tu clave de API" (text field, `type=password`, no autocorrect, no suggestions, no autofill). A trailing i-eye or i-eye-off toggle has `aria-pressed`, labelled "Mostrar clave" or "Ocultar clave". It reveals only the text being typed. A saved key is never read back into the field (X-17). When a key is saved, the field is empty with the placeholder "Escribe una clave nueva para reemplazarla". Without one, the placeholder is "Déjalo vacío para usar la clave incluida".
+- Buttons: "Guardar clave" (.btn), enabled when the field has text; on success the snackbar reads "Clave guardada" and the status changes to "Usando tu clave". When a key is saved, "Quitar mi clave" (.btn-text in --error, i-trash) opens a dialog: title "¿Quitar tu clave?"; body "Se borrará tu clave de este dispositivo y se usará la clave incluida."; Cancelar and Quitar (.btn-danger). There is no online check on save (X-18).
+- Caption under the field, in --type-caption --muted: "Tu clave se guarda cifrada en este dispositivo y nunca aparece en los chats ni en los registros." (AC-FR024-02, AC-FR025-02).
+- Privacy line (group F), at the bottom: "Al preguntar, se envían tu pregunta y los versículos encontrados a <proveedor>." Its wording is aligned with S-14 in TASK-040.
+- Arrival from an authentication error: a .banner.is-error at the top with "El proveedor rechazó la clave" and "Revisa tu clave o vuelve a la clave incluida.". The field takes focus.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | DeepSeek checked; "Usando la clave incluida"; an empty field | AC-FR023-01, AC-FR024-02 |
+| gemini | Google Gemini checked; snackbar "Ahora usas Google Gemini"; no URL or model anywhere; "Este proveedor necesita tu clave" | AC-FR023-01 |
+| typing | a masked key in the field; Guardar clave enabled | AC-FR024-01 |
+| revealed | the same key shown as "clave-de-ejemplo-1234"; the eye pressed | AC-FR024-01 |
+| own-key | "Usando tu clave"; an empty field with the replace placeholder; Quitar mi clave | AC-FR024-01 |
+| confirm-remove | the remove dialog over own-key | AC-FR024-01 |
+| auth-error | the error banner; the field focused | AC-FR021-03 |
+
+### S-22: settings-privacy.html
+
+Purpose and entry: Screen inventory row S-22 (PRODUCT.md:464). It opens from S-17.
+
+- Tus datos: a .card with i-info and four lines in --type-body-sm (constitution, User Data and Privacy; X-27): "Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo."; "No necesitas una cuenta."; "Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste."; "Tus búsquedas no salen del dispositivo." (FR-014).
+- Chats: .list-h "Chats"; the switch row "Guardar historial" (the same setting as S-16, on by default; X-20), whose subtitle reads "Guarda tus chats en este dispositivo." when on and "Los chats nuevos no se guardarán." when off; and the row "Borrar todo" (i-trash and text in --error) with the subtitle "Borra los 3 chats guardados." It is disabled with "No hay chats guardados" when there are none.
+- Borrar todo opens the same dialog as S-16. On success the snackbar reads "Se borraron todos los chats", because the list is not on this screen (X-23). On failure the snackbar "No se pudo borrar" with Reintentar is shown, and the data is kept (AC-FR035-03).
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | the card; Guardar historial on; Borrar todo with 3 chats | AC-FR026-01, AC-FR034-01 |
+| saving-off | the switch off, with its subtitle | AC-FR034-01 |
+| confirm-delete-all | the dialog | AC-FR035-01 |
+| deleted-all | snackbar "Se borraron todos los chats"; Borrar todo disabled | AC-FR035-01 |
+| delete-error | snackbar "No se pudo borrar" with Reintentar; "Borra los 3 chats guardados." unchanged | AC-FR035-03 |
+
+### Textos (TASK-039)
+
+| Elemento | Texto | Estado |
+| --- | --- | --- |
+| Fallo de carga de versión | No se pudo cargar esta versión | SPEC (FR-009, verbatim) |
+| Interruptor | Guardar historial | SPEC (FR-034, verbatim) |
+| Borrar todo | Borrar todo | SPEC (FR-035, verbatim) |
+| Fallo de escritura | No se pudo guardar | SPEC (FR-012, verbatim) |
+| Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
+| Versión por defecto | Reina Valera Gómez 2004 | PRODUCT (US-001) |
+| Proveedores | DeepSeek, OpenAI, Google Gemini, Anthropic Claude | SPEC (FR-023) |
+| Estado de la clave | Usando la clave incluida; Usando tu clave | (propuesta; Decisions group G) |
+| Texto bíblico | Génesis 1:1-2 from `docs/design/reader.html` (rv_1909) | datos |
+| Títulos de chats | ¿Qué enseña la Biblia sobre la fe y las obras?; El perdón de los enemigos; ¿Qué significa nacer de nuevo? | datos (sample user content; the first two from PRODUCT.md US-005 and US-004) |
+| Clave de ejemplo | clave-de-ejemplo-1234 | datos (not a real key) |
+| S-01 | Evangeliza; Preparando tu Biblia; Solo ocurre la primera vez y no necesita internet.; Copiando el texto; Preparando el índice; Paso 1 de 2 · 35 %; Tu Biblia está lista | (propuesta) |
+| S-01 error | No se pudo preparar tu Biblia; the two reasons in Motivos de S-01; No quedó nada a medias.; Reintentar | (propuesta) |
+| S-16 | Chats guardados; Nuevo chat; Hoy; Ayer; Esta semana; Opciones de <título>; Cambiar nombre; Borrar; Guardar nombre; Cancelar; Cerrar | (propuesta) |
+| S-16 interruptor y vacío | Guarda tus chats en este dispositivo.; Los chats nuevos no se guardarán.; Aún no tienes chats guardados; Tus preguntas en Argumentar aparecerán aquí.; Guardar historial está desactivado. | (propuesta) |
+| Diálogos de borrado | ¿Borrar este chat?; «<título>» se borrará de este dispositivo. No se puede deshacer.; ¿Borrar todos los chats?; Se borrarán N chats de este dispositivo. No se puede deshacer.; Cancelar; Borrar | (propuesta) |
+| Resultado de borrado | Chat borrado; Se borraron todos los chats; No se pudo borrar; Reintentar | (propuesta) |
+| S-18 | Versión de la Biblia; Biblia completa; Solo Nuevo Testamento; Búsqueda por significado: lista; Búsqueda por significado: requiere descarga; Ver la descarga; Cargando…; Ahora lees en <versión> | (propuesta; the "requiere descarga" line from screen decision Q6) |
+| Aviso de 1858 | Solo Nuevo Testamento; Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros.; Tu lectura pasará a Mateo 1.; Usar Reina Valera 1858 | (propuesta; the first sentence as in the picker.html note) |
+| Notas de licencia | Dominio público (texto de la licencia, propuesta); Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, propuesta) | placeholder; the final text is each CSV header, verbatim |
+| S-19 | Tema; Claro; Oscuro; Sepia; Tamaño de letra; A−; A+; Reducir la letra; Aumentar la letra; Paso 4 de 7; Interlineado; Ajustado; Normal; Amplio; Vista previa | (propuesta; the spacing labels from the Visual system) |
+| S-21 | Proveedor; Ahora usas <proveedor>; Este proveedor necesita tu clave; Tu clave de API; Mostrar clave; Ocultar clave; Déjalo vacío para usar la clave incluida; Escribe una clave nueva para reemplazarla; Guardar clave; Clave guardada; Quitar mi clave | (propuesta) |
+| S-21 avisos | Tu clave se guarda cifrada en este dispositivo y nunca aparece en los chats ni en los registros.; Al preguntar, se envían tu pregunta y los versículos encontrados a <proveedor>.; ¿Quitar tu clave?; Se borrará tu clave de este dispositivo y se usará la clave incluida.; Quitar; El proveedor rechazó la clave; Revisa tu clave o vuelve a la clave incluida. | (propuesta) |
+| S-22 | Privacidad; Tus datos; the four lines of the card; Chats; Borra los 3 chats guardados.; No hay chats guardados | (propuesta) |
+| Títulos de subpantalla | Versiones; Lectura; IA; Privacidad; Volver a Ajustes | (propuesta; the section names from Decisions group G) |
+
+### AC de las maquetas (TASK-039)
+
+first-run.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR002-01 | Pasos y progreso estimado de la importación (grupo H); sin texto bíblico. |
+| 2 | AC-FR002-01 | La importación no usa internet; el texto queda en la base de datos local. |
+| 3 | AC-FR027-01 | Error con motivo y Reintentar; no queda ninguna versión a medias. |
+| 4 | AC-FR002-01 | Lista: el lector abre Génesis 1 desde la base de datos local, también sin conexión. |
+| 5 | AC-FR027-01 | Sin barra inferior; Atrás sale de la app. |
+
+saved-chats.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR034-02 | Cajón de Argumentar con los chats guardados por fecha (grupo B). |
+| 2 | AC-FR035-02 | Borrar un chat desde sus opciones, con confirmación; solo se borra ese. |
+| 3 | AC-FR035-01 | Borrar todo con confirmación; no queda ningún chat. |
+| 4 | AC-FR034-01 | Guardar historial apagado: los chats nuevos no se guardan. |
+| 5 | AC-FR035-03 | Fallo al borrar: los datos se conservan y se muestra un error. |
+| 6 | AC-FR034-02 | Estado vacío. |
+| 7 | AC-FR034-02 | Nuevo chat y Cambiar nombre (grupo B); abrir un chat lleva a Argumentar. |
+
+settings-versions.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR008-01 | Cada versión muestra su nota de licencia. |
+| 2 | AC-FR006-01 | La versión elegida se aplica al lector, Buscar y Argumentar; el pasaje se muestra en menos de 1 segundo. |
+| 3 | AC-FR006-01 | Mientras carga, la versión anterior sigue activa. |
+| 4 | AC-FR007-01 | Reina Valera 1858: aviso de que contiene solo el Nuevo Testamento, con confirmación. |
+| 5 | AC-FR007-01, AC-FR007-02 | Con 1858 activa, los selectores muestran solo el Nuevo Testamento; una lectura del Antiguo pasa a Mateo 1. |
+| 6 | AC-FR009-01 | "No se pudo cargar esta versión"; la versión anterior sigue activa. |
+| 7 | AC-FR045-01 | Estado de la búsqueda por significado y botón a la tarjeta de descarga (Q6). |
+
+settings-reading.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR004-01 | Tema Claro, Oscuro o Sepia; se aplica al instante. |
+| 2 | AC-FR004-02 | Tamaño de letra en 7 pasos de 14 a 30 sp. |
+| 3 | AC-FR004-02 | Interlineado Ajustado, Normal o Amplio. |
+| 4 | AC-FR004-01, AC-FR004-02 | Vista previa con el texto de la versión activa. |
+
+settings-ai.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR023-01 | Lista de proveedores; al elegir uno, la URL y el modelo se fijan sin mostrarse. |
+| 2 | AC-FR024-01 | Campo de clave enmascarado con el ojo (grupo G). |
+| 3 | AC-FR024-01 | "Usando la clave incluida" o "Usando tu clave" (grupo G). |
+| 4 | AC-FR024-02 | La clave se guarda cifrada; vacío usa la clave incluida. |
+| 5 | AC-FR025-02 | La clave nunca aparece en los chats ni en los mensajes. |
+| 6 | AC-FR024-01 | Quitar mi clave, con confirmación. |
+| 7 | AC-FR021-03 | Llegada desde un error de autenticación. |
+| 8 | AC-FR026-01 | Solo la pregunta y los versículos van al proveedor (grupo F). |
+
+settings-privacy.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR026-01 | Los datos se quedan en el dispositivo; no hace falta una cuenta. |
+| 2 | AC-FR034-01 | Guardar historial. |
+| 3 | AC-FR035-01 | Borrar todo con confirmación. |
+| 4 | AC-FR035-03 | Fallo al borrar: los datos se conservan. |
+
+### Accesibilidad (TASK-039)
+
+- Switches: `role="switch"` with `aria-checked` on the whole row, and the label and subtitle as its name and description. In Compose: Modifier.toggleable(role = Role.Switch) on the row. TalkBack reads "Guardar historial, activado, interruptor".
+- Radios: a radiogroup named by its heading, with each row a radio. In Compose: selectableGroup and selectable(role = Role.RadioButton). The S-18 row label is the name, the coverage, the license note and the search status. The S-21 label is the provider name only.
+- Key field: the visible label "Tu clave de API". The eye is a toggle button with `aria-pressed` and a label that changes. Its text is never announced while masked; TalkBack says "N caracteres". The keyboard is a password keyboard with no suggestions, so the IME does not learn the key.
+- Live regions (polite): the S-01 step changes, the S-01 percent at 25, 50 and 75 %, the S-01 error and done; the S-18 "Cargando…"; "Chat borrado"; and every snackbar. The S-01 bar is a progressbar named "Progreso de la preparación". In the done state, focus moves to the reader.
+- Focus: a dialog moves focus to its title (S-18) or to Cancelar (destructive dialogs). It returns to the control that opened it. After a deletion, focus goes to the next row, or to "Nuevo chat" when the list is empty.
+- Touch targets: every row, switch, radio, stepper button, eye, i-more, menu item and dialog button is at least 48x48 dp. The S-18 license text is not a separate target.
+- Font scale 200 %: the S-18 license notes wrap and are never clamped; the S-19 theme cards wrap to two rows and the stepper value goes under the buttons; the drawer footer scrolls with the list; the dialog buttons stack; the S-01 column scrolls.
+- No color-only signal: switches have the thumb position and a check, radios a dot, the checked theme card a check, the stepper dots a "Paso N de 7" text, errors i-error and words, destructive actions i-trash and words.
+- Contrast: every pair is in the Contrast table: --accent on --surface 9.98 / 6.74 / 8.65; --muted on --surface 4.96 / 6.27 / 5.00 (also the 3:1 boundary of the off switch, the radio ring and the field); --on-accent on --accent 9.57 / 7.08 / 9.32 (the app mark); --error on --surface 6.43 / 9.38 / 5.57; --success on --surface 6.30 / 9.42 / 5.46. The theme cards use the pairs of their own theme.
+- Reduced motion: the spinner and the switch thumb are static, and the drawer and dialogs appear without a slide.
+
+### Plan de maquetas (TASK-039)
+
+These rules are for the later Code stage. The six files follow every rule in Mockup conventions, with the shared CSS, sprite and JavaScript copied byte for byte at v1. The titles are "Evangeliza · S-01 Preparando tu Biblia (maqueta)", "Evangeliza · S-16 Chats guardados (maqueta)", "Evangeliza · S-18 Versiones (maqueta)", "Evangeliza · S-19 Lectura (maqueta)", "Evangeliza · S-21 IA (maqueta)" and "Evangeliza · S-22 Privacidad (maqueta)". The per-file style blocks hold the controls of "Controles comunes de Ajustes", with tokens only.
+
+- Bible data: settings-reading.html holds only `rv_1909` Génesis 1:1-2, copied from `docs/design/reader.html`. The other five files have `const BIBLE = [];`. Reina Valera Gómez 2004 text never appears.
+- States and annotations: each file declares the state ids of its Estados table, in that order, and carries the annotations 1 to N of its AC table. Each mockup note carries `data-ac="AC-FR027-03"`. States are static, with no timer.
+- first-run.html: Reintentar goes to copying. The chrome link in done opens reader.html in state first-run. Escape shows the hint "Atrás sale de la app".
+- saved-chats.html: i-more goes to menu, Borrar to confirm-delete, Borrar there to deleted, and Cancelar back to default. Borrar todo goes to confirm-delete-all, and Borrar todo there to empty. The switch toggles between default and saving-off. Reintentar in delete-error goes to deleted. Cambiar nombre goes to rename. A chat row and Nuevo chat show the hint that argumentar.html opens (TASK-038). The scrim, close and Escape show the hint that the drawer closes to S-13. A chrome link opens delete-error.
+- settings-versions.html: Gómez 2004 goes to loading, and a chrome "Terminar la carga" link to switched or load-error. 1858 goes to confirm-1858, its main button to active-1858, and Cancelar to default. "Ver la descarga" opens vector-download.html in state offer-1858. A chrome link opens picker.html in state nt-only. Reintentar in load-error goes to loading.
+- settings-reading.html: a theme card calls `MK.open('settings-reading.html', {state: MK.state(), theme: …})`, and the stepper and spacing call the same with `fs` or `lh`. This way the choice applies to the whole page through the shared toolbar values, and the shared JS is unchanged. onState reads the current values to set the checked card, the step and the spacing.
+- settings-ai.html: a provider row goes to gemini (DeepSeek back to default). Typing goes to typing, the eye toggles typing and revealed, Guardar clave goes to own-key, Quitar mi clave goes to confirm-remove, and Quitar there goes to default.
+- settings-privacy.html: the switch toggles default and saving-off. Borrar todo goes to confirm-delete-all, and Borrar todo there to deleted-all. A chrome link opens delete-error.
+- Sub-screen back, and any link to S-17, S-20, S-23 or S-24, shows a hint naming the screen and noting that no task builds it yet. The Leer, Buscar and Argumentar tabs open reader.html, buscar.html and a hint for argumentar.html.
+- Verify: the external-request grep of TASK-035 prints nothing, and `#audit=1` reports PASS at 412 and 360 dp for each file.
+
+### Cobertura de AC (TASK-039)
+
+| AC | Archivo y elemento |
+| --- | --- |
+| AC-FR002-01 | first-run.html, the done state: the reader opens Génesis 1 from the local database offline (annotations 2 and 4); reader.html, offline (TASK-035) |
+| AC-FR006-01 | settings-versions.html, loading and switched (annotations 2 and 3); the 1-second timing is measured in the app |
+| AC-FR007-01 | settings-versions.html, confirm-1858 and active-1858 (annotations 4 and 5); picker.html nt-only |
+| AC-FR008-01 | settings-versions.html, the license note of each row (annotation 1) |
+| AC-FR009-01 | settings-versions.html, load-error (annotation 6) |
+| AC-FR023-01 | settings-ai.html, the provider list and the gemini state (annotation 1) |
+| AC-FR024-01 | settings-ai.html, the field, the eye, the status and own-key (annotations 2, 3 and 6); "the request uses their key" is not visual |
+| AC-FR034-01 | saved-chats.html, saving-off (annotation 4); settings-privacy.html, the switch (annotation 2) |
+| AC-FR034-02 | saved-chats.html, the list (annotation 1) |
+| AC-FR035-01 | saved-chats.html, confirm-delete-all and empty (annotation 3); settings-privacy.html (annotation 3) |
+| AC-FR035-02 | saved-chats.html, confirm-delete and deleted (annotation 2) |
+| AC-FR035-03 | saved-chats.html and settings-privacy.html, delete-error |
+| AC-FR027-03 | the note of every file and the approval in TASK-042 |
+
+### Defaults to confirm at the TASK-042 review (TASK-039)
+
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+
+- X-1 (S-01 progress): two steps, "Copiando el texto" and "Preparando el índice", with a percent and no time estimate, because no import time is measured.
+- X-2 (S-01 done): "Tu Biblia está lista" for about 800 ms, then the reader opens by itself at Génesis 1 with S-03. There is no button.
+- X-3 (S-01 interrupted): if the app is closed during the import, the transaction is rolled back and the next launch shows S-01 from zero.
+- X-4 (S-01 errors): two reasons (no space, damaged app data), with Reintentar from zero.
+- X-5 (S-18 order): Gómez 2004, 1909, 1858 (the default first, then by year).
+- X-6 (license notes): the CSV header of each version, verbatim and never clamped. The mockup shows marked placeholders until `bible/` is available.
+- X-7 (1858 alert): a confirmation dialog before the load (inventory row S-18), plus "Solo Nuevo Testamento" in the row while the version is active. The alternative is to switch at once and then show a non-blocking banner.
+- X-8 (switch in progress): the previous version stays active until the new one loads, with the spinner after 300 ms and the other rows disabled.
+- X-9 (load failure): a snackbar with Reintentar. The alternative is an inline error on the row.
+- X-10 (switch confirmation): the snackbar "Ahora lees en <versión>".
+- X-11 (vector status): a status line on every row, and "Ver la descarga" only on the active row, because S-12 serves the active version.
+- X-12 (S-19 controls): theme cards drawn in their own theme, an "A−"/"A+" stepper with "Paso N de 7", and the spacing as three segments.
+- X-13 (theme names): Claro, Oscuro, Sepia.
+- X-14 (default provider): DeepSeek (PRODUCT.md:1217). A provider choice saves at once and confirms with a snackbar (UC-006 step 6).
+- X-15 (key per provider): each provider keeps its own encrypted key. This is a data shape for WI-028 and needs the user's confirmation there. The alternative is one key field for all providers.
+- X-16 (included key with another provider): the included key belongs to the default provider only, so another provider without a key of the user's shows "Este proveedor necesita tu clave".
+- X-17 (saved key display): a saved key is never read back into the UI. The eye reveals only the text being typed, and a new key replaces the old one.
+- X-18 (key check): no online check on save. The authentication error in S-13 points back here (UC-006-EX1).
+- X-19 (remove key): a destructive dialog. After it, the included key is used.
+- X-20 (Guardar historial default): on. The alternative is off, which is more private but leaves the S-16 list empty until the user turns it on.
+- X-21 (saving off): the chats already saved are kept, and there is no dialog.
+- X-22 (Borrar todo scope): only saved chats, in both S-16 and S-22. Bookmarks, highlights and notes are not affected. The alternative, in S-22 only, is to delete all personal data.
+- X-23 (deletion feedback): S-16 shows no snackbar and makes a polite announcement; S-22 shows "Se borraron todos los chats".
+- X-24 (deletion failure): the snackbar "No se pudo borrar" with Reintentar, with all data kept.
+- X-25 (chat rows): the title is the first question, clamped to two lines. Cambiar nombre and Borrar are in an i-more menu, and rename is inline.
+- X-26 (empty list): Borrar todo is disabled when there are no chats.
+- X-27 (privacy card): four lines from the constitution's User Data and Privacy rules. Sermons are left out until Release 2.
+- X-28 (mockup mechanics): S-19 applies a choice by reopening its own file with MK.open, so the shared JS stays v1.
+
+### Points for the user (TASK-039)
+
+These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
+
+- Screens with no task: S-17 (settings.html), S-20 (settings-search.html), S-23 (settings-about.html) and S-24 (answer-sheet.html) are in the inventory (screen decisions Q5 and Q10), but no task in TASKS.md builds them. TASK-041 expects 21 HTML files. The user decides whether to add a task, widen TASK-039 or TASK-041, or drop the rows.
+- 1858 order: AC-FR007-01 puts the alert after the selection is confirmed, while UC-002-ALT1 shows the alert and then asks for confirmation. X-7 merges them into one dialog. The user confirms that this meets AC-FR007-01.
+- Timing: US-001 asks for the passage within 1 second, and UC-002 allows 2 seconds for the switch. The design states 1 second. The user decides whether UC-002 should later say 1 second.
+- Borrar todo scope (X-22) and the default of Guardar historial (X-20) affect privacy, and only the user can decide them.
+- Included key: the build has one default key, for DeepSeek. With any other provider, AI answers need the Reader's own key (X-16). The user confirms this, or asks for one included key per provider.
+- License notes: `bible/` is not in this checkout, so the notes are placeholders. The final text must be copied verbatim from each CSV header in the Work Item that has the files. AC-FR008-02 (the Play listing) is out of scope here.
+- Shortcuts that still show hints: the "Aa" button in reader.html (S-19) and "Ajustes de búsqueda" in buscar.html (S-20) stay as hints, because TASK-039 changes only its six files. TASK-041 can link them.
+- Shared controls: the switch, radio, field and progress bar are now repeated in several files. A later shared CSS v2 could absorb them, and that bump touches every file.
+- Rename in S-16 comes from Decisions group B, although TASK-039 names only deletion. The user may drop it from Release 1.
+- S-21 privacy line and S-14: both say what goes to the provider. Their wording is aligned in TASK-040 with the copy chosen in TASK-038.
