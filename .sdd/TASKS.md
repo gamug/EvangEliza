@@ -446,7 +446,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-014 — App foundation: architecture skeleton, navigation shell, and theme tokens
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-043 — Propose the foundation ADR and add the libraries
 
@@ -481,7 +481,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-046 — Build the navigation shell
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-014
 - **Depends on:** TASK-045
 - **Acceptance criteria:** AC-FR027-01

@@ -223,3 +223,4 @@ Record completed Work Items and their associated tasks here after verification. 
 - No new dependency. Verification: the gate with `jacocoCoverageVerification` passes and gitleaks finds no leaks. On an API 26 emulator (google_apis x86_64) the 10 UI tests of the `ui` package pass, and a manual check of the launch screen, rotation, 200% font, Back and the debug theme sample passed. The user ran the phone checklist on the Galaxy S24 FE and every item passed.
 
 - Removed the debug theme sample of TASK-045 on the user's decision of 2026-12-16: its second launcher icon could be started by the installer's Open button and hid the app. TASK-054 now records how the decorative initial must be drawn.
+- The full instrumented suite passed on 2026-12-16 on an Android 17 (API 37.2, 16 KB pages) emulator after the removal: 11 tests, 0 failures, 0 skipped, including the ONNX spike test. TASK-046 is done, which completes WI-014.
