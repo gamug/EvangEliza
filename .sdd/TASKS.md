@@ -450,7 +450,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-043 — Propose the foundation ADR and add the libraries
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-014
 - **Depends on:** TASK-031, TASK-042
 - **Acceptance criteria:** AC-FR027-01

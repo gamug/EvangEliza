@@ -458,3 +458,54 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Rejected Options**: `transformers`: a much larger dependency set for no gain. `sentencepiece`: reads a different file than the one the runtime tokenizer is defined by, so it would not prove parity with `tokenizer.json`.
 - **Traceability**: `FR-013`, `WI-009`, `TASK-023`, `AC-FR013-04`, `RSK-006`, Q6
 - **External Docs**: https://pypi.org/project/tokenizers/0.23.3/, https://huggingface.co/docs/tokenizers
+
+### `adr-015`: Add the app foundation libraries, manual dependency injection through an `AppContainer`, the settings storage, and the test runners
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-16
+- **Approved by**: gamug
+- **Approved on**: 2026-12-16
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: WI-014 builds the app foundation: the `ui`, `domain`, and `data` packages, an `AppContainer`, a dispatcher provider, the navigation shell, and the theme tokens from the approved design (WI-013). The catalog `gradle/libs.versions.toml` today holds only the Compose BOM 2026.12.00, Compose Foundation, Activity Compose 1.13.0, JUnit 4.13.2, ONNX Runtime Android 1.32.0, and the AndroidX test runner and ext-junit. Material 3, Navigation Compose, the lifecycle Compose artifacts, kotlinx-coroutines, and the Compose UI test artifacts are missing as direct dependencies; lifecycle 2.10.0 and kotlinx-coroutines 1.9.0 resolve only transitively. The constitution requires an ADR and the user's approval for each new library, keeps every version in the catalog, and has no library license policy, so this ADR records each license. `.sdd/PLAN.md` leaves three defaults to this task: the settings storage (Q9), the unit-test database runner (Q10), and whether instrumented and Compose UI tests run in CI (Q20). adr-003 chose Room, but Room is not yet in the catalog, so a Room settings table is not "no new dependency" as the Q9 default said. The user answered Q9, Q10, and Q20 on 2026-12-16.
+- **Decision Drivers**:
+  - **Business goal**: A Spanish Material 3 interface built from the approved design, with as few dependencies as possible (`docs/PRODUCT.md`, dependency minimalism).
+  - **Technical constraint**: Compose BOM 2026.12.00, Kotlin 2.5.0, AGP 9.5.3, compileSdk 37.1, targetSdk 36, minSdk 26, JVM 17, no KSP or kapt, `lockAllConfigurations()` in `app` and `core`, and Clean Architecture boundaries in which `domain` imports no `android.`, `androidx.`, `data`, or `ui`.
+  - **Quality attribute**: Domain and data code testable on the JVM under the 80% coverage gate, a reproducible build checked by the CI lockfile step, and an unchanged CI gate.
+- **Considered Options**:
+  1. Jetpack Compose libraries pinned through the BOM or the catalog, manual dependency injection through an `AppContainer`, a domain settings interface with an in-memory implementation now and a Room table in WI-015, Robolectric as the unit-test database runner, and instrumented and Compose UI tests local only
+  2. The same libraries with Hilt for dependency injection
+  3. The same libraries with Koin for dependency injection
+  4. The settings in Jetpack DataStore Preferences
+  5. Instrumented and Compose UI tests on an emulator in CI
+- **Decision**: Adopt option 1.
+  - Libraries, all in `gradle/libs.versions.toml`:
+    - `androidx.compose.material3:material3`, version 1.5.0 managed by Compose BOM 2026.12.00 (no explicit version), Apache 2.0: the Material 3 components and the color, type, and shape slots for the theme tokens of `docs/DESIGN.md`.
+    - `androidx.navigation:navigation-compose` 2.10.2, Apache 2.0: the navigation shell and back stack between the top-level screens. Routes are string constants in `ui`, so no kotlinx-serialization plugin or runtime is added.
+    - `androidx.lifecycle:lifecycle-viewmodel-compose` and `androidx.lifecycle:lifecycle-runtime-compose` 2.11.1 (one catalog version, `lifecycle`), Apache 2.0: screen `ViewModel`s created through a factory that reads the `AppContainer`, and `collectAsStateWithLifecycle` for state flows. The direct pin lifts the transitive lifecycle from 2.10.0 to 2.11.1.
+    - `org.jetbrains.kotlinx:kotlinx-coroutines-core` and `kotlinx-coroutines-android` 1.11.0 (one catalog version, `coroutines`), Apache 2.0: flows and suspend functions in `domain` and `data`, and `Dispatchers.Main` in `ui`. `domain` uses only `kotlinx-coroutines-core`, which has no Android API. The direct pin lifts the transitive 1.9.0 to 1.11.0.
+    - `org.jetbrains.kotlinx:kotlinx-coroutines-test` 1.11.0, Apache 2.0, `testImplementation` only.
+    - `androidx.compose.ui:ui-test-junit4`, version 1.13.1 managed by the BOM, Apache 2.0, `androidTestImplementation` only; and `androidx.compose.ui:ui-test-manifest`, version 1.13.1 managed by the BOM, Apache 2.0, `debugImplementation` only, because it must merge a test activity into the debug manifest.
+    - All of them go to `app`; `core` gets none (adr-013).
+  - Dependency injection: manual. One `AppContainer` interface and its default implementation are created once in the `Application` class and hold the dispatcher provider, the repositories, and the logger. `ViewModel` factories read from it, and tests build a container with fakes. No annotation processor, no code generation, and no injection library.
+  - Coroutines in tests: a `DispatcherProvider` interface in `domain` (`main`, `io`, `default`) is injected through the `AppContainer`, so domain and data code never names `Dispatchers` directly. Unit tests pass a provider backed by one `StandardTestDispatcher` and run inside `runTest` on that dispatcher's scheduler. `ViewModel` tests use a JUnit 4 rule that calls `Dispatchers.setMain` before each test and `Dispatchers.resetMain` after it. `UnconfinedTestDispatcher` is used only where a test must collect a hot flow eagerly.
+  - Settings storage (Q9, user answer 2026-12-16): a `SettingsRepository` interface in `domain`, with an in-memory implementation in `data` for WI-014. The persistent store is a Room table added with the Room library in WI-015 (TASK-047 and TASK-048), under adr-003, which already chose Room. WI-014 adds no Room dependency. Room's build tooling (KSP or another code generator) is a new build plugin, so it needs the user's approval in WI-015.
+  - Unit-test database runner (Q10, user answer 2026-12-16): Robolectric (`org.robolectric:robolectric`, MIT; 4.18.1 is the latest stable version today, not the 4.19 beta). It runs the Room DAO tests as JVM unit tests under `testDebugUnitTest`, so they count toward the 80% coverage gate in CI. It is added to the catalog in WI-015, together with Room, at the latest stable version on that date. Nothing in WI-014 uses it, and an unused library would only grow the lockfile.
+  - Robolectric runtime behavior, which WI-015 must handle:
+    - At test run time it downloads the `android-all-instrumented` jar of each SDK level a test runs against from Maven Central, outside Gradle dependency resolution. The jar is therefore not in the lockfile and not covered by the CI lockfile step.
+    - In CI each run needs network access to Maven Central unless the jars are cached. On an offline developer machine the tests fail on the first run of a new SDK level unless the jars are already cached or pre-fetched in Robolectric's offline mode.
+    - Tests pin the SDK level with `sdk=36` (the targetSdk) in `app/src/test/resources/robolectric.properties`, or with `@Config(sdk = [36])`, so one known jar is fetched. They do not use compileSdk 37.1. Before relying on the pin, the WI-015 coder checks the release notes of the chosen version for the highest supported SDK level.
+    - A CI cache for these jars is a CI change and needs the user's approval in WI-015.
+  - Instrumented and Compose UI tests (Q20, user answer 2026-12-16): they run on a local device or emulator only, through `connectedDebugAndroidTest`. CI and the gate command `./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect` are unchanged. Compose UI tests are not run under Robolectric, so they never run inside `testDebugUnitTest` in CI.
+- **Consequences (Positive)**: Every library is a Jetpack or Kotlin project library under Apache 2.0, and three take their version from the BOM. Manual injection keeps the build free of annotation processors and makes the object graph plain Kotlin that tests can replace. Injected dispatchers make coroutine tests deterministic. The settings interface lets WI-014 move on without Room. CI stays unchanged.
+- **Consequences (Trade-offs)**: The `AppContainer` and the `ViewModel` factories are written and maintained by hand. Navigation uses string routes with no compile-time argument types. Until WI-015, settings are lost when the process ends. Compose UI tests depend on someone running them locally. When Robolectric arrives, it downloads jars at test time that the lockfile does not pin, which needs network access in CI.
+- **Mitigation**: The container stays one small class, reviewed with each Work Item. Routes and their arguments are constants in one file, with a unit test of the route strings. The in-memory store implements the same interface the Room store will, so WI-015 swaps only the binding. The release checklist runs `connectedDebugAndroidTest` locally. Robolectric is pinned to one SDK level, and the CI cache decision is deferred to WI-015 with the user. Dependabot covers the new catalog entries monthly.
+- **Rejected Options**: Hilt: compile-time checked graph and scoping, but it needs KSP or kapt and a Gradle plugin, which is too heavy for one small graph. Koin: no code generation, but a runtime library whose graph errors show up only at run time, with no gain over a hand-written container. DataStore Preferences: suited to key-value settings, but a second storage library next to the Room that adr-003 already chose. Emulator tests in CI: they catch UI regressions, but they slow CI and change it, which the user declined for Release 1. Type-safe Navigation routes: they need the kotlinx-serialization plugin and runtime. Navigation 3 (`androidx.navigation3`): a different API from the Navigation Compose that `.sdd/TASKS.md` TASK-043 names.
+- **Traceability**: `FR-027`, `WI-014`, `TASK-043`, `AC-FR027-01`, adr-003, Q9, Q10, Q20
+- **External Docs**: https://developer.android.com/develop/ui/compose/bom/bom-mapping, https://developer.android.com/jetpack/androidx/releases/navigation, https://developer.android.com/jetpack/androidx/releases/lifecycle, https://github.com/Kotlin/kotlinx.coroutines, https://robolectric.org/
