@@ -1,4 +1,5 @@
 import io.gitlab.arturbosch.detekt.Detekt
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 // Pure Kotlin/JVM module (adr-013): no Android Gradle Plugin and no Android dependency.
 plugins {
@@ -40,8 +41,10 @@ tasks.withType<Detekt>().configureEach {
 tasks.test {
     useJUnit()
     // CI and the gate run this task. The fixture test needs the real model files, so it runs only in :core:tokenizerFixture.
+    // The parity test also needs the licensed bible/ folder, so it runs only in :core:tokenizerParity.
     filter {
         excludeTestsMatching("*.TokenizerFixtureTest")
+        excludeTestsMatching("*.TokenizerParityTest")
     }
 }
 
@@ -69,6 +72,44 @@ tasks.register<Test>("tokenizerFixture") {
             .get()
     )
     outputs.upToDateWhen { false }
+}
+
+// Local only (docs/ENVIRONMENT.md, Kotlin tokenizer parity check): compares the Kotlin tokenizer with the full oracle
+// output over bible/ and the test queries (TASK-025). It is not part of CI or the gate and fails loudly when an input is
+// missing. If no test matches the filter Gradle fails, so it can never pass silently.
+tasks.register<Test>("tokenizerParity") {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    description =
+        "Local only: compares the Kotlin tokenizer with the full oracle output over bible/ and the test queries (TASK-025)."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnit()
+    filter {
+        includeTestsMatching("*.TokenizerParityTest")
+    }
+    maxHeapSize = "1g"
+    val root = rootProject.layout.projectDirectory
+    val defaults =
+        mapOf(
+            "evangeliza.modelDir" to root.dir("models/multilingual-e5-small").asFile.absolutePath,
+            "evangeliza.bibleDir" to root.dir("bible").asFile.absolutePath,
+            "evangeliza.oracleDir" to root.dir("tokenizer-oracle").asFile.absolutePath,
+            "evangeliza.parityQueries" to
+                layout.projectDirectory.file("src/test/resources/tokenizer/parity-queries.txt")
+                    .asFile.absolutePath,
+            "evangeliza.parityReport" to
+                layout.buildDirectory.file(
+                    "reports/tokenizer-parity/parity.txt"
+                ).get().asFile.absolutePath
+        )
+    for ((name, default) in defaults) {
+        systemProperty(name, providers.gradleProperty(name).orElse(default).get())
+    }
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+        exceptionFormat = TestExceptionFormat.FULL
+    }
 }
 
 // The gate command (constitution, Executable commands) runs testDebugUnitTest in every project.

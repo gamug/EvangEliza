@@ -398,7 +398,8 @@ def run_corpus(oracle, args):
     all_ids = []
     outputs = {}
     for name in sources:
-        verses = parse_bible_csv(os.path.join(args.bible_dir, name))
+        csv_path = os.path.join(args.bible_dir, name)
+        verses = parse_bible_csv(csv_path)
         texts = [apply_prefix(text, PASSAGE_PREFIX) for _, text in verses]
         ids = encode_all(oracle.tokenizer, texts)
         all_ids.extend(ids)
@@ -406,17 +407,22 @@ def run_corpus(oracle, args):
         out = to_bytes(format_corpus_line("verse_id", verse_id, one)
                        for (verse_id, _), one in zip(verses, ids))
         outputs[stem + ".jsonl"] = out
+        # input_sha256: the CSV bytes; texts_sha256: the texts without prefix, each followed by LF.
+        # The Kotlin parity test recomputes both, so a different CSV reading fails there.
         files[stem + ".jsonl"] = {"rows": len(verses), "sha256": sha256_bytes(out),
-                                  "source": name}
+                                  "source": name, "input_sha256": sha256_file(csv_path),
+                                  "texts_sha256": sha256_bytes(to_bytes(text for _, text in verses))}
     if args.queries:
-        queries = read_lines(read_file(args.queries))
+        query_data = read_file(args.queries)
+        queries = read_lines(query_data)
         ids = encode_all(oracle.tokenizer, [apply_prefix(line, QUERY_PREFIX) for line in queries])
         all_ids.extend(ids)
         out = to_bytes(format_corpus_line("line", number, one)
                        for number, one in enumerate(ids, start=1))
         outputs["queries.jsonl"] = out
         files["queries.jsonl"] = {"rows": len(queries), "sha256": sha256_bytes(out),
-                                  "source": os.path.basename(args.queries)}
+                                  "source": os.path.basename(args.queries),
+                                  "input_sha256": sha256_bytes(query_data)}
     bos, eos = shared_special_ids(all_ids)
     manifest = dict(oracle.manifest_base)
     manifest.update({"bos_id": bos, "eos_id": eos, "files": files})
