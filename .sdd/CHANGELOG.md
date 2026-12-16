@@ -229,3 +229,11 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - Proposed adr-016: Room 2.8.5 with KSP 2.3.16, Robolectric 4.18.1 on SDK 35, one database with every Release 1 table in schema v1, the Bible CSV files copied into generated assets and imported on first launch, normalizer v1 with ñ distinct from n, three new error codes, time limits without automatic retry, and numbered migrations that never delete user data. On 2026-12-16 the user chose these options; the ADR was proposed for review in PR #38, and the user accepted it the same day (approved by gamug).
 - WI-014 closed without the `SettingsRepository` interface and in-memory implementation that adr-015 assigned to it. No screen needs it yet; adr-016 moves it to WI-017.
+
+### WI-015 — TASK-048: Room schema v1
+
+- Added Room 2.8.5 with KSP 2.3.16 and the database `evangeliza.db` version 1 with the 12 tables of adr-016, DAOs for the Bible tables only, and the committed schema `app/schemas/`. Nothing in the app opens the database yet.
+- Added Robolectric 4.18.1 on SDK 35 with its Android SDK jar as a locked dependency, so tests run offline. CI workflows are unchanged.
+- JaCoCo now records classes without a source location (`isIncludeNoLocationClasses`, excluding only `jdk.internal.*`), approved by the user on 2026-12-16; without it Robolectric coverage reads as zero. The 80% gate is unchanged.
+- A failed commit on a deferred foreign key can leave the transaction open on its connection; TASK-051 must roll back explicitly.
+- Verification: the gate with `jacocoCoverageVerification` passes (98 tests in `app`, 90.7% of its domain and data lines) and gitleaks finds no leaks. No phone check: nothing on screen changed.

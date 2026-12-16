@@ -509,7 +509,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-048 — Add Room and the Bible entities
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-047
 - **Acceptance criteria:** AC-FR002-01
@@ -537,7 +537,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-015
 - **Depends on:** TASK-050
 - **Acceptance criteria:** AC-FR002-01, AC-FR009-01
-- **Action:** Import each bundled version in one transaction, off the UI thread, with progress as a `Flow`. Skip versions already imported with the current normalization version. A failure rolls back that version and reports an error code with structured logging. When `bible/` is absent at build time, the build passes and the app reports the version as unavailable. Tests use fixture assets and failure injection. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass. Under adr-016 this task also adds the Gradle task that copies the three files from `bible/` into generated assets with a manifest of sizes and SHA-256 values; the release build fails when a file is missing.
+- **Action:** Import each bundled version in one transaction, off the UI thread, with progress as a `Flow`. Skip versions already imported with the current normalization version. A failure rolls back that version and reports an error code with structured logging. When `bible/` is absent at build time, the build passes and the app reports the version as unavailable. Tests use fixture assets and failure injection. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass. Under adr-016 this task also adds the Gradle task that copies the three files from `bible/` into generated assets with a manifest of sizes and SHA-256 values; the release build fails when a file is missing. A commit that fails on a deferred foreign key can leave the transaction open on that connection (found in TASK-048), so the importer rolls back explicitly and a test proves it.
 
 ### TASK-052 — Build the first-run import screen
 
