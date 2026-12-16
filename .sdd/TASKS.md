@@ -232,11 +232,10 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-023 — Produce reference token IDs with the oracle
 
-- [ ] **Done**
-- **Work Item:** WI-009
+- [x] **Done**- **Work Item:** WI-009
 - **Depends on:** TASK-022
 - **Acceptance criteria:** AC-FR013-04
-- **Action:** With the Python package the user approves in this task (Q6, approved by the user on 2026-12-15: a Python tokenizer package), installed on the developer machine only and never in the hooks or CI (adr-005 test oracle), write `scripts/tokenizer_oracle.py`. It reads text lines and writes token IDs using the pinned export's tokenizer files. Commit a small hand-made fixture under `core/src/test/resources/tokenizer/` with its expected IDs. The fixture covers a few verses, queries with the "query: " and "passage: " prefixes, accents, ñ, punctuation, numbers, old spellings, and a verse longer than the maximum length. The full-corpus output stays in a git-ignored folder. Verify: two runs on the fixture produce identical output; `python -m unittest discover -s tests` and the gate pass.
+- **Action:** With the Python package `tokenizers` 0.23.3 (Q6; the user approved the pin on 2026-12-15, recorded in adr-014), installed on the developer machine only and never in the hooks or CI (adr-005 test oracle), write `scripts/tokenizer_oracle.py`. It reads text lines and writes token IDs using the pinned export's tokenizer files. Commit a small hand-made fixture under `core/src/test/resources/tokenizer/` with its expected IDs. The fixture covers a few verses, queries with the "query: " and "passage: " prefixes, accents, ñ, punctuation, numbers, old spellings, and a verse longer than the maximum length. The full-corpus output stays in a git-ignored folder. Verify: two runs on the fixture produce identical output; `python -m unittest discover -s tests` and the gate pass.
 
 ### TASK-024 — Implement the Kotlin tokenizer
 

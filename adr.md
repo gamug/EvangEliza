@@ -424,3 +424,37 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Rejected Options**: Android library: the desktop index build cannot consume it without Android tooling, and it would admit Android dependencies into shared code. Kotlin Multiplatform: more plugins and configuration than a JVM-only target needs. A copy in each module: two tokenizers, against adr-005.
 - **Traceability**: `FR-013`, `WI-009`, `TASK-022`, `AC-FR013-04`, `RSK-006`, Q7
 - **External Docs**: `.sdd/PLAN.md` (Release 1 architecture; Decisions and defaults, Q7); constitution 1.1.1, Project structure
+
+### `adr-014`: Pin the Python tokenizers package 0.23.3 as the developer-only tokenizer test oracle
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-15
+- **Approved by**: gamug
+- **Approved on**: 2026-12-15
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: adr-005 allows Python only as a test oracle on the developer machine, never in the app, the hooks or CI. TASK-023 (WI-009, RSK-006) needs reference token IDs from the pinned export's tokenizer files (adr-012) to test the Kotlin tokenizer, and the approved Q6 default was a Python tokenizer package that the user approves in that task. The first candidate, `tokenizers` 1.0.0, has no stable release (only release candidates exist), so the user approved the latest stable version, 0.23.3.
+- **Decision Drivers**:
+  - **Business goal**: Reference IDs that match what the pinned model was exported with, so the Kotlin tokenizer can be proven equal.
+  - **Technical constraint**: The package must read `tokenizer.json` directly and must not enter the app, the hooks or CI.
+  - **Quality attribute**: An exact version pin, so two runs on two machines give identical IDs.
+- **Considered Options**:
+  1. `tokenizers==0.23.3` from Hugging Face, reading `tokenizer.json`
+  2. `transformers` (pulls in many more packages)
+  3. `sentencepiece` (reads `sentencepiece.bpe.model`, not the `tokenizer.json` that the export uses at runtime)
+- **Decision**: Adopt option 1.
+  - The package `tokenizers` is pinned to the exact version 0.23.3. It needs Python 3.10 or later, on the developer machine only.
+  - It is never added to CI, the Git hooks or the app. The CI unit tests of `scripts/tokenizer_oracle.py` use fakes and run without the package.
+  - The pin is recorded in the constant `PINNED_TOKENIZERS_VERSION` of `scripts/tokenizer_oracle.py` and in `docs/ENVIRONMENT.md`. There is no requirements file and no Dependabot entry.
+- **Consequences (Positive)**: Reference IDs come from the same tokenizer definition that the model export ships; one small package; no change to the app, the hooks or CI.
+- **Consequences (Trade-offs)**: A developer must install the package by hand to regenerate the fixture or the full-corpus output; the pin does not update by itself.
+- **Mitigation**: The script refuses any other version and prints the install command; the fixture manifest records the version and the SHA-256 of the tokenizer files, so a different oracle shows up as a diff in `fixture --check`.
+- **Rejected Options**: `transformers`: a much larger dependency set for no gain. `sentencepiece`: reads a different file than the one the runtime tokenizer is defined by, so it would not prove parity with `tokenizer.json`.
+- **Traceability**: `FR-013`, `WI-009`, `TASK-023`, `AC-FR013-04`, `RSK-006`, Q6
+- **External Docs**: https://pypi.org/project/tokenizers/0.23.3/, https://huggingface.co/docs/tokenizers

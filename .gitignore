@@ -250,3 +250,6 @@ keystore.properties
 
 # Embedding model files: downloaded per docs/ENVIRONMENT.md, never committed (WI-008)
 /models/
+
+# Tokenizer oracle output from bible/: derived from licensed text, never committed (WI-009)
+/tokenizer-oracle/
