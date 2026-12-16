@@ -1330,6 +1330,272 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 - Network state: telling Wi-Fi from mobile data needs the Android normal permission ACCESS_NETWORK_STATE (no runtime prompt) in the later Work Item. It is not a dependency, but it is a manifest change for that Work Item.
 - AC-FR045-02 speaks of loading an index. The design applies the same check right after the download as well.
 
+## Argumentar, vista previa de cita y hoja de la respuesta (TASK-038)
+
+TASK-038 specifies and mocks up S-13 and S-14 (argumentar.html), S-15 (citation-preview.html) and S-24 (answer-sheet.html), for AC-FR027-03, AC-FR019-01, AC-FR020-01, AC-FR021-01 and AC-FR021-03, plus two ACs added here that the screens also meet: AC-FR021-02 (timeout) and AC-FR025-02 (no key in any message). The shared rules are in Mockup conventions above. All Bible text is Reina Valera 1909, copied verbatim from `bible/rv_1909.csv` (Efesios 2:8-10 and Santiago 2:17; see "Plan de maquetas (TASK-038)"). The text of Reina Valera Gómez 2004 never appears. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-038)" as C-1 to C-20. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret. It adds no icon to the shared sprite, which stays at v1.
+
+### S-13: argumentar.html
+
+Purpose and entry: the Argumentar tab root, Screen inventory row S-13. It opens from the Argumentar tab, from Preguntar a la IA in S-08 (screen decision Q1b: a new chat with the reference in the field, not sent) and from S-16 (the saved chats drawer, TASK-039).
+
+- Top bar: a menu icon button (i-menu, label "Abrir chats guardados") that opens the S-16 drawer (TASK-039), and the title block: "Argumentar" in --type-title and under it "Reina Valera 1909" in --type-label --muted. The title block is not interactive.
+- Message layout (group F): the question of the Reader is a bubble on the end side, at most 85 % of the width, on --surface with a 1 dp --line border and --radius-lg (the corner next to the Reader is --radius-xs). The answer uses the whole width, with no bubble. The chat scrolls inside the screen (role log, name "Conversación"), and long words wrap.
+- Input: a multi-line field above the tab bar (.compose): a textarea of 48 dp minimum height that grows up to 5 lines, with the label "Pregunta" and the placeholder "Escribe tu pregunta sobre la Biblia" (propuesta), and a Send icon button (i-send, label "Enviar pregunta") in --accent. Send, or Enter without Shift, sends a non-empty text. An empty or blank text does nothing.
+- Empty chat: the shared .empty block with i-chat, the title "Pregunta sobre la Biblia" (propuesta) and the body "La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada»." (propuesta).
+- From a verse (Q1b): the empty chat with the reference in the field, "Juan 3:16 " in the mockup, and nothing sent.
+- Sending (C-16): the question stays in its bubble, and one status line, the shared .spinner with "Buscando versículos y esperando la respuesta…" (propuesta), is read in a polite live region. The Send button is disabled. There is no Cancelar. The wait is at most 60 seconds (FR-021). After that the timeout state is shown. The 60 s appears only in the mockup note, never in the copy of the app.
+- Back: at the tab root, back follows screen decision Q11 and goes to Leer. The chat is kept when the Reader leaves the tab and comes back.
+
+### Estructura de la respuesta
+
+An answer is a block of the full width, from top to bottom:
+
+- Label (C-17): i-sparkle at 18 dp and "Análisis bíblico" (SPEC, group F) in --type-label --muted.
+- Explanation: paragraphs in normal text (--type-body). The explanation is the model's own words and is never styled as scripture (FR-022).
+- Quote: a verse the app verified is an indented block (blockquote) with a 2 dp --line rule on the start side, in the reading face at --type-read-quote (17 sp, C-13), with the verse number as sup.v. TalkBack reads "Cita, Efesios 2:8." and then "Versículo 8." before the text.
+- Citation chips (C-8): the chips of a paragraph or quote are a row (.cites) directly under the block that holds their tags. A chip is a 48 dp pill with the reference and "Verificada" with i-check in --success. It is a button named "Efesios 2:8, Verificada. Ver vista previa". Chips are never inline in the sentence, which keeps the 48 dp target and the 200 % layout.
+- Consecutive tags (C-9): two verified tags in a row in one paragraph merge into one range chip, "Efesios 2:9-10". The preview then shows both verses.
+- Interpretación (FR-022, group F): a heading (h3) "Interpretación" followed by the part of the answer that is the model's reading and not the text itself. In the sample, it is a paragraph that opens with "Muchos lectores entienden que…".
+- Tradiciones (UC-005-ALT1, C-5): when traditions disagree, a note with i-info, the title "Tradiciones" and the text "Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia." (propuesta). The note is a plain card on --surface with a --line border.
+- Footer: an icon button (i-more, label "Acciones de la respuesta") at the end of every answer that opens S-24 (C-14).
+
+The sample answer in the mockups is written for the mockup (datos, respuesta de ejemplo). It is not the output of a model and says nothing about the quality of any model.
+
+### Citas: verificadas, omitidas y sin etiqueta
+
+- Verified (AC-FR019-01, adr-008): the app sends the model a closed set of verses, each with a tag, and the model cites only with those tags. A tag that is in the set is shown as a quote or a chip with "Verificada". A tap on a chip opens S-15.
+- Dropped (AC-FR020-01): a tag that is not in the set is removed from the text. It is never a link and never has "Verificada". The answer then ends with a note: i-info and "Se omitieron 2 citas que no pudieron verificarse" (SPEC, group F), with the text button "Detalles". When one citation is dropped, the note reads "Se omitió 1 cita que no pudo verificarse" (propuesta, C-20).
+- Details (C-10): "Detalles" expands in place a line that explains the omission without naming the dropped references: "La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas." (propuesta). The button then reads "Ocultar detalles", and its aria-expanded is true.
+- Reference without a tag (C-11): adr-008 rejected parsing written references, so a reference the model writes in prose ("Gálatas 2" in the sample) stays plain text, with no chip, link or "Verificada". This meets FR-020 literally and is Point Q9.2 below.
+- No dropped citation ever appears in S-24 or in the copied text.
+
+### Fallos, reintento y tiempo agotado
+
+A failure shows a banner (.banner.is-error, role alert) right under the question, with i-error and the title "No se pudo obtener la respuesta" (propuesta, C-3). The question stays in its bubble, and Reintentar sends the same question again (C-16). No message shows the key or any part of it (AC-FR025-02).
+
+| Causa | Estado | Motivo (propuesta) | Acción |
+| --- | --- | --- | --- |
+| Sin conexión (AC-FR021-01) | offline | Motivo: no hay conexión a internet. | Reintentar |
+| Clave rechazada (AC-FR021-03) | auth | Motivo: el proveedor de IA rechazó la clave. | Abrir ajustes de IA; Reintentar |
+| Límite de uso (UC-005-EX1) | rate-limit | Motivo: se alcanzó el límite de uso del proveedor de IA. | Reintentar |
+| Sin respuesta a tiempo (AC-FR021-02) | timeout | Motivo: el proveedor de IA no respondió a tiempo. | Reintentar |
+
+- Offline also shows the "Modo avión activado" system bar line above the top bar. The body reads "Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo." (propuesta).
+- Auth: the body reads "Revisa la clave en Ajustes > IA. Tu pregunta sigue aquí." (propuesta). "Abrir ajustes de IA" (.btn with i-key) opens S-21 (C-2). Back from S-21 returns to this chat with the question (Q11).
+- Rate limit: "Espera unos minutos y vuelve a intentarlo. Tu pregunta sigue aquí." (propuesta).
+- Timeout: "Tu pregunta sigue aquí. Puedes volver a intentarlo." (propuesta).
+- The reason line is a block of its own under the title. The final texts of the reasons are settled with the error handling in TASK-040.
+
+### S-14: aviso al proveedor
+
+Purpose (FR-027 via the inventory, Q9, C-4): before the first question, the Reader is told that the question and the verses the app finds are sent to the AI provider. Entry: the first time the Argumentar tab opens.
+
+- A shared .card between the chat and the input: i-info in --accent, the title "Antes de preguntar" (propuesta) and the body "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA." (propuesta). The action is "Entendido" (.btn).
+- It is shown once (C-12): Entendido closes it, and sending the first question closes it too, so the Reader is never blocked. The card does not name a provider (C-18), because SPEC.md and the ADRs name no default provider; TASK-039 shows which is preselected.
+
+### S-15: citation-preview.html
+
+Purpose and entry (Q10): the preview of a verified citation. It opens from a chip in S-13 and is a sheet over the conversation.
+
+- Sheet: a bottom sheet with a grab handle, role dialog and aria-modal true, over a scrim. The conversation behind it is inert. A tap on the scrim, the close button (i-close, label "Cerrar vista previa") or back returns to the conversation.
+- Head: the reference as h3 ("Efesios 2:8"), under it "Reina Valera 1909" and "Verificada" with i-check in --success.
+- Text: the verse in the reading face at --type-read-body, so it follows the Tamaño control (C-13), with the verse number as sup.v.
+- Range: for the merged chip, the head reads "Efesios 2:9-10" and the sheet shows both verses.
+- Abrir capítulo: a full-width .btn with i-book. It opens S-02 at that chapter and verse in the same version, and highlights the verse for a moment, as Abrir capítulo does in S-11. Back returns to the conversation (Q11).
+
+### S-24: answer-sheet.html
+
+Purpose and entry (Q10, C-14): the sheet for one answer. It opens from the "Acciones de la respuesta" button at the end of an answer.
+
+- Sheet: a bottom sheet with the head "Respuesta" (propuesta) and the caption "Análisis bíblico · Reina Valera 1909". The body shows the question ("Pregunta: …") and the answer with its quotes and verified chips, with no dropped citation, no footer and no "Gálatas 2" mention. The chips here are plain labels and not buttons.
+- Actions: three .btn-outline buttons in a row that wraps: Copiar (i-copy), Compartir (i-share) and Guardar (i-bookmark).
+- Copiar puts the text of "Formato de Copiar la respuesta" on the clipboard. The "Respuesta copiada" snackbar is shown only on API 26 to 32, as in V-7 (C-19).
+- Compartir opens the Android share menu with the same text.
+- Guardar shows the snackbar "Respuesta guardada" (propuesta, C-6). Where the answer is stored (a note attached to the chat, Q10) is decided in TASK-039 and TASK-042. Point Q9.1 below.
+
+#### Formato de Copiar la respuesta
+
+Blocks are separated by a blank line (C-15), in this order:
+
+1. The question.
+2. The first paragraph.
+3. Each verified quote, the verse text, then a new line with its reference and version: "Efesios 2:8 (RV 1909)".
+4. A paragraph whose chip is a range ends with the reference in parentheses: " (Efesios 2:9-10, RV 1909)". A paragraph with a single chip ends the same way.
+5. "Interpretación", a new line and its paragraph.
+6. "Tradiciones: " followed by the note.
+7. "Análisis bíblico · Evangeliza".
+
+Dropped citations are never in the copy. The mockup writes this text in a box that stands for the clipboard and writes nothing to the system.
+
+### Estados de argumentar.html
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| notice | an empty chat and the S-14 card "Antes de preguntar" | AC-FR027-01 |
+| empty | an empty chat after the notice | AC-FR027-03 |
+| from-verse | an empty chat with "Juan 3:16 " in the field | AC-FR027-03 |
+| sending | the question, the status line "Buscando versículos y esperando la respuesta…", Send disabled | AC-FR021-02 |
+| answer | the question and the answer with three chips, Interpretación, Tradiciones and the footer | AC-FR019-01, AC-FR027-03 |
+| dropped | the answer, the mention "Gálatas 2" as plain text and the note "Se omitieron 2 citas que no pudieron verificarse" | AC-FR020-01 |
+| dropped-details | the same, with the details open | AC-FR020-01 |
+| offline | the "Modo avión activado" line and the banner with its reason | AC-FR021-01 |
+| auth | the banner with "Abrir ajustes de IA" and Reintentar | AC-FR021-03, AC-FR025-02 |
+| rate-limit | the banner with the usage-limit reason | AC-FR021-01 |
+| timeout | the banner with the timeout reason | AC-FR021-02 |
+
+### Estados de citation-preview.html
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| chip | the S-13 answer with its chips, nothing open | AC-FR019-01 |
+| default | the sheet for Efesios 2:8 over the conversation | AC-FR019-01 |
+| range | the sheet for Efesios 2:9-10 with both verses | AC-FR019-01 |
+
+### Estados de answer-sheet.html
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | the sheet with the answer, its verified chips and the three actions | AC-FR019-01, AC-FR027-03 |
+| copied | the clipboard box with the C-15 text and the snackbar "Respuesta copiada" | AC-FR027-03 |
+| saved | the snackbar "Respuesta guardada" | AC-FR027-03 |
+
+### Textos (TASK-038)
+
+| Elemento | Texto | Estado |
+| --- | --- | --- |
+| Marca de cita | Verificada | SPEC (group F, AC-FR019-01, verbatim) |
+| Etiqueta de la respuesta | Análisis bíblico | SPEC (group F, verbatim) |
+| Encabezado | Interpretación | SPEC (group F, FR-022, verbatim) |
+| Citas omitidas | Se omitieron 2 citas que no pudieron verificarse | SPEC (group F, verbatim) |
+| Citas omitidas, uno | Se omitió 1 cita que no pudo verificarse | (propuesta, C-20) |
+| Detalles | Detalles; Ocultar detalles; La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas. | (propuesta) |
+| Tradiciones | Tradiciones; Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | (propuesta) |
+| Título y entrada | Argumentar; Reina Valera 1909; Abrir chats guardados; Pregunta; Escribe tu pregunta sobre la Biblia; Enviar pregunta | (propuesta; the title from the tab) |
+| Chat vacío | Pregunta sobre la Biblia; La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | (propuesta) |
+| Enviando | Buscando versículos y esperando la respuesta… | (propuesta) |
+| Aviso S-14 | Antes de preguntar; the body of the notice; Entendido | (propuesta) |
+| Fallos | No se pudo obtener la respuesta; the four reasons in "Fallos, reintento y tiempo agotado"; the four bodies; Reintentar; Abrir ajustes de IA | (propuesta) |
+| Anuncio | Respuesta lista | (propuesta) |
+| Vista previa | Efesios 2:8; Efesios 2:9-10; Cerrar vista previa; Abrir capítulo | (propuesta; Abrir capítulo as in S-11, Q10) |
+| Hoja | Respuesta; Análisis bíblico · Reina Valera 1909; Pregunta: …; Cerrar; Copiar; Compartir; Guardar | (propuesta) |
+| Avisos de la hoja | Respuesta copiada; Respuesta guardada | (propuesta; C-19, C-6) |
+| Acciones | Acciones de la respuesta | (propuesta) |
+| Respuesta de ejemplo | the question, the five paragraphs, the quotes and the references of the sample | datos (respuesta de ejemplo) |
+| Texto bíblico | Efesios 2:8-10 and Santiago 2:17 (1909), from `bible/rv_1909.csv` | datos |
+
+### AC de las maquetas (TASK-038)
+
+argumentar.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR019-01 | La pregunta del Lector va en burbuja; la respuesta ocupa todo el ancho (grupo F). |
+| 2 | AC-FR019-01 | Chip de cita con «Verificada»: solo en citas que la app comprobó entre los versículos enviados; al tocarlo se abre la vista previa con Abrir capítulo (S-15). |
+| 3 | AC-FR027-03 | Cita textual: bloque sangrado en letra de lectura con su referencia; la explicación va en texto normal (FR-022, UC-005 paso 6). |
+| 4 | AC-FR027-03 | «Interpretación»: encabezado propio para lo que es interpretación (FR-022). |
+| 5 | AC-FR027-03 | Desacuerdo entre tradiciones (UC-005-ALT1): nota «Tradiciones» (propuesta). |
+| 6 | AC-FR020-01 | Las citas no verificadas no se muestran como enlace; nota «Se omitieron N citas que no pudieron verificarse» con Detalles. |
+| 7 | AC-FR020-01 | Una referencia escrita sin etiqueta queda como texto normal, sin chip ni «Verificada» (C-11). |
+| 8 | AC-FR021-01 | Sin conexión: el motivo en español; la pregunta se queda para Reintentar. |
+| 9 | AC-FR021-02 | Tiempo agotado: el motivo en español y Reintentar. |
+| 10 | AC-FR021-03 | Error de autenticación: «Abrir ajustes de IA» lleva a Ajustes > IA (S-21). |
+| 11 | AC-FR025-02 | Ni el chat ni ningún mensaje muestran la clave, ni parte de ella. |
+| 12 | AC-FR021-01 | Límite de uso: el motivo y Reintentar. |
+| 13 | AC-FR027-01 | Aviso único antes de la primera pregunta: la pregunta y los versículos se envían al proveedor (S-14, Q9). |
+| 14 | AC-FR021-02 | Enviando: la espera dura como máximo 60 s; después sale el estado de tiempo agotado. |
+| 15 | AC-FR027-03 | Acciones de la respuesta: abre la hoja con Copiar, Compartir y Guardar (S-24, Q10). |
+
+citation-preview.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR019-01 | Tocar un chip «Verificada» abre la vista previa. |
+| 2 | AC-FR019-01 | Vista previa: el versículo verificado con su referencia y su versión. |
+| 3 | AC-FR019-01 | Abrir capítulo abre el lector en ese capítulo y versículo (S-02). |
+| 4 | AC-FR019-01 | Versículos seguidos en una sola vista previa. |
+
+answer-sheet.html:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR019-01 | La hoja muestra la respuesta solo con sus citas verificadas; las omitidas no aparecen. |
+| 2 | AC-FR027-03 | Copiar, Compartir y Guardar (grupo F, Q10). |
+| 3 | AC-FR027-03 | Texto copiado: la respuesta y las citas con referencia y versión (C-15). |
+| 4 | AC-FR027-03 | Guardar: aviso «Respuesta guardada»; el almacenamiento se decide en TASK-039 (C-6). |
+
+### Accesibilidad (TASK-038)
+
+- TalkBack, the chat: the list of messages is a log named "Conversación". "Respuesta lista" (propuesta) is announced in a polite live region when an answer arrives. The "Buscando versículos y esperando la respuesta…" line is announced as a status.
+- Banners are role alert, so a failure is announced with its reason.
+- Chips are named "Efesios 2:8, Verificada. Ver vista previa" (propuesta). A quote reads "Cita, Efesios 2:8." and then "Versículo 8." before the text. The verse number is aria-hidden. "Interpretación" is a heading (h3).
+- Touch targets: the menu, the field, Send, every chip, the footer button, Detalles, every banner and card button, and the three sheet actions are at least 48x48 dp. The chips are in rows and not inline in the sentence (C-8).
+- Font scale 200 %: the chips, the banner actions and the sheet actions wrap, the bubble stays at most 85 % of the width, and the field grows up to 5 lines. A chip that is wider than the screen wraps its "Verificada" under the reference.
+- No color-only signal: "Verificada" is an icon and a word, and the errors are i-error and words.
+- Contrast: every pair is in the Contrast table: --success on --surface 6.30 / 9.42 / 5.46 ("Verificada"); --accent on --surface (the chip reference); --muted on --surface and on --bg (captions and the label); --error on --surface (the banner icon); --ink on --surface (the bubble and the quotes).
+- Reduced motion: the spinner is static.
+
+### Plan de maquetas (TASK-038)
+
+These rules are for the later Code stage, and the three files follow every rule in Mockup conventions, with the shared CSS, sprite and JavaScript copied byte for byte at v1. The titles are "Evangeliza · S-13 Argumentar (maqueta)", "Evangeliza · S-15 Vista previa de cita (maqueta)" and "Evangeliza · S-24 Hoja de la respuesta (maqueta)". The tab bar shows Argumentar as current. The per-file CSS uses tokens only, with no hex and no rgba.
+
+- Bible data: only verbatim rows of `bible/rv_1909.csv`: Efesios 2:8, 2:9 and 2:10, and Santiago 2:17. Romanos 3:28 is only a chip, and its text is never shown. Verse text is written only by `verseText` from the BIBLE array and never in the markup. argumentar.html and answer-sheet.html carry Efesios 2:8 and Santiago 2:17. citation-preview.html carries all four verses.
+- Data rows: the answer is one builder in each file (label, paragraphs, quotes, chip rows, Interpretación, Tradiciones, footer), so the three files show the same answer.
+- Annotations: argumentar.html carries 1 to 15, citation-preview.html carries 1 to 4 and answer-sheet.html carries 1 to 4, as in "AC de las maquetas". The mockup note of each file carries `data-ac="AC-FR027-03"`.
+- Handoffs, argumentar.html: Send or Enter on a non-empty field goes to sending; Entendido goes to empty; Reintentar goes to sending; the Efesios 2:8 chip opens citation-preview.html in state default and the Efesios 2:9-10 chip opens it in state range; the other chips and "Abrir ajustes de IA" and the menu show hints; the footer button opens answer-sheet.html in state default; Detalles toggles dropped-details; Back opens reader.html.
+- Handoffs, citation-preview.html: in chip, the two chips go to default and range; the scrim, the close button and Back return to chip; Back in chip opens argumentar.html in state answer; Abrir capítulo shows a hint.
+- Handoffs, answer-sheet.html: Copiar goes to copied; Compartir shows a hint; Guardar shows the snackbar; the scrim, the close button and Back open argumentar.html in state answer.
+- No timers: the states are static, so the audit can step through them. sending to timeout is reached from the state selector.
+- Each file has no external resource. The external-request grep of TASK-035 must print nothing, and `#audit=1` must report PASS at 412 and 360 dp.
+
+### Cobertura de AC (TASK-038)
+
+| AC | Archivo y elemento |
+| --- | --- |
+| AC-FR019-01 | argumentar.html, the bubble and the chip (annotations 1 and 2); citation-preview.html (annotations 1 to 4); answer-sheet.html (annotation 1) |
+| AC-FR020-01 | argumentar.html, the dropped note and the unlinked mention (annotations 6 and 7) |
+| AC-FR021-01 | argumentar.html, the offline and rate-limit banners (annotations 8 and 12) |
+| AC-FR021-02 | argumentar.html, the timeout banner and the sending line (annotations 9 and 14) |
+| AC-FR021-03 | argumentar.html, the auth banner (annotation 10) |
+| AC-FR025-02 | argumentar.html, the reason line of the auth banner (annotation 11) |
+| AC-FR027-01 | argumentar.html, the S-14 card (annotation 13) |
+| AC-FR027-03 | the note of each file, the FR-022 elements (argumentar.html annotations 3, 4, 5 and 15) and answer-sheet.html annotations 2 to 4, with the approval in TASK-042 |
+
+Not annotated, with the reason: AC-FR020-02 (it is the hermetic test set of the later Work Item), AC-FR022-01 (it is about the content of the request, WI-029), AC-FR034-02 (the S-16 list, TASK-039) and AC-FR034-01 (TASK-039). AC-FR034-01 is not annotated in S-24 either.
+
+### Defaults to confirm at the TASK-042 review (TASK-038)
+
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+
+- C-1 (extra ACs): AC-FR021-02 and AC-FR025-02 are annotated, and AC-FR020-02 and AC-FR034-02 are not.
+- C-2 ("Abrir ajustes de IA"): a hint to settings-ai.html (S-21).
+- C-3 (failure copy): all of it is (propuesta), uses "tú" and has four failure states.
+- C-4 (provider notice): S-14 is the notice.
+- C-5 (Tradiciones): the note shown when traditions disagree.
+- C-6 (Guardar): it shows only the snackbar in the mockup.
+- C-7 (Argumentar tab): no change of reachability.
+- C-8 (chips): grouped in a row under the paragraph or quote that holds their tags, for 48 dp and for 200 %.
+- C-9 (consecutive tags): verified tags that follow in one paragraph merge into one range chip.
+- C-10 (details): the text explains the omission and does not name the dropped references.
+- C-11 (reference without a tag): it stays plain text.
+- C-12 (S-14 and sending): sending is allowed while S-14 is shown, and the first send also closes it.
+- C-13 (preview text): it uses --type-read-body and follows Tamaño; the S-13 quote stays at --type-read-quote, 17 sp.
+- C-14 (S-24): it opens from an i-more button at the end of each answer.
+- C-15 (copy): the format in "Formato de Copiar la respuesta".
+- C-16 (sending): one status line and no Cancelar.
+- C-17 (label): "Análisis bíblico" above each answer.
+- C-18 (S-14): it does not name the provider ("el proveedor de IA elegido en Ajustes > IA").
+- C-19 (copy snackbar): "Respuesta copiada" only on API 26 to 32, as in V-7.
+- C-20 (dropped note): the singular form "Se omitió 1 cita que no pudo verificarse".
+
+### Points for the user (TASK-038)
+
+These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
+
+- Q9.1 (Guardar with "Guardar historial" off): AC-FR034-01 says a finished conversation is not stored when saving is off, and Q10 says Guardar saves the answer as a note attached to the chat. Options: (A) Guardar disabled, with "Activa Guardar historial para guardar respuestas" (propuesta); (B) Guardar stores only that answer as a standalone note; (C) Guardar hidden while saving is off. The mockup shows saving on. This is decided in TASK-039 or TASK-042.
+- Q9.2 (references written without a tag): adr-008 rejected parsing written references. Options: (A) keep them as plain text with no chip, link or "Verificada" (the mockup default, C-11, which meets FR-020 literally); (B) instruct the model never to write references outside tags (a prompt rule for WI-029, with A as the fallback); (C) detect and remove references in prose, which needs the parsing that adr-008 rejected and so an ADR change.
+- FR-022 has no visual AC, so its elements carry AC-FR027-03, and the inventory maps S-14 to AC-FR027-01.
+- SPEC.md and the ADRs name no default provider. TASK-039 shows which one is preselected.
+- The sample answer is illustrative and says nothing about model quality.
 ## Primer arranque, chats guardados y Ajustes (TASK-039)
 
 TASK-039 specifies and mocks up S-01 (first-run.html), S-16 (saved-chats.html), S-18 (settings-versions.html), S-19 (settings-reading.html), S-21 (settings-ai.html) and S-22 (settings-privacy.html) for AC-FR027-03, AC-FR002-01, AC-FR006-01, AC-FR007-01, AC-FR008-01, AC-FR009-01, AC-FR023-01, AC-FR024-01, AC-FR034-01 and AC-FR035-01. Where an element shows them, it also covers AC-FR004-01, AC-FR004-02, AC-FR007-02, AC-FR021-03, AC-FR024-02, AC-FR025-02, AC-FR026-01, AC-FR034-02, AC-FR035-02, AC-FR035-03 and AC-FR045-01. The shared rules are in Mockup conventions above. The only Bible text is Reina Valera 1909 Génesis 1:1-2 in the S-19 preview, copied from `docs/design/reader.html`. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-039)" as X-1 to X-28. This section adds no dependency, changes no ADR and changes no CI, hook or secret. It adds no icon to the shared sprite, which stays at v1. Two items are data shapes for later Work Items and need the user's confirmation before those Work Items use them: X-15 (one key per provider, WI-028) and X-22 (the scope of Borrar todo).
