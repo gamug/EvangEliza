@@ -818,9 +818,12 @@ MK.init({
   ],
   onState: function (s, phone) {
     setScale(phone);
-    if (s !== last) {
-      qin.value = override !== null ? override : Q[s];
+    if (override !== null) {
+      qin.value = override;
       override = null;
+      last = s;
+    } else if (s !== last) {
+      qin.value = Q[s];
       last = s;
     }
     qin.setAttribute('value', qin.value);

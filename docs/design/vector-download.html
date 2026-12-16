@@ -687,8 +687,9 @@ function stat(iconId, text, cls) {
   p.appendChild(h('span', {}, text));
   return p;
 }
+var fam = 'rv_1909';
 function card(s) {
-  var stem = s === 'offer-1858' ? 'rv_1858' : 'rv_1909';
+  var stem = fam;
   var mb = SIZE[stem];
   var c = h('section', { 'class': 'card', 'aria-labelledby': 'ctitle' });
   var iconId = 'download';
@@ -713,10 +714,10 @@ function card(s) {
     var bar = h('div', { 'class': 'pbar', role: 'progressbar', 'aria-label': 'Descarga de la búsqueda por significado', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '40' });
     bar.appendChild(h('i'));
     tail.appendChild(bar);
-    tail.appendChild(stat(null, s === 'paused' ? 'En pausa · 4,8 MB de 12 MB' : '4,8 MB de 12 MB · 40 %'));
+    tail.appendChild(stat(null, (s === 'paused' ? 'En pausa · ' : '') + (fam === 'rv_1858' ? '1,2 MB de 3 MB' : '4,8 MB de 12 MB') + (s === 'paused' ? '' : ' · 40 %')));
     actions = s === 'paused'
-      ? [btn('btn', 'download', 'Reanudar', 'downloading'), btn('btn-text', '', 'Cancelar', 'offer')]
-      : [btn('btn-outline', 'pause', 'Pausar', 'paused'), btn('btn-text', '', 'Cancelar', 'offer')];
+      ? [btn('btn', 'download', 'Reanudar', 'downloading'), btn('btn-text', '', 'Cancelar', fam === 'rv_1858' ? 'offer-1858' : 'offer')]
+      : [btn('btn-outline', 'pause', 'Pausar', 'paused'), btn('btn-text', '', 'Cancelar', fam === 'rv_1858' ? 'offer-1858' : 'offer')];
   } else if (s === 'verifying') {
     title = 'Comprobando el archivo…';
     tail = h('div', { 'class': 'cprog', 'data-ann': '4', 'data-ac': 'AC-FR045-01 AC-FR045-02' });
@@ -738,7 +739,7 @@ function card(s) {
     tail.appendChild(h('p', {}, reason));
     tail.appendChild(h('p', {}, KEEP));
     actions = s === 'interrupted'
-      ? [btn('btn', 'download', 'Reanudar', 'downloading'), btn('btn-text', '', 'Cancelar', 'offer')]
+      ? [btn('btn', 'download', 'Reanudar', 'downloading'), btn('btn-text', '', 'Cancelar', fam === 'rv_1858' ? 'offer-1858' : 'offer')]
       : [btn('btn', 'retry', 'Reintentar', 'downloading')];
   }
   var ic = document.createElement('span');
@@ -765,7 +766,7 @@ function rows(stem, list, rel, q) {
 }
 function render(s) {
   var box = $('blocks');
-  var stem = s === 'offer-1858' ? 'rv_1858' : 'rv_1909';
+  var stem = fam;
   var A = {};
   box.textContent = '';
   box.appendChild(card(s));
@@ -802,13 +803,15 @@ MK.init({
   ],
   onState: function (s, phone) {
     setScale(phone);
+    if (s === 'offer-1858') fam = 'rv_1858';
+    else if (s.indexOf('offer') === 0) fam = 'rv_1909';
     if (s !== last) {
-      qin.value = s === 'offer-1858' ? 'engendró' : EXQ;
+      qin.value = fam === 'rv_1858' ? 'engendró' : EXQ;
       last = s;
     }
     qin.setAttribute('value', qin.value);
     qclr.hidden = !qin.value;
-    $('ver').textContent = s === 'offer-1858' ? 'Reina Valera 1858' : 'Reina Valera 1909';
+    $('ver').textContent = VER[fam];
     render(s);
   },
   onBack: function () { MK.open('reader.html'); }
