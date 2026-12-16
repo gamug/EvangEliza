@@ -709,3 +709,372 @@ Changes from the preview: the history is new in the mockups; it follows the 412 
 | AC-FR003-02 | picker.html, S-05 banner; history.html, unavailable entry |
 | AC-FR005-02 | history.html, rows; reader.html, menu |
 | AC-FR027-03 | the note of every file and the approval in TASK-042 |
+
+## Leer: menú del versículo y anotaciones (TASK-036)
+
+TASK-036 specifies and mocks up S-08 (verse-menu.html), S-09 and S-10 (note-editor.html) and S-07 (annotations.html), with the Copiar versículo format, the verse indicators and the write-failure state, for AC-FR027-03, AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02 and AC-FR012-01. The shared rules are in Mockup conventions above. All Bible text is Reina Valera 1909 or 1858, copied verbatim from `bible/`. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-036)" as V-1 to V-14. This section adds no dependency, changes no ADR and changes no CI, hook or secret. It adds no icon to the shared sprite, which stays at v1. The data shapes it implies (V-5) are an input to the later Work Item that builds annotation storage, and they need the user's confirmation before that Work Item uses them.
+
+To avoid the clash of IDs noted under "Points for the user", this section writes "group D Q11" for Añadir a sermón, "group B Q12" for the bookmarks and notes list, and "screen decision Q11" and "screen decision Q12" for the back rule and the note editor.
+
+### S-08: verse-menu.html
+
+Purpose and entry: the verse menu, Screen inventory row S-08. It opens when the Reader taps a verse in S-02 (screen decision Q1c: the reader only, in Release 1). It is a bottom sheet (group D) and acts on the whole selection.
+
+- Background: the reader S-02 stays live and is not dimmed. The sheet is non-modal and has no scrim, so the Reader can tap more verses above it (group D). The reader scrolls so that the last selected verse sits above the top edge of the sheet.
+- Sheet: --surface, top corners --radius-xl, --shadow, and the 40x4 dp grab handle. It covers the tab bar while it is open.
+- Header: the reference of the selection in --type-subtitle (for example "Génesis 1:3", "Génesis 1:1-3" or "Génesis 1:1, 3", the same reference form as Copiar versículo but without the version), then a caption line in --type-caption --muted with the full version name and, for more than one verse, the count: "Reina Valera 1909" or "Reina Valera 1909 · 3 versículos". A close icon button (i-close, 40 dp visual in a 48 dp target) sits on the right.
+- Actions: eight rows in this order (screen decision Q1). Each row is at least 56 dp tall: a 24 dp icon in --ink, the label in --type-body --ink and an optional subtitle in --type-caption --muted. The rows are not separated by dividers.
+- Highlight strip: it opens inline under the Resaltar row (see Resaltar below).
+- At a 100 % scale all eight rows are visible without scrolling. At 200 % the sheet grows to at most 90 % of the screen height and scrolls inside. The header stays fixed.
+
+Acciones:
+
+| N | Etiqueta | Icono | Habilitada | Qué hace | Estado aplicado |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Copiar versículo | i-copy | always | Copies the selection in the format of "Formato de Copiar versículo", closes the sheet, clears the selection and shows the snackbar "Versículo copiado" or "Versículos copiados" (V-7). | none |
+| 2 | Guardar | i-bookmark | always | Bookmarks every selected verse in one transaction. On success it closes the sheet, clears the selection, shows the ribbon on each verse and shows the snackbar "Versículo guardado" or "Versículos guardados". | Applied when every selected verse has a bookmark. The icon is filled, a trailing i-check is shown and the subtitle reads "Guardado". A tap opens S-10 for the bookmark. |
+| 3 | Resaltar | i-highlight | always | Opens or closes the highlight strip. Choosing a color applies it to every selected verse in one transaction. On success it closes the sheet and clears the selection. Changing from one color to another needs no confirmation. | When every selected verse has the same color, the subtitle shows its name (for example "Amarillo") and the strip opens already expanded, with i-check on that swatch. A tap on the checked swatch or on Quitar opens S-10 for the highlight. |
+| 4 | Añadir nota | i-note | Enabled for one verse or a contiguous range. Disabled for a non-contiguous selection, with the subtitle "Selecciona versículos seguidos para añadir una nota" (V-5). | Opens S-09 for the selection, and closes S-08 first. | Applied when a note exists for exactly this verse or range. The subtitle reads "Tiene una nota", and the action opens S-09 with that note, which offers Quitar nota (S-10). |
+| 5 | Preguntar a la IA | i-sparkle | always | Switches to Argumentar and opens a new chat in S-13 with the reference of the selection (for example "Juan 3:16") in the input, not sent (screen decision Q1b). | none |
+| 6 | Buscar pasajes relacionados | i-search | always | Switches to Buscar and opens S-11 with the text of the selection as the query, then runs it (screen decision Q1b; V-8 for long selections). | none |
+| 7 | Añadir a sermón | i-plus | Disabled in Release 1 (group D Q11). | Nothing. The row is shown at opacity .45, with the subtitle "Llegará en una próxima versión" in --muted at full opacity so that it stays readable. It points ahead to FR-030 (Release 2). | none |
+| 8 | Compartir | i-share | always | Opens the Android share sheet with the same text as Copiar versículo, then closes the menu and clears the selection. | none |
+
+Rows 1 to 7 are the seven FR-010 labels verbatim in FR-010 order. Row 8 is the eighth action added by screen decision Q1.
+
+Highlight strip:
+
+- Five options in one row: Amarillo (--hl-y), Verde (--hl-g), Azul (--hl-b), Rosa (--hl-p) and Quitar. Each swatch is a 30 dp circle inside a 48 dp target, with a 1 dp --muted ring (WCAG 1.4.11) and its name under it in --type-caption --ink, so the color is never the only signal.
+- The applied color shows i-check in --ink in the center of its swatch.
+- Quitar is a --surface circle with a --muted ring and i-close in --muted. It is shown only when at least one selected verse is highlighted. It opens S-10 for the highlight.
+- With a mixed selection (some verses highlighted, others not, or different colors), no swatch is checked. A chosen color applies to all selected verses, and Quitar removes the highlight from all of them after S-10.
+- At 200 % the strip wraps to two lines.
+
+Selection behaviour:
+
+- With no selection, a tap on a verse selects it and opens the sheet.
+- While the sheet is open, a tap on another verse adds it, and a tap on a selected verse removes it. When the last verse is removed, the sheet closes.
+- The selection stays within the open chapter. While the sheet is open, the chapter swipe and the Anterior and Siguiente buttons do nothing (the sheet covers the buttons).
+- The header and the applied states update after every change to the selection.
+- The close button, a swipe down and system back close the sheet and clear the selection (Screen inventory row S-08).
+- Mark rules for a selection of more than one verse: Guardar is applied only when every selected verse has a bookmark; otherwise Guardar bookmarks the verses that have none and removes nothing. Every write for a selection is one transaction: all verses or none (FR-012).
+
+Timing (AC-FR010-01, FR-010): the eight labels must be on screen within 200 ms of the tap. The sheet therefore slides in with --motion-fast (150 ms) and not with --motion-sheet (250 ms) (V-1), and all rows are drawn at full opacity from the first frame, with no staggered fade. The applied states come from the annotations that were already loaded with the chapter, so opening the menu needs no read from the database. With reduced motion the sheet appears at once. The timing is measured in the app, not drawn in the mockup.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | Génesis 1 with the base marks; 1:3 selected; header "Génesis 1:3", "Reina Valera 1909"; the eight actions; Añadir a sermón disabled with its explanation | AC-FR010-01 |
+| multi | 1:1 to 1:3 selected; header "Génesis 1:1-3", "Reina Valera 1909 · 3 versículos"; no swatch checked (mixed) | AC-FR010-01 |
+| non-contiguous (propuesta) | 1:1 and 1:3 selected; header "Génesis 1:1, 3"; Añadir nota disabled with its reason | AC-FR010-01 |
+| highlight | default with the strip open: four swatches, no Quitar | AC-FR011-01 |
+| applied | 1:6 selected (Rosa, bookmark and note), with the 2 dp --accent ring; Guardar "Guardado"; Resaltar "Rosa" with the strip open, Rosa checked and Quitar shown; Añadir nota "Tiene una nota" | AC-FR011-02 |
+| copied | sheet closed, selection cleared; snackbar "Versículo copiado"; a chrome panel shows the exact clipboard text | AC-FR010-02 |
+| indicators | sheet closed; Génesis 1:1-8 with every indicator (base marks) | AC-FR011-01 |
+| juan-1909 | Juan 3:16 in Reina Valera 1909, highlighted Amarillo | AC-FR011-01 |
+| juan-1858 | the same verse in Reina Valera 1858, still highlighted Amarillo | AC-FR011-01 |
+| write-error | 1:3 still selected after a failed Guardar; no ribbon; snackbar "No se pudo guardar" with Reintentar | AC-FR012-01 |
+
+Textos:
+
+| Elemento | Texto | Estado |
+| --- | --- | --- |
+| Acciones 1 a 7 | Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, Añadir a sermón | SPEC (FR-010, verbatim, in order) |
+| Acción 8 | Compartir | (propuesta; label from group D) |
+| Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
+| Texto bíblico | Génesis 1:1-8 and Juan 3:16 from `bible/` | datos |
+| Cabecera | Génesis 1:3; Reina Valera 1909 · 3 versículos | (propuesta) |
+| Cerrar (TalkBack) | Cerrar menú | (propuesta) |
+| Título del panel (TalkBack) | Menú del versículo, Génesis 1:3 | (propuesta) |
+| Guardar aplicado | Guardado | (propuesta) |
+| Colores | Amarillo, Verde, Azul, Rosa, Quitar | (propuesta; color names from group C and the Color tokens) |
+| Quitar (TalkBack) | Quitar resaltado | (propuesta) |
+| Nota aplicada | Tiene una nota | (propuesta) |
+| Nota deshabilitada | Selecciona versículos seguidos para añadir una nota | (propuesta) |
+| Añadir a sermón, explicación | Llegará en una próxima versión | (propuesta) |
+| Añadir a sermón (TalkBack) | Añadir a sermón, no disponible. Llegará en una próxima versión. | (propuesta) |
+| Snackbars | Versículo copiado; Versículos copiados; Versículo guardado; Versículos guardados | (propuesta) |
+| Fallo de escritura | No se pudo guardar | SPEC (FR-012, verbatim) |
+| Acción del snackbar de fallo | Reintentar | (propuesta) |
+
+AC:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR010-01 | Hoja inferior del menú del versículo; se abre al tocar un versículo y muestra todas sus acciones en menos de 200 ms. |
+| 2 | AC-FR010-01 | Las siete acciones de FR-010, en su orden, más Compartir (Q1). |
+| 3 | AC-FR010-01 | Selección de varios versículos: tocar otros versículos amplía la selección (grupo D). |
+| 4 | AC-FR010-02 | Copiar versículo: texto, salto de línea, referencia y versión. |
+| 5 | AC-FR011-01 | Resaltar: cuatro colores con nombre. |
+| 6 | AC-FR011-02 | Una acción ya aplicada ofrece quitar la marca, con confirmación (S-10). |
+| 7 | AC-FR010-01 | Añadir a sermón deshabilitado en la versión 1, con su explicación (grupo D Q11). |
+| 8 | AC-FR011-01 | Indicadores: resaltado, cinta del marcador, punto de nota y anillo de selección. |
+| 9 | AC-FR011-01 | La misma marca se ve en Reina Valera 1909 y en 1858. |
+| 10 | AC-FR012-01 | "No se pudo guardar"; el versículo no cambia y no queda ningún dato parcial. |
+| 11 | AC-FR010-01 | Preguntar a la IA y Buscar pasajes relacionados abren Argumentar y Buscar (Q1b). |
+
+Interactivo en la maqueta:
+
+- A tap on a verse, or Enter on it, adds it to the selection or removes it, and the header updates. Removing the last verse closes the sheet. Escape and the close button clear the selection.
+- Resaltar opens and closes the strip. A color shows the indicators state with that color on the selected verses (sample only, not persisted). The checked swatch, Quitar and an applied Guardar open note-editor.html in state remove-highlight or remove-bookmark.
+- Copiar versículo opens the copied state. The mockup never writes the system clipboard: it shows the exact text in a `mk-` chrome panel.
+- Añadir nota opens note-editor.html in state new, or in state existing for 1:6. Preguntar a la IA and Buscar pasajes relacionados show hints (argumentar.html and buscar.html come in later tasks). Compartir shows a hint. Añadir a sermón does nothing.
+- Reintentar in write-error returns to the indicators state with a ribbon on 1:3.
+- Described only: the 200 ms timing, the transaction and the share sheet.
+
+Changes from the preview: the preview's verse sheet had the five group D actions. It now has eight (screen decision Q1), with "Marcar" renamed Guardar and "Nota" renamed Añadir nota. The action text is 14 sp (--type-body), the radius is 12 dp, the swatches are 30 dp inside 48 dp targets, and the swatch ring is --muted (see "Changes from the approved preview"). SVG icons replace the emoji (Q-1).
+
+### Formato de Copiar versículo
+
+This is the format that AC-FR010-02 refers to. Compartir sends the same text.
+
+- Line 1: the text of the selected verses, verbatim from the active version, with nothing removed or added. The capital letters of the source are kept, for example "EN el principio" in Reina Valera 1909. No verse numbers and no decorative initial are included; the verse number is not copyable (Verse number and decorative initial).
+- Within a contiguous run, the verses are joined with one space.
+- In a non-contiguous selection, the runs are in canonical order and are joined with " … " (a space, U+2026 and a space) (V-2).
+- Line 2, after one line feed (U+000A): the reference, one space and the short version in parentheses. There is no trailing line feed.
+- Reference: the book name from the version's own book table (the same name the reader shows), one space, the chapter, ":" and the verses. A contiguous range is "first-last" with a hyphen-minus, as in group D ("Génesis 1:1-3"). Runs are separated by ", " (for example "Génesis 1:1-3, 5" or "Génesis 1:1, 3"). The selection never spans two chapters (Selection behaviour).
+- Short version: "RV 1909" for Reina Valera 1909 (group D example) and "RV 1858" for Reina Valera 1858, by the same pattern (V-3). For Reina Valera Gómez 2004 the proposal is "RVG 2004" (V-3). Everywhere else on screen the full name is used ("Reina Valera 1909"), as in TASK-035.
+- The clipboard item is plain text with no formatting. Its label is "Versículo" (V-7).
+
+Examples:
+
+```text
+EN el principio crió Dios los cielos y la tierra.
+Génesis 1:1 (RV 1909)
+```
+
+```text
+EN el principio crió Dios los cielos y la tierra. Y la tierra estaba desordenada y vacía, y las tinieblas estaban sobre la haz del abismo, y el Espíritu de Dios se movía sobre la haz de las aguas. Y dijo Dios: Sea la luz: y fué la luz.
+Génesis 1:1-3 (RV 1909)
+```
+
+```text
+EN el principio crió Dios los cielos y la tierra. … Y dijo Dios: Sea la luz: y fué la luz.
+Génesis 1:1, 3 (RV 1909)
+```
+
+```text
+Porque de tal manera amó Dios al mundo, que ha dado á su Hijo Unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.
+Juan 3:16 (RV 1858)
+```
+
+Confirmation: the snackbar reads "Versículo copiado" for one verse and "Versículos copiados" for more than one (propuesta). Android 13 (API 33) and later shows its own clipboard confirmation. To avoid a double notice, the app shows the snackbar only on API 26 to 32 (V-7). The mockup shows the snackbar.
+
+### Indicadores en el versículo
+
+| Indicador | Forma | Tokens | Contraste (claro / oscuro / sepia) | Señal no cromática | TalkBack |
+| --- | --- | --- | --- | --- | --- |
+| Resaltado | --hl-* background behind the verse text, radius --radius-xs | --hl-y, --hl-g, --hl-b, --hl-p | reading text 10.93 / 9.25 / 7.85 at the lowest; verse number 7.13 / 4.65 / 6.00 | the color name in the strip and in TalkBack | "Resaltado en Amarillo" |
+| Marcador | i-bookmark ribbon at 0.8 em, inline right after the verse number; aria-hidden | --accent | 9.50 / 7.30 / 8.06 on --bg; at least 7.13 / 4.65 / 6.00 on a highlight | a shape | "Guardado" |
+| Nota | a 6 dp dot in the start margin (--reader-pad-x), aligned with the line where the verse starts; aria-hidden; not a touch target | --accent | 9.50 / 7.30 / 8.06 on --bg | a shape and a position | "Con nota" |
+| Seleccionado | --selection background and a 2 dp ring in --selection | --selection | reading text 10.54 / 10.81 / 7.71 | the sheet header names the selection | "seleccionado" |
+| Seleccionado y resaltado | keeps the --hl-* background and adds a 2 dp --accent ring (Q3 of the Visual system) | --hl-*, --accent | ring at least 7.13 / 4.65 / 6.00 against the highlight | the ring | "Resaltado en Amarillo, seleccionado" |
+
+- Order of the TalkBack additions after the verse text: highlight, bookmark, note, then selection. Example: "Versículo 6. … Resaltado en Rosa. Guardado. Con nota. Seleccionado." (propuesta).
+- In paragraph flow several verses can start on the same line. The ribbon is inline so that it always belongs to one verse. When two noted verses start on the same line, one margin dot stands for both, and TalkBack and the menu ("Tiene una nota") tell them apart (V-4).
+- Marks are stored against the version-independent verse identifier (FR-011), so the same marks show in every version that contains the verse. In Reina Valera 1858, marks on Old Testament verses are kept but are not shown in the reader.
+- A tap on a marked verse opens S-08 like any other verse. The marks that apply to the whole selection show as applied (Guardar "Guardado", the checked swatch, Añadir nota "Tiene una nota"). Removal is always the applied action followed by S-10 (AC-FR011-02). The ribbon and the dot are not touch targets.
+- Highlight changes fade over --motion-medium (200 ms); with reduced motion they apply at once. An indicator appears only after the write is committed: there is no optimistic display (FR-012).
+
+### S-09 y S-10: note-editor.html
+
+Purpose and entry: the note editor, Screen inventory row S-09, and the remove confirmation, row S-10, which is a state of this file. S-09 opens from Añadir nota in S-08 or from a note row in S-07. S-10 opens from an applied action in S-08 or from Quitar nota in S-09.
+
+- Background: the reader Génesis 1 with the base marks, behind --scrim. S-09 is a modal sheet.
+- S-09 sheet: grab handle; the title "Nota"; a reference line in --type-caption --muted ("Génesis 1:3 · Reina Valera 1909"); the verse text in --font-read at 14 sp, clamped to two lines, indented 16 dp with a 2 dp --line rule on the start side; a multi-line text field with the label "Tu nota" and the placeholder "Escribe tu nota", at least 3 lines tall, which grows up to the space above the keyboard and then scrolls.
+- S-09 actions: Cancelar (text button) and Guardar (filled --accent button with --on-accent text). For an existing note, a "Quitar nota" text button with i-trash in --error sits on the start side.
+- S-09 rules:
+  - The field gets focus and the keyboard opens when the sheet opens, and the sheet sits above the keyboard. It slides with --motion-sheet.
+  - Guardar is disabled while the field is empty or unchanged. Clearing an existing note does not delete it; Quitar nota does.
+  - The text is kept exactly as typed, with no character limit in Release 1 (V-6).
+  - Saving is one transaction. While it runs, Guardar reads "Guardando…" and is disabled. The label appears only if the save takes over 300 ms.
+  - On success the sheet closes, the dot appears on the verse and the snackbar reads "Nota guardada".
+- Discard dialog: it opens when the text differs from the last saved text and the Reader presses back, taps the scrim, swipes the sheet down or taps Cancelar. Title "¿Descartar la nota?", body "Lo que escribiste no se guardará.", buttons "Seguir editando" and "Descartar" (filled --error with --on-error). Back and a tap outside mean Seguir editando. With no unsaved change, these gestures close the sheet at once.
+- S-10 dialog: a centered dialog on --surface with --radius-lg, a title, one body line, and Cancelar (text button) and Quitar (filled --error with --on-error). Focus starts on Cancelar. Back and a tap outside mean Cancelar and return to the origin (S-08 with the selection kept, or S-09 with its text kept) (Screen inventory row S-10). Quitar removes the mark in one transaction. On success the dialog and the origin close, the selection is cleared and the indicator disappears; no snackbar is shown, because the change is visible. On failure, see "Fallo de escritura".
+- At 200 % the dialog buttons stack vertically with the destructive button on top, and the S-09 actions wrap to two rows.
+
+S-10 por tipo de marca:
+
+| Tipo | Título | Cuerpo |
+| --- | --- | --- |
+| Marcador | ¿Quitar el marcador? | Génesis 1:6 dejará de estar en Marcadores y notas. |
+| Resaltado, un color | ¿Quitar el resaltado? | Génesis 1:6 dejará de estar resaltado en Rosa. |
+| Resaltado, colores mezclados | ¿Quitar el resaltado? | Génesis 1:1-3 dejará de estar resaltado. |
+| Nota | ¿Quitar la nota? | La nota de Génesis 1:6 se borrará de este dispositivo. No se puede deshacer. |
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| new | an empty editor for Génesis 1:3; Guardar disabled | AC-FR011-01 |
+| editing | typed text; Guardar enabled | AC-FR011-01 |
+| existing | the note of Génesis 1:6; Quitar nota shown | AC-FR011-02 |
+| saved | sheet closed; dot on 1:3; snackbar "Nota guardada" | AC-FR011-01 |
+| discard | the discard dialog over editing | AC-FR011-01 |
+| write-error | editing with the text kept and Guardar enabled again; snackbar "No se pudo guardar" with Reintentar | AC-FR012-01 |
+| remove-note | S-10 for the note, over existing | AC-FR011-02 |
+| remove-bookmark | S-10 for the bookmark, over a static copy of S-08 with 1:6 selected | AC-FR011-02 |
+| remove-highlight | S-10 for the Rosa highlight, over the same copy | AC-FR011-02 |
+
+Textos:
+
+| Elemento | Texto | Estado |
+| --- | --- | --- |
+| Título y referencia | Nota; Génesis 1:3 · Reina Valera 1909 | (propuesta) |
+| Campo | Tu nota; Escribe tu nota | (propuesta) |
+| Botones | Cancelar, Guardar, Guardando…, Quitar nota | (propuesta) |
+| Guardado | Nota guardada | (propuesta) |
+| Descarte | ¿Descartar la nota?; Lo que escribiste no se guardará.; Seguir editando; Descartar | (propuesta) |
+| S-10 | the four rows of the table above; Cancelar; Quitar | (propuesta) |
+| Fallo de escritura | No se pudo guardar | SPEC (FR-012, verbatim) |
+| Acción del fallo | Reintentar | (propuesta) |
+| Nota de ejemplo | Leer junto con Juan 1:1-5. | datos (sample user content) |
+
+AC:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR011-01 | Editor de nota en hoja inferior, con la referencia y el versículo (Q12 de pantallas). |
+| 2 | AC-FR011-01 | Guardar guarda la nota localmente, unida al versículo e independiente de la versión. |
+| 3 | AC-FR011-01 | Diálogo de descarte si hay texto sin guardar. |
+| 4 | AC-FR011-02 | Quitar nota con confirmación (S-10). |
+| 5 | AC-FR011-02 | S-10 para el marcador y el resaltado, desde una acción ya aplicada en S-08. |
+| 6 | AC-FR012-01 | "No se pudo guardar"; el texto sigue en el editor y no queda ninguna nota parcial. |
+
+Interactivo en la maqueta:
+
+- Typing in new moves to editing. Guardar moves to saved. Cancelar, Escape and the scrim open discard from editing, and close to verse-menu.html from new. Seguir editando returns to editing and Descartar opens verse-menu.html.
+- Quitar nota opens remove-note. In every S-10 state, Cancelar and Escape return to the origin (existing, or verse-menu.html in state applied), and Quitar opens verse-menu.html in state indicators without that mark.
+- Reintentar in write-error moves to saved.
+- Described only: the transaction, the keyboard and the 300 ms rule for "Guardando…".
+
+Changes from the preview: the note editor and the dialogs are new in the mockups.
+
+### Fallo de escritura (FR-012)
+
+The same pattern covers every local write: saving or removing a bookmark, saving, changing or removing a highlight, and saving or removing a note.
+
+- Every write is one transaction over the whole selection, so a failure leaves no partial data (FR-012, UC-003-EX1). Nothing on screen changes before the commit.
+- The message is the snackbar "No se pudo guardar" (SPEC, verbatim) with an i-error icon and the action "Reintentar" (propuesta). It stays for 10 seconds, and with TalkBack on it stays until it is dismissed. It is announced as a polite live region.
+- Bookmark and highlight: the verse shows no change, S-08 stays open with the same selection and Reintentar repeats the same write.
+- Note: S-09 stays open with the text unchanged and Guardar enabled again. Reintentar repeats the save. Closing the sheet now opens the discard dialog, because the text is unsaved.
+- Removal: S-10 closes, the mark stays, the origin stays open and Reintentar repeats the removal.
+- Storage full (US-003 SCENARIO 2) is one cause of this state, and the message is the same.
+
+### S-07: annotations.html
+
+Purpose and entry: the Marcadores y notas tab of the Leer drawer, Screen inventory row S-07 (screen decision Q2; group B Q12, confirmed again in TASK-068). It opens from the menu icon in the S-02 top bar and then the second tab. It closes with the scrim, the close button or Atrás.
+
+- Background and drawer: the same as history.html (the dimmed, inert reader; the title "Leer", the close button and the tabs Historial and Marcadores y notas), with the second tab selected and underlined.
+- Panel: a simple list with no groups and no filters, ordered by the last time each item was created or edited, newest first (V-9). One row per verse or note range. A verse with both a bookmark and a note is one row.
+- Row (at least 72 dp): leading icons (i-bookmark, i-note, or both) in --accent; the reference in --type-body, weight 600 (for example "Juan 3:16" or "Génesis 1:1-3"); under it a snippet:
+  - a row with a note shows the note text in --type-body-sm --ink, clamped to two lines;
+  - a bookmark-only row shows the first line of the verse in the active version in --font-read at 14 sp, clamped to one line, as in history.html.
+- Highlights are not listed in Release 1 (group B Q12 lists bookmarks and notes; V-10).
+- Passage not in the active version: with Reina Valera 1858 active, an Old Testament row keeps its reference and shows "No está en Reina Valera 1858" with i-info instead of the snippet. A tap opens S-04 with the S-05 banner (the same as Q-6 in history.html).
+- Tap: a note row closes the drawer, opens S-02 at that verse and opens S-09 with the note. A bookmark-only row closes the drawer and opens S-02 at that verse, scrolled into view. The verse is briefly given the --selection background, which fades over --motion-medium and is static with reduced motion.
+- Removal: there is no removal in the list in Release 1. A note is removed from S-09 (reached from its row), and a bookmark from S-08 on the verse. Both go through S-10 (V-11).
+- Empty, loading (only if the load takes over 300 ms) and error blocks.
+
+Estados:
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| default | four rows: Juan 3:16 (bookmark and note), Génesis 1:6 (bookmark and note), Génesis 1:4 (bookmark), Salmos 23:1 (bookmark) | AC-FR011-01 |
+| nt-active | the same rows with Reina Valera 1858: Génesis and Salmos show "No está en Reina Valera 1858"; Juan 3:16 keeps its note | AC-FR011-01, AC-FR003-02 |
+| empty (propuesta) | "Aún no tienes marcadores ni notas" | AC-FR011-01 |
+| loading (propuesta) | four skeleton rows | AC-FR027-01 |
+| error (propuesta) | "No se pudieron cargar tus marcadores y notas" with Reintentar | AC-FR027-01 |
+
+Textos:
+
+| Elemento | Texto | Estado |
+| --- | --- | --- |
+| Versiones | Reina Valera 1909, Reina Valera 1858 | SPEC |
+| Referencias y versículos | Juan 3:16, Génesis 1:4, Génesis 1:6 and Salmos 23:1 from `bible/` | datos |
+| Cajón y pestañas | Leer, Cerrar, Historial, Marcadores y notas | (propuesta) |
+| Notas de ejemplo | Para compartir con mi familia esta semana.; Leer junto con Juan 1:1-5. | datos (sample user content) |
+| Etiquetas de las filas (TalkBack) | Juan 3:16, marcador y nota. Para compartir con mi familia esta semana.; Génesis 1:4, marcador. | (propuesta) |
+| Entrada no disponible | No está en Reina Valera 1858 | (propuesta) |
+| Vacío | Aún no tienes marcadores ni notas; Toca un versículo y elige Guardar o Añadir nota. | (propuesta) |
+| Carga y error | Cargando marcadores y notas; No se pudieron cargar tus marcadores y notas; Reintentar | (propuesta) |
+
+AC:
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 1 | AC-FR011-01 | Pestaña Marcadores y notas del cajón de Leer (Q2). |
+| 2 | AC-FR011-01 | Fila: libro, capítulo y versículo, y el fragmento de la nota (Q12 del grupo B). |
+| 3 | AC-FR011-01 | Tocar una fila abre el versículo en el lector, o el editor de nota. |
+| 4 | AC-FR003-02 | Un versículo que no está en la versión activa abre el selector con el aviso S-05. |
+| 5 | AC-FR011-01 | Estado vacío. |
+| 6 | AC-FR027-01 | Error al cargar, con Reintentar. |
+
+Interactivo en la maqueta:
+
+- The Juan 3:16 and Génesis 1:6 rows open note-editor.html in state existing. The Génesis 1:4 row opens verse-menu.html in state indicators. Salmos 23:1 shows a hint. In nt-active, the Génesis and Salmos rows open picker.html in state na-book.
+- The Historial tab opens history.html. The scrim, the close button and Escape open reader.html. Reintentar returns to default.
+- Tamaño changes only the dimmed reader (Q-3).
+
+Changes from the preview: the list is new in the mockups. It follows the 412 dp width, the 19.5:9 height, the SVG icons and the 48 dp targets of the conventions.
+
+### Accesibilidad (TASK-036)
+
+- TalkBack, verses: each verse is one focusable node labelled as in "Indicadores en el versículo". It has the custom action "Abrir menú del versículo", and while S-08 is open the actions "Añadir a la selección" and "Quitar de la selección" (propuesta). Verses use the WCAG 2.5.8 inline exception, and these actions are the accessible path.
+- TalkBack, S-08: the pane title is "Menú del versículo, <referencia>". Each row is one node with its label, and its subtitle as the state description ("Guardado", "Amarillo", "Tiene una nota"). Añadir a sermón is announced as disabled, with its explanation. Swatches are radio buttons in a group labelled "Color de resaltado", with a check as the state. A change to the selection announces "<N> versículos seleccionados" (propuesta).
+- TalkBack, S-09, S-10 and the discard dialog: focus moves to the title on opening and returns to the origin control on closing. The text field has the visible label "Tu nota", not just a placeholder.
+- Snackbars are polite live regions, and a snackbar with an action stays until it is dismissed while TalkBack is on (Fallo de escritura).
+- Touch targets: every row, button, swatch and close control is at least 48x48 dp. The ribbon and the note dot are not interactive.
+- Font scale 200 %: the S-08 sheet scrolls under a fixed header, the strip wraps, row labels wrap and are never truncated, the dialog buttons stack, the S-09 field scrolls inside the sheet, and the S-07 snippets keep their 2-line and 1-line clamps while the references wrap.
+- No color-only signal: highlights have names (strip, TalkBack, S-10 body); bookmarks and notes are shapes; the selection is named in the sheet header; the disabled action has words; errors have i-error and words; destructive buttons say "Quitar" or "Descartar" and are not shown only in red.
+- Contrast: every pair used here is in the Contrast table (the lowest is 4.65, the dark --accent on --hl-y). The disabled row at opacity .45 is exempt (WCAG 1.4.3), and its explanation is drawn at full opacity in --muted (4.96 / 6.27 / 5.00 on --surface).
+
+### Plan de maquetas (TASK-036)
+
+These rules are for the later Code stage. The three files follow every rule in Mockup conventions, with the shared CSS, sprite and JavaScript copied byte for byte at v1.
+
+- Bible data: reuse only rows that are already verbatim in `docs/design/reader.html` and `docs/design/history.html`: `rv_1909` Génesis 1:1-8, Salmos 23:1 and Juan 3:16, and `rv_1858` Juan 3:16. Any other verse must be copied from `bible/`, which is not in the current checkout.
+- Base marks (the same in verse-menu.html and note-editor.html; annotations.html lists the bookmarks and notes among them): Génesis 1:2 Amarillo; 1:4 bookmark; 1:5 Azul; 1:6 Rosa, bookmark and the note "Leer junto con Juan 1:1-5."; 1:8 Verde; Juan 3:16 Amarillo, bookmark and the note "Para compartir con mi familia esta semana."; Salmos 23:1 bookmark. Génesis 1:1 and 1:3 have no marks. The saved and write-error states add to this data as described in their rows.
+- verse-menu.html: the states default, multi, non-contiguous, highlight, applied, copied, indicators, juan-1909, juan-1858 and write-error, with annotations 1 to 11 as in its AC table. The clipboard panel is `mk-` chrome.
+- note-editor.html: the states new, editing, existing, saved, discard, write-error, remove-note, remove-bookmark and remove-highlight, with annotations 1 to 6 as in its AC table. The S-08 background for remove-bookmark and remove-highlight is a static copy of the applied state.
+- annotations.html: the states default, nt-active, empty, loading and error, with annotations 1 to 6 as in its AC table. The drawer markup is the same as in history.html.
+- Each file's mockup note carries `data-ac="AC-FR027-03"`. The external-request grep of TASK-035 must print nothing, and `#audit=1` must report PASS at 412 and 360 dp.
+
+### Cobertura de AC (TASK-036)
+
+| AC | Archivo y elemento |
+| --- | --- |
+| AC-FR010-01 | verse-menu.html, the sheet with the seven FR-010 labels in order plus Compartir (annotations 1, 2 and 7); the 200 ms budget is in the S-08 Timing paragraph |
+| AC-FR010-02 | verse-menu.html, Copiar versículo and the copied state with the clipboard panel (annotation 4); the format is in "Formato de Copiar versículo" |
+| AC-FR011-01 | verse-menu.html, the highlight strip, the indicators and the juan-1909 and juan-1858 states (annotations 5, 8 and 9); note-editor.html, Guardar; annotations.html, rows |
+| AC-FR011-02 | verse-menu.html, the applied state (annotation 6); note-editor.html, the remove-note, remove-bookmark and remove-highlight states (S-10) |
+| AC-FR012-01 | note-editor.html, the write-error state; verse-menu.html, the write-error state; the "Fallo de escritura" rules |
+| AC-FR027-03 | the note of every file and the approval in TASK-042 |
+
+### Defaults to confirm at the TASK-042 review (TASK-036)
+
+The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, to be confirmed at the TASK-042 review".
+
+- V-1 (timing): the verse menu slides in with --motion-fast (150 ms), not --motion-sheet, so the eight labels are on screen within the 200 ms of AC-FR010-01.
+- V-2 (non-contiguous copy): the runs are joined with " … " in the text and with ", " in the reference ("Génesis 1:1, 3").
+- V-3 (version in the copied reference): group D's short form "RV 1909" is kept, with "RV 1858" by the same pattern and "RVG 2004" for Reina Valera Gómez 2004. The full names stay on screen. The alternative is the full name in the copy, for example "(Reina Valera 1909)".
+- V-4 (indicators in paragraph flow): the ribbon is inline after the verse number; the note dot stays in the margin (group C), with one dot per line when two noted verses start on the same line.
+- V-5 (note anchor): a note belongs to one verse or to one contiguous range, stored as the version-independent IDs of its first and last verses. Añadir nota is disabled for a non-contiguous selection. This fixes a data shape for the later storage Work Item, and the user must confirm it before that Work Item uses it. The alternative is one note per verse, with Añadir nota disabled for more than one verse.
+- V-6 (note length): no character limit in Release 1.
+- V-7 (copy confirmation): the "Versículo copiado" snackbar shows only on API 26 to 32, because Android 13 and later shows its own clipboard confirmation. The clipboard label is "Versículo".
+- V-8 (related search for a long selection): the query is the joined text of the selection, trimmed by the search engine to its input limit (a detail for the search Work Item).
+- V-9 (S-07 order): the last created or edited item first. The alternative is canonical Bible order.
+- V-10 (highlights in S-07): not listed, as group B Q12 names only bookmarks and notes.
+- V-11 (removal in S-07): no removal in the list. Removal goes through S-08 or S-09, then S-10.
+- V-12 (light confirmations): Guardar and Nota show a snackbar ("Versículo guardado", "Nota guardada"); a highlight and a removal show none, because the change is visible on the verse.
+- V-13 (after an action): Copiar versículo, Guardar, a highlight color, Compartir, Preguntar a la IA and Buscar pasajes relacionados close S-08 and clear the selection.
+- V-14 (icon for Añadir a sermón): i-plus from the shared sprite, so the sprite stays at v1.
+
+### Points for the user (TASK-036)
+
+These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
+
+- Seven or eight actions: AC-FR010-01 says "the menu shows the seven actions of FR-010", and screen decision Q1 (confirmed by the user) adds Compartir as an eighth. The design meets the AC because the seven labels are present in order. The user decides whether the AC text should later say "the seven actions of FR-010 and Compartir"; no change is made now.
+- Q11 and Q12 IDs: Decisions use Q11 for Añadir a sermón (group D, chosen by the user and "confirmed again in TASK-068") and Q12 for the bookmarks and notes list (group B, also "confirmed again in TASK-068"). The Screen decisions reuse Q11 for the back rule and Q12 for the note editor, both "default, to be confirmed at the TASK-042 review". The same ID carries two subjects with two different statuses. This section qualifies each reference. A later edit could rename the screen decisions (for example SQ11 and SQ12) if the user agrees.
+- Release 1 sermon: group D Q11 and group B Q12 are both confirmed again in TASK-068, so the disabled Añadir a sermón and the S-07 list in these mockups depend on that later confirmation.
