@@ -264,7 +264,7 @@ keytool -genkeypair -v -keystore C:\Users\User\keys\evangeliza-upload.jks -alias
 | `EVANGELIZA_UPLOAD_STORE_FILE` | `C:\Users\User\keys\evangeliza-upload.jks` |
 | `EVANGELIZA_UPLOAD_STORE_PASSWORD` | the keystore password |
 | `EVANGELIZA_UPLOAD_KEY_ALIAS` | `evangeliza-upload` |
-| `EVANGELIZA_UPLOAD_KEY_PASSWORD` | the key password |
+| `EVANGELIZA_UPLOAD_KEY_PASSWORD` | the same password as the keystore (a PKCS12 keystore, the `keytool` default, has one password) |
 
 3. In the Play Console, create the app with the application ID `io.github.gamug.evangeliza`. The ID cannot change after the first upload. Keep Play App Signing on, which is the default for new apps: Google keeps the app signing key and the keystore above is only the upload key.
 4. In the Play Console, open Testing, then Internal testing, create the testers list, and add the Google account used on the phone.
