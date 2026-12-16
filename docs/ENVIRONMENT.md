@@ -1,6 +1,6 @@
 # Development environment
 
-This document explains how to reproduce the Evangeliza development environment from a clean checkout, what the Git hooks and continuous integration (CI) check, and how to recover when a step fails. It implements WI-006 (AC-FR001-06) and, for the embedding model download, WI-008/TASK-020 (AC-FR013-03) and, for the 16 KB check, WI-008/TASK-021 of `.sdd/PLAN.md`; the decisions behind it are in `docs/PRODUCT.md` sections 6 and 8.
+This document explains how to reproduce the Evangeliza development environment from a clean checkout, what the Git hooks and continuous integration (CI) check, and how to recover when a step fails. It implements WI-006 (AC-FR001-06) and, for the embedding model download, WI-008/TASK-020 (AC-FR013-03) and, for the 16 KB check, WI-008/TASK-021 and, for the tokenizer oracle, WI-009/TASK-023 of `.sdd/PLAN.md`; the decisions behind it are in `docs/PRODUCT.md` sections 6 and 8.
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ This document explains how to reproduce the Evangeliza development environment f
 | Android SDK | Accepted licenses | `D:\Android\Sdk` on the developer machine, found through `sdk.dir` in the git-ignored `local.properties` or through `ANDROID_HOME`. The Android Gradle Plugin downloads platform 37.1 and build-tools 36.0.0 on the first build. |
 | gitleaks | 8.x | The `GITLEAKS_VERSION` in `.github/workflows/validators.yml`. |
 | Network | Needed on the first run | Gradle distribution, dependencies, JDK and SDK packages. |
-| Python 3.10+ and uv | Only for the SDD tooling and the 16 KB check | Used by `skills/sdd-init` and by `scripts/check_16kb_alignment.py` (standard library only), not by the app. |
+| Python 3.10+ and uv | Only for the SDD tooling, the 16 KB check and the tokenizer oracle | Used by `skills/sdd-init` and by `scripts/check_16kb_alignment.py` (standard library only), not by the app. `scripts/tokenizer_oracle.py` also needs the package `tokenizers` 0.23.3 on Python 3.10+, on the developer machine only and never in CI or the hooks (adr-014, Q6). |
 
 ## Reproduce the environment
 
@@ -80,6 +80,55 @@ EOF
 ```
 
 Every line must print `OK`. Changing the revision or any file needs a new ADR.
+
+## Tokenizer oracle
+
+The tokenizer oracle gives the reference token IDs that the Kotlin tokenizer is compared with (WI-009, adr-005, adr-014). It runs on the developer machine only, never in CI or the Git hooks, and the app and every gate work without it. It needs Python 3.10 or later and the package `tokenizers`, pinned to 0.23.3. The script refuses any other version.
+
+```bash
+python -m pip install tokenizers==0.23.3
+```
+
+It reads four small files of the model folder, which the script checks by size and SHA-256 before it loads them. If you have not downloaded the model yet, download only these four files (not the 118 MB model file):
+
+```bash
+(
+  set -euo pipefail
+  mkdir -p models/multilingual-e5-small
+  cd models/multilingual-e5-small
+  base=https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small/resolve/fae64dd042f95db0eaafb81a7ee69b23357a9095
+  for f in tokenizer.json special_tokens_map.json tokenizer_config.json config.json; do
+    curl --fail --location --retry 3 --connect-timeout 30 --output "$f" "$base/$f"
+  done
+  sha256sum -c <<'EOF'
+6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790  tokenizer.json
+06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f  special_tokens_map.json
+abb78061a3b9cc3aa7623520f08cc4c2d10942ca1531bdf8f303937b2e7a3b56  tokenizer_config.json
+c1f0a8bd380f3e760f49f1a5afc96bd19e1fa33327d993e78dedfdd4d2fce291  config.json
+EOF
+)
+```
+
+The three commands (the global option `--model-dir DIR` goes before the command):
+
+```bash
+python scripts/tokenizer_oracle.py encode --input lines.txt --output ids.jsonl --prefix none
+python scripts/tokenizer_oracle.py fixture --check
+python scripts/tokenizer_oracle.py corpus --queries queries.txt
+```
+
+- `encode` reads strict UTF-8 lines (no byte order mark, no carriage return, no empty line) and writes one JSON array of token IDs per line. `--prefix` is `none` (the default), `query` or `passage`. `--input` and `--output` default to standard input and output.
+- `fixture` regenerates `expected.jsonl` and `manifest.json` in `core/src/test/resources/tokenizer/` from the hand-written `input.txt`. `fixture --check` writes nothing and exits 1 when the committed files differ. The fixture must contain a line longer than the maximum length; otherwise it exits 1.
+- `corpus` encodes every verse of every `*.csv` in `bible/` with the `passage: ` prefix, and with `--queries FILE` also the queries with the `query: ` prefix. Output goes to the git-ignored `tokenizer-oracle/` folder: one `<name>.jsonl` per CSV (lines `{"verse_id":1,"ids":[...]}`), `queries.jsonl`, and `manifest.json`. The text of `bible/` is licensed, so this output is never committed.
+- Padding is off, truncation is explicit (`longest_first`, right side, stride 0, at the `model_max_length` of `tokenizer_config.json`), and special tokens are added. The text is encoded as it is, with no trimming or normalization in the script.
+
+To regenerate the fixture after a deliberate change of `input.txt`, run `python scripts/tokenizer_oracle.py fixture`, review the diff, then run `python scripts/tokenizer_oracle.py fixture --check`. The fixture uses only public domain verses (Reina Valera 1858 and 1909).
+
+Exit codes:
+
+- 0: the command succeeded.
+- 1: `fixture --check` found a difference or no fixture line is truncated.
+- 2: a setup or input error (package or model file missing or wrong, invalid input, or encoded lines that do not share one start and end token).
 
 ## Instrumented tests and the 16 KB check
 
@@ -201,3 +250,6 @@ All actions are pinned to commit SHAs. Dependabot proposes updates to the action
 - **sha256sum FAILED or curl error 22 on a model file**: delete the file and download it again with the block above. A 404 means the URL does not match the pinned revision: report it, and do not switch revision without an approved ADR.
 - **Model not found or not readable at /data/local/tmp/...**: the instrumented test could not open the model. Push the file and set the permissions again with the commands in the section Instrumented tests and the 16 KB check, and confirm the `sha256sum` matches adr-012.
 - **MISSING zipalign**: install build-tools 36.0.0 (`sdkmanager "build-tools;36.0.0"`), or pass `--build-tools VERSION` for an installed version.
+- **MISSING: the Python package tokenizers**: run `python -m pip install tokenizers==0.23.3`. The package is for the developer machine only; do not add it to CI or the hooks.
+- **FAILED: tokenizers X is installed; the oracle is pinned to 0.23.3**: run `python -m pip install tokenizers==0.23.3`. Do not change the pin without an approved ADR.
+- **FAILED: the tokenizer files do not match adr-012**: delete the named files in `models/multilingual-e5-small/` and download them again with the block in the Tokenizer oracle section.

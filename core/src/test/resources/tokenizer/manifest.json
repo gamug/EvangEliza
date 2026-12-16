@@ -1,0 +1,71 @@
+{
+  "add_special_tokens": true,
+  "bos_id": 0,
+  "eos_id": 2,
+  "input_sha256": "52190e63c24d5c9b64ff5b185af6730751a5487d11e6a00caca055b28aca9d8b",
+  "lines": 17,
+  "max_length": 512,
+  "model_files": [
+    {
+      "file": "config.json",
+      "sha256": "c1f0a8bd380f3e760f49f1a5afc96bd19e1fa33327d993e78dedfdd4d2fce291"
+    },
+    {
+      "file": "special_tokens_map.json",
+      "sha256": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f"
+    },
+    {
+      "file": "tokenizer.json",
+      "sha256": "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790"
+    },
+    {
+      "file": "tokenizer_config.json",
+      "sha256": "abb78061a3b9cc3aa7623520f08cc4c2d10942ca1531bdf8f303937b2e7a3b56"
+    }
+  ],
+  "padding": "none",
+  "special_tokens": {
+    "bos_token": {
+      "id": 0,
+      "token": "<s>"
+    },
+    "cls_token": {
+      "id": 0,
+      "token": "<s>"
+    },
+    "eos_token": {
+      "id": 2,
+      "token": "</s>"
+    },
+    "mask_token": {
+      "id": 250001,
+      "token": "<mask>"
+    },
+    "pad_token": {
+      "id": 1,
+      "token": "<pad>"
+    },
+    "sep_token": {
+      "id": 2,
+      "token": "</s>"
+    },
+    "unk_token": {
+      "id": 3,
+      "token": "<unk>"
+    }
+  },
+  "tokenizer_json_padding": null,
+  "tokenizer_json_truncation": null,
+  "tokenizers_version": "0.23.3",
+  "truncated_lines": [
+    17
+  ],
+  "truncation": {
+    "direction": "right",
+    "strategy": "longest_first",
+    "stride": 0
+  },
+  "untruncated_lengths": {
+    "17": 817
+  }
+}

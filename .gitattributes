@@ -6,3 +6,4 @@
 *.jar binary
 *.kt text eol=lf
 *.kts text eol=lf
+core/src/test/resources/tokenizer/** text eol=lf
