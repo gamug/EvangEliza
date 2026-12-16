@@ -493,7 +493,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-047 — Propose Room schema v1 and the Bible text delivery
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-046
 - **Acceptance criteria:** AC-FR002-01, AC-FR011-01

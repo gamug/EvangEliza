@@ -512,10 +512,10 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 
 ### `adr-016`: Add Room with KSP and the Room Gradle plugin, define Room schema v1, deliver the Bible text as build-time assets with a first-launch import, and set normalizer v1
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Proposed on**: 2026-12-16
-- **Approved by**: N/A
-- **Approved on**: N/A
+- **Approved by**: gamug
+- **Approved on**: 2026-12-16
 - **Rejected by**: N/A
 - **Rejected on**: N/A
 - **Rejection reason**: N/A

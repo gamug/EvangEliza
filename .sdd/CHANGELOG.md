@@ -227,5 +227,5 @@ Record completed Work Items and their associated tasks here after verification. 
 
 ### WI-015 — TASK-047: adr-016 proposed
 
-- Proposed adr-016: Room 2.8.5 with KSP 2.3.16, Robolectric 4.18.1 on SDK 35, one database with every Release 1 table in schema v1, the Bible CSV files copied into generated assets and imported on first launch, normalizer v1 with ñ distinct from n, three new error codes, time limits without automatic retry, and numbered migrations that never delete user data. On 2026-12-16 the user chose these options; the ADR itself is not accepted yet.
+- Proposed adr-016: Room 2.8.5 with KSP 2.3.16, Robolectric 4.18.1 on SDK 35, one database with every Release 1 table in schema v1, the Bible CSV files copied into generated assets and imported on first launch, normalizer v1 with ñ distinct from n, three new error codes, time limits without automatic retry, and numbered migrations that never delete user data. On 2026-12-16 the user chose these options; the ADR was proposed for review in PR #38, and the user accepted it the same day (approved by gamug).
 - WI-014 closed without the `SettingsRepository` interface and in-memory implementation that adr-015 assigned to it. No screen needs it yet; adr-016 moves it to WI-017.
