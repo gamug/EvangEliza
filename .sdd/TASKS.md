@@ -422,7 +422,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-040 — Define states, Spanish copy, and accessibility
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-039
 - **Acceptance criteria:** AC-FR027-03, AC-FR027-01
