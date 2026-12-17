@@ -237,3 +237,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - JaCoCo now records classes without a source location (`isIncludeNoLocationClasses`, excluding only `jdk.internal.*`), approved by the user on 2026-12-16; without it Robolectric coverage reads as zero. The 80% gate is unchanged.
 - A failed commit on a deferred foreign key can leave the transaction open on its connection; TASK-051 must roll back explicitly.
 - Verification: the gate with `jacocoCoverageVerification` passes (98 tests in `app`, 90.7% of its domain and data lines) and gitleaks finds no leaks. No phone check: nothing on screen changed.
+
+### WI-015 — CSV parser in core (TASK-049)
+
+- Added `core/bible`: `BibleCsvReader` reads the title, license, column line and verse rows of a Bible CSV as a stream, and rejects malformed input with the line number and a reason code, never field contents. Added `VerseId` and `Testament`. Test fixtures use invented text.
+- Added the local-only `:core:bibleCsvCheck` task. On the real files it parses 31102, 31102 and 7957 verses (`rvg_2004`, `rv_1909`, `rv_1858`), in strictly increasing order with one name per book.
+- Verification: the gate and `jacocoCoverageVerification` pass.
