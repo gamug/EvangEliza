@@ -4,9 +4,6 @@ import io.github.gamug.evangeliza.core.bible.Testament
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.domain.bible.Coverage
 
-private const val FIRST_BOOK = 1
-private const val LAST_BOOK = 66
-
 /** Domain layer: a stored version that can be read. */
 data class VersionInfo(val code: String, val name: String, val coverage: Coverage)
 
@@ -21,7 +18,7 @@ data class BookInfo(
 /** Domain layer: the position of a chapter, whether or not a version holds it. */
 data class ChapterRef(val book: Int, val chapter: Int) {
     init {
-        require(book in FIRST_BOOK..LAST_BOOK) { "book out of range: $book" }
+        require(book in Coverage.FULL.books) { "book out of range: $book" }
         require(chapter >= 1) { "chapter out of range: $chapter" }
     }
 }
