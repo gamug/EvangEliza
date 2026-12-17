@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.bible.BibleImport
+import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
@@ -13,6 +14,7 @@ interface AppContainer {
     val logger: AppLogger
     val bibleImport: BibleImport
     val readingRepository: ReadingRepository
+    val readingProgress: ReadingProgress
     val tabsCard: TabsCardNotice
     val readingPreferences: ReadingPreferences
 

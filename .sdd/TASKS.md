@@ -649,7 +649,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-058 — Record the reading position and history
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-017
 - **Depends on:** TASK-057
 - **Acceptance criteria:** AC-FR005-01, AC-FR005-02

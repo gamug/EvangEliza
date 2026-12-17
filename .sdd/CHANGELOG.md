@@ -334,3 +334,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - An 'Aa' button in the reader top bar opens S-19; back from it reads 'Volver al lector' and returns to the chapter
 - Fix: system Back from S-19 went to Leer instead of the list (stale value in AppShell)
 - Tests: JVM view-model and preview tests; instrumented screen and navigation tests (99 run, 0 failures, 1 skipped by design); checked on the emulator with 200% font
+
+### WI-017 — Reading position and history recording (TASK-058)
+
+- The app saves the chapter being read and reopens it at its top after a restart, in the version it was read in (AC-FR005-01)
+- A history of up to 100 chapters is kept in the local database, one entry for each chapter and the newest visit first (AC-FR005-02); recorded when a chapter is shown and when the reader stops
+- No schema change (database stays at version 1)
+- Tests: 349 JVM tests; instrumented run 101 tests, 0 failures, 1 skipped by design

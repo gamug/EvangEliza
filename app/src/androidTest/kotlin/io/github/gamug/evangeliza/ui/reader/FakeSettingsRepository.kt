@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.ui.reader
 
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.LogLevel
+import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingKey
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
@@ -34,3 +35,8 @@ fun quietTabsCard() = TabsCardNotice(FakeSettingsRepository(), quietLogger())
 
 /** Test helper: reading preferences over memory that log nothing. */
 fun quietReadingPreferences() = ReadingPreferences(FakeSettingsRepository(), quietLogger())
+
+/** Test helper: reading progress over memory that logs nothing. */
+fun quietReadingProgress(
+    repository: FakeReadingProgressRepository = FakeReadingProgressRepository()
+) = ReadingProgress(repository, quietLogger())

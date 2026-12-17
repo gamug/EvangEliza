@@ -40,6 +40,11 @@ class DefaultAppContainerTest {
     }
 
     @Test
+    fun wiresTheReadingProgress() {
+        assertSame(container.readingProgress, container.readingProgress)
+    }
+
+    @Test
     fun wiresTheTabsCardNotice() {
         assertSame(container.tabsCard, container.tabsCard)
         assertFalse(container.tabsCard.visible.value)
