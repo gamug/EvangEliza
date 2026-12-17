@@ -41,4 +41,10 @@ class PassageSharingTest {
         assertFalse(showsCopiedNotice(33))
         assertFalse(showsCopiedNotice(36))
     }
+
+    @Test
+    fun aSelectionIsOneVerseOnlyWhenItStartsAndEndsInTheSame() {
+        assertTrue(SelectedText(3, 3, "texto").isOneVerse)
+        assertFalse(SelectedText(3, 4, "texto").isOneVerse)
+    }
 }

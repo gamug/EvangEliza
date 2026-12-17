@@ -65,8 +65,8 @@ internal fun rememberSelectionHandlers(
                 scope.launch {
                     clipboard.copyPassage(text)
                     if (showsCopiedNotice(Build.VERSION.SDK_INT)) {
-                        val single = picked.firstVerse == picked.lastVerse
-                        snackbar.showSnackbar(if (single) one else many)
+                        snackbar.currentSnackbarData?.dismiss()
+                        snackbar.showSnackbar(if (picked.isOneVerse) one else many)
                     }
                 }
             },
