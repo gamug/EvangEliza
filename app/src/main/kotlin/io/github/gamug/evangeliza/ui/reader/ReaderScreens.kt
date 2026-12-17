@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -21,7 +22,7 @@ fun rememberReaderScreens(container: AppContainer, focusTitle: Boolean): LeerScr
         object : LeerScreens {
             @Composable
             override fun Reader(owner: ViewModelStoreOwner, actions: LeerActions) {
-                ReaderRoute(readerViewModel(owner, container), actions, focusTitle)
+                ReaderRoute(readerViewModel(owner, container), container, actions, focusTitle)
             }
 
             @Composable
@@ -43,14 +44,20 @@ private fun readerViewModel(owner: ViewModelStoreOwner, container: AppContainer)
     }
 
 @Composable
-private fun ReaderRoute(viewModel: ReaderViewModel, leer: LeerActions, focusTitle: Boolean) {
+private fun ReaderRoute(
+    viewModel: ReaderViewModel,
+    container: AppContainer,
+    leer: LeerActions,
+    focusTitle: Boolean
+) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tabsCardVisible by viewModel.tabsCardVisible.collectAsStateWithLifecycle()
     val navigation by rememberUpdatedState(leer)
     LaunchedEffect(viewModel) {
         viewModel.openPicker.collect { navigation.openPicker() }
     }
-    val actions = remember(viewModel) {
+    val actions = remember(viewModel, context, container) {
         ReaderActions(
             onPrevious = viewModel::previous,
             onNext = viewModel::next,
@@ -60,8 +67,8 @@ private fun ReaderRoute(viewModel: ReaderViewModel, leer: LeerActions, focusTitl
                 onScrolledToVerse = viewModel::onScrolledToVerse,
                 onChapterDrawn = viewModel::onChapterDrawn
             ),
-            // Sharing comes with TASK-126; the Buscar button stays hidden until WI-024.
-            text = ReaderTextActions(onShareText = {})
+            // The Buscar button stays hidden until WI-024.
+            text = ReaderTextActions(onShareText = { context.sharePassage(it, container.logger) })
         )
     }
     ReaderScreen(

@@ -16,9 +16,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,6 +73,7 @@ private val PAD_X = Dp(value = 24f)
 private val PAD_TOP = Dp(value = 20f)
 private val PAD_BOTTOM = Dp(value = 28f)
 private val HEADING_GAP = Dp(value = 14f)
+private val NOTICE_RADIUS = Dp(value = 12f)
 
 /** What the reader screen asks of its owner. */
 class ReaderActions(
@@ -114,12 +119,14 @@ fun ReaderScreen(
     ) {
         TopBar(state, focusTitle, actions.onOpenPicker)
         // The card sits below the reading area, which shrinks to make room for it.
+        val snackbar = remember { SnackbarHostState() }
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 is ReaderUiState.Loading -> LoadingBody(state.label)
-                is ReaderUiState.Loaded -> ChapterBody(state, actions)
+                is ReaderUiState.Loaded -> ChapterBody(state, actions, snackbar)
                 is ReaderUiState.Error -> ErrorBody(actions.onRetry)
             }
+            CopiedNotice(snackbar, Modifier.align(Alignment.BottomCenter))
         }
         onDismissTabsCard?.let { TabsCard(onDismiss = it) }
     }
@@ -216,7 +223,11 @@ private fun TitleBlock(
 }
 
 @Composable
-private fun ChapterBody(state: ReaderUiState.Loaded, actions: ReaderActions) {
+private fun ChapterBody(
+    state: ReaderUiState.Loaded,
+    actions: ReaderActions,
+    snackbar: SnackbarHostState
+) {
     val scroll = rememberScrollState()
     val textState = remember(state.requestId) { ChapterTextState() }
     var content by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -242,6 +253,7 @@ private fun ChapterBody(state: ReaderUiState.Loaded, actions: ReaderActions) {
     )
     val selecting = textState.selection != null
     BackHandler(enabled = selecting) { textState.selection = null }
+    val handlers = rememberSelectionHandlers(state.chapter, snackbar, actions.text.onShareText)
     var viewport by remember { mutableStateOf<Rect?>(null) }
     Column(
         modifier = Modifier
@@ -263,13 +275,27 @@ private fun ChapterBody(state: ReaderUiState.Loaded, actions: ReaderActions) {
                 state = textState,
                 actions = toolbarActions(
                     textState,
-                    searchAvailable =
-                        actions.text.onSearchText != null
+                    searchAvailable = actions.text.onSearchText != null,
+                    handlers = handlers
                 ),
                 viewport = viewport,
                 modifier = Modifier.matchParentSize()
             )
         }
+    }
+}
+
+/** The short message that says a passage was copied (inverse colours, 12 dp radius). */
+@Composable
+internal fun CopiedNotice(snackbar: SnackbarHostState, modifier: Modifier = Modifier) {
+    val colors = EvangelizaTheme.colors
+    SnackbarHost(hostState = snackbar, modifier = modifier) { data ->
+        Snackbar(
+            snackbarData = data,
+            shape = RoundedCornerShape(NOTICE_RADIUS),
+            containerColor = colors.inverseSurface,
+            contentColor = colors.onInverse
+        )
     }
 }
 

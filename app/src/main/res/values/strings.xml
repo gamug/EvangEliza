@@ -37,6 +37,8 @@
     <string name="reader_selection_copy">Copiar</string>
     <string name="reader_selection_share">Compartir</string>
     <string name="reader_selection_search">Buscar</string>
+    <string name="reader_copied_one">Versículo copiado</string>
+    <string name="reader_copied_many">Versículos copiados</string>
     <string name="picker_title_books">Elegir libro</string>
     <string name="picker_title_chapters">Elegir capítulo</string>
     <string name="picker_title_verses">Elegir versículo</string>

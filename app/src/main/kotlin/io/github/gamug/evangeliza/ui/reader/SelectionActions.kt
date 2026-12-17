@@ -1,29 +1,76 @@
 package io.github.gamug.evangeliza.ui.reader
 
+import android.os.Build
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.domain.reading.Chapter
+import kotlinx.coroutines.launch
 
 /**
  * The toolbar buttons of a free selection, in order: Copiar, Compartir, and Buscar only when
- * [searchAvailable]. For now each one only clears the selection; copying and sharing come with
- * TASK-126 and searching with TASK-127.
+ * [searchAvailable]. Copiar and Compartir pass the selected words to [handlers] and then clear
+ * the selection; without handlers they only clear it. Buscar comes with TASK-127.
  */
 @Composable
 internal fun toolbarActions(
     state: ChapterTextState,
-    searchAvailable: Boolean
+    searchAvailable: Boolean,
+    handlers: SelectionHandlers? = null
 ): List<ToolbarAction> {
     val copy = stringResource(R.string.reader_selection_copy)
     val share = stringResource(R.string.reader_selection_share)
     val search = stringResource(R.string.reader_selection_search)
-    return remember(state, searchAvailable, copy, share, search) {
+    return remember(state, searchAvailable, handlers, copy, share, search) {
         val clear = { state.selection = null }
         listOfNotNull(
-            ToolbarAction(copy, clear),
-            ToolbarAction(share, clear),
+            ToolbarAction(copy) { state.finish(handlers?.onCopy) },
+            ToolbarAction(share) { state.finish(handlers?.onShare) },
             ToolbarAction(search, clear).takeIf { searchAvailable }
+        )
+    }
+}
+
+private fun ChapterTextState.finish(handler: ((SelectedText) -> Unit)?) {
+    val picked = selectedText()
+    selection = null
+    if (picked != null) handler?.invoke(picked)
+}
+
+/**
+ * Copiar puts the passage text of [chapter] on the clipboard and, before Android 13, says so in
+ * [snackbar]; Compartir hands it to [onShareText].
+ */
+@Composable
+internal fun rememberSelectionHandlers(
+    chapter: Chapter,
+    snackbar: SnackbarHostState,
+    onShareText: (String) -> Unit
+): SelectionHandlers {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val one = stringResource(R.string.reader_copied_one)
+    val many = stringResource(R.string.reader_copied_many)
+    val share by rememberUpdatedState(onShareText)
+    return remember(chapter, clipboard, scope, snackbar, one, many) {
+        SelectionHandlers(
+            onCopy = { picked ->
+                val text = passageText(chapter, picked)
+                scope.launch {
+                    clipboard.copyPassage(text)
+                    if (showsCopiedNotice(Build.VERSION.SDK_INT)) {
+                        snackbar.currentSnackbarData?.dismiss()
+                        snackbar.showSnackbar(if (picked.isOneVerse) one else many)
+                    }
+                }
+            },
+            onShare = { share(passageText(chapter, it)) }
         )
     }
 }

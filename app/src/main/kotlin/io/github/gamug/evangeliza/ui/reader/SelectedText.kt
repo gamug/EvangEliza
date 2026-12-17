@@ -3,7 +3,9 @@ package io.github.gamug.evangeliza.ui.reader
 import androidx.compose.ui.text.TextRange
 
 /** The words a free selection covers, without verse numbers, and the verses it touches. */
-internal data class SelectedText(val firstVerse: Int, val lastVerse: Int, val text: String)
+internal data class SelectedText(val firstVerse: Int, val lastVerse: Int, val text: String) {
+    val isOneVerse: Boolean get() = firstVerse == lastVerse
+}
 
 /**
  * Turns [range] (offsets in the paragraph text) into the text to copy: verse numbers and the
