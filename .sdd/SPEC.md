@@ -66,7 +66,7 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-045` | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` | Release 1 | `AC-FR045-01`, `AC-FR045-02` |
 | `FR-046` | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` | Release 1 | `AC-FR046-01` |
 | `FR-047` | WHEN the Reader swipes horizontally across the open chapter, the system shall open the next chapter of the same book on a swipe to the left and the previous chapter on a swipe to the right, and shall keep the open chapter when that chapter does not exist in the book. | Should Have | `UC-001` | Release 1 | `AC-FR047-01`, `AC-FR047-02`, `AC-FR047-03` |
-| `FR-048` | WHEN the Reader long-presses the chapter text, the system shall let the Reader select any part of the chapter and offer Copiar, Compartir, and Buscar for the selection, without network access. | Should Have | `UC-001` | Release 1 | `AC-FR048-01` to `AC-FR048-04` |
+| `FR-048` | WHEN the Reader long-presses the chapter text, the system shall let the Reader select any part of the chapter and offer Copiar and Compartir for the selection, and Buscar once the Buscar screen exists (`WI-024`), without network access. | Should Have | `UC-001` | Release 1 | `AC-FR048-01` to `AC-FR048-04` |
 
 `FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` is unchanged.
 
