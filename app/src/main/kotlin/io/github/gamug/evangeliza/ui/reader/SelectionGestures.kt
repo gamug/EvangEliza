@@ -75,7 +75,7 @@ private fun AwaitPointerEventScope.releasedWithoutMoving(down: PointerInputChang
         (now.position - down.position).getDistance() <= viewConfiguration.touchSlop
 }
 
-private fun TextRange.extendedTo(offset: Int): TextRange = when {
+internal fun TextRange.extendedTo(offset: Int): TextRange = when {
     offset < min -> TextRange(offset, max)
     offset > max -> TextRange(min, offset)
     else -> this
