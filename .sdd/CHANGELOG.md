@@ -319,5 +319,5 @@ Record completed Work Items and their associated tasks here after verification. 
 
 ### WI-016 — Chapter screen timing recorded (TASK-054)
 
-- Measured on the API 26 emulator, debug build: 13 chapter loads (Génesis 1 to 12 and Salmos 119), maximum 426 ms, Salmos 119 270 ms; the limit is 1000 ms
+- Measured on the API 26 emulator, debug build: 13 chapter loads (Génesis 1 to 12 and Salmos 119), maximum 426 ms, Salmos 119 270 ms; the limit is 1000 ms. This is an emulator figure, not a phone measurement; on the phone the user found the app working properly
 - The user checked the app on the phone on 2026-12-17; WI-016 and WI-037 are closed
