@@ -297,7 +297,7 @@ Add the domain reading repository and use cases, the chapter screen with verse n
 
 ### WI-037 — Reader: chapter swipe and free text selection
 
-**Parent:** FR-047  
+**Parent:** FR-047, FR-048  
 **Depends on:** WI-016  
 **Acceptance criteria:** AC-FR047-01, AC-FR047-02, AC-FR047-03, AC-FR048-01, AC-FR048-02, AC-FR048-03
 
