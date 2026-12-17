@@ -21,14 +21,16 @@ object TextNormalizer {
         val decomposed = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
         val out = StringBuilder(decomposed.length)
         var separated = false
-        var previous = 0
+        var base = 0 // the last character that was not dropped
         var index = 0
         while (index < decomposed.length) {
             val codePoint = decomposed.codePointAt(index)
             when {
-                // Only a letter n comes right before this tilde, so it is the last character written.
-                codePoint == COMBINING_TILDE && previous == 'n'.code ->
+                // Only dropped characters can stand between this tilde and its n, so the n was written last.
+                codePoint == COMBINING_TILDE && base == 'n'.code -> {
                     out.setCharAt(out.lastIndex, ENYE)
+                    base = ENYE.code
+                }
 
                 isDropped(codePoint) -> Unit
 
@@ -40,7 +42,7 @@ object TextNormalizer {
 
                 else -> separated = true
             }
-            previous = codePoint
+            if (!isDropped(codePoint)) base = codePoint
             index += Character.charCount(codePoint)
         }
         return out.toString()

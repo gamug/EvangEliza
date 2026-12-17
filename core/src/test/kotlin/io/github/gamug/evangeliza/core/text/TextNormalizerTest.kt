@@ -27,6 +27,14 @@ class TextNormalizerTest {
     }
 
     @Test
+    fun droppedCharactersDoNotSeparateTheTildeFromItsN() {
+        assertEquals("año", normalize("an\u00AD\u0303o"))
+        assertEquals("año", normalize("an\u0323\u0303o"))
+        assertEquals("año", normalize("an\u0303\u0303o"))
+        assertEquals("n a", normalize("n \u0303a"))
+    }
+
+    @Test
     fun tildeOnAnotherLetterIsDropped() {
         assertEquals("a o", normalize("ã õ"))
         assertEquals("a", normalize("\u0303a"))
