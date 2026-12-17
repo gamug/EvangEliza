@@ -27,7 +27,7 @@ internal fun HistoryRoute(
     val viewModel = viewModel(owner) {
         val repository = container.readingRepository
         HistoryViewModel(
-            resolveVersion = ResolveReadingVersion(repository),
+            resolveVersion = ResolveReadingVersion(repository, container.activeVersion),
             getHistory = GetReadingHistory(repository, container.readingProgress)
         )
     }

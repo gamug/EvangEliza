@@ -15,6 +15,7 @@ import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.domain.reading.ResolveStartChapter
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
+import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.ui.picker.NotAvailable
 import io.github.gamug.evangeliza.ui.picker.PickerEntry
@@ -35,8 +36,12 @@ private const val CHAPTER_KEY = "chapter"
 private const val REQUEST_KEY = "request"
 
 /** The domain operations of the reader. */
-class ReaderUseCases(repository: ReadingRepository, val progress: ReadingProgress) {
-    val resolveVersion = ResolveReadingVersion(repository)
+class ReaderUseCases(
+    repository: ReadingRepository,
+    val progress: ReadingProgress,
+    val activeVersion: ActiveVersion
+) {
+    val resolveVersion = ResolveReadingVersion(repository, activeVersion)
     val getBooks = GetBooks(repository)
     val getChapter = GetChapter(repository)
     val checkPassage = CheckPassage(repository)
@@ -89,6 +94,17 @@ class ReaderViewModel(
     init {
         load()
         viewModelScope.launch { tabsCard.load() }
+        viewModelScope.launch {
+            useCases.activeVersion.changes.collect { code ->
+                val from = shown
+                if (from?.versionCode != code) {
+                    missingEntry = null
+                    val place = from ?: request.ref?.let { ReadingPlace(code, it, null) }
+                    request = Request(null, null, keep = place)
+                    load()
+                }
+            }
+        }
     }
 
     fun open(ref: ChapterRef, verse: Int? = null) {
@@ -170,7 +186,9 @@ class ReaderViewModel(
             try {
                 val version = useCases.resolveVersion()
                 // Without a saved state the reader opens where the last session stopped.
-                val ref = wanted.ref ?: useCases.startChapter(version)
+                val kept = wanted.keep?.let { useCases.startChapter.keep(version, it) }
+                val ref = kept?.ref ?: wanted.ref ?: useCases.startChapter(version)
+                val verse = if (kept != null) kept.verse else wanted.verse
                 label = useCases.label(version, ref)
                 _state.update {
                     if (it is ReaderUiState.Loading) ReaderUiState.Loading(label) else it
@@ -180,8 +198,8 @@ class ReaderViewModel(
                 savedState[CHAPTER_KEY] = ref.chapter
                 savedState[REQUEST_KEY] = id
                 undrawn = Undrawn(id, ref, selected)
-                _state.value = ReaderUiState.Loaded(chapter, wanted.verse, id)
-                val place = ReadingPlace(version.code, ref, wanted.verse)
+                _state.value = ReaderUiState.Loaded(chapter, verse, id)
+                val place = ReadingPlace(version.code, ref, verse)
                 shown = place
                 // Apart from `job`, so a quick next chapter does not cancel the save.
                 viewModelScope.launch { useCases.progress.record(place) }
@@ -191,7 +209,7 @@ class ReaderViewModel(
         }
     }
 
-    private class Request(val ref: ChapterRef?, val verse: Int?)
+    private class Request(val ref: ChapterRef?, val verse: Int?, val keep: ReadingPlace? = null)
 
     private class Undrawn(
         val requestId: Long,

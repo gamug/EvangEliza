@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.AppContainer
 import io.github.gamug.evangeliza.domain.reading.GetPreviewPassage
+import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.ui.navigation.AjustesScreens
 
 /** The Ajustes screens over [container]. */
@@ -24,7 +25,10 @@ fun rememberAjustesScreens(container: AppContainer): AjustesScreens = remember(c
             val viewModel = viewModel {
                 ReadingSettingsViewModel(
                     preferences = container.readingPreferences,
-                    getPreview = GetPreviewPassage(container.readingRepository)
+                    getPreview = GetPreviewPassage(
+                        container.readingRepository,
+                        ResolveReadingVersion(container.readingRepository, container.activeVersion)
+                    )
                 )
             }
             val style by viewModel.style.collectAsStateWithLifecycle()

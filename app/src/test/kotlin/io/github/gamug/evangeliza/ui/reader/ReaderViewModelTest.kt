@@ -8,6 +8,7 @@ import io.github.gamug.evangeliza.domain.reading.ChapterRef
 import io.github.gamug.evangeliza.domain.reading.PassageAvailability
 import io.github.gamug.evangeliza.domain.reading.ReadingPlace
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
+import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.SettingKeys
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.testing.FakeReadingProgressRepository
@@ -51,13 +52,14 @@ class ReaderViewModelTest {
     private val tabsCard = TabsCardNotice(settings, RedactingLogger(sink))
     private val progressRepository = FakeReadingProgressRepository()
     private val progress = ReadingProgress(progressRepository, RedactingLogger(sink))
+    private val active = ActiveVersion(settings, RedactingLogger(sink))
 
     private fun viewModel(
         source: FakeReadingRepository = repository,
         savedState: SavedStateHandle = SavedStateHandle(),
         debug: Boolean = true
     ) = ReaderViewModel(
-        useCases = ReaderUseCases(source, progress),
+        useCases = ReaderUseCases(source, progress, active),
         timing = ReaderTiming(debug, RedactingLogger(sink)),
         savedState = savedState,
         tabsCard = tabsCard,
@@ -335,8 +337,12 @@ class ReaderViewModelTest {
         assertTrue(sink.entries.isEmpty())
     }
 
-    private fun place(book: Int, chapter: Int, verse: Int? = null) =
-        ReadingPlace("rvg_2004", ChapterRef(book, chapter), verse)
+    private fun place(
+        book: Int,
+        chapter: Int,
+        verse: Int? = null,
+        versionCode: String = "rvg_2004"
+    ) = ReadingPlace(versionCode, ChapterRef(book, chapter), verse)
 
     @Test
     fun aColdStartOpensTheChapterWhereTheLastSessionStopped() = run {
@@ -438,5 +444,112 @@ class ReaderViewModelTest {
         advanceUntilIdle()
 
         assertEquals(ChapterRef(1, 2), shown(viewModel))
+    }
+
+    private fun twoVersions(): FakeReadingRepository = FakeReadingRepository(
+        fakeVersion(
+            "rvg_2004",
+            listOf(
+                bookInfo(1, chapterCount = 3, name = "Génesis"),
+                bookInfo(43, chapterCount = 21, name = "Juan")
+            )
+        ),
+        fakeVersion(
+            "rv_1909",
+            listOf(
+                bookInfo(1, chapterCount = 3, name = "Génesis"),
+                bookInfo(43, chapterCount = 5, name = "Juan")
+            ),
+            versesPerChapter = 2
+        )
+    )
+
+    @Test
+    fun theChosenVersionOpensTheReader() = run {
+        active.select("rv_1909")
+
+        val viewModel = viewModel(twoVersions())
+        advanceUntilIdle()
+
+        assertEquals("rv_1909", loaded(viewModel).chapter.version.code)
+    }
+
+    @Test
+    fun choosingAnotherVersionReloadsTheSamePassage() = run {
+        val source = twoVersions()
+        val viewModel = viewModel(source)
+        advanceUntilIdle()
+        viewModel.open(ChapterRef(43, 3))
+        advanceUntilIdle()
+
+        active.select("rv_1909")
+        advanceUntilIdle()
+
+        assertEquals("rv_1909", loaded(viewModel).chapter.version.code)
+        assertEquals(ChapterRef(43, 3), shown(viewModel))
+        val saved = progressRepository.recorded.last().place
+        assertEquals(place(43, 3, versionCode = "rv_1909"), saved)
+    }
+
+    @Test
+    fun choosingAnotherVersionKeepsTheVerse() = run {
+        val source = twoVersions()
+        val viewModel = viewModel(source)
+        advanceUntilIdle()
+        viewModel.open(ChapterRef(43, 3), verse = 2)
+        advanceUntilIdle()
+
+        active.select("rv_1909")
+        advanceUntilIdle()
+
+        assertEquals(2, loaded(viewModel).scrollToVerse)
+    }
+
+    @Test
+    fun aVerseTheNewVersionLacksIsDropped() = run {
+        val source = twoVersions()
+        val viewModel = viewModel(source)
+        advanceUntilIdle()
+        viewModel.open(ChapterRef(43, 3), verse = 3)
+        advanceUntilIdle()
+
+        active.select("rv_1909")
+        advanceUntilIdle()
+
+        assertEquals(ChapterRef(43, 3), shown(viewModel))
+        assertNull(loaded(viewModel).scrollToVerse)
+    }
+
+    @Test
+    fun choosingTheShownVersionDoesNotReload() = run {
+        val source = twoVersions()
+        val viewModel = viewModel(source)
+        advanceUntilIdle()
+        val calls = source.calls
+
+        active.select("rvg_2004")
+        advanceUntilIdle()
+
+        assertEquals(calls, source.calls)
+        assertEquals("rvg_2004", loaded(viewModel).chapter.version.code)
+    }
+
+    @Test
+    fun aPassageTheNewVersionLacksOpensItsFirstChapter() = run {
+        val source = FakeReadingRepository(
+            fakeVersion("rvg_2004", listOf(bookInfo(1, chapterCount = 3, name = "Génesis"))),
+            fakeVersion("rv_1858", listOf(bookInfo(40, chapterCount = 4, name = "Mateo")))
+        )
+        val viewModel = viewModel(source)
+        advanceUntilIdle()
+        viewModel.open(ChapterRef(1, 2))
+        advanceUntilIdle()
+
+        active.select("rv_1858")
+        advanceUntilIdle()
+
+        assertEquals("rv_1858", loaded(viewModel).chapter.version.code)
+        assertEquals(ChapterRef(40, 1), shown(viewModel))
+        assertNull(loaded(viewModel).scrollToVerse)
     }
 }

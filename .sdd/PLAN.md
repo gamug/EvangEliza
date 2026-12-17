@@ -321,7 +321,7 @@ Theme and font-size settings apply immediately and persist. The reading position
 **Depends on:** WI-017  
 **Acceptance criteria:** AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01
 
-The active version is a persisted setting that the reader uses now and that search and chat consume in their Work Items. The version list shows each license note. Selecting Reina Valera 1858 shows the New Testament alert and filters every book picker. If a version cannot be loaded, the previous version stays and "No se pudo cargar esta versión" is displayed. Default, pending user approval in TASK-061: each license note is the license header of its CSV, verbatim (Q13).
+The active version is a persisted setting that the reader uses now and that search and chat consume in their Work Items. The switch limit is 2 seconds (user, 2026-12-17). The version list shows each license note. Selecting Reina Valera 1858 shows the New Testament alert and filters every book picker. If a version cannot be loaded, the previous version stays and "No se pudo cargar esta versión" is displayed. Default, pending user approval in TASK-061: each license note is the license header of its CSV, verbatim (Q13).
 
 **Exit criteria:** US-001 SCENARIO 1 and SCENARIO 2 pass, the load-failure fault injection passes, and the gate and coverage pass.
 

@@ -9,6 +9,7 @@ import io.github.gamug.evangeliza.domain.reading.ChapterRef
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
+import kotlinx.coroutines.delay
 
 /** Test helper: one version held in memory. */
 data class FakeVersion(
@@ -42,6 +43,9 @@ class FakeReadingRepository(vararg versions: FakeVersion) : ReadingRepository {
     private val stored = versions.associateBy { it.info.code }
     var failWith: DomainException? = null
 
+    /** A pause before each answer, in milliseconds, to fake a slow read; 0 answers at once. */
+    var delayMillis = 0L
+
     /** The number of calls made, failed ones included. */
     var calls = 0
         private set
@@ -71,8 +75,9 @@ class FakeReadingRepository(vararg versions: FakeVersion) : ReadingRepository {
         ids.mapNotNull { id -> held[id]?.let { id to it } }.toMap()
     }
 
-    private fun <T> answer(block: () -> T): T {
+    private suspend fun <T> answer(block: () -> T): T {
         calls++
+        if (delayMillis > 0) delay(delayMillis)
         failWith?.let { throw it }
         return block()
     }

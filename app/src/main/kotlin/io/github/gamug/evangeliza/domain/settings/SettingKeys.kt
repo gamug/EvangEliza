@@ -1,5 +1,7 @@
 package io.github.gamug.evangeliza.domain.settings
 
+import io.github.gamug.evangeliza.domain.bible.BundledVersions
+
 /** Where the one-time "Cuatro pestañas" card (S-03) stands. */
 enum class TabsCardState(val code: String) {
     PENDING("pending"),
@@ -30,5 +32,12 @@ object SettingKeys {
         name = "reading.line_spacing",
         encode = ReadingLineSpacing::code,
         decode = { stored -> ReadingLineSpacing.entries.firstOrNull { it.code == stored } }
+    )
+
+    /** The code of the version the reader shows; a code the catalog does not know reads as absent. */
+    val ReadingVersionKey = SettingKey<String>(
+        name = "reading.version",
+        encode = { it },
+        decode = { stored -> stored.takeIf { code -> BundledVersions.all.any { it.code == code } } }
     )
 }

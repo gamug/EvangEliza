@@ -348,3 +348,11 @@ Record completed Work Items and their associated tasks here after verification. 
 - Tapping an entry opens that passage; a passage that is not in the active version shows 'No está en <version>' and opens the picker with the notice
 - The drawer does not take the chapter swipe or the text selection when it is closed
 - Tests: JVM and Robolectric tests for the history, groups, times and verse texts; instrumented run 111 tests, 0 failures, 1 skipped by design
+
+### WI-018 — Active Bible version saved and used by the reader (TASK-060)
+
+- The chosen Bible version is saved (setting 'reading.version') and kept after a restart (AC-FR006-02)
+- The reader, the picker, the history and the reading preview follow the active version; a switch keeps the current book, chapter and verse when the new version has them, and otherwise opens the first chapter of its first book (AC-FR006-01)
+- A saved version that is no longer installed falls back to the first stored version without erasing the choice
+- The 2-second switch limit is recorded in SPEC, PLAN and DESIGN (user decision 2026-12-17); no hard timeout, the time is checked on the phone
+- Tests: JVM and Robolectric tests for the setting, the switch and the reader; instrumented run 111 tests, 0 failures, 1 skipped by design

@@ -205,7 +205,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN that passage is shown
   ```
 
-- **AC-FR006-01:** `US-001` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+- **AC-FR006-01:** `US-001` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written. Limit decided by the user on 2026-12-17: the switch takes 2 seconds (TASK-060), not the 1 second of US-001; `docs/PRODUCT.md` is unchanged.
 
 - **AC-FR006-02:**
 
