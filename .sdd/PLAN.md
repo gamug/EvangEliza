@@ -143,7 +143,7 @@ The design left some decisions open. Each row below records the designer's recom
 | Q10 | DAO tests under the 80% gate | Robolectric, a new dependency, added to the catalog in WI-015 together with Room | Approved by the user on 2026-12-16 (WI-014/TASK-043, adr-015) |
 | Q11 | Añadir a sermón in Release 1 | Shown and disabled, with an explanation | Default, pending user approval in WI-020/TASK-068 |
 | Q12 | Bookmarks and notes list in Release 1 | Yes, a simple list | Default, pending user approval in WI-020/TASK-068 |
-| Q13 | In-app license note text | The license header of each CSV, verbatim | Default, pending user approval in WI-018/TASK-061 |
+| Q13 | In-app license note text | The license header of each CSV, verbatim (`bible_version.license_note`), including the rights holder's contact details for Reina Valera Gómez 2004 | Approved by the user on 2026-12-17 (WI-018/TASK-061) |
 | Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Default, pending user approval in WI-028/TASK-096 |
 | Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Default, pending user approval in WI-028/TASK-096 |
 | Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Default, pending user approval in WI-027/TASK-092 |
@@ -321,7 +321,7 @@ Theme and font-size settings apply immediately and persist. The reading position
 **Depends on:** WI-017  
 **Acceptance criteria:** AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01
 
-The active version is a persisted setting that the reader uses now and that search and chat consume in their Work Items. The switch limit is 2 seconds (user, 2026-12-17). The version list shows each license note. Selecting Reina Valera 1858 shows the New Testament alert and filters every book picker. If a version cannot be loaded, the previous version stays and "No se pudo cargar esta versión" is displayed. Default, pending user approval in TASK-061: each license note is the license header of its CSV, verbatim (Q13).
+The active version is a persisted setting that the reader uses now and that search and chat consume in their Work Items. The switch limit is 2 seconds (user, 2026-12-17). The version list shows each license note. Selecting Reina Valera 1858 shows the New Testament alert and filters every book picker. If a version cannot be loaded, the previous version stays and "No se pudo cargar esta versión" is displayed. Approved by the user on 2026-12-17 (TASK-061, Q13): each license note is the license header of its CSV, verbatim as stored in `bible_version.license_note`; for Reina Valera Gómez 2004 it includes the rights holder's contact details.
 
 **Exit criteria:** US-001 SCENARIO 1 and SCENARIO 2 pass, the load-failure fault injection passes, and the gate and coverage pass.
 
