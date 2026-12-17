@@ -243,3 +243,8 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added `core/bible`: `BibleCsvReader` reads the title, license, column line and verse rows of a Bible CSV as a stream, and rejects malformed input with the line number and a reason code, never field contents. Added `VerseId` and `Testament`. Test fixtures use invented text.
 - Added the local-only `:core:bibleCsvCheck` task. On the real files it parses 31102, 31102 and 7957 verses (`rvg_2004`, `rv_1909`, `rv_1858`), in strictly increasing order with one name per book.
 - Verification: the gate and `jacocoCoverageVerification` pass.
+
+### WI-015 — Text normalizer v1 (TASK-050)
+
+- Added `core/text/TextNormalizer` (adr-016): lowercase, accents removed with ñ kept distinct from n, format characters removed, punctuation as word separators; `NORMALIZATION_VERSION = 1`.
+- Verification: the gate and `jacocoCoverageVerification` pass.

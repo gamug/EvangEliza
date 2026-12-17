@@ -525,7 +525,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-050 — Write text normalizer v1 in core
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-049
 - **Acceptance criteria:** AC-FR038-02
