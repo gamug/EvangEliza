@@ -605,7 +605,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-124 — Write the copy format and the selection-to-text logic
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-037
 - **Depends on:** TASK-122
 - **Acceptance criteria:** AC-FR048-02
