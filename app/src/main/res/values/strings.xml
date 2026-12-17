@@ -17,4 +17,17 @@
     <string name="first_run_reason_damaged">Motivo: los datos de la Biblia de la app están dañados. Reinstala la app.</string>
     <string name="first_run_error_safe">No quedó nada a medias.</string>
     <string name="first_run_retry">Reintentar</string>
+    <string name="reader_chapter_heading">Capítulo %1$d</string>
+    <string name="reader_previous">Anterior</string>
+    <string name="reader_next">Siguiente</string>
+    <string name="reader_previous_a11y">Capítulo anterior: %1$s</string>
+    <string name="reader_previous_a11y_none">Capítulo anterior</string>
+    <string name="reader_next_a11y">Capítulo siguiente: %1$s</string>
+    <string name="reader_next_a11y_none">Capítulo siguiente</string>
+    <string name="reader_chapters">Capítulos</string>
+    <string name="reader_loading">Cargando %1$s</string>
+    <string name="reader_error_title">No se pudo abrir este capítulo</string>
+    <string name="reader_error_body">Tu posición de lectura no cambió. Inténtalo de nuevo.</string>
+    <string name="reader_retry">Reintentar</string>
+    <string name="reader_verse_a11y">Versículo %1$d.</string>
 </resources>

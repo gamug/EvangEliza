@@ -1,6 +1,7 @@
 package io.github.gamug.evangeliza
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
 import io.github.gamug.evangeliza.data.AndroidLogSink
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.bible.AssetBibleSource
@@ -36,6 +37,9 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
     }
 
     override val readingRepository: ReadingRepository by lazy { RoomReadingRepository(database) }
+
+    override val debugDiagnostics: Boolean =
+        application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 }
 
 private class ApplicationAssets(private val application: Application) : AssetOpener {

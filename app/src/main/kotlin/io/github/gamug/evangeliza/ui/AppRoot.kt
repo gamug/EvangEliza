@@ -21,12 +21,15 @@ import kotlinx.coroutines.delay
 
 internal const val DONE_PAUSE_MILLIS = 800L
 
-/** Shows S-01 until the bundled Bibles are stored, then the app. */
+/**
+ * Shows S-01 until the bundled Bibles are stored, then the app. [shell] is told whether it comes
+ * right after the first import.
+ */
 @Composable
 fun AppRoot(
     bibleImport: BibleImport,
     modifier: Modifier = Modifier,
-    shell: @Composable () -> Unit = { AppShell() }
+    shell: @Composable (fromFirstRun: Boolean) -> Unit = { AppShell() }
 ) {
     val viewModel = viewModel {
         FirstRunViewModel(bibleImport)
@@ -42,11 +45,11 @@ fun AppRoot(
                     .background(EvangelizaTheme.colors.bg)
             )
 
-            FirstRunUiState.NotNeeded -> shell()
+            FirstRunUiState.NotNeeded -> shell(false)
 
             // One call site for every state, so the screen and its live region stay when the import ends.
             is FirstRunUiState.Screen -> if (current == FirstRunUiState.Done && donePauseOver) {
-                shell()
+                shell(true)
             } else {
                 if (current == FirstRunUiState.Done) {
                     LaunchedEffect(Unit) {

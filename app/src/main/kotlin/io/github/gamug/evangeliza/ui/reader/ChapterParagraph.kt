@@ -1,0 +1,53 @@
+package io.github.gamug.evangeliza.ui.reader
+
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import io.github.gamug.evangeliza.domain.reading.Verse
+
+// A narrow no-break space separates a verse number from its word and keeps them on one line.
+internal const val NUMBER_GAP = '\u202F'
+
+// Opening marks stay with the first letter, as CSS ::first-letter does.
+private const val OPENING_MARKS = "¡¿«“‘\"'("
+
+/** A chapter as one paragraph. */
+data class ChapterParagraph(
+    /** The first letter of the chapter, drawn apart from [text]; null without a drop cap. */
+    val initial: String?,
+    val text: AnnotatedString,
+    /** Verse number to the offset of its number in [text]. */
+    val verseStarts: Map<Int, Int>,
+    /** What TalkBack reads: every verse with its number and its whole first word. */
+    val accessibleText: String
+)
+
+/** Joins [verses] into one paragraph; with [dropCap] the first letter is cut out of verse 1. */
+fun buildChapterParagraph(
+    verses: List<Verse>,
+    dropCap: Boolean,
+    numberStyle: SpanStyle,
+    verseLabel: (Int) -> String
+): ChapterParagraph {
+    val initial = if (dropCap) verses.firstOrNull()?.let { dropCapOf(it.text) } else null
+    val starts = mutableMapOf<Int, Int>()
+    val text = buildAnnotatedString {
+        verses.forEachIndexed { index, verse ->
+            starts[verse.id.verse] = length
+            withStyle(numberStyle) { append(verse.id.verse.toString()) }
+            append(NUMBER_GAP)
+            val cut = if (index == 0) initial?.length ?: 0 else 0
+            append(verse.text.drop(cut))
+            append(' ')
+        }
+    }
+    val accessibleText = verses.joinToString(" ") { "${verseLabel(it.id.verse)} ${it.text}" }
+    return ChapterParagraph(initial, text, starts, accessibleText)
+}
+
+// Null when the verse does not open with a word, such as a title marked with "<".
+private fun dropCapOf(text: String): String? {
+    val letter = text.indexOfFirst { it !in OPENING_MARKS }
+    return if (letter >= 0 && text[letter].isLetter()) text.substring(0, letter + 1) else null
+}

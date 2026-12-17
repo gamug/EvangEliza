@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import io.github.gamug.evangeliza.EvangelizaApp
+import io.github.gamug.evangeliza.ui.reader.rememberReaderScreens
 import io.github.gamug.evangeliza.ui.theme.AppTheme
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 
@@ -13,9 +14,16 @@ class MainActivity : ComponentActivity() {
         // The settings store will provide this later.
         val theme = AppTheme.Default
         applySystemBars(theme)
-        val bibleImport = (application as EvangelizaApp).container.bibleImport
+        val container = (application as EvangelizaApp).container
         setContent {
-            EvangelizaTheme(theme = theme) { AppRoot(bibleImport) }
+            EvangelizaTheme(theme = theme) {
+                AppRoot(
+                    bibleImport = container.bibleImport,
+                    shell = { fromFirstRun ->
+                        AppShell(leerScreens = rememberReaderScreens(container, fromFirstRun))
+                    }
+                )
+            }
         }
     }
 }

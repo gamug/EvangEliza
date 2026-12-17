@@ -11,4 +11,7 @@ interface AppContainer {
     val logger: AppLogger
     val bibleImport: BibleImport
     val readingRepository: ReadingRepository
+
+    /** True in debug builds, which may log timings. */
+    val debugDiagnostics: Boolean
 }
