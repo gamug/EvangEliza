@@ -88,7 +88,8 @@ internal class ChapterSwipeState(
     }
 
     fun onDragStarted() {
-        raw = 0f
+        // A drag that starts during the settle continues from where the text is.
+        raw = offset.value
     }
 
     fun onDelta(delta: Float) {
