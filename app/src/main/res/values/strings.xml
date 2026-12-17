@@ -34,6 +34,9 @@
     <string name="reader_retry">Reintentar</string>
     <string name="reader_verse_a11y">Versículo %1$d.</string>
     <string name="reader_title_a11y">%1$s, %2$s. Cambiar libro y capítulo</string>
+    <string name="reader_selection_copy">Copiar</string>
+    <string name="reader_selection_share">Compartir</string>
+    <string name="reader_selection_search">Buscar</string>
     <string name="picker_title_books">Elegir libro</string>
     <string name="picker_title_chapters">Elegir capítulo</string>
     <string name="picker_title_verses">Elegir versículo</string>

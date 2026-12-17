@@ -345,14 +345,15 @@ class ReaderScreenTest {
     private fun noActions(
         onScrolled: () -> Unit = {},
         onPrevious: () -> Unit = {},
-        onNext: () -> Unit = {}
+        onNext: () -> Unit = {},
+        onSearchText: ((String) -> Unit)? = null
     ) = ReaderActions(
         onPrevious = onPrevious,
         onNext = onNext,
         onRetry = {},
-        onScrolledToVerse = onScrolled,
-        onChapterDrawn = {},
-        onOpenPicker = {}
+        onOpenPicker = {},
+        progress = ReaderProgress(onScrolledToVerse = onScrolled, onChapterDrawn = {}),
+        text = ReaderTextActions(onShareText = {}, onSearchText = onSearchText)
     )
 
     private fun loaded(chapter: Chapter, verse: Int?) =

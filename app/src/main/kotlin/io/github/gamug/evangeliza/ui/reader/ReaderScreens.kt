@@ -55,9 +55,13 @@ private fun ReaderRoute(viewModel: ReaderViewModel, leer: LeerActions, focusTitl
             onPrevious = viewModel::previous,
             onNext = viewModel::next,
             onRetry = viewModel::retry,
-            onScrolledToVerse = viewModel::onScrolledToVerse,
-            onChapterDrawn = viewModel::onChapterDrawn,
-            onOpenPicker = { navigation.openPicker() }
+            onOpenPicker = { navigation.openPicker() },
+            progress = ReaderProgress(
+                onScrolledToVerse = viewModel::onScrolledToVerse,
+                onChapterDrawn = viewModel::onChapterDrawn
+            ),
+            // Sharing comes with TASK-126; the Buscar button stays hidden until WI-024.
+            text = ReaderTextActions(onShareText = {})
         )
     }
     ReaderScreen(

@@ -9,8 +9,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -19,6 +22,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.intl.LocaleList
@@ -45,7 +49,12 @@ internal class TextBlock(val result: TextLayoutResult, val x: Float, val y: Floa
 }
 
 /** Where the paragraph was split, and where each verse starts in it. */
-internal class TextOffsets(val sideEnd: Int, val restStart: Int, val verseStarts: Map<Int, Int>)
+internal class TextOffsets(
+    val sideEnd: Int,
+    val restStart: Int,
+    val verseStarts: Map<Int, Int>,
+    val spans: List<VerseSpan>
+)
 
 /** Where the initial, the lines beside it and the rest of the chapter were placed. */
 internal class ChapterTextLayout(
@@ -53,9 +62,12 @@ internal class ChapterTextLayout(
     val initial: TextBlock?,
     val side: TextBlock?,
     val rest: TextBlock?,
-    private val offsets: TextOffsets,
+    val offsets: TextOffsets,
     val height: Float
 ) {
+    /** The last highlight painted, so a still selection is not measured again on every frame. */
+    var highlightCache: Pair<TextRange, SelectionHighlight>? = null
+
     fun verseTop(verse: Int): Float? {
         val offset = offsets.verseStarts[verse] ?: return null
         return if (side != null && offset < offsets.sideEnd) {
@@ -69,6 +81,18 @@ internal class ChapterTextLayout(
 /** The layout of a drawn chapter; null until it has been measured. */
 class ChapterTextState {
     internal var layout by mutableStateOf<ChapterTextLayout?>(null)
+
+    /** The free selection as paragraph offsets; its start may come after its end. */
+    internal var selection by mutableStateOf<TextRange?>(null)
+
+    /** True while a finger is dragging the selection or one of its handles. */
+    internal var dragging by mutableStateOf(false)
+
+    /** Where the text sits in the box that holds it and the selection handles. */
+    internal var origin by mutableStateOf(Offset.Zero)
+
+    /** The centre of the character at [offset], in the coordinates of the drawn text. */
+    internal fun positionOf(offset: Int): Offset? = layout?.centerOf(offset)
 
     /** The top of [verse] in pixels, from the top of the paragraph. */
     fun verseTop(verse: Int): Float? = layout?.verseTop(verse)
@@ -108,7 +132,9 @@ fun ChapterText(
     Layout(
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind { state.layout?.let { drawChapter(it) } }
+            .onPlaced { state.origin = it.positionInParent() }
+            .drawBehind { state.layout?.let { drawChapter(it, state.selection, colors.selection) } }
+            .selectionGestures(state)
             .clearAndSetSemantics { text = AnnotatedString(paragraph.accessibleText) }
     ) { _, constraints ->
         val width = constraints.maxWidth
@@ -169,7 +195,7 @@ private class ParagraphComposer(
             },
             side = side,
             rest = rest,
-            offsets = TextOffsets(split, restStart, paragraph.verseStarts),
+            offsets = TextOffsets(split, restStart, paragraph.verseStarts, paragraph.verseSpans),
             height = restTop + (rest?.result?.size?.height ?: 0)
         )
     }
@@ -178,7 +204,8 @@ private class ParagraphComposer(
         measurer.measure(text, style, constraints = Constraints(maxWidth = width))
 }
 
-private fun DrawScope.drawChapter(layout: ChapterTextLayout) {
+private fun DrawScope.drawChapter(layout: ChapterTextLayout, selection: TextRange?, color: Color) {
+    if (selection != null && !selection.collapsed) drawHighlight(layout.highlight(selection), color)
     listOfNotNull(layout.initial, layout.side, layout.rest).forEach {
         drawText(it.result, topLeft = Offset(it.x, it.y))
     }

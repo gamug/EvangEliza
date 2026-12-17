@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.reader
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,8 +36,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -72,9 +75,24 @@ class ReaderActions(
     val onPrevious: () -> Unit,
     val onNext: () -> Unit,
     val onRetry: () -> Unit,
+    val onOpenPicker: () -> Unit,
+    val progress: ReaderProgress,
+    val text: ReaderTextActions
+)
+
+/** What the reader reports about the chapter it shows. */
+class ReaderProgress(
     val onScrolledToVerse: () -> Unit,
-    val onChapterDrawn: (requestId: Long) -> Unit,
-    val onOpenPicker: () -> Unit
+    val onChapterDrawn: (requestId: Long) -> Unit
+)
+
+/**
+ * What the toolbar of a free selection asks of its owner. [onSearchText] is null while there is
+ * nothing to search with: the Buscar button is then not shown.
+ */
+class ReaderTextActions(
+    val onShareText: (String) -> Unit,
+    val onSearchText: ((String) -> Unit)? = null
 )
 
 /**
@@ -214,7 +232,7 @@ private fun ChapterBody(state: ReaderUiState.Loaded, actions: ReaderActions) {
     }
     LaunchedEffect(state.requestId) {
         withFrameNanos { }
-        actions.onChapterDrawn(state.requestId)
+        actions.progress.onChapterDrawn(state.requestId)
     }
     val swipe = rememberChapterSwipe(
         hasPrevious = state.chapter.hasPrevious,
@@ -222,29 +240,55 @@ private fun ChapterBody(state: ReaderUiState.Loaded, actions: ReaderActions) {
         onPrevious = actions.onPrevious,
         onNext = actions.onNext
     )
+    val selecting = textState.selection != null
+    BackHandler(enabled = selecting) { textState.selection = null }
+    var viewport by remember { mutableStateOf<Rect?>(null) }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .testTag(READER_BODY_TAG)
-            // True until the free selection of WI-037 can be shown.
-            .chapterSwipe(swipe, enabled = true)
+            .onGloballyPositioned { viewport = it.boundsInWindow() }
+            // The text follows the finger only while nothing is selected.
+            .chapterSwipe(swipe, enabled = !selecting)
             .verticalScroll(scroll)
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .graphicsLayer { translationX = swipe.offset.value }
                 .onGloballyPositioned { content = it }
                 .padding(start = PAD_X, top = PAD_TOP, end = PAD_X, bottom = PAD_BOTTOM)
         ) {
-            BookHeading(state.chapter)
-            ChapterText(
-                verses = state.chapter.verses,
-                dropCap = state.chapter.number == 1,
+            ReadingContent(state.chapter, actions, textState) { text = it }
+            SelectionOverlay(
                 state = textState,
-                modifier = Modifier.onGloballyPositioned { text = it }
+                actions = toolbarActions(
+                    textState,
+                    searchAvailable =
+                        actions.text.onSearchText != null
+                ),
+                viewport = viewport,
+                modifier = Modifier.matchParentSize()
             )
-            ChapterPills(state.chapter, actions)
         }
+    }
+}
+
+@Composable
+private fun ReadingContent(
+    chapter: Chapter,
+    actions: ReaderActions,
+    textState: ChapterTextState,
+    onTextPlaced: (LayoutCoordinates) -> Unit
+) {
+    Column {
+        BookHeading(chapter)
+        ChapterText(
+            verses = chapter.verses,
+            dropCap = chapter.number == 1,
+            state = textState,
+            modifier = Modifier.onGloballyPositioned(onTextPlaced)
+        )
+        ChapterPills(chapter, actions)
     }
 }
 
@@ -271,7 +315,7 @@ private fun ScrollToSelection(
             if (top != null && line != null) top + line else null
         }.filterNotNull().first()
         scroll.scrollTo(target.toInt())
-        actions.onScrolledToVerse()
+        actions.progress.onScrolledToVerse()
     }
 }
 
