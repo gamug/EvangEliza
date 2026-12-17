@@ -62,11 +62,15 @@ class ActiveVersion(private val settings: SettingsRepository, private val logger
         load()
         return try {
             // A choice is always saved, even when the view model is cleared meanwhile.
+            // The choice in memory follows the stored one in the same order, so two quick
+            // choices never leave the memory with a different version than the stored one.
             withContext(NonCancellable) {
-                writes.withLock { settings.set(SettingKeys.ReadingVersionKey, code) }
+                writes.withLock {
+                    settings.set(SettingKeys.ReadingVersionKey, code)
+                    _selected.value = code
+                    _changes.tryEmit(code)
+                }
             }
-            _selected.value = code
-            _changes.tryEmit(code)
             true
         } catch (e: DomainException) {
             logger.warn(
