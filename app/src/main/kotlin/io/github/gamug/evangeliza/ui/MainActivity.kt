@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.gamug.evangeliza.EvangelizaApp
 import io.github.gamug.evangeliza.ui.reader.rememberReaderScreens
+import io.github.gamug.evangeliza.ui.settings.rememberAjustesScreens
 import io.github.gamug.evangeliza.ui.theme.AppTheme
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import io.github.gamug.evangeliza.ui.theme.toAppTheme
@@ -32,7 +33,10 @@ class MainActivity : ComponentActivity() {
                         bibleImport = container.bibleImport,
                         tabsCard = container.tabsCard,
                         shell = { fromFirstRun ->
-                            AppShell(leerScreens = rememberReaderScreens(container, fromFirstRun))
+                            AppShell(
+                                leerScreens = rememberReaderScreens(container, fromFirstRun),
+                                ajustesScreens = rememberAjustesScreens(container)
+                            )
                         }
                     )
                 }

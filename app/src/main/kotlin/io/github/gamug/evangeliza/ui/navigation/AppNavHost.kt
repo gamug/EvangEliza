@@ -12,6 +12,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import io.github.gamug.evangeliza.R
 
 // --motion-medium and the standard easing of docs/DESIGN.md.
 private const val FADE_MILLIS = 200
@@ -22,7 +23,7 @@ fun AppNavHost(
     navController: NavHostController,
     tabContent: @Composable (TopLevelTab) -> Unit,
     modifier: Modifier = Modifier,
-    leerScreens: LeerScreens? = null
+    screens: ShellScreens = ShellScreens()
 ) {
     val fade = tween<Float>(durationMillis = FADE_MILLIS, easing = StandardEasing)
     NavHost(
@@ -33,10 +34,10 @@ fun AppNavHost(
         exitTransition = { fadeOut(fade) }
     ) {
         TopLevelTab.entries.forEach { tab ->
-            if (tab == TopLevelTab.Leer) {
-                leerGraph(navController, tabContent, leerScreens)
-            } else {
-                composable(route = tab.route) { tabContent(tab) }
+            when (tab) {
+                TopLevelTab.Leer -> leerGraph(navController, tabContent, screens)
+                TopLevelTab.Ajustes -> ajustesGraph(navController, tabContent, screens.ajustes)
+                else -> composable(route = tab.route) { tabContent(tab) }
             }
         }
     }
@@ -46,17 +47,16 @@ fun AppNavHost(
 private fun NavGraphBuilder.leerGraph(
     navController: NavHostController,
     tabContent: @Composable (TopLevelTab) -> Unit,
-    screens: LeerScreens?
+    shell: ShellScreens
 ) {
+    val screens = shell.leer
     val actions = LeerActions(
         openPicker = {
             navController.navigate(Routes.LEER_PICKER) { launchSingleTop = true }
         },
-        closePicker = {
-            // A second tap during the fade must not pop the reader too.
-            if (navController.currentDestination?.route == Routes.LEER_PICKER) {
-                navController.popBackStack()
-            }
+        closePicker = { navController.popIfCurrent(Routes.LEER_PICKER) },
+        openReadingSettings = {
+            navController.navigate(Routes.LEER_READING) { launchSingleTop = true }
         }
     )
     navigation(route = Routes.LEER, startDestination = Routes.LEER_READER) {
@@ -72,5 +72,43 @@ private fun NavGraphBuilder.leerGraph(
             val graph = remember(entry) { navController.getBackStackEntry(Routes.LEER) }
             screens?.Picker(graph, actions)
         }
+        composable(route = Routes.LEER_READING) {
+            shell.ajustes?.Reading(
+                onBack = { navController.popIfCurrent(Routes.LEER_READING) },
+                backLabel = R.string.reading_back_reader
+            )
+        }
     }
+}
+
+// Ajustes is a graph, so that its sub-screens come back to the root list.
+private fun NavGraphBuilder.ajustesGraph(
+    navController: NavHostController,
+    tabContent: @Composable (TopLevelTab) -> Unit,
+    screens: AjustesScreens?
+) {
+    navigation(route = Routes.AJUSTES, startDestination = Routes.AJUSTES_ROOT) {
+        composable(route = Routes.AJUSTES_ROOT) {
+            if (screens == null) {
+                tabContent(TopLevelTab.Ajustes)
+            } else {
+                screens.Root(
+                    onOpenReading = {
+                        navController.navigate(Routes.AJUSTES_READING) { launchSingleTop = true }
+                    }
+                )
+            }
+        }
+        composable(route = Routes.AJUSTES_READING) {
+            screens?.Reading(
+                onBack = { navController.popIfCurrent(Routes.AJUSTES_READING) },
+                backLabel = R.string.settings_back
+            )
+        }
+    }
+}
+
+// A second tap during the fade must not pop the screen below too.
+private fun NavHostController.popIfCurrent(route: String) {
+    if (currentDestination?.route == route) popBackStack()
 }

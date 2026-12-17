@@ -1,0 +1,4 @@
+package io.github.gamug.evangeliza.ui.navigation
+
+/** The real screens of the shell; a null group is stood in for by the tab placeholder. */
+class ShellScreens(val leer: LeerScreens? = null, val ajustes: AjustesScreens? = null)

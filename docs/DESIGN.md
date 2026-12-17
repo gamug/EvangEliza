@@ -1721,7 +1721,7 @@ Estados:
 
 ### S-19: settings-reading.html
 
-Purpose and entry: theme, font size and line spacing, Screen inventory row S-19. It opens from S-17, and from the "Aa" shortcut in S-02 (Q-2). Back returns to where it came from.
+Purpose and entry: theme, font size and line spacing, Screen inventory row S-19. It opens from S-17, and from the "Aa" shortcut in S-02 (Q-2). Back returns to where it came from. Deviation (WI-017, approved 2026-12-17): when S-19 is opened from "Aa", the back button reads "Volver al lector" and returns to S-02 with the chapter as it was.
 
 - Tema: a radio list laid out as three cards in one row (two rows at 200 %). Each card is 48 dp or more, with --radius-lg and a 1 dp --muted border. The card carries its own `data-theme`, so it always shows that theme's --bg with "Aa" in --font-read and --ink. The name sits under it: "Claro", "Oscuro", "Sepia" (X-13). The checked card has a 2 dp --accent border and i-check. A choice applies to the whole app at once (AC-FR004-01).
 - Tamaño de letra: a stepper. "A−" and "A+" are .btn-outline at 48 dp, labelled "Reducir la letra" and "Aumentar la letra". Between them, the value "Paso 4 de 7" in --type-body and seven 8 dp dots: the current one filled --accent, the others with a --muted ring. The steps are 14, 16, 18, 19 (default), 22, 26 and 30 sp (AC-FR004-02). The button at each end is disabled.
@@ -2839,6 +2839,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-19 | Argumentar | visible | SPEC |
 | S-19 | Ajustes | visible | aprobada |
 | S-19 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-19 | Volver al lector | etiqueta TalkBack (atrás cuando se abre desde Aa) | aprobada |
 | S-19 | Reducir la letra | etiqueta TalkBack | aprobada |
 | S-19 | Aumentar la letra | etiqueta TalkBack | aprobada |
 | S-19 | Navegación principal | etiqueta TalkBack | aprobada |
@@ -3109,6 +3110,7 @@ Purpose and entry: Screen inventory row S-17 (PRODUCT.md:464, DESIGN.md:63). It 
 
 - Top bar with the title "Ajustes" and no back button (tab root; Q11 returns to Leer with its state).
 - One list of six rows, in the order of group G: Versiones (i-book), Lectura ("Aa" in the reading font), Buscar (i-search), IA (i-sparkle), Privacidad (i-eye-off) and Licencias y acerca de (i-info). Each row has a decorative leading icon in --accent, the title and a trailing chevron in --muted; there are no value subtitles (Z-4). A row is 56 dp high and opens its mockup.
+- Deviation (WI-017, approved 2026-12-17): the app shows only the Lectura row for now. The other five rows arrive with the work items that build their screens (WI-018 onward).
 - The bottom bar stays visible with Ajustes current. The tabs open reader.html, buscar.html and argumentar.html; the Ajustes tab says the user is already at the root.
 
 Estados:

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +50,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -57,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.reading.Chapter
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
+import io.github.gamug.evangeliza.ui.theme.sourceSerif4
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -80,9 +83,19 @@ class ReaderActions(
     val onPrevious: () -> Unit,
     val onNext: () -> Unit,
     val onRetry: () -> Unit,
-    val onOpenPicker: () -> Unit,
+    val navigation: ReaderNavigation,
     val progress: ReaderProgress,
     val text: ReaderTextActions
+)
+
+/**
+ * Where the top bar buttons lead. [onOpenHistory] is null while there is no history to open: its
+ * button is then not shown.
+ */
+class ReaderNavigation(
+    val onOpenPicker: () -> Unit,
+    val onOpenReadingSettings: () -> Unit,
+    val onOpenHistory: (() -> Unit)? = null
 )
 
 /** What the reader reports about the chapter it shows. */
@@ -117,7 +130,7 @@ fun ReaderScreen(
             .fillMaxSize()
             .background(EvangelizaTheme.colors.bg)
     ) {
-        TopBar(state, focusTitle, actions.onOpenPicker)
+        TopBar(state, focusTitle, actions.navigation)
         // The card sits below the reading area, which shrinks to make room for it.
         val snackbar = remember { SnackbarHostState() }
         Box(modifier = Modifier.weight(1f)) {
@@ -133,7 +146,7 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun TopBar(state: ReaderUiState, focusTitle: Boolean, onOpenPicker: () -> Unit) {
+private fun TopBar(state: ReaderUiState, focusTitle: Boolean, navigation: ReaderNavigation) {
     val colors = EvangelizaTheme.colors
     val chapter = (state as? ReaderUiState.Loaded)?.chapter
     val title = when (state) {
@@ -156,12 +169,12 @@ private fun TopBar(state: ReaderUiState, focusTitle: Boolean, onOpenPicker: () -
             .padding(horizontal = SPACE_XS),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // The history and "Aa" buttons come later; their room keeps the title centred.
+        // The history button comes later; its room keeps the title centred.
         Spacer(Modifier.width(TARGET))
         TitleBlock(
             title = title,
             version = chapter?.version?.name,
-            onOpenPicker = onOpenPicker,
+            onOpenPicker = navigation.onOpenPicker,
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = TARGET)
@@ -169,9 +182,29 @@ private fun TopBar(state: ReaderUiState, focusTitle: Boolean, onOpenPicker: () -
                 .focusRequester(requester)
                 .focusable()
         )
-        Spacer(Modifier.width(TARGET))
+        ReadingSettingsButton(navigation.onOpenReadingSettings)
     }
     HorizontalDivider(thickness = BORDER, color = colors.line)
+}
+
+/** The "Aa" shortcut to the reading settings (S-19). */
+@Composable
+private fun ReadingSettingsButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.reader_reading_settings_a11y)
+    Box(
+        modifier = Modifier
+            .size(TARGET)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = stringResource(R.string.reading_aa),
+            style = EvangelizaTheme.textStyles.title.copy(fontFamily = sourceSerif4),
+            color = EvangelizaTheme.colors.ink,
+            modifier = Modifier.clearAndSetSemantics {}
+        )
+    }
 }
 
 /** The title and version; only a shown chapter, with a [version], opens the picker. */

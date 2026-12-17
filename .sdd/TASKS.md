@@ -641,7 +641,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-057 — Build the theme and font-size controls
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-017
 - **Depends on:** TASK-056
 - **Acceptance criteria:** AC-FR004-01, AC-FR004-02
