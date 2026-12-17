@@ -25,11 +25,12 @@ class ReadingPreferences(private val settings: SettingsRepository, private val l
     val style: StateFlow<ReadingStyle?> = _style.asStateFlow()
 
     private val writes = Mutex()
+    private val reading = Mutex()
     private var loaded = false
 
     /** Reads the stored style; it runs once, and a failed read gives the default style. */
-    suspend fun load() {
-        if (loaded) return
+    suspend fun load() = reading.withLock {
+        if (loaded) return@withLock
         loaded = true
         try {
             val stored = ReadingStyle(
@@ -74,6 +75,7 @@ class ReadingPreferences(private val settings: SettingsRepository, private val l
         read: (ReadingStyle) -> T,
         apply: (ReadingStyle, T) -> ReadingStyle
     ): Boolean {
+        load()
         val previous = (_style.value ?: ReadingStyle.Default).let(read)
         _style.update { apply(it ?: ReadingStyle.Default, value) }
         return try {

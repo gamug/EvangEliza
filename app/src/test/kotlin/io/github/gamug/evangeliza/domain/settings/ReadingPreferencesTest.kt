@@ -180,4 +180,17 @@ class ReadingPreferencesTest {
         assertEquals(ReadingTheme.SEPIA, gated.style.value?.theme)
         assertEquals("sepia", store.stored["reading.theme"])
     }
+
+    @Test
+    fun aSetterBeforeTheLoadKeepsTheOtherStoredFields() = runTest {
+        settings.stored["reading.theme"] = "sepia"
+        settings.stored["reading.font_size"] = "26"
+
+        preferences.setLineSpacing(ReadingLineSpacing.WIDE)
+
+        assertEquals(
+            ReadingStyle(ReadingTheme.SEPIA, ReadingFontStep.SP26, ReadingLineSpacing.WIDE),
+            preferences.style.value
+        )
+    }
 }
