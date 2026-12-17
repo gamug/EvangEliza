@@ -549,7 +549,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-016 — Reader: book, chapter, and verse navigation
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-053 — Write the reading domain
 
@@ -561,7 +561,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-054 — Build the chapter screen
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-016
 - **Depends on:** TASK-053
 - **Acceptance criteria:** AC-FR003-01, AC-FR002-01
@@ -585,7 +585,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-037 — Reader: chapter swipe and free text selection
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-122 — Record WI-037 in the SDD documents
 
