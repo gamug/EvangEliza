@@ -2,12 +2,17 @@ package io.github.gamug.evangeliza
 
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
+@RunWith(RobolectricTestRunner::class)
 class DefaultAppContainerTest {
-    private val container = DefaultAppContainer()
+    private val container = DefaultAppContainer(RuntimeEnvironment.getApplication())
 
     @Test
     fun wiresDefaultDispatcherProvider() {
@@ -17,6 +22,12 @@ class DefaultAppContainerTest {
     @Test
     fun wiresRedactingLogger() {
         assertTrue(container.logger is RedactingLogger)
+    }
+
+    @Test
+    fun wiresTheBibleImport() {
+        assertTrue(container.bibleImport is DefaultBibleImport)
+        assertSame(container.bibleImport, container.bibleImport)
     }
 
     @Test

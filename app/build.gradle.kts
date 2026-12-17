@@ -1,4 +1,5 @@
 import io.gitlab.arturbosch.detekt.Detekt
+import java.security.MessageDigest
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 
 plugins {
@@ -9,6 +10,50 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
     jacoco
+}
+
+// Copies the Bible files into generated assets with a manifest of their sizes and SHA-256 values (adr-016).
+// The text is licensed, so it only ever exists in bible/ (git-ignored) and in build/.
+abstract class CopyBibleAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:Input
+    abstract val requireAll: Property<Boolean>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val (present, missing) = sources.files.partition { it.isFile }
+        if (requireAll.get() && missing.isNotEmpty()) {
+            throw GradleException(
+                "A release build needs every Bible file. Missing: ${missing.joinToString {
+                    it.path
+                }}. " +
+                    "See docs/ENVIRONMENT.md, \"Bible text in the build\"."
+            )
+        }
+        val target = outputDir.get().asFile.resolve("bible")
+        target.deleteRecursively()
+        target.mkdirs()
+        val manifest = sortedMapOf<String, String>()
+        present.forEach { file ->
+            val bytes = file.readBytes()
+            target.resolve(file.name).writeBytes(bytes)
+            val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+            manifest["${file.nameWithoutExtension}.bytes"] = bytes.size.toString()
+            manifest["${file.nameWithoutExtension}.sha256"] =
+                digest.joinToString("") { "%02x".format(it) }
+        }
+        manifest["format"] = "1"
+        // Written by hand: Properties.store would add a timestamp and break reproducibility.
+        target
+            .resolve("manifest.properties")
+            .writeText(manifest.entries.joinToString("") { "${it.key}=${it.value}\n" })
+    }
 }
 
 android {
@@ -69,6 +114,30 @@ room {
 
 ksp {
     arg("room.generateKotlin", "true")
+}
+
+// The folder can be overridden to check the missing-file behaviour without touching bible/.
+val bibleDirectory =
+    providers
+        .gradleProperty("evangeliza.bibleDir")
+        .map { rootProject.layout.projectDirectory.dir(it) }
+        .orElse(rootProject.layout.projectDirectory.dir("bible"))
+
+androidComponents {
+    onVariants { variant ->
+        val suffix = variant.name.replaceFirstChar { it.uppercase() }
+        val copyBibleAssets =
+            tasks.register<CopyBibleAssets>("copy${suffix}BibleAssets") {
+                listOf("rvg_2004.csv", "rv_1909.csv", "rv_1858.csv").forEach { name ->
+                    sources.from(bibleDirectory.map { it.file(name) })
+                }
+                requireAll.set(variant.buildType == "release")
+            }
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            copyBibleAssets,
+            CopyBibleAssets::outputDir
+        )
+    }
 }
 
 // The Robolectric Android SDK jar is a locked dependency, so tests never download it at run time (adr-016).

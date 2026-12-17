@@ -47,6 +47,16 @@ Exit codes:
 
 Rerunning the script is safe and changes nothing once the environment is ready.
 
+## Bible text in the build
+
+The three CSV files in `bible/` (git-ignored) are copied into generated assets under `app/build/` by the `copy<Variant>BibleAssets` task, together with `bible/manifest.properties` (size and SHA-256 of each file). The app imports them into its database on first launch (adr-016).
+
+- The text never goes into git. Do not copy it into `app/src/`.
+- Debug builds and CI pass without `bible/`; the missing versions are unavailable in the app.
+- The release variant fails when any of `rvg_2004.csv`, `rv_1909.csv` or `rv_1858.csv` is missing.
+- A debug APK built on a machine that has `bible/` contains the licensed text; do not share it.
+- To check the missing-file behaviour without touching `bible/`, point the build at another folder: `./gradlew :app:copyReleaseBibleAssets -Pevangeliza.bibleDir=<folder>`.
+
 ## Embedding model
 
 The embedding model is never committed. It is downloaded into the git-ignored `models/` folder, the app builds and every gate passes without it, and the files are pinned by revision and SHA-256 in adr-012.

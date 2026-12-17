@@ -1,13 +1,42 @@
 package io.github.gamug.evangeliza
 
+import android.app.Application
 import io.github.gamug.evangeliza.data.AndroidLogSink
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
+import io.github.gamug.evangeliza.data.bible.AssetBibleSource
+import io.github.gamug.evangeliza.data.bible.AssetOpener
+import io.github.gamug.evangeliza.data.bible.RoomBibleStore
+import io.github.gamug.evangeliza.data.db.DatabaseFactory
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.bible.BibleImport
+import io.github.gamug.evangeliza.domain.bible.BibleImporter
+import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import java.io.InputStream
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 
 /** Composition root: the only place that wires data implementations to domain interfaces. */
-class DefaultAppContainer : AppContainer {
+class DefaultAppContainer(private val application: Application) : AppContainer {
     override val dispatchers: DispatcherProvider = DefaultDispatcherProvider()
     override val logger: AppLogger = RedactingLogger(AndroidLogSink())
+
+    private val database by lazy { DatabaseFactory.build(application) }
+
+    // Lives as long as the process, so leaving a screen does not stop an import.
+    private val applicationScope by lazy { CoroutineScope(SupervisorJob() + dispatchers.io) }
+
+    override val bibleImport: BibleImport by lazy {
+        val source = AssetBibleSource(ApplicationAssets(application))
+        val importer = BibleImporter(source, RoomBibleStore(database), logger)
+        DefaultBibleImport(importer, applicationScope)
+    }
+}
+
+private class ApplicationAssets(private val application: Application) : AssetOpener {
+    override fun open(path: String): InputStream = application.assets.open(path)
+
+    override fun list(directory: String): List<String> =
+        application.assets.list(directory).orEmpty().toList()
 }
