@@ -21,7 +21,12 @@ import kotlinx.coroutines.withTimeout
 
 private const val QUERY_TIMEOUT_MILLIS = 5_000L
 
-/** Data layer: [BibleStore] over Room. SQLite failures leave as [DomainException]. */
+/**
+ * Data layer: [BibleStore] over Room. SQLite failures leave as [DomainException].
+ *
+ * Android cannot roll back a commit that fails, so a commit that fails for a reason that is not checked before it
+ * (a busy database, for example) can block later transactions until the process restarts.
+ */
 class RoomBibleStore(private val database: EvangelizaDatabase) : BibleStore {
     private val dao = database.bibleDao()
 

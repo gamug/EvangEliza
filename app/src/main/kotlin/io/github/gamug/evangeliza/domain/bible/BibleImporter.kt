@@ -40,6 +40,9 @@ private class Run(val id: String, val startedAt: Long) {
 /**
  * Domain layer: imports every bundled version that is not stored with the current normalization version. Each version
  * is one transaction. The run stops at the first failure. Logs never carry verse or license text.
+ *
+ * The stored SHA-256 is not compared with the manifest (adr-016): a text that changes without a new normalization
+ * version is not imported again.
  */
 class BibleImporter(
     private val source: BibleSource,
