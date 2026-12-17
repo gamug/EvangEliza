@@ -14,7 +14,7 @@ FR-001
 
 FR-001 does not define the project's purpose, scope, product, stack, or architecture in advance. Those decisions are discovered through WI-001 and then applied by the remaining Work Items. FR-001 is reserved for initialization: the product requirements discovered in WI-001 are numbered from `FR-002`, and `validate_discovery.py` rejects an `FR-001` row in `docs/PRODUCT.md`.
 
-### Product requirements (FR-002 to FR-046)
+### Product requirements (FR-002 to FR-048)
 
 The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PRODUCT.md), which holds the authoritative EARS statements, and are numbered from `FR-002`. The table repeats them with their release from the roadmap in section 7. Their Work Items are planned in [`PLAN.md`](./PLAN.md): WI-008 to WI-035 cover Phase 0 and Release 1, and the Work Items of later releases are added when each release starts.
 
@@ -65,6 +65,10 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-044` | The system shall show the attribution required by the Nave's and STEPBible TIPNR datasets wherever their data is displayed. | Should Have | `UC-015` | Release 4 | `US-013` |
 | `FR-045` | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` | Release 1 | `AC-FR045-01`, `AC-FR045-02` |
 | `FR-046` | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` | Release 1 | `AC-FR046-01` |
+| `FR-047` | WHEN the Reader swipes horizontally across the open chapter, the system shall open the next chapter of the same book on a swipe to the left and the previous chapter on a swipe to the right, and shall keep the open chapter when that chapter does not exist in the book. | Should Have | `UC-001` | Release 1 | `AC-FR047-01`, `AC-FR047-02`, `AC-FR047-03` |
+| `FR-048` | WHEN the Reader long-presses the chapter text, the system shall let the Reader select any part of the chapter and offer Copiar and Compartir for the selection, and Buscar once the Buscar screen exists (`WI-024`), without network access. | Should Have | `UC-001` | Release 1 | `AC-FR048-01` to `AC-FR048-04` |
+
+`FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` is unchanged.
 
 Acceptance scenarios for the product requirements are the GIVEN-WHEN-THEN scenarios of the user stories `US-001` to `US-013` in section 3 of `docs/PRODUCT.md` and the `AC-FRnnn-nn` criteria defined below. `FR-039` (Release 4) has no scenario yet and needs one before its release is accepted.
 
@@ -575,11 +579,80 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     AND the download can resume or retry
   ```
 
+- **AC-FR047-01:**
+
+  ```gherkin
+  SCENARIO: Swipe to a neighbour chapter
+    GIVEN the Reader has chapter N of a book open and chapter N+1 exists in that book
+    WHEN the Reader swipes left on the reading area
+    THEN chapter N+1 of the same book opens at its top
+    AND a swipe to the right on chapter N+1 opens chapter N
+  ```
+
+- **AC-FR047-02:**
+
+  ```gherkin
+  SCENARIO: No swipe past the book
+    GIVEN the Reader has the first or the last chapter of a book open
+    WHEN the Reader swipes right on the first chapter or left on the last chapter
+    THEN the open chapter and its scroll position stay as they were
+  ```
+
+- **AC-FR047-03:**
+
+  ```gherkin
+  SCENARIO: Swipe does not fight other gestures
+    GIVEN the Reader has a chapter open
+    WHEN the Reader scrolls vertically or drags a selection handle
+    THEN the chapter does not change
+    AND the Anterior and Siguiente buttons still change the chapter
+  ```
+
+- **AC-FR048-01:**
+
+  ```gherkin
+  SCENARIO: Free selection
+    GIVEN the Reader has a chapter open
+    WHEN the Reader long-presses a word
+    THEN the word is selected with two handles
+    AND a toolbar offers Copiar and Compartir
+    AND dragging a handle extends the selection across verses
+  ```
+
+- **AC-FR048-02:**
+
+  ```gherkin
+  SCENARIO: Copy a selection
+    GIVEN the Reader has selected part of a chapter
+    WHEN the Reader taps Copiar
+    THEN the clipboard holds the selected text without verse numbers
+    AND a line feed follows, then the reference with the short version name in the format of docs/DESIGN.md
+  ```
+
+- **AC-FR048-03:**
+
+  ```gherkin
+  SCENARIO: Share a selection
+    GIVEN the Reader has selected part of a chapter
+    WHEN the Reader taps Compartir
+    THEN the share sheet opens with the same text that Copiar puts on the clipboard
+  ```
+
+- **AC-FR048-04:**
+
+  ```gherkin
+  SCENARIO: Search a selection
+    GIVEN the Reader has selected part of a chapter and the search tab is available
+    WHEN the Reader taps Buscar
+    THEN the Buscar tab opens with the selected text in its input
+    AND no request leaves the device
+  ```
+
 ## Traceability
 
 - FR-001 contains WI-001 through WI-007.
 - WI-001 through WI-006 implement `AC-FR001-01` through `AC-FR001-06`, respectively, and WI-007 implements `AC-FR001-03` by planning Phase 0 and Release 1.
-- The product requirements `FR-002` to `FR-046` map to releases as in the table above; each is traced to a use case, and to user-story scenarios where they exist. Product acceptance criteria use `AC-FRnnn-nn` IDs, numbered per requirement.
+- The product requirements `FR-002` to `FR-048` map to releases as in the table above; each is traced to a use case, and to user-story scenarios where they exist. Product acceptance criteria use `AC-FRnnn-nn` IDs, numbered per requirement.
 - Each WI contains its own implementation tasks in [`TASKS.md`](./TASKS.md).
 - Every task must identify exactly one parent WI.
 - Every task must reference the acceptance-criteria ID it implements.

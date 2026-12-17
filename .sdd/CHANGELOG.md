@@ -287,3 +287,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added the minimal settings repository over the existing setting table (no schema change)
 - The Cuatro pestañas card shows under the reader after the first import until the Reader taps Entendido; it never returns
 - Installs that imported before this task never see the card
+
+### WI-037 — Record WI-037 in the SDD documents (TASK-122)
+
+- Added FR-047 (chapter swipe within a book) and FR-048 (free text selection with Copiar, Compartir, Buscar) with their criteria to SPEC.md
+- Added WI-037 and TASK-122 to TASK-126 (TASK-127 under WI-024); WI-020 now reuses the copy and share code
+- DESIGN.md reverses the 2026-12-16 no-swipe decision and describes the free selection

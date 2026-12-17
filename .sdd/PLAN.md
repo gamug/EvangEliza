@@ -92,12 +92,12 @@ Add the Phase 0 and Release 1 Work Items and tasks to this plan and to `TASKS.md
 
 ## Product delivery plan
 
-The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the delivery of the product requirements `FR-002` to `FR-046`. Each product Work Item names one parent requirement. A Work Item that also serves other requirements lists their acceptance criteria. Work Items for Releases 2 to 4 are added when each release starts, continuing the WI and TASK numbering.
+The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the delivery of the product requirements `FR-002` to `FR-048` (`FR-047` and `FR-048` were added by the user on 2026-12-17). Each product Work Item names one parent requirement. A Work Item that also serves other requirements lists their acceptance criteria. Work Items for Releases 2 to 4 are added when each release starts, continuing the WI and TASK numbering.
 
 | Stage | Scope | Requirements | Work Items | Starts when |
 | :--- | :--- | :--- | :--- | :--- |
 | Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done |
-| Release 1, MVP | Reader, versions, notes, offline semantic and exact search, AI chat with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046` | WI-013 to WI-036 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
+| Release 1, MVP | Reader, versions, notes, offline semantic and exact search, AI chat with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048` | WI-013 to WI-037 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
 | Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | planned when the stage starts | Release 1 is released |
 | Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
 | Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044` | planned when the stage starts | Release 3 is released, after the dataset license and numbering checks |
@@ -291,9 +291,19 @@ A build without the local `bible/` folder still passes. Defaults, pending user a
 **Depends on:** WI-015  
 **Acceptance criteria:** AC-FR003-01, AC-FR003-02, AC-FR002-01
 
-Add the domain reading repository and use cases, the chapter screen with verse numbers and previous and next chapter, the book, chapter, and verse picker, the passage-not-available message (UC-001-EX1), and the one-time four-tabs card. Previous and next stay within one book.
+Add the domain reading repository and use cases, the chapter screen with verse numbers and previous and next chapter, the book, chapter, and verse picker, the passage-not-available message (UC-001-EX1), and the one-time four-tabs card. Previous and next stay within one book; the chapter swipe of WI-037 follows the same rule.
 
 **Exit criteria:** On the reference device a chapter displays within 1 second of selection, the reader works in airplane mode, and the gate passes.
+
+### WI-037 — Reader: chapter swipe and free text selection
+
+**Parent:** FR-047, FR-048  
+**Depends on:** WI-016  
+**Acceptance criteria:** AC-FR047-01, AC-FR047-02, AC-FR047-03, AC-FR048-01, AC-FR048-02, AC-FR048-03
+
+Decided by the user on 2026-12-17, reversing the 2026-12-16 "no swipe" decision. A horizontal swipe on the reading area moves to the next or previous chapter of the same book, like Anterior and Siguiente, which stay. A long-press on the chapter text starts a free text selection with two handles and a toolbar. Copiar and Compartir use the format of Copiar versículo. Buscar appears with WI-024 (TASK-127) and needs no network. The copy format, clipboard, share, and snackbar code is reused by WI-020.
+
+**Exit criteria:** The swipe and selection criteria pass on an emulator, the phone checklist passes, and the gate and coverage pass.
 
 ### WI-017 — Reading preferences, position, and history
 
@@ -328,10 +338,10 @@ Add the repository for bookmarks, highlights, and notes, keyed by verse ID and i
 ### WI-020 — Verse menu and annotation UI
 
 **Parent:** FR-010  
-**Depends on:** WI-016, WI-019  
+**Depends on:** WI-016, WI-019, WI-037  
 **Acceptance criteria:** AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01
 
-The verse menu offers the seven FR-010 actions with their verbatim labels and opens within 200 ms. Copiar versículo works. Guardar, Resaltar, and Añadir nota show on the verse in every version, can be removed, and display "No se pudo guardar" on failure. Preguntar a la IA and Buscar pasajes relacionados are wired in WI-031 and WI-024. Defaults, pending user approval in TASK-068: Añadir a sermón is shown and disabled with an explanation until Release 2 (Q11), and a simple bookmarks and notes list is built (Q12).
+The verse menu offers the seven FR-010 actions with their verbatim labels, plus Compartir as an eighth action (screen decision Q1 in docs/DESIGN.md), and opens within 200 ms. Copiar versículo and Compartir work and reuse the copy format and the clipboard and share code of WI-037. Guardar, Resaltar, and Añadir nota show on the verse in every version, can be removed, and display "No se pudo guardar" on failure. Preguntar a la IA and Buscar pasajes relacionados are wired in WI-031 and WI-024. Defaults, pending user approval in TASK-068: Añadir a sermón is shown and disabled with an explanation until Release 2 (Q11), and a simple bookmarks and notes list is built (Q12).
 
 **Exit criteria:** US-003 SCENARIO 1 and SCENARIO 2 pass on an emulator and the gate passes.
 
@@ -376,9 +386,9 @@ Load the model and index off the UI thread, check the metadata, and show the una
 
 **Parent:** FR-015  
 **Depends on:** WI-020, WI-023  
-**Acceptance criteria:** AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR038-01, AC-FR013-01, AC-FR017-01
+**Acceptance criteria:** AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR038-01, AC-FR013-01, AC-FR017-01, AC-FR048-04
 
-Results show the reference, verse text, relevance indicator, an open-chapter button, and the "coincidencia exacta" mark, as designed. A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens this search.
+Results show the reference, verse text, relevance indicator, an open-chapter button, and the "coincidencia exacta" mark, as designed. A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens this search. Buscar in the reader's selection toolbar appears with this Work Item and pre-fills S-11 (TASK-127).
 
 **Exit criteria:** US-004 SCENARIO 1 and SCENARIO 2 pass on the reference device in airplane mode, and the gate passes.
 
