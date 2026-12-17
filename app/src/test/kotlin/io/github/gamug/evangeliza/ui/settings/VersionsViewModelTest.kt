@@ -175,6 +175,25 @@ class VersionsViewModelTest {
     }
 
     @Test
+    fun aLaterSavedSwitchCancelsTheOldRetry() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        settings.failWrites = true
+        viewModel.select("rv_1909")
+        advanceUntilIdle()
+        settings.failWrites = false
+        viewModel.select("rv_1858")
+        advanceUntilIdle()
+        val writes = settings.writes
+
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertEquals("rv_1858", viewModel.state.value.activeCode)
+        assertEquals(writes, settings.writes)
+    }
+
+    @Test
     fun retryWithoutAFailureDoesNothing() = runTest {
         val viewModel = viewModel()
         advanceUntilIdle()

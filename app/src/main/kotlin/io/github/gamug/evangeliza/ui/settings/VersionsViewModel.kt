@@ -113,6 +113,8 @@ class VersionsViewModel(
             timing.report(code, started.elapsedNow())
             when (result) {
                 is SwitchResult.Switched -> {
+                    // A failure from before no longer matters; an old Reintentar does nothing.
+                    lastFailed = null
                     _state.update {
                         it.copy(activeCode = code, loadingCode = null, showSpinner = false)
                     }
