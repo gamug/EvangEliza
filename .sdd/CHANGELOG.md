@@ -305,3 +305,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added the passage reference, short version names and the two-line copy format (domain, no Android imports)
 - Added the mapping from a selected range to the text to copy: verse numbers left out, the decorative initial put back, verses joined by one space
 - No UI change yet; the selection and the toolbar come in TASK-125 and TASK-126
+
+### WI-037 — Free text selection in the reader (TASK-125)
+
+- Long-press selects a word (a verse number selects the whole verse); two handles extend the range across verses
+- Floating toolbar with Copiar and Compartir (Buscar hidden until WI-024); tap or back clears; swipe is off while text is selected
+- Copiar/Compartir only clear the selection for now (TASK-126 wires them)
