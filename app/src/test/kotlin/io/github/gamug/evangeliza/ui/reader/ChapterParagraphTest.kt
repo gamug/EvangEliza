@@ -62,4 +62,26 @@ class ChapterParagraphTest {
             build(dropCap = true).accessibleText
         )
     }
+
+    @Test
+    fun anOpeningMarkStaysWithTheFirstLetter() {
+        val paragraph = buildOpening("¡Frase inventada!")
+
+        assertEquals("¡F", paragraph.initial)
+        assertEquals("1\u202Frase inventada! ", paragraph.text.text)
+    }
+
+    @Test
+    fun aMarkedTitleGetsNoDropCap() {
+        val paragraph = buildOpening("<Título inventado> Frase.")
+
+        assertNull(paragraph.initial)
+        assertEquals("1\u202F<Título inventado> Frase. ", paragraph.text.text)
+    }
+
+    private fun buildOpening(text: String) = buildChapterParagraph(
+        listOf(Verse(VerseId(1, 1, 1), text)),
+        dropCap = true,
+        numberStyle = NUMBER_STYLE
+    ) { "Versículo $it." }
 }

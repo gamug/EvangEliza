@@ -9,6 +9,9 @@ import io.github.gamug.evangeliza.domain.reading.Verse
 // A narrow no-break space separates a verse number from its word and keeps them on one line.
 internal const val NUMBER_GAP = '\u202F'
 
+// Opening marks stay with the first letter, as CSS ::first-letter does.
+private const val OPENING_MARKS = "¡¿«“‘\"'("
+
 /** A chapter as one paragraph. */
 data class ChapterParagraph(
     /** The first letter of the chapter, drawn apart from [text]; null without a drop cap. */
@@ -27,17 +30,24 @@ fun buildChapterParagraph(
     numberStyle: SpanStyle,
     verseLabel: (Int) -> String
 ): ChapterParagraph {
-    val initial = if (dropCap) verses.firstOrNull()?.text?.take(1)?.ifEmpty { null } else null
+    val initial = if (dropCap) verses.firstOrNull()?.let { dropCapOf(it.text) } else null
     val starts = mutableMapOf<Int, Int>()
     val text = buildAnnotatedString {
         verses.forEachIndexed { index, verse ->
             starts[verse.id.verse] = length
             withStyle(numberStyle) { append(verse.id.verse.toString()) }
             append(NUMBER_GAP)
-            append(if (index == 0 && initial != null) verse.text.drop(1) else verse.text)
+            val cut = if (index == 0) initial?.length ?: 0 else 0
+            append(verse.text.drop(cut))
             append(' ')
         }
     }
     val accessibleText = verses.joinToString(" ") { "${verseLabel(it.id.verse)} ${it.text}" }
     return ChapterParagraph(initial, text, starts, accessibleText)
+}
+
+// Null when the verse does not open with a word, such as a title marked with "<".
+private fun dropCapOf(text: String): String? {
+    val letter = text.indexOfFirst { it !in OPENING_MARKS }
+    return if (letter >= 0 && text[letter].isLetter()) text.substring(0, letter + 1) else null
 }
