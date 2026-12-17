@@ -193,4 +193,17 @@ class ReadingPreferencesTest {
             preferences.style.value
         )
     }
+
+    @Test
+    fun aChoiceAfterAFailedReadIsStillSavedAndShown() = runTest {
+        settings.failReads = true
+        preferences.load()
+        settings.failReads = false
+
+        val saved = preferences.setTheme(ReadingTheme.DARK)
+
+        assertTrue(saved)
+        assertEquals(ReadingTheme.DARK, preferences.style.value?.theme)
+        assertEquals("dark", settings.stored["reading.theme"])
+    }
 }
