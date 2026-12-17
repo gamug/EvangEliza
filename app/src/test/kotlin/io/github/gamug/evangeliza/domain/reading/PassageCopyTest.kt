@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.domain.reading
 import io.github.gamug.evangeliza.domain.bible.Coverage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class PassageCopyTest {
@@ -22,6 +23,13 @@ class PassageCopyTest {
             "Libro Inventado 4:1-3, 5, 8-9",
             passageReference("Libro Inventado", 4, listOf(1..3, 5..5, 8..9))
         )
+    }
+
+    @Test
+    fun aPassageWithoutVersesIsRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            passageReference("Libro Inventado", 4, emptyList())
+        }
     }
 
     @Test

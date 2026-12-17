@@ -7,6 +7,7 @@ import io.github.gamug.evangeliza.domain.bible.BundledVersions
  * contiguous range of verses; a one-verse run shows the verse alone.
  */
 fun passageReference(bookName: String, chapter: Int, runs: List<IntRange>): String {
+    require(runs.isNotEmpty()) { "a passage needs at least one verse" }
     val verses = runs.joinToString(", ") { run ->
         if (run.first == run.last) "${run.first}" else "${run.first}-${run.last}"
     }
