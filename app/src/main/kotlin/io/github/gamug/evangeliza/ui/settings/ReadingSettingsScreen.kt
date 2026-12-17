@@ -19,16 +19,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -59,7 +54,6 @@ internal const val READING_PREVIEW_TAG = "reading_preview"
 internal const val SPACING_TAG_PREFIX = "reading_spacing_"
 
 // Sizes of the mockup (docs/design/settings-reading.html).
-private val TOP_BAR_HEIGHT = Dp(value = 56f)
 private val TARGET = Dp(value = 48f)
 private val BORDER = Dp(value = 1f)
 private val SPACE_XS = Dp(value = 4f)
@@ -70,8 +64,6 @@ private val SEGMENT_RADIUS = Dp(value = 12f)
 private val CARD_RADIUS = Dp(value = 16f)
 private val CARD_PADDING = Dp(value = 14f)
 private val CHECK_SIZE = Dp(value = 18f)
-private val NOTICE_RADIUS = Dp(value = 12f)
-private val NOTICE_ICON = Dp(value = 24f)
 private const val THEME_CARDS_PER_ROW = 3
 
 /** What S-19 asks of its owner. */
@@ -106,9 +98,7 @@ fun ReadingSettingsScreen(
     LaunchedEffect(saveFailed) {
         saveFailed.collect {
             val result = snackbar.showSnackbar(
-                message = message,
-                actionLabel = retry,
-                duration = SnackbarDuration.Long
+                NoticeVisuals(message, retry, error = true, duration = SnackbarDuration.Long)
             )
             if (result == SnackbarResult.ActionPerformed) actions.onRetry()
         }
@@ -120,7 +110,7 @@ fun ReadingSettingsScreen(
             .testTag(READING_SETTINGS_TAG)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            TopBar(backLabel, actions.onBack)
+            SettingsTopBar(R.string.reading_title, backLabel, actions.onBack, READING_BACK_TAG)
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -135,42 +125,8 @@ fun ReadingSettingsScreen(
                 state.preview?.let { PreviewCard(it) }
             }
         }
-        FailureNotice(snackbar, Modifier.align(Alignment.BottomCenter))
+        SettingsNoticeHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
-}
-
-@Composable
-private fun TopBar(@StringRes backLabel: Int, onBack: () -> Unit) {
-    val colors = EvangelizaTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = TOP_BAR_HEIGHT)
-            .padding(horizontal = SPACE_XS),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .size(TARGET)
-                .testTag(READING_BACK_TAG)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_back),
-                contentDescription = stringResource(backLabel),
-                tint = colors.ink
-            )
-        }
-        Text(
-            text = stringResource(R.string.reading_title),
-            style = EvangelizaTheme.textStyles.title,
-            color = colors.ink,
-            modifier = Modifier
-                .padding(horizontal = SPACE_SM)
-                .semantics { heading() }
-        )
-    }
-    HorizontalDivider(thickness = BORDER, color = colors.line)
 }
 
 @Composable
@@ -300,39 +256,5 @@ private fun PreviewCard(preview: PreviewPassage) {
         )
         // The text follows the size and spacing at once; selecting it would do nothing here.
         ChapterText(verses = preview.verses, dropCap = true, selectable = false)
-    }
-}
-
-/** The message that a choice was not saved: inverse colours, an icon and the retry action. */
-@Composable
-private fun FailureNotice(snackbar: SnackbarHostState, modifier: Modifier = Modifier) {
-    val colors = EvangelizaTheme.colors
-    SnackbarHost(hostState = snackbar, modifier = modifier) { data ->
-        Snackbar(
-            modifier = Modifier.padding(SPACE_LG),
-            action = {
-                data.visuals.actionLabel?.let { label ->
-                    TextButton(onClick = { data.performAction() }) {
-                        Text(text = label, color = colors.onInverse)
-                    }
-                }
-            },
-            shape = RoundedCornerShape(NOTICE_RADIUS),
-            containerColor = colors.inverseSurface,
-            contentColor = colors.onInverse
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(SPACE_SM)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_error),
-                    contentDescription = null,
-                    tint = colors.onInverse,
-                    modifier = Modifier.size(NOTICE_ICON)
-                )
-                Text(text = data.visuals.message, style = EvangelizaTheme.textStyles.body)
-            }
-        }
     }
 }

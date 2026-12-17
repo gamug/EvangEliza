@@ -1700,6 +1700,8 @@ Estados:
 
 Purpose and entry: the version list, Screen inventory row S-18. It opens from S-17 (Ajustes > Versiones; PRODUCT.md:90).
 
+- Deviation (WI-018, approved 2026-12-17): the meaning-search status line and "Ver la descarga" are not built yet; they arrive with WI-025/TASK-088. If the list itself cannot be read, a block shows "No se pudieron cargar las versiones", "Inténtalo de nuevo." and a Reintentar button (approved 2026-12-17).
+
 - Body: a .list-h "Versión de la Biblia", then a radio list of three rows in this order: Reina Valera Gómez 2004, Reina Valera 1909 and Reina Valera 1858 (X-5).
 - Row (at least 96 dp, the radio on the start side): the name in --type-subtitle; the coverage in --type-caption --muted ("Biblia completa" or "Solo Nuevo Testamento"); the license note in --type-body-sm --ink, never clamped (AC-FR008-01; X-6); and the status line of the meaning search in --type-caption, with i-check in --success for "Búsqueda por significado: lista", or i-download in --muted for "Búsqueda por significado: requiere descarga" (screen decision Q6). The whole row is the radio target. The license text is not a separate control.
 - Download button (Q6, X-11): only the active row, when its vectors are missing, shows "Ver la descarga" (.btn-outline, i-download). It opens S-11 with the S-12 card. The download starts only from that card.
@@ -2810,6 +2812,8 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-18 | Ver la descarga | visible | aprobada |
 | S-18 | No se pudo cargar esta versión | visible | SPEC |
 | S-18 | Reintentar | visible | aprobada |
+| S-18 | No se pudieron cargar las versiones | visible | aprobada |
+| S-18 | Inténtalo de nuevo. | visible | aprobada |
 
 #### S-19: settings-reading.html
 
@@ -3114,7 +3118,7 @@ Purpose and entry: Screen inventory row S-17 (PRODUCT.md:464, DESIGN.md:63). It 
 
 - Top bar with the title "Ajustes" and no back button (tab root; Q11 returns to Leer with its state).
 - One list of six rows, in the order of group G: Versiones (i-book), Lectura ("Aa" in the reading font), Buscar (i-search), IA (i-sparkle), Privacidad (i-eye-off) and Licencias y acerca de (i-info). Each row has a decorative leading icon in --accent, the title and a trailing chevron in --muted; there are no value subtitles (Z-4). A row is 56 dp high and opens its mockup.
-- Deviation (WI-017, approved 2026-12-17): the app shows only the Lectura row for now. The other five rows arrive with the work items that build their screens (WI-018 onward).
+- Deviation (WI-017, approved 2026-12-17): the app shows the Versiones and Lectura rows for now (WI-018). The other four rows arrive with the work items that build their screens.
 - The bottom bar stays visible with Ajustes current. The tabs open reader.html, buscar.html and argumentar.html; the Ajustes tab says the user is already at the root.
 
 Estados:

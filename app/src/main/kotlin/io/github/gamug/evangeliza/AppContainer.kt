@@ -8,6 +8,7 @@ import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
+import io.github.gamug.evangeliza.domain.versions.VersionRepository
 
 /** Composition root: exposes only domain types to the rest of the app. */
 interface AppContainer {
@@ -19,6 +20,7 @@ interface AppContainer {
     val tabsCard: TabsCardNotice
     val readingPreferences: ReadingPreferences
     val activeVersion: ActiveVersion
+    val versionRepository: VersionRepository
 
     /** True in debug builds, which may log timings. */
     val debugDiagnostics: Boolean

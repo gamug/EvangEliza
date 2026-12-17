@@ -11,6 +11,8 @@ import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
+import io.github.gamug.evangeliza.domain.versions.InstalledVersion
+import io.github.gamug.evangeliza.domain.versions.VersionRepository
 import io.github.gamug.evangeliza.ui.firstrun.FakeBibleImport
 
 /** Test helper: a container over a fake repository that logs nothing. */
@@ -18,13 +20,20 @@ class FakeAppContainer(
     override val readingRepository: ReadingRepository,
     override val tabsCard: TabsCardNotice = quietTabsCard(),
     override val readingProgress: ReadingProgress = quietReadingProgress(),
-    override val readingPreferences: ReadingPreferences = quietReadingPreferences()
+    override val readingPreferences: ReadingPreferences = quietReadingPreferences(),
+    override val versionRepository: VersionRepository =
+        readingRepository as? VersionRepository ?: NoVersions
 ) : AppContainer {
     override val dispatchers: DispatcherProvider = DefaultDispatcherProvider()
     override val logger: AppLogger = quietLogger()
     override val activeVersion: ActiveVersion = quietActiveVersion()
     override val bibleImport: BibleImport = FakeBibleImport(FirstRunState.NotNeeded)
     override val debugDiagnostics: Boolean = false
+}
+
+/** Test helper: a version repository that holds nothing. */
+private object NoVersions : VersionRepository {
+    override suspend fun installed(): List<InstalledVersion> = emptyList()
 }
 
 /** Test helper: a repository with an invented two-chapter Génesis. */

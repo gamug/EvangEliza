@@ -11,6 +11,7 @@ import io.github.gamug.evangeliza.data.db.DatabaseFactory
 import io.github.gamug.evangeliza.data.reading.RoomReadingProgressRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.data.settings.RoomSettingsRepository
+import io.github.gamug.evangeliza.data.versions.RoomVersionRepository
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.RedactingLogger
@@ -23,6 +24,7 @@ import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
+import io.github.gamug.evangeliza.domain.versions.VersionRepository
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -59,6 +61,8 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
     }
 
     override val activeVersion: ActiveVersion by lazy { ActiveVersion(settings, logger) }
+
+    override val versionRepository: VersionRepository by lazy { RoomVersionRepository(database) }
 
     override val debugDiagnostics: Boolean =
         application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0

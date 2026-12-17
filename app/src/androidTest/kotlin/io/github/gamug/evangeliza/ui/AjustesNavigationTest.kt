@@ -16,6 +16,9 @@ import io.github.gamug.evangeliza.ui.reader.twoChapterRepository
 import io.github.gamug.evangeliza.ui.settings.READING_BACK_TAG
 import io.github.gamug.evangeliza.ui.settings.READING_SETTINGS_TAG
 import io.github.gamug.evangeliza.ui.settings.SETTINGS_READING_ROW_TAG
+import io.github.gamug.evangeliza.ui.settings.SETTINGS_VERSIONS_ROW_TAG
+import io.github.gamug.evangeliza.ui.settings.VERSIONS_BACK_TAG
+import io.github.gamug.evangeliza.ui.settings.VERSIONS_SCREEN_TAG
 import io.github.gamug.evangeliza.ui.settings.rememberAjustesScreens
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import org.junit.Before
@@ -58,6 +61,29 @@ class AjustesNavigationTest {
 
         composeRule.onNodeWithTag(TopLevelTab.Leer.tabTag).assertIsSelected()
         composeRule.onNodeWithTag(READER_TITLE_TAG).assertExists()
+    }
+
+    @Test
+    fun theRootShowsVersionesAndLectura() {
+        composeRule.onNodeWithTag(TopLevelTab.Ajustes.tabTag).performClick()
+
+        composeRule.onNodeWithTag(SETTINGS_VERSIONS_ROW_TAG).assertExists()
+        composeRule.onNodeWithTag(SETTINGS_READING_ROW_TAG).assertExists()
+        composeRule.onNodeWithText("Versiones").assertExists()
+        composeRule.onNodeWithText("Lectura").assertExists()
+    }
+
+    @Test
+    fun versionesOpensTheVersionsScreenAndBackReturnsToTheList() {
+        composeRule.onNodeWithTag(TopLevelTab.Ajustes.tabTag).performClick()
+
+        composeRule.onNodeWithTag(SETTINGS_VERSIONS_ROW_TAG).performClick()
+        composeRule.onNodeWithTag(VERSIONS_SCREEN_TAG).assertExists()
+        composeRule.onNodeWithTag(TopLevelTab.Ajustes.tabTag).assertIsSelected()
+        composeRule.onNodeWithTag(VERSIONS_BACK_TAG).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(TopLevelTab.Ajustes.screenTag).assertExists()
     }
 
     @Test

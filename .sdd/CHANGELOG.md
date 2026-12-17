@@ -361,3 +361,11 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - Decision (user, 2026-12-17, Q13): each version's license note in the app is the license header of its CSV, verbatim as stored, including the rights holder's contact details for Reina Valera Gómez 2004
 - Recorded in PLAN (WI-018 and Q13) and DESIGN (S-18, Notas de licencia); no license note is shown before the version list is built (TASK-062)
+
+### WI-018 — Bible version list with license notes (TASK-062)
+
+- Ajustes now has a Versiones row (first) that opens the version list (S-18): Reina Valera Gómez 2004, 1909 and 1858 with their coverage and the license note of each, shown in full as stored (AC-FR008-01)
+- Choosing a version switches the reader to it and shows 'Ahora lees en <versión>'; a failure keeps the previous version and shows 'No se pudo cargar esta versión' with Reintentar
+- If the list cannot be read, a block with 'No se pudieron cargar las versiones' and Reintentar is shown
+- The status line on meaning search and 'Ver la descarga' wait for WI-025 (recorded in DESIGN)
+- Tests: JVM and Robolectric tests for the list, the repository and the view model; instrumented run 121 tests, 0 failures, 1 skipped by design
