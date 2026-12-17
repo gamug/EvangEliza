@@ -42,9 +42,35 @@ tasks.test {
     useJUnit()
     // CI and the gate run this task. The fixture test needs the real model files, so it runs only in :core:tokenizerFixture.
     // The parity test also needs the licensed bible/ folder, so it runs only in :core:tokenizerParity.
+    // The real-file CSV check needs that folder too, so it runs only in :core:bibleCsvCheck.
     filter {
         excludeTestsMatching("*.TokenizerFixtureTest")
         excludeTestsMatching("*.TokenizerParityTest")
+        excludeTestsMatching("*.BibleCsvRealFilesTest")
+    }
+}
+
+// Local only: parses the real CSV files in bible/ and validates verse order and uniqueness (TASK-049). It is not part
+// of CI or the gate and fails loudly when a file is missing. It prints counts only, never verse text.
+tasks.register<Test>("bibleCsvCheck") {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    description = "Local only: parses the real CSV files in bible/ and prints counts (TASK-049)."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnit()
+    filter {
+        includeTestsMatching("*.BibleCsvRealFilesTest")
+    }
+    systemProperty(
+        "evangeliza.bibleDir",
+        providers.gradleProperty("evangeliza.bibleDir")
+            .orElse(rootProject.layout.projectDirectory.dir("bible").asFile.absolutePath)
+            .get()
+    )
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+        exceptionFormat = TestExceptionFormat.FULL
     }
 }
 

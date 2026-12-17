@@ -1,0 +1,10 @@
+"Muestra inventada, no es un texto bíblico"
+
+
+"Licencia inventada para las pruebas, con una coma"
+
+"Verse ID","Book Name","Book Number",Chapter,Verse,Text
+1,Primero,1,1,1,"El niño pintó una canción; ¿quién la oyó?"
+2,Primero,1,1,2,"Dijo ""hola"" [al vecino] y se fue."
+3,Primero,1,2,1,"La maña­na llegó temprano."
+4,"Segundo Libro",2,1,1,"¡Qué árbol tan alto, dijo él!"

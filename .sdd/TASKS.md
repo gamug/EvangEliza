@@ -517,7 +517,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-049 — Write the CSV parser in core
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-048
 - **Acceptance criteria:** AC-FR002-01
