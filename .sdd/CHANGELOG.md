@@ -311,3 +311,8 @@ Record completed Work Items and their associated tasks here after verification. 
 - Long-press selects a word (a verse number selects the whole verse); two handles extend the range across verses
 - Floating toolbar with Copiar and Compartir (Buscar hidden until WI-024); tap or back clears; swipe is off while text is selected
 - Copiar/Compartir only clear the selection for now (TASK-126 wires them)
+
+### WI-037 — Copiar and Compartir from the selection (TASK-126)
+
+- Copiar puts the passage and its reference, with the short version, on the clipboard; snackbar "Versículo copiado"/"Versículos copiados" only on Android 12 and older
+- Compartir opens the system share sheet with the same text; Buscar stays hidden until WI-024

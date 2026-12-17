@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.ui.reader
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +86,13 @@ class ChapterTextState {
     /** The free selection as paragraph offsets; its start may come after its end. */
     internal var selection by mutableStateOf<TextRange?>(null)
 
+    /** The paragraph drawn now, to turn the selection into words. */
+    internal var paragraph: ChapterParagraph? = null
+
+    /** The words and verses of the free selection; null when nothing is selected. */
+    internal fun selectedText(): SelectedText? =
+        selection?.let { range -> paragraph?.selectedText(range) }
+
     /** True while a finger is dragging the selection or one of its handles. */
     internal var dragging by mutableStateOf(false)
 
@@ -115,6 +123,7 @@ fun ChapterText(
         val byNumber = verses.map { it.id.verse }.zip(labels).toMap()
         buildChapterParagraph(verses, dropCap, numberStyle) { byNumber.getValue(it) }
     }
+    SideEffect { state.paragraph = paragraph }
     val bodyStyle = readerBodyStyle(size, lineHeight)
         .copy(color = colors.ink, localeList = LocaleList("es"))
         .withCssLineBox()

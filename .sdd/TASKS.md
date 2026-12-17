@@ -621,7 +621,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-126 — Wire Copiar and Compartir
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-037
 - **Depends on:** TASK-125
 - **Acceptance criteria:** AC-FR048-02, AC-FR048-03
