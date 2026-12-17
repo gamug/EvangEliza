@@ -38,4 +38,6 @@ abstract class EvangelizaDatabase : RoomDatabase() {
     abstract fun bibleDao(): BibleDao
 
     abstract fun readingDao(): ReadingDao
+
+    abstract fun settingDao(): SettingDao
 }

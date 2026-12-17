@@ -19,6 +19,7 @@ class MainActivity : ComponentActivity() {
             EvangelizaTheme(theme = theme) {
                 AppRoot(
                     bibleImport = container.bibleImport,
+                    tabsCard = container.tabsCard,
                     shell = { fromFirstRun ->
                         AppShell(leerScreens = rememberReaderScreens(container, fromFirstRun))
                     }

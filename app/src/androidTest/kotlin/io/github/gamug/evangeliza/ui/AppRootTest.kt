@@ -16,6 +16,7 @@ import io.github.gamug.evangeliza.domain.bible.ImportProgress
 import io.github.gamug.evangeliza.ui.firstrun.FakeBibleImport
 import io.github.gamug.evangeliza.ui.reader.FakeAppContainer
 import io.github.gamug.evangeliza.ui.reader.READER_TITLE_TAG
+import io.github.gamug.evangeliza.ui.reader.quietTabsCard
 import io.github.gamug.evangeliza.ui.reader.rememberReaderScreens
 import io.github.gamug.evangeliza.ui.reader.twoChapterRepository
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
@@ -97,12 +98,31 @@ class AppRootTest {
         composeRule.onNodeWithTag(READER_TITLE_TAG).assertIsNotFocused()
     }
 
+    @Test
+    fun theTabsCardShowsAfterTheFirstImport() {
+        composeRule.mainClock.autoAdvance = false
+        showReader(FakeBibleImport(FirstRunState.Done))
+        composeRule.mainClock.advanceTimeBy(DONE_PAUSE_MILLIS * 2)
+        composeRule.mainClock.autoAdvance = true
+
+        composeRule.onNodeWithText("Cuatro pestañas").assertIsDisplayed()
+        composeRule.onNodeWithText("Entendido").assertIsDisplayed()
+    }
+
+    @Test
+    fun noTabsCardWithoutAnImport() {
+        showReader(FakeBibleImport(FirstRunState.NotNeeded))
+
+        composeRule.onNodeWithText("Cuatro pestañas").assertDoesNotExist()
+    }
+
     private fun showReader(bibleImport: FakeBibleImport) {
         val container = FakeAppContainer(twoChapterRepository())
         composeRule.setContent {
             EvangelizaTheme {
                 AppRoot(
                     bibleImport,
+                    container.tabsCard,
                     shell = { fromFirstRun ->
                         AppShell(leerScreens = rememberReaderScreens(container, fromFirstRun))
                     }
@@ -117,7 +137,7 @@ class AppRootTest {
     private fun show(bibleImport: FakeBibleImport) {
         composeRule.setContent {
             EvangelizaTheme {
-                AppRoot(bibleImport, shell = { Text(SHELL) })
+                AppRoot(bibleImport, quietTabsCard(), shell = { Text(SHELL) })
             }
         }
     }

@@ -25,8 +25,11 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.reading.Chapter
 import io.github.gamug.evangeliza.domain.reading.Verse
+import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.ui.AppShell
+import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -201,8 +204,63 @@ class ReaderScreenTest {
         assertEquals(0f, checkNotNull(layout.rest).y, 0f)
     }
 
-    private fun showApp(repository: FakeReadingRepository) {
-        val container = FakeAppContainer(repository)
+    @Test
+    fun theTabsCardShowsItsTextsAndEntendidoHidesIt() {
+        val tabsCard = quietTabsCard()
+        runBlocking { tabsCard.markPending() }
+        showApp(twoChapterRepository(), tabsCard)
+
+        composeRule.onNodeWithText("Cuatro pestañas").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, " +
+                "resaltarlo o preguntar a la IA."
+        ).assertIsDisplayed()
+        composeRule.onNodeWithTag(TopLevelTab.Leer.tabTag).assertIsDisplayed()
+
+        composeRule.onNodeWithText("Entendido").performClick()
+
+        composeRule.onNodeWithText("Cuatro pestañas").assertDoesNotExist()
+    }
+
+    @Test
+    fun theTabsCardStaysAfterBack() {
+        val tabsCard = quietTabsCard()
+        runBlocking { tabsCard.markPending() }
+        showApp(twoChapterRepository(), tabsCard)
+
+        composeRule.onNodeWithTag(READER_TITLE_TAG).performClick()
+        composeRule.onNodeWithText("Elegir libro").assertIsDisplayed()
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Cuatro pestañas").assertIsDisplayed()
+    }
+
+    @Test
+    fun atDoubleFontSizeEntendidoIsStillAFullTarget() {
+        composeRule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                EvangelizaTheme {
+                    ReaderScreen(
+                        loaded(chapter(verseCount = 30), verse = null),
+                        noActions(),
+                        onDismissTabsCard = {}
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Entendido")
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp)
+    }
+
+    private fun showApp(
+        repository: FakeReadingRepository,
+        tabsCard: TabsCardNotice = quietTabsCard()
+    ) {
+        val container = FakeAppContainer(repository, tabsCard)
         composeRule.setContent {
             EvangelizaTheme {
                 AppShell(leerScreens = rememberReaderScreens(container, focusTitle = false))

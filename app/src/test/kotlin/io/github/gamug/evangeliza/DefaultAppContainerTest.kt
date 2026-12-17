@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,6 +36,12 @@ class DefaultAppContainerTest {
     fun wiresTheReadingRepository() {
         assertTrue(container.readingRepository is RoomReadingRepository)
         assertSame(container.readingRepository, container.readingRepository)
+    }
+
+    @Test
+    fun wiresTheTabsCardNotice() {
+        assertSame(container.tabsCard, container.tabsCard)
+        assertFalse(container.tabsCard.visible.value)
     }
 
     @Test

@@ -577,7 +577,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-121 — Show the four-tabs card once
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-016
 - **Depends on:** TASK-055
 - **Acceptance criteria:** AC-FR027-01

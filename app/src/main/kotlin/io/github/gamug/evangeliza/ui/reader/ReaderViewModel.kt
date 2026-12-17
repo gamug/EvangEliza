@@ -12,6 +12,7 @@ import io.github.gamug.evangeliza.domain.reading.PassageAvailability
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
+import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.ui.picker.NotAvailable
 import io.github.gamug.evangeliza.ui.picker.PickerEntry
 import kotlin.time.ComparableTimeMark
@@ -43,10 +44,17 @@ class ReaderViewModel(
     private val useCases: ReaderUseCases,
     private val timing: ReaderTiming,
     private val savedState: SavedStateHandle,
+    private val tabsCard: TabsCardNotice,
     private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic
 ) : ViewModel() {
     private val _state = MutableStateFlow<ReaderUiState>(ReaderUiState.Loading(""))
     val state: StateFlow<ReaderUiState> = _state.asStateFlow()
+
+    /** Whether the one-time S-03 card shows. */
+    val tabsCardVisible: StateFlow<Boolean> = tabsCard.visible
+
+    /** Closes the S-03 card for good; the only way to close it. */
+    val dismissTabsCard: () -> Unit = { viewModelScope.launch { tabsCard.dismiss() } }
 
     private val pickerRequests = Channel<Unit>(Channel.CONFLATED)
 
@@ -69,6 +77,7 @@ class ReaderViewModel(
 
     init {
         load()
+        viewModelScope.launch { tabsCard.load() }
     }
 
     fun open(ref: ChapterRef, verse: Int? = null) {

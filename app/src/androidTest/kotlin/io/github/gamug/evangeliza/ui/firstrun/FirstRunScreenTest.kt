@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.bible.ImportProgress
+import io.github.gamug.evangeliza.ui.reader.quietTabsCard
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -158,7 +159,7 @@ class FirstRunScreenTest {
     }
 
     private fun show() {
-        val viewModel = FirstRunViewModel(bibleImport)
+        val viewModel = FirstRunViewModel(bibleImport, quietTabsCard())
         composeRule.setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             EvangelizaTheme {

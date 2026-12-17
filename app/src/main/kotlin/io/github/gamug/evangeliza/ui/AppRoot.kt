@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.domain.bible.BibleImport
+import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.ui.firstrun.FirstRunScreen
 import io.github.gamug.evangeliza.ui.firstrun.FirstRunUiState
 import io.github.gamug.evangeliza.ui.firstrun.FirstRunViewModel
@@ -28,11 +29,12 @@ internal const val DONE_PAUSE_MILLIS = 800L
 @Composable
 fun AppRoot(
     bibleImport: BibleImport,
+    tabsCard: TabsCardNotice,
     modifier: Modifier = Modifier,
     shell: @Composable (fromFirstRun: Boolean) -> Unit = { AppShell() }
 ) {
     val viewModel = viewModel {
-        FirstRunViewModel(bibleImport)
+        FirstRunViewModel(bibleImport, tabsCard)
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Saved so that a recreated activity does not show the end of the import again.
