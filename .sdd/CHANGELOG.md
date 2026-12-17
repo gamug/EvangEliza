@@ -293,3 +293,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added FR-047 (chapter swipe within a book) and FR-048 (free text selection with Copiar, Compartir, Buscar) with their criteria to SPEC.md
 - Added WI-037 and TASK-122 to TASK-126 (TASK-127 under WI-024); WI-020 now reuses the copy and share code
 - DESIGN.md reverses the 2026-12-16 no-swipe decision and describes the free selection
+
+### WI-037 — Swipe to the neighbouring chapter (TASK-123)
+
+- A horizontal swipe on the reading area opens the next chapter (left) or previous chapter (right) of the same book; the buttons stay
+- At the first or last chapter the text only bounces; vertical scrolling never changes the chapter
+- The text follows the finger and settles in 250 ms, or snaps when animations are off

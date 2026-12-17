@@ -14,6 +14,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -150,6 +153,45 @@ class LeerFlowTest {
         composeRule.onNodeWithText("Juan no tiene capítulo 22").assertIsDisplayed()
         click("Capítulo 3")
         composeRule.onNodeWithText("Juan no tiene capítulo 22").assertDoesNotExist()
+    }
+
+    @Test
+    fun aSwipeToTheLeftOpensTheNextChapterAtItsTop() {
+        show(oldAndNew)
+
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        assertReading("Génesis 2")
+        composeRule.onNodeWithText("Capítulo 2").assertIsDisplayed()
+    }
+
+    @Test
+    fun aSwipeToTheRightGoesBackAndTheFirstChapterStays() {
+        show(oldAndNew)
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+        assertReading("Génesis 1")
+
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        assertReading("Génesis 2")
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+
+        assertReading("Génesis 1")
+    }
+
+    @Test
+    fun theLastChapterOfTheBookStaysOnALeftSwipe() {
+        show(oldAndNew)
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        assertReading("Génesis 2")
     }
 
     private fun show(repository: FakeReadingRepository) {

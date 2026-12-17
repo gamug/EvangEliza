@@ -18,6 +18,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.gamug.evangeliza.core.bible.VerseId
@@ -256,6 +261,69 @@ class ReaderScreenTest {
             .assertHeightIsAtLeast(48.dp)
     }
 
+    @Test
+    fun aSwipeToTheLeftAsksForTheNextChapterOnce() {
+        val calls = showSwiping(number = 1)
+
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeLeft() }
+
+        assertEquals(listOf("next"), calls)
+    }
+
+    @Test
+    fun aSwipeToTheRightAsksForThePreviousChapterOnce() {
+        val calls = showSwiping(number = 2)
+
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeRight() }
+
+        assertEquals(listOf("previous"), calls)
+    }
+
+    @Test
+    fun noSwipeGoesBeforeTheFirstChapter() {
+        val calls = showSwiping(number = 1)
+
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeRight() }
+
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun noSwipeGoesPastTheLastChapter() {
+        val calls = showSwiping(number = 2)
+
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeLeft() }
+
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun aVerticalSwipeDoesNotChangeTheChapter() {
+        val calls = showSwiping(number = 1)
+
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeUp() }
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeDown() }
+
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    private fun showSwiping(number: Int): List<String> {
+        val calls = mutableListOf<String>()
+        composeRule.setContent {
+            EvangelizaTheme {
+                ReaderScreen(
+                    loaded(chapter(verseCount = 30, number = number), verse = null),
+                    noActions(
+                        onPrevious = { calls += "previous" },
+                        onNext = { calls += "next" }
+                    )
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        return calls
+    }
+
     private fun showApp(
         repository: FakeReadingRepository,
         tabsCard: TabsCardNotice = quietTabsCard()
@@ -274,9 +342,13 @@ class ReaderScreenTest {
         }
     }
 
-    private fun noActions(onScrolled: () -> Unit = {}) = ReaderActions(
-        onPrevious = {},
-        onNext = {},
+    private fun noActions(
+        onScrolled: () -> Unit = {},
+        onPrevious: () -> Unit = {},
+        onNext: () -> Unit = {}
+    ) = ReaderActions(
+        onPrevious = onPrevious,
+        onNext = onNext,
         onRetry = {},
         onScrolledToVerse = onScrolled,
         onChapterDrawn = {},
@@ -286,12 +358,15 @@ class ReaderScreenTest {
     private fun loaded(chapter: Chapter, verse: Int?) =
         ReaderUiState.Loaded(chapter, scrollToVerse = verse, requestId = 1)
 
-    private fun chapter(verseCount: Int) = Chapter(
+    private fun chapter(verseCount: Int, number: Int = 1) = Chapter(
         version = versionInfo("rvg_2004"),
         book = bookInfo(1, chapterCount = 2, name = "Génesis"),
-        number = 1,
+        number = number,
         verses = (1..verseCount).map {
-            Verse(VerseId(1, 1, it), "Frase inventada bastante larga para ocupar varias líneas.")
+            Verse(
+                VerseId(1, number, it),
+                "Frase inventada bastante larga para ocupar varias líneas."
+            )
         }
     )
 }
