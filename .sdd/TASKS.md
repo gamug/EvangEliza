@@ -569,7 +569,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-055 — Build the picker and the not-available message
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-016
 - **Depends on:** TASK-054
 - **Acceptance criteria:** AC-FR003-02

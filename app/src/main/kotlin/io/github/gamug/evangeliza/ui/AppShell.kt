@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import io.github.gamug.evangeliza.ui.navigation.AppNavHost
 import io.github.gamug.evangeliza.ui.navigation.EvangelizaTabBar
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
+import io.github.gamug.evangeliza.ui.navigation.Routes
 import io.github.gamug.evangeliza.ui.navigation.TabPlaceholder
 import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
 import io.github.gamug.evangeliza.ui.navigation.navigateToTab
@@ -29,7 +30,12 @@ fun AppShell(
     val selected = entry?.destination.topLevelTab()
     Scaffold(
         modifier = modifier,
-        bottomBar = { EvangelizaTabBar(selected, onSelect = navController::navigateToTab) }
+        bottomBar = {
+            // The picker is full screen (docs/design/picker.html).
+            if (entry?.destination?.route != Routes.LEER_PICKER) {
+                EvangelizaTabBar(selected, onSelect = navController::navigateToTab)
+            }
+        }
     ) { padding ->
         AppNavHost(
             navController = navController,
