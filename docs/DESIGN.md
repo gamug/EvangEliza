@@ -29,7 +29,7 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 ### Group C: reader
 
 - Layout: paragraph flow with small superscript verse numbers, and every verse is still tappable. Recommended.
-- Chapters: swipe left and right with visible previous and next buttons. The book picker is a full-screen sheet with a book grid grouped into Old and New Testament, then a chapter grid. Recommended.
+- Chapters: swipe left and right within one book, with visible previous and next buttons (swipe removed on 2026-12-16, restored by the user on 2026-12-17, WI-037). The book picker is a full-screen sheet with a book grid grouped into Old and New Testament, then a chapter grid. Recommended.
 - Font size: 7 steps from 14 to 30 sp, and the default line spacing is 1.5 times the size, with a small setting for tighter or looser lines. The system font scale is respected.
 - Decorative initial: the first letter of the first verse of each book (chapter 1 only) is a large blackletter initial, in the style of the alphabet image the user referenced.
 - The referenced image is hand-drawn third-party artwork, so the glyphs are not copied. The mockups use an open-license blackletter display font with a similar character, and the user chooses among two or three candidates in the mockup review. Candidates to propose: UnifrakturCook, Pirata One and Grenze Gotisch, all under the SIL Open Font License. The chosen font is a bundled font, so its license is recorded in TASK-042.
@@ -169,7 +169,8 @@ Leer
     │   └── S-07 Marcadores y notas → elemento → S-02 en el versículo
     ├── título libro/capítulo → S-04 libro → capítulo → (versículo opcional) → S-02
     │   └── pasaje inexistente → banner S-05
-    ├── deslizar o botones anterior/siguiente → capítulo vecino (DESIGN.md:32)
+    ├── deslizar o botones anterior/siguiente → capítulo vecino del mismo libro (DESIGN.md:32)
+    ├── mantener pulsado el texto → selección libre → Copiar, Compartir, Buscar (S-11, desde WI-024)
     └── tocar versículo(s) → S-08 Menú del versículo
         ├── Copiar versículo → portapapeles + snackbar (formato DESIGN.md:43)
         ├── Guardar
@@ -520,7 +521,7 @@ TASK-035 specifies and mocks up S-02 and S-03 (reader.html), S-04 and S-05 (pick
 Purpose and entry: the reader and the one-time tab card, Screen inventory rows S-02 and S-03. S-02 is the Leer tab root and the launch destination (AC-FR005-01); S-03 is a card shown once after the first import.
 
 - Top bar: menu button (opens history.html), a title button with the book, chapter and active version (opens picker.html) and the "Aa" shortcut (hint only; Q-2).
-- Reading area: the book heading, "Capítulo N", then the verses as one paragraph with small verse numbers and, at the start of every book, the decorative initial. Anterior and Siguiente pills (48 dp) sit under the text. They move only between the chapters of one book, are disabled on its first and last chapter, and show no book name; there is no swipe, and the book is changed from the title (decided on 2026-12-16).
+- Reading area: the book heading, "Capítulo N", then the verses as one paragraph with small verse numbers and, at the start of every book, the decorative initial. Anterior and Siguiente pills (48 dp) sit under the text. They move only between the chapters of one book, are disabled on its first and last chapter, and show no book name; a horizontal swipe on the reading area does the same within the book (left: Siguiente, right: Anterior) and does nothing where the matching pill is disabled; the book is changed from the title (decided on 2026-12-16; swipe restored on 2026-12-17, WI-037). A long-press starts free text selection (S-02: selección libre de texto).
 - S-03 card: "Cuatro pestañas" with the explanation and an "Entendido" text button, above the tab bar, only in the first-run state.
 - Tab bar: Leer (current), Buscar, Argumentar and Ajustes, the canonical markup of the conventions.
 - Loading and error blocks replace the reading area; the snackbar is created by the shared script.
@@ -563,7 +564,7 @@ AC:
 | 2 | AC-FR003-01 | Libro, capítulo y versión activa; al tocarlo se abre el selector (S-04, Q3). |
 | 3 | AC-FR002-01, AC-FR003-01, AC-FR005-01 | Capítulo con números de versículo en la versión activa, leído de la base de datos local; al abrir la app vuelve a la última posición. |
 | 4 | AC-FR004-01, AC-FR004-02 | Tema, tamaño (14 a 30 sp) e interlineado se aplican al instante; en la app se cambian en Ajustes > Lectura (S-19). |
-| 5 | AC-FR003-01 | Capítulo anterior y siguiente; también se desliza (grupo C). |
+| 5 | AC-FR003-01 | Capítulo anterior y siguiente; también se desliza dentro del libro (grupo C, FR-047). |
 | 6 | AC-FR003-01 | Carga del capítulo (objetivo: menos de 1 s). |
 | 7 | AC-FR027-01 | Error de lectura con Reintentar; la posición no cambia. |
 | 8 | AC-FR027-01 | Tarjeta S-03 de las cuatro pestañas, una sola vez. |
@@ -573,7 +574,7 @@ Interactivo en la maqueta:
 
 - The theme, font step, line height, width and scale controls change the page at once.
 - Tapping a verse, or Enter on it, toggles the selection and shows a hint that S-08 opens (verse-menu.html, TASK-036). Escape clears the selection.
-- Anterior, Siguiente and a horizontal swipe of more than 60 px show a hint with the neighbouring chapter.
+- Anterior and Siguiente show a hint with the neighbouring chapter. The swipe (FR-047) and the free selection (FR-048) are described only.
 - The title opens picker.html, the menu opens history.html, "Entendido" hides the card, Reintentar returns to the default state and the tabs show hints.
 - Described only: persistence after a restart (AC-FR004-01, AC-FR004-02 and AC-FR005-01 are not visual) and the 1 second timing.
 
@@ -582,6 +583,23 @@ Changes from the preview:
 - The screen is 412 dp wide inside the bezel (the preview was 396 dp inside its border) and 19.5:9 tall.
 - SVG icons replace the emoji (Q-1) and the previous and next pills are 48 dp.
 - The reader no longer contains the verse sheet, which moves to verse-menu.html in TASK-036; the preview's "Aa" snackbar is now a hint (Q-2).
+
+### S-02: selección libre de texto (WI-037)
+
+Added by the user on 2026-12-17 (FR-047, FR-048). Described only: the preview has no mockup for it and the mockup does not change.
+
+| Gesture | Without a selection | With a free selection |
+| :--- | :--- | :--- |
+| Tap on the text | nothing now (WI-020 opens the verse menu) | clears the selection and opens no menu |
+| Long-press | starts a free selection on the word | starts a new selection |
+| Horizontal swipe | changes the chapter within the book | does nothing |
+| Back | normal back behaviour | clears the selection |
+
+- The highlight uses --selection. Two handles in --accent have 48 dp touch targets and extend the selection, also across verses; the handles may swap.
+- The toolbar floats above the selection, or below it when there is no room. It has the surface colour, a 12 dp radius and the shadow of the other floating panels, and 48 dp buttons in the order Copiar, Compartir, Buscar. Buscar stays hidden until WI-024, because no request may leave the device (FR-014). It hides while a handle is dragged or when the selection scrolls out of view.
+- A long-press on a verse number selects the whole verse. The decorative initial selects as part of verse 1.
+- A free selection and a verse selection never coexist. The selection clears on a tap, on back, on a chapter change and after Copiar or Compartir.
+- The swipe is off while a selection exists. TalkBack users keep Anterior and Siguiente and get Copiar versículo and Compartir from the verse menu (WI-020).
 
 ### S-04 y S-05: picker.html
 
@@ -754,7 +772,7 @@ Selection behaviour:
 
 - With no selection, a tap on a verse selects it and opens the sheet.
 - While the sheet is open, a tap on another verse adds it, and a tap on a selected verse removes it. When the last verse is removed, the sheet closes.
-- The selection stays within the open chapter. While the sheet is open, the chapter swipe and the Anterior and Siguiente buttons do nothing (the sheet covers the buttons).
+- The selection stays within the open chapter. While the sheet is open, the chapter swipe, the Anterior and Siguiente buttons and a long-press free selection do nothing (the sheet covers the buttons). While a free selection is shown, a tap clears it and opens no menu.
 - The header and the applied states update after every change to the selection.
 - The close button, a swipe down and system back close the sheet and clear the selection (Screen inventory row S-08).
 - Mark rules for a selection of more than one verse: Guardar is applied only when every selected verse has a bookmark; otherwise Guardar bookmarks the verses that have none and removes nothing. Every write for a selection is one transaction: all verses or none (FR-012).
@@ -828,6 +846,8 @@ Changes from the preview: the preview's verse sheet had the five group D actions
 ### Formato de Copiar versículo
 
 This is the format that AC-FR010-02 refers to. Compartir sends the same text.
+
+A free selection in S-02 (FR-048) uses the same two lines: line 1 is exactly the selected characters, with verse numbers removed and the decorative initial put back, trimmed; the reference covers the first to the last verse touched.
 
 - Line 1: the text of the selected verses, verbatim from the active version, with nothing removed or added. The capital letters of the source are kept, for example "EN el principio" in Reina Valera 1909. No verse numbers and no decorative initial are included; the verse number is not copyable (Verse number and decorative initial).
 - Within a contiguous run, the verses are joined with one space.
@@ -3312,12 +3332,17 @@ Gap states and option C (the rows that the mockups now show or that the check fo
 
 #### S-02, S-03: reader.html
 
-2 textos: 0 SPEC, 2 aprobada, 0 datos.
+7 textos: 0 SPEC, 7 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-02, S-03 | Cargando Génesis 1… | etiqueta TalkBack | aprobada |
 | S-02, S-03 | Tu posición de lectura no cambió. | visible | aprobada |
+| S-02 | Copiar | visible | aprobada |
+| S-02 | Compartir | visible | aprobada |
+| S-02 | Buscar | visible | aprobada |
+| S-02 | Versículo copiado | visible | aprobada |
+| S-02 | Versículos copiados | visible | aprobada |
 
 #### S-04, S-05: picker.html
 

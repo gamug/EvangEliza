@@ -565,7 +565,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-016
 - **Depends on:** TASK-053
 - **Acceptance criteria:** AC-FR003-01, AC-FR002-01
-- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. Draw the decorative initial as the mockup does (`docs/design/reader.html`, `.dropcap`): its top aligns with the first line, and the text wraps beside it and then under it. The first version placed the letter in its own column and it sat too low (reported by the user on 2026-12-16). In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Decided by the user on 2026-12-16: previous and next move only between the chapters of one book (disabled on the first and the last chapter), there is no swipe, and the book is changed from the reader title through the picker; the drop cap goes on chapter 1 of every book; after the first import the reader opens at Génesis 1 and takes focus. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
+- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. Draw the decorative initial as the mockup does (`docs/design/reader.html`, `.dropcap`): its top aligns with the first line, and the text wraps beside it and then under it. The first version placed the letter in its own column and it sat too low (reported by the user on 2026-12-16). In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Decided by the user on 2026-12-16: previous and next move only between the chapters of one book (disabled on the first and the last chapter), there was no swipe (reversed by the user on 2026-12-17: WI-037 adds the chapter swipe within one book), and the book is changed from the reader title through the picker; the drop cap goes on chapter 1 of every book; after the first import the reader opens at Génesis 1 and takes focus. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
 
 ### TASK-055 — Build the picker and the not-available message
 
@@ -582,6 +582,50 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Depends on:** TASK-055
 - **Acceptance criteria:** AC-FR027-01
 - **Action:** Added by the user on 2026-12-16. Show the S-03 card under the reader after the first import, until the Reader closes it with its button; never again after that. Add the minimal settings repository over the existing `setting` table (no schema change), which TASK-056 extends. Installs that imported before this task never see the card. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification connectedDebugAndroidTest`; the gate passes.
+
+## WI-037 — Reader: chapter swipe and free text selection
+
+- [ ] **Done** (checked only when every task below is checked)
+
+### TASK-122 — Record WI-037 in the SDD documents
+
+- [x] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-055
+- **Acceptance criteria:** AC-FR047-01, AC-FR048-01
+- **Action:** Added by the user on 2026-12-17. Document only, no code. Add `FR-047` and `FR-048` with their acceptance criteria to `.sdd/SPEC.md`, add WI-037 to `.sdd/PLAN.md`, add this section to `.sdd/TASKS.md`, and update `docs/DESIGN.md` to reverse the 2026-12-16 "no swipe" decision and describe the free selection. `docs/PRODUCT.md` stays unchanged. Verify: `validate_config.py check`, `validate_config.py render --verify`, `python -m unittest discover -s tests`; the gate passes.
+
+### TASK-123 — Swipe between chapters
+
+- [ ] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-122
+- **Acceptance criteria:** AC-FR047-01, AC-FR047-02, AC-FR047-03
+- **Action:** Add a horizontal swipe on the reading area that opens the next chapter on a swipe to the left and the previous chapter on a swipe to the right, within one book. The text follows the finger and settles back in 250 ms where the neighbour does not exist. A swipe does nothing while a selection exists. Anterior and Siguiente stay. Add JVM tests for the direction and the damping, and UI tests for each swipe and for the book ends. Verify: `./gradlew testDebugUnitTest connectedDebugAndroidTest`; the gate passes.
+
+### TASK-124 — Write the copy format and the selection-to-text logic
+
+- [ ] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-122
+- **Acceptance criteria:** AC-FR048-02
+- **Action:** Add the pure `domain` functions that build the passage reference and the short version name and format the copy text in the `docs/DESIGN.md` format (selected text, a line feed, then the reference and the short version name, with no trailing line feed). Add the short name to each bundled version. Add the verse spans to the chapter paragraph and the function that turns a selected range into text without verse numbers and with the decorative initial put back. Tests use made-up words, never real verse text. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
+
+### TASK-125 — Build the free text selection
+
+- [ ] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-123, TASK-124
+- **Acceptance criteria:** AC-FR048-01, AC-FR047-03
+- **Action:** A long-press on the chapter text selects a word, or the whole verse when it is on a verse number, and dragging extends the selection. Draw the highlight, the two handles, and the toolbar with Copiar, Compartir, and Buscar as designed. Buscar is hidden until WI-024. A tap, the back gesture, or a chapter change clears the selection. A free selection and a verse selection never coexist. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+
+### TASK-126 — Wire Copiar and Compartir
+
+- [ ] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-125
+- **Acceptance criteria:** AC-FR048-02, AC-FR048-03
+- **Action:** Copiar puts the formatted text on the clipboard, clears the selection, and shows the "Versículo copiado" or "Versículos copiados" snackbar only below Android 13. Compartir opens the share sheet with the same text and shows a snackbar when no app can handle it. No manifest change and no network access. Verify: `./gradlew connectedDebugAndroidTest` on API 26 and on API 33 or later when available; the gate passes.
 
 ## WI-017 — Reading preferences, position, and history
 
@@ -707,9 +751,9 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 - [ ] **Done**
 - **Work Item:** WI-020
-- **Depends on:** TASK-055, TASK-067, TASK-068
+- **Depends on:** TASK-055, TASK-067, TASK-068, TASK-126
 - **Acceptance criteria:** AC-FR010-01, AC-FR010-02
-- **Action:** Tapping a verse opens the designed menu with Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón, in that order. Measure that it opens within 200 ms. Copiar versículo copies in the designed format. Until their Work Items land, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón behave as `docs/DESIGN.md` states and as approved in TASK-068 (Q11). Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Tapping a verse opens the designed menu with Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón, in that order, followed by Compartir as the eighth action (screen decision Q1). Measure that it opens within 200 ms. Copiar versículo and Compartir use `formatPassageCopy` and the clipboard and share helpers from TASK-124 and TASK-126, in the designed format. Until their Work Items land, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón behave as `docs/DESIGN.md` states and as approved in TASK-068 (Q11). Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-070 — Wire Guardar, Resaltar, and Añadir nota
 
@@ -862,6 +906,14 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Depends on:** TASK-084
 - **Acceptance criteria:** AC-FR013-01
 - **Action:** The verse-menu action opens Buscar with the designed query built from that verse. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+
+### TASK-127 — Open Buscar from the selection toolbar
+
+- [ ] **Done**
+- **Work Item:** WI-024
+- **Depends on:** TASK-083, TASK-125
+- **Acceptance criteria:** AC-FR048-04
+- **Action:** Added with WI-037 (2026-12-17). Show Buscar in the reader's selection toolbar and open the Buscar tab with the selected text in its input, with no network request. Until this task is done Buscar stays hidden. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ## WI-025 — Vector downloads for Reina Valera 1909 and 1858
 
