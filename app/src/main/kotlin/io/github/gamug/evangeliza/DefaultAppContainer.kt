@@ -7,12 +7,14 @@ import io.github.gamug.evangeliza.data.bible.AssetBibleSource
 import io.github.gamug.evangeliza.data.bible.AssetOpener
 import io.github.gamug.evangeliza.data.bible.RoomBibleStore
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
+import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -32,6 +34,8 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
         val importer = BibleImporter(source, RoomBibleStore(database), logger)
         DefaultBibleImport(importer, applicationScope)
     }
+
+    override val readingRepository: ReadingRepository by lazy { RoomReadingRepository(database) }
 }
 
 private class ApplicationAssets(private val application: Application) : AssetOpener {
