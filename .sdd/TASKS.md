@@ -665,7 +665,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-018 — Bible versions, license notes, and load failures
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-060 — Persist and propagate the active version
 
@@ -701,7 +701,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-064 — Keep the previous version on a load failure
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-063
 - **Acceptance criteria:** AC-FR009-01

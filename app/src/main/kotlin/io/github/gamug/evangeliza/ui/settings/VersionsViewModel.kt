@@ -10,6 +10,7 @@ import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
+import io.github.gamug.evangeliza.domain.versions.CheckVersionData
 import io.github.gamug.evangeliza.domain.versions.GetInstalledVersions
 import io.github.gamug.evangeliza.domain.versions.ReadingMoves
 import io.github.gamug.evangeliza.domain.versions.SwitchResult
@@ -41,7 +42,7 @@ class VersionsUseCases(
 ) {
     val installed = GetInstalledVersions(versions)
     val readingMoves = ReadingMoves(reading, progress)
-    val switchVersion = SwitchVersion(reading, active, logger)
+    val switchVersion = SwitchVersion(reading, active, CheckVersionData(versions), logger)
 }
 
 /** S-18: the stored versions, which one is read, and the switch to another one. */

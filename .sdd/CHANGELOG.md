@@ -376,3 +376,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - After confirming, the reader opens the first available book (Mateo 1) and the book picker lists only the 27 New Testament books with the note (AC-FR007-02)
 - Cancelar keeps the current version and nothing is saved
 - Tests: JVM tests for the reading move, the dialog state and the reader; instrumented run 127 tests, 0 failures, 1 skipped by design
+
+### WI-018 — Previous version kept when a new one cannot be loaded (TASK-064)
+
+- Before switching, the stored verse count and book list of the version are compared with its import record; on a mismatch the previous version stays, 'No se pudo cargar esta versión' is shown with Reintentar and only an error code is logged (AC-FR009-01)
+- Fault-injection tests at domain, database and UI level
+- Check time on the emulator: 59 to 74 ms for the three versions; instrumented run 128 tests, 0 failures, 1 skipped by design

@@ -321,7 +321,7 @@ Theme and font-size settings apply immediately and persist. The reading position
 **Depends on:** WI-017  
 **Acceptance criteria:** AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01
 
-The active version is a persisted setting that the reader uses now and that search and chat consume in their Work Items. The switch limit is 2 seconds (user, 2026-12-17). The version list shows each license note. Selecting Reina Valera 1858 shows the New Testament alert and filters every book picker. If a version cannot be loaded, the previous version stays and "No se pudo cargar esta versión" is displayed. Approved by the user on 2026-12-17 (TASK-061, Q13): each license note is the license header of its CSV, verbatim as stored in `bible_version.license_note`; for Reina Valera Gómez 2004 it includes the rights holder's contact details.
+The active version is a persisted setting that the reader uses now and that search and chat consume in their Work Items. The switch limit is 2 seconds (user, 2026-12-17). Before switching, the verse count and the book list of the version are compared with its import record; the CSV SHA-256 is not recomputed. The version list shows each license note. Selecting Reina Valera 1858 shows the New Testament alert and filters every book picker. If a version cannot be loaded, the previous version stays and "No se pudo cargar esta versión" is displayed. Approved by the user on 2026-12-17 (TASK-061, Q13): each license note is the license header of its CSV, verbatim as stored in `bible_version.license_note`; for Reina Valera Gómez 2004 it includes the rights holder's contact details.
 
 **Exit criteria:** US-001 SCENARIO 1 and SCENARIO 2 pass, the load-failure fault injection passes, and the gate and coverage pass.
 

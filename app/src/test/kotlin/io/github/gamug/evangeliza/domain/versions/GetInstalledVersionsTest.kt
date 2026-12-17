@@ -15,6 +15,8 @@ class GetInstalledVersionsTest {
 
     private class Stored(private val list: List<InstalledVersion>) : VersionRepository {
         override suspend fun installed(): List<InstalledVersion> = list
+
+        override suspend fun integrity(code: String): VersionIntegrity? = null
     }
 
     @Test
@@ -48,6 +50,8 @@ class GetInstalledVersionsTest {
         val failing = object : VersionRepository {
             override suspend fun installed(): List<InstalledVersion> =
                 throw DomainException(ErrorCode.STORAGE, "read failed")
+
+            override suspend fun integrity(code: String): VersionIntegrity? = null
         }
 
         val thrown = assertThrows(DomainException::class.java) {

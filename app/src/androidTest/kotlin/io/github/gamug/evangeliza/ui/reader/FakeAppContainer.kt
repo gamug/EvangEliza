@@ -12,6 +12,7 @@ import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.domain.versions.InstalledVersion
+import io.github.gamug.evangeliza.domain.versions.VersionIntegrity
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
 import io.github.gamug.evangeliza.ui.firstrun.FakeBibleImport
 
@@ -34,6 +35,8 @@ class FakeAppContainer(
 /** Test helper: a version repository that holds nothing. */
 private object NoVersions : VersionRepository {
     override suspend fun installed(): List<InstalledVersion> = emptyList()
+
+    override suspend fun integrity(code: String): VersionIntegrity? = null
 }
 
 /** Test helper: a repository with an invented two-chapter Génesis. */
