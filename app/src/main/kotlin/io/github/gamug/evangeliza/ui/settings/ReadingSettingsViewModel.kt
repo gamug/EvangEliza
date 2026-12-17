@@ -44,7 +44,8 @@ class ReadingSettingsViewModel(
     /** One event for each choice that could not be saved. */
     val saveFailed: Flow<Unit> = failures.receiveAsFlow()
 
-    private var lastChoice: (suspend () -> Boolean)? = null
+    /** The choices that could not be saved, one for each setting; a later save of a setting replaces its entry. */
+    private val unsaved = LinkedHashMap<String, suspend () -> Boolean>()
 
     init {
         viewModelScope.launch {
@@ -56,31 +57,42 @@ class ReadingSettingsViewModel(
         }
     }
 
-    fun chooseTheme(theme: ReadingTheme) = save { preferences.setTheme(theme) }
+    fun chooseTheme(theme: ReadingTheme) = save(THEME) { preferences.setTheme(theme) }
 
-    fun chooseSpacing(spacing: ReadingLineSpacing) = save { preferences.setLineSpacing(spacing) }
+    fun chooseSpacing(spacing: ReadingLineSpacing) =
+        save(SPACING) { preferences.setLineSpacing(spacing) }
 
     fun smaller() {
-        style.value.fontStep.smaller()?.let { step -> save { preferences.setFontStep(step) } }
+        style.value.fontStep.smaller()?.let { step ->
+            save(SIZE) { preferences.setFontStep(step) }
+        }
     }
 
     fun larger() {
-        style.value.fontStep.larger()?.let { step -> save { preferences.setFontStep(step) } }
+        style.value.fontStep.larger()?.let { step ->
+            save(SIZE) { preferences.setFontStep(step) }
+        }
     }
 
-    /** Tries the choice that could not be saved once more. */
+    /** Tries every choice that could not be saved once more. */
     fun retry() {
-        lastChoice?.let { save(it) }
+        unsaved.entries.toList().forEach { (setting, choice) -> save(setting, choice) }
     }
 
-    private fun save(choice: suspend () -> Boolean) {
+    private fun save(setting: String, choice: suspend () -> Boolean) {
         viewModelScope.launch {
             if (choice()) {
-                lastChoice = null
+                unsaved.remove(setting)
             } else {
-                lastChoice = choice
+                unsaved[setting] = choice
                 failures.trySend(Unit)
             }
         }
+    }
+
+    private companion object {
+        const val THEME = "theme"
+        const val SIZE = "size"
+        const val SPACING = "spacing"
     }
 }

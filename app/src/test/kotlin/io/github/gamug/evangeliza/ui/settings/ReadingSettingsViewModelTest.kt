@@ -189,4 +189,22 @@ class ReadingSettingsViewModelTest {
         assertEquals(ReadingTheme.SEPIA, viewModel.style.value.theme)
         assertNotNull(viewModel.style.value)
     }
+
+    @Test
+    fun aSavedChoiceOfAnotherSettingKeepsTheFailedOneForRetry() = runTest {
+        val viewModel = viewModel()
+        settings.failWrites = true
+        viewModel.chooseTheme(ReadingTheme.DARK)
+        advanceUntilIdle()
+        settings.failWrites = false
+        viewModel.chooseSpacing(ReadingLineSpacing.WIDE)
+        advanceUntilIdle()
+
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertEquals(ReadingTheme.DARK, viewModel.style.value.theme)
+        assertEquals("dark", settings.stored["reading.theme"])
+        assertEquals(ReadingLineSpacing.WIDE, viewModel.style.value.lineSpacing)
+    }
 }
