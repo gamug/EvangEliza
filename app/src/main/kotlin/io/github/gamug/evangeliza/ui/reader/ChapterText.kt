@@ -36,8 +36,6 @@ import androidx.compose.ui.unit.constrainHeight
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
-import io.github.gamug.evangeliza.ui.theme.ReaderFontSize
-import io.github.gamug.evangeliza.ui.theme.ReaderLineHeight
 import io.github.gamug.evangeliza.ui.theme.initialStyle
 import io.github.gamug.evangeliza.ui.theme.readerBodyStyle
 import io.github.gamug.evangeliza.ui.theme.verseNumberStyle
@@ -112,11 +110,12 @@ fun ChapterText(
     verses: List<Verse>,
     dropCap: Boolean,
     modifier: Modifier = Modifier,
-    state: ChapterTextState = remember { ChapterTextState() }
+    state: ChapterTextState = remember { ChapterTextState() },
+    selectable: Boolean = true
 ) {
     val colors = EvangelizaTheme.colors
-    val size = ReaderFontSize.Default
-    val lineHeight = ReaderLineHeight.Default
+    val size = EvangelizaTheme.reader.size
+    val lineHeight = EvangelizaTheme.reader.lineHeight
     val labels = verses.map { stringResource(R.string.reader_verse_a11y, it.id.verse) }
     val numberStyle = verseNumberStyle(size).toSpanStyle().copy(color = colors.accent)
     val paragraph = remember(verses, dropCap, numberStyle, labels) {
@@ -143,7 +142,7 @@ fun ChapterText(
             .fillMaxWidth()
             .onPlaced { state.origin = it.positionInParent() }
             .drawBehind { state.layout?.let { drawChapter(it, state.selection, colors.selection) } }
-            .selectionGestures(state)
+            .then(if (selectable) Modifier.selectionGestures(state) else Modifier)
             .clearAndSetSemantics { text = AnnotatedString(paragraph.accessibleText) }
     ) { _, constraints ->
         val width = constraints.maxWidth

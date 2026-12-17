@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.ui.reader
 
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.LogLevel
+import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingKey
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
@@ -17,16 +18,19 @@ class FakeSettingsRepository : SettingsRepository {
     }
 }
 
+/** Test helper: a logger that logs nothing. */
+fun quietLogger(): AppLogger = object : AppLogger {
+    override fun log(
+        level: LogLevel,
+        tag: String,
+        message: String,
+        fields: Map<String, Any?>,
+        error: Throwable?
+    ) = Unit
+}
+
 /** Test helper: a tabs card notice over memory that logs nothing. */
-fun quietTabsCard() = TabsCardNotice(
-    FakeSettingsRepository(),
-    object : AppLogger {
-        override fun log(
-            level: LogLevel,
-            tag: String,
-            message: String,
-            fields: Map<String, Any?>,
-            error: Throwable?
-        ) = Unit
-    }
-)
+fun quietTabsCard() = TabsCardNotice(FakeSettingsRepository(), quietLogger())
+
+/** Test helper: reading preferences over memory that log nothing. */
+fun quietReadingPreferences() = ReadingPreferences(FakeSettingsRepository(), quietLogger())
