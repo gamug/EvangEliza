@@ -9,6 +9,7 @@ import io.github.gamug.evangeliza.data.bible.AssetOpener
 import io.github.gamug.evangeliza.data.bible.RoomBibleStore
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
+import io.github.gamug.evangeliza.data.settings.RoomSettingsRepository
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.RedactingLogger
@@ -16,6 +17,7 @@ import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +39,10 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
     }
 
     override val readingRepository: ReadingRepository by lazy { RoomReadingRepository(database) }
+
+    override val tabsCard: TabsCardNotice by lazy {
+        TabsCardNotice(RoomSettingsRepository(database), logger)
+    }
 
     override val debugDiagnostics: Boolean =
         application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0

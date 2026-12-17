@@ -281,3 +281,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - A passage missing from the version shows the designed not-available message with the books or chapters that exist, and the reading position stays unchanged. Nothing in the app calls it yet; history, typed references and citations will.
 - Reina Valera 1858 shows only the New Testament with a note.
 - Checked on an emulator (API 26), including 200% font. TalkBack, other themes and the phone are on the end-of-WI checklist.
+
+### WI-016 — Show the four-tabs card once (TASK-121)
+
+- Added the minimal settings repository over the existing setting table (no schema change)
+- The Cuatro pestañas card shows under the reader after the first import until the Reader taps Entendido; it never returns
+- Installs that imported before this task never see the card

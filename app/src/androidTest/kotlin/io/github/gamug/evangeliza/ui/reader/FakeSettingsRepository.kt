@@ -1,0 +1,32 @@
+package io.github.gamug.evangeliza.ui.reader
+
+import io.github.gamug.evangeliza.domain.AppLogger
+import io.github.gamug.evangeliza.domain.LogLevel
+import io.github.gamug.evangeliza.domain.settings.SettingKey
+import io.github.gamug.evangeliza.domain.settings.SettingsRepository
+import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
+
+/** Test helper: an in-memory settings store. */
+class FakeSettingsRepository : SettingsRepository {
+    private val stored = mutableMapOf<String, String>()
+
+    override suspend fun <T> get(key: SettingKey<T>): T? = stored[key.name]?.let(key.decode)
+
+    override suspend fun <T> set(key: SettingKey<T>, value: T) {
+        stored[key.name] = key.encode(value)
+    }
+}
+
+/** Test helper: a tabs card notice over memory that logs nothing. */
+fun quietTabsCard() = TabsCardNotice(
+    FakeSettingsRepository(),
+    object : AppLogger {
+        override fun log(
+            level: LogLevel,
+            tag: String,
+            message: String,
+            fields: Map<String, Any?>,
+            error: Throwable?
+        ) = Unit
+    }
+)

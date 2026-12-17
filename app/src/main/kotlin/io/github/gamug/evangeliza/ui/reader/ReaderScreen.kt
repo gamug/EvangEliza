@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -74,13 +75,17 @@ class ReaderActions(
     val onOpenPicker: () -> Unit
 )
 
-/** S-02, the reader (docs/DESIGN.md). With [focusTitle] the title takes focus once. */
+/**
+ * S-02, the reader (docs/DESIGN.md). With [focusTitle] the title takes focus once; with
+ * [onDismissTabsCard] the one-time S-03 card shows above the tab bar until it is called.
+ */
 @Composable
 fun ReaderScreen(
     state: ReaderUiState,
     actions: ReaderActions,
     modifier: Modifier = Modifier,
-    focusTitle: Boolean = false
+    focusTitle: Boolean = false,
+    onDismissTabsCard: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -88,11 +93,15 @@ fun ReaderScreen(
             .background(EvangelizaTheme.colors.bg)
     ) {
         TopBar(state, focusTitle, actions.onOpenPicker)
-        when (state) {
-            is ReaderUiState.Loading -> LoadingBody(state.label)
-            is ReaderUiState.Loaded -> ChapterBody(state, actions)
-            is ReaderUiState.Error -> ErrorBody(actions.onRetry)
+        // The card sits below the reading area, which shrinks to make room for it.
+        Box(modifier = Modifier.weight(1f)) {
+            when (state) {
+                is ReaderUiState.Loading -> LoadingBody(state.label)
+                is ReaderUiState.Loaded -> ChapterBody(state, actions)
+                is ReaderUiState.Error -> ErrorBody(actions.onRetry)
+            }
         }
+        onDismissTabsCard?.let { TabsCard(onDismiss = it) }
     }
 }
 

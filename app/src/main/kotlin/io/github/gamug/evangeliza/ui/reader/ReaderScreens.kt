@@ -37,13 +37,15 @@ private fun readerViewModel(owner: ViewModelStoreOwner, container: AppContainer)
         ReaderViewModel(
             useCases = ReaderUseCases(container.readingRepository),
             timing = ReaderTiming(container.debugDiagnostics, container.logger),
-            savedState = createSavedStateHandle()
+            savedState = createSavedStateHandle(),
+            tabsCard = container.tabsCard
         )
     }
 
 @Composable
 private fun ReaderRoute(viewModel: ReaderViewModel, leer: LeerActions, focusTitle: Boolean) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val tabsCardVisible by viewModel.tabsCardVisible.collectAsStateWithLifecycle()
     val navigation by rememberUpdatedState(leer)
     LaunchedEffect(viewModel) {
         viewModel.openPicker.collect { navigation.openPicker() }
@@ -58,5 +60,10 @@ private fun ReaderRoute(viewModel: ReaderViewModel, leer: LeerActions, focusTitl
             onOpenPicker = { navigation.openPicker() }
         )
     }
-    ReaderScreen(state = state, actions = actions, focusTitle = focusTitle)
+    ReaderScreen(
+        state = state,
+        actions = actions,
+        focusTitle = focusTitle,
+        onDismissTabsCard = viewModel.dismissTabsCard.takeIf { tabsCardVisible }
+    )
 }

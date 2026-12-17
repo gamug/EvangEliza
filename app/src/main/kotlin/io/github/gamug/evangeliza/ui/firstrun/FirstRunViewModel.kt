@@ -6,19 +6,30 @@ import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.bible.ImportProgress
+import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Starts the first-launch import and turns its state into what the screen shows. */
-class FirstRunViewModel(private val bibleImport: BibleImport) : ViewModel() {
+class FirstRunViewModel(
+    private val bibleImport: BibleImport,
+    private val tabsCard: TabsCardNotice
+) : ViewModel() {
     val uiState: StateFlow<FirstRunUiState> = bibleImport.state
         .map(::uiStateOf)
         .stateIn(viewModelScope, SharingStarted.Eagerly, uiStateOf(bibleImport.state.value))
 
     init {
         bibleImport.start()
+        // Only an import that ran here asks for the card; NotNeeded never writes.
+        viewModelScope.launch {
+            bibleImport.state.first { it == FirstRunState.Done }
+            tabsCard.markPending()
+        }
     }
 
     fun retry() = bibleImport.retry()

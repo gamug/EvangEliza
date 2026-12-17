@@ -6,7 +6,10 @@ import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.reading.ChapterRef
 import io.github.gamug.evangeliza.domain.reading.PassageAvailability
+import io.github.gamug.evangeliza.domain.settings.SettingKeys
+import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
+import io.github.gamug.evangeliza.testing.FakeSettingsRepository
 import io.github.gamug.evangeliza.testing.MainDispatcherRule
 import io.github.gamug.evangeliza.testing.RecordingLogSink
 import io.github.gamug.evangeliza.testing.bookInfo
@@ -20,6 +23,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -37,6 +41,8 @@ class ReaderViewModelTest {
     private val repository = FakeReadingRepository(fakeVersion("rvg_2004", books))
     private val sink = RecordingLogSink()
     private val time = TestTimeSource()
+    private val settings = FakeSettingsRepository()
+    private val tabsCard = TabsCardNotice(settings, RedactingLogger(sink))
 
     private fun viewModel(
         source: FakeReadingRepository = repository,
@@ -46,6 +52,7 @@ class ReaderViewModelTest {
         useCases = ReaderUseCases(source),
         timing = ReaderTiming(debug, RedactingLogger(sink)),
         savedState = savedState,
+        tabsCard = tabsCard,
         timeSource = time
     )
 
@@ -56,6 +63,28 @@ class ReaderViewModelTest {
 
     private fun shown(viewModel: ReaderViewModel): ChapterRef =
         loaded(viewModel).chapter.let { ChapterRef(it.book.number, it.number) }
+
+    @Test
+    fun showsThePendingTabsCardUntilItIsDismissed() = run {
+        settings.stored[SettingKeys.TabsCard.name] = "pending"
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertTrue(viewModel.tabsCardVisible.value)
+
+        viewModel.dismissTabsCard()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.tabsCardVisible.value)
+        assertEquals("dismissed", settings.stored[SettingKeys.TabsCard.name])
+    }
+
+    @Test
+    fun noTabsCardWithoutAStoredState() = run {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.tabsCardVisible.value)
+    }
 
     @Test
     fun startsAtGenesisOneInTheDefaultVersion() = run {

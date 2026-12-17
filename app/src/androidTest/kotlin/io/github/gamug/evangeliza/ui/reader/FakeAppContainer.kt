@@ -8,10 +8,14 @@ import io.github.gamug.evangeliza.domain.LogLevel
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.ui.firstrun.FakeBibleImport
 
 /** Test helper: a container over a fake repository that logs nothing. */
-class FakeAppContainer(override val readingRepository: ReadingRepository) : AppContainer {
+class FakeAppContainer(
+    override val readingRepository: ReadingRepository,
+    override val tabsCard: TabsCardNotice = quietTabsCard()
+) : AppContainer {
     override val dispatchers: DispatcherProvider = DefaultDispatcherProvider()
     override val logger: AppLogger = object : AppLogger {
         override fun log(
