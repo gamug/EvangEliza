@@ -5,4 +5,16 @@
     <string name="tab_buscar">Buscar</string>
     <string name="tab_argumentar">Argumentar</string>
     <string name="tab_ajustes">Ajustes</string>
+    <string name="first_run_title">Preparando tu Biblia</string>
+    <string name="first_run_title_done">Tu Biblia está lista</string>
+    <string name="first_run_body">Solo ocurre la primera vez y no necesita internet.</string>
+    <string name="first_run_step_copying">Copiando el texto</string>
+    <string name="first_run_step_preparing">Preparando el índice</string>
+    <string name="first_run_step">Paso %1$d de %2$d · %3$d %%</string>
+    <string name="first_run_progress_label">Progreso de la preparación</string>
+    <string name="first_run_error_title">No se pudo preparar tu Biblia</string>
+    <string name="first_run_reason_no_space">Motivo: no hay espacio suficiente en el dispositivo.</string>
+    <string name="first_run_reason_damaged">Motivo: los datos de la Biblia de la app están dañados. Reinstala la app.</string>
+    <string name="first_run_error_safe">No quedó nada a medias.</string>
+    <string name="first_run_retry">Reintentar</string>
 </resources>

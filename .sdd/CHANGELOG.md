@@ -255,3 +255,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added `domain/bible` (importer, run state) and `data/bible` (asset source, Room store): one transaction per version, progress as a `Flow`, versions with the current normalization version skipped, error codes `storage_full`, `data_damaged` and `timeout`, logs without text. No new dependency.
 - A failed commit cannot be rolled back on Android, so the store runs `PRAGMA foreign_key_check` before the commit. A commit that fails for another reason is not recovered until the process restarts (not observed, not tested).
 - Verification: the gate with `jacocoCoverageVerification` passes (130 tests in `app`, 92.9% of its domain and data lines). Nothing calls the importer yet; TASK-052 adds the screen.
+
+### WI-015 — First-run import screen (TASK-052)
+
+- Added S-01 (`ui/firstrun`, `ui/AppRoot`): the two steps with progress, the error banner with Reintentar, and the done state before the tabs. A later launch goes straight to the tabs.
+- Real import on the API 26 x86_64 emulator (fresh install, debug build): rvg_2004 6.1 s, rv_1909 5.1 s, rv_1858 1.3 s, about 13 s in total; each version is far inside the 120 s limit. The database is about 24 MB plus its write-ahead log.
+- Left to WI-016: focus moving to the reader after the import, the S-03 card and opening Génesis 1.
+- Verification: the gate with `jacocoCoverageVerification` passes, and `connectedDebugAndroidTest` passes 25 of 25 on API 26. The user confirmed on 2026-12-16 that the app works correctly on the phone. This closes WI-015.
