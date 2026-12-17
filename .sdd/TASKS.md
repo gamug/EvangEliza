@@ -489,7 +489,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-015 — Bible text storage and first-launch import
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-047 — Propose Room schema v1 and the Bible text delivery
 
