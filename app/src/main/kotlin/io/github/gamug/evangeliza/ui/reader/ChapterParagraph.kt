@@ -19,9 +19,17 @@ data class ChapterParagraph(
     val text: AnnotatedString,
     /** Verse number to the offset of its number in [text]. */
     val verseStarts: Map<Int, Int>,
+    /** Where each verse sits in [text], in verse order. */
+    val verseSpans: List<VerseSpan>,
     /** What TalkBack reads: every verse with its number and its whole first word. */
     val accessibleText: String
 )
+
+/**
+ * Offsets of one verse in the paragraph text: its number starts at [numberStart], its words at
+ * [textStart], and [end] is where the words stop, before the space that separates verses.
+ */
+data class VerseSpan(val verse: Int, val numberStart: Int, val textStart: Int, val end: Int)
 
 /** Joins [verses] into one paragraph; with [dropCap] the first letter is cut out of verse 1. */
 fun buildChapterParagraph(
@@ -32,18 +40,22 @@ fun buildChapterParagraph(
 ): ChapterParagraph {
     val initial = if (dropCap) verses.firstOrNull()?.let { dropCapOf(it.text) } else null
     val starts = mutableMapOf<Int, Int>()
+    val spans = mutableListOf<VerseSpan>()
     val text = buildAnnotatedString {
         verses.forEachIndexed { index, verse ->
-            starts[verse.id.verse] = length
+            val numberStart = length
+            starts[verse.id.verse] = numberStart
             withStyle(numberStyle) { append(verse.id.verse.toString()) }
             append(NUMBER_GAP)
+            val textStart = length
             val cut = if (index == 0) initial?.length ?: 0 else 0
             append(verse.text.drop(cut))
+            spans += VerseSpan(verse.id.verse, numberStart, textStart, length)
             append(' ')
         }
     }
     val accessibleText = verses.joinToString(" ") { "${verseLabel(it.id.verse)} ${it.text}" }
-    return ChapterParagraph(initial, text, starts, accessibleText)
+    return ChapterParagraph(initial, text, starts, spans, accessibleText)
 }
 
 // Null when the verse does not open with a word, such as a title marked with "<".

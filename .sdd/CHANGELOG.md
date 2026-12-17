@@ -299,3 +299,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - A horizontal swipe on the reading area opens the next chapter (left) or previous chapter (right) of the same book; the buttons stay
 - At the first or last chapter the text only bounces; vertical scrolling never changes the chapter
 - The text follows the finger and settles in 250 ms, or snaps when animations are off
+
+### WI-037 — Copy format and selection-to-text mapping (TASK-124)
+
+- Added the passage reference, short version names and the two-line copy format (domain, no Android imports)
+- Added the mapping from a selected range to the text to copy: verse numbers left out, the decorative initial put back, verses joined by one space
+- No UI change yet; the selection and the toolbar come in TASK-125 and TASK-126

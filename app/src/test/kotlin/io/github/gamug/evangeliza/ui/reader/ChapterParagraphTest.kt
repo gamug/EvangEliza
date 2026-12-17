@@ -46,6 +46,18 @@ class ChapterParagraphTest {
     }
 
     @Test
+    fun verseSpansMarkTheNumberTheWordsAndTheEnd() {
+        val paragraph = build(dropCap = true)
+        val text = paragraph.text.text
+
+        assertEquals(listOf(1, 2), paragraph.verseSpans.map { it.verse })
+        val numbers = paragraph.verseSpans.map { it.numberStart }
+        assertEquals(paragraph.verseStarts.values.toList(), numbers)
+        val words = paragraph.verseSpans.map { text.substring(it.textStart, it.end) }
+        assertEquals(listOf("alabra inventada uno.", "Segunda frase."), words)
+    }
+
+    @Test
     fun onlyTheNumbersAreStyled() {
         val paragraph = build(dropCap = true)
 
