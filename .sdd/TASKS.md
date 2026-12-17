@@ -633,7 +633,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-056 — Write the reader settings repository
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-017
 - **Depends on:** TASK-121
 - **Acceptance criteria:** AC-FR004-01, AC-FR004-02

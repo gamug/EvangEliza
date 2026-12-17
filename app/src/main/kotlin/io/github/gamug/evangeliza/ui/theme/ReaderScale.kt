@@ -44,6 +44,16 @@ enum class ReaderLineHeight(val multiplier: Float) {
     }
 }
 
+/** The reading size and line height in force, from the reading style the user chose. */
+data class ReaderType(
+    val size: ReaderFontSize = ReaderFontSize.Default,
+    val lineHeight: ReaderLineHeight = ReaderLineHeight.Default
+) {
+    companion object {
+        val Default = ReaderType()
+    }
+}
+
 fun readerBodyStyle(size: ReaderFontSize, lineHeight: ReaderLineHeight): TextStyle = TextStyle(
     fontFamily = sourceSerif4,
     fontWeight = FontWeight.Normal,

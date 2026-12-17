@@ -322,3 +322,8 @@ Record completed Work Items and their associated tasks here after verification. 
 - Measured on the API 26 emulator, debug build: 13 chapter loads (Génesis 1 to 12 and Salmos 119), maximum 426 ms, Salmos 119 270 ms; the limit is 1000 ms. This is an emulator figure, not a phone measurement; on the phone the user found the app working properly
 - The user checked the app on the phone on 2026-12-17; WI-016 and WI-037 are closed
 - Reading works offline by construction: the app declares no INTERNET permission (FR-014)
+
+### WI-017 — Reader settings repository (TASK-056)
+
+- Theme, text size and line spacing are stored in the settings table and exposed as a flow; a change applies at once and is reverted if the write fails
+- The app theme and reading size come from the stored choice at launch; defaults are Claro, 19 sp and Normal

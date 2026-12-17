@@ -17,6 +17,8 @@ import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
+import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
@@ -40,8 +42,13 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
 
     override val readingRepository: ReadingRepository by lazy { RoomReadingRepository(database) }
 
-    override val tabsCard: TabsCardNotice by lazy {
-        TabsCardNotice(RoomSettingsRepository(database), logger)
+    // One store for every setting, so the two notices below see the same rows.
+    private val settings: SettingsRepository by lazy { RoomSettingsRepository(database) }
+
+    override val tabsCard: TabsCardNotice by lazy { TabsCardNotice(settings, logger) }
+
+    override val readingPreferences: ReadingPreferences by lazy {
+        ReadingPreferences(settings, logger)
     }
 
     override val debugDiagnostics: Boolean =

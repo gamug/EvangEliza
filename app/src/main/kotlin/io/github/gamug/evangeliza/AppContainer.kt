@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 
 /** Composition root: exposes only domain types to the rest of the app. */
@@ -13,6 +14,7 @@ interface AppContainer {
     val bibleImport: BibleImport
     val readingRepository: ReadingRepository
     val tabsCard: TabsCardNotice
+    val readingPreferences: ReadingPreferences
 
     /** True in debug builds, which may log timings. */
     val debugDiagnostics: Boolean

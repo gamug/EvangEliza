@@ -13,4 +13,22 @@ object SettingKeys {
         encode = TabsCardState::code,
         decode = { stored -> TabsCardState.entries.firstOrNull { it.code == stored } }
     )
+
+    val ReadingThemeKey = SettingKey<ReadingTheme>(
+        name = "reading.theme",
+        encode = ReadingTheme::code,
+        decode = { stored -> ReadingTheme.entries.firstOrNull { it.code == stored } }
+    )
+
+    val ReadingFontSizeKey = SettingKey<ReadingFontStep>(
+        name = "reading.font_size",
+        encode = { it.sp.toString() },
+        decode = { stored -> ReadingFontStep.entries.firstOrNull { it.sp.toString() == stored } }
+    )
+
+    val ReadingLineSpacingKey = SettingKey<ReadingLineSpacing>(
+        name = "reading.line_spacing",
+        encode = ReadingLineSpacing::code,
+        decode = { stored -> ReadingLineSpacing.entries.firstOrNull { it.code == stored } }
+    )
 }

@@ -10,13 +10,20 @@ internal val LocalEvangelizaColors = staticCompositionLocalOf { lightColors }
 
 internal val LocalEvangelizaTextStyles = staticCompositionLocalOf { evangelizaTextStyles }
 
+internal val LocalReaderType = staticCompositionLocalOf { ReaderType.Default }
+
 /** Applies the design tokens. Dynamic color is never used. */
 @Composable
-fun EvangelizaTheme(theme: AppTheme = AppTheme.Default, content: @Composable () -> Unit) {
+fun EvangelizaTheme(
+    theme: AppTheme = AppTheme.Default,
+    reader: ReaderType = ReaderType.Default,
+    content: @Composable () -> Unit
+) {
     val colors = colorsFor(theme)
     CompositionLocalProvider(
         LocalEvangelizaColors provides colors,
-        LocalEvangelizaTextStyles provides evangelizaTextStyles
+        LocalEvangelizaTextStyles provides evangelizaTextStyles,
+        LocalReaderType provides reader
     ) {
         MaterialTheme(
             colorScheme = colors.toColorScheme(theme.isDark),
@@ -36,4 +43,9 @@ object EvangelizaTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalEvangelizaTextStyles.current
+
+    val reader: ReaderType
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalReaderType.current
 }

@@ -5,6 +5,7 @@ import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,6 +43,12 @@ class DefaultAppContainerTest {
     fun wiresTheTabsCardNotice() {
         assertSame(container.tabsCard, container.tabsCard)
         assertFalse(container.tabsCard.visible.value)
+    }
+
+    @Test
+    fun wiresTheReadingPreferences() {
+        assertSame(container.readingPreferences, container.readingPreferences)
+        assertNull(container.readingPreferences.style.value)
     }
 
     @Test
