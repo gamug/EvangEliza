@@ -1,0 +1,120 @@
+package io.github.gamug.evangeliza.ui.reader
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.reading.ChapterRef
+import io.github.gamug.evangeliza.domain.reading.GetBooks
+import io.github.gamug.evangeliza.domain.reading.GetChapter
+import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
+import io.github.gamug.evangeliza.domain.reading.VersionInfo
+import kotlin.time.ComparableTimeMark
+import kotlin.time.TimeSource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+private const val BOOK_KEY = "book"
+private const val CHAPTER_KEY = "chapter"
+
+/** Holds the reading position: the last chapter shown, which a failed load never changes. */
+class ReaderViewModel(
+    private val resolveVersion: ResolveReadingVersion,
+    private val getBooks: GetBooks,
+    private val getChapter: GetChapter,
+    private val timing: ReaderTiming,
+    private val savedState: SavedStateHandle,
+    private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic
+) : ViewModel() {
+    private val _state = MutableStateFlow<ReaderUiState>(ReaderUiState.Loading(""))
+    val state: StateFlow<ReaderUiState> = _state.asStateFlow()
+
+    private var requestId = 0L
+    private var request = Request(savedRef(), verse = null)
+    private var undrawn: Undrawn? = null
+    private var job: Job? = null
+
+    init {
+        load()
+    }
+
+    fun open(ref: ChapterRef, verse: Int? = null) {
+        request = Request(ref, verse)
+        load()
+    }
+
+    /** Loads the failed request again. */
+    fun retry() = load()
+
+    fun previous() {
+        val chapter = (_state.value as? ReaderUiState.Loaded)?.chapter ?: return
+        if (chapter.hasPrevious) open(ChapterRef(chapter.book.number, chapter.number - 1))
+    }
+
+    fun next() {
+        val chapter = (_state.value as? ReaderUiState.Loaded)?.chapter ?: return
+        if (chapter.hasNext) open(ChapterRef(chapter.book.number, chapter.number + 1))
+    }
+
+    fun onScrolledToVerse() {
+        _state.update { (it as? ReaderUiState.Loaded)?.copy(scrollToVerse = null) ?: it }
+    }
+
+    fun onChapterDrawn(drawnRequestId: Long) {
+        val pending = undrawn?.takeIf { it.requestId == drawnRequestId } ?: return
+        undrawn = null
+        timing.report(pending.ref, pending.selected.elapsedNow())
+    }
+
+    private fun load() {
+        val selected = timeSource.markNow()
+        val id = ++requestId
+        val wanted = request
+        job?.cancel()
+        _state.update {
+            (it as? ReaderUiState.Loaded)?.copy(pending = true) ?: ReaderUiState.Loading("")
+        }
+        job = viewModelScope.launch {
+            var label = ""
+            try {
+                val version = resolveVersion()
+                // Without a saved position the reader opens at the first book of the version.
+                val ref = wanted.ref ?: ChapterRef(version.coverage.books.first, chapter = 1)
+                label = labelOf(version, ref)
+                _state.update {
+                    if (it is ReaderUiState.Loading) ReaderUiState.Loading(label) else it
+                }
+                val chapter = getChapter(version, ref)
+                savedState[BOOK_KEY] = ref.book
+                savedState[CHAPTER_KEY] = ref.chapter
+                undrawn = Undrawn(id, ref, selected)
+                _state.value = ReaderUiState.Loaded(chapter, wanted.verse, id)
+            } catch (e: DomainException) {
+                _state.value = ReaderUiState.Error(label, e.code)
+            }
+        }
+    }
+
+    private suspend fun labelOf(version: VersionInfo, ref: ChapterRef): String {
+        val name = getBooks(version).firstOrNull { it.number == ref.book }?.name
+        return name?.let { "$it ${ref.chapter}" }.orEmpty()
+    }
+
+    private fun savedRef(): ChapterRef? {
+        val book = savedState.get<Int>(BOOK_KEY)
+        val chapter = savedState.get<Int>(CHAPTER_KEY)
+        return if (book != null && chapter != null) ChapterRef(book, chapter) else null
+    }
+
+    private class Request(val ref: ChapterRef?, val verse: Int?)
+
+    private class Undrawn(
+        val requestId: Long,
+        val ref: ChapterRef,
+        val selected: ComparableTimeMark
+    )
+}

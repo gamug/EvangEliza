@@ -268,3 +268,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added `domain/reading` (repository, use cases, passage availability) and `RoomReadingRepository`, with read-only queries in a new `ReadingDao`; the Room schema is unchanged. The shared query limit and SQLite error mapping moved to `data/db/DbCalls`.
 - Decided by the user on 2026-12-16 and recorded in TASKS.md, PLAN.md and DESIGN.md: previous and next stay within one book, no swipe; drop cap on every book; TASK-121 added for the four-tabs card. TASK-121 creates the first `SettingsRepository`, which adr-016 had placed in WI-017.
 - Verification: the gate with `jacocoCoverageVerification` passes (167 tests in `app`, 92.9% of its domain and data lines).
+
+### WI-016 — Chapter screen (TASK-054)
+
+- The Leer tab shows a chapter with verse numbers, a decorative first letter on chapter 1 of every book, and Anterior and Siguiente within the book.
+- After the first import the reader opens at Génesis 1 with focus on the title; debug builds log the time from selection to first frame.
+- Pending before TASK-054 is ticked: the reference-device timing (at most 1 second), the airplane-mode check and the drop cap check on the phone.

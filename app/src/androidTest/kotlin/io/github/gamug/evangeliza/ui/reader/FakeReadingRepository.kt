@@ -1,0 +1,70 @@
+package io.github.gamug.evangeliza.ui.reader
+
+import io.github.gamug.evangeliza.core.bible.VerseId
+import io.github.gamug.evangeliza.core.bible.testamentOf
+import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.bible.BundledVersions
+import io.github.gamug.evangeliza.domain.reading.BookInfo
+import io.github.gamug.evangeliza.domain.reading.ChapterRef
+import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.reading.Verse
+import io.github.gamug.evangeliza.domain.reading.VersionInfo
+
+private const val VERSE_MARKER = "Frase inventada"
+
+/** Test helper: one version held in memory. */
+data class FakeVersion(
+    val info: VersionInfo,
+    val books: List<BookInfo>,
+    val verses: Map<ChapterRef, List<Verse>>
+)
+
+/** Test helper: the catalog entry for [code] as a stored version. */
+fun versionInfo(code: String): VersionInfo =
+    BundledVersions.all.first { it.code == code }.let { VersionInfo(it.code, it.name, it.coverage) }
+
+/** Test helper: a book with an invented or given name. */
+fun bookInfo(number: Int, chapterCount: Int, name: String = "Libro $number"): BookInfo =
+    BookInfo(number, name, testamentOf(number), chapterCount)
+
+/** Test helper: a version whose every chapter has [versesPerChapter] invented verses. */
+fun fakeVersion(code: String, books: List<BookInfo>, versesPerChapter: Int = 3): FakeVersion {
+    val verses = books.flatMap { book ->
+        (1..book.chapterCount).map { chapter ->
+            ChapterRef(book.number, chapter) to (1..versesPerChapter).map { verse ->
+                Verse(VerseId(book.number, chapter, verse), "$VERSE_MARKER $verse")
+            }
+        }
+    }
+    return FakeVersion(versionInfo(code), books, verses.toMap())
+}
+
+/** Test helper: an in-memory reading repository; set [failWith] to make every call fail. */
+class FakeReadingRepository(vararg versions: FakeVersion) : ReadingRepository {
+    private val stored = versions.associateBy { it.info.code }
+    var failWith: DomainException? = null
+
+    /** The number of calls made, failed ones included. */
+    var calls = 0
+        private set
+
+    override suspend fun versions(): List<VersionInfo> = answer { stored.values.map { it.info } }
+
+    override suspend fun books(versionCode: String): List<BookInfo> = answer {
+        stored[versionCode]?.books.orEmpty().sortedBy { it.number }
+    }
+
+    override suspend fun verses(versionCode: String, ref: ChapterRef): List<Verse> = answer {
+        stored[versionCode]?.verses?.get(ref).orEmpty()
+    }
+
+    override suspend fun verseCount(versionCode: String, ref: ChapterRef): Int = answer {
+        stored[versionCode]?.verses?.get(ref).orEmpty().size
+    }
+
+    private fun <T> answer(block: () -> T): T {
+        calls++
+        failWith?.let { throw it }
+        return block()
+    }
+}

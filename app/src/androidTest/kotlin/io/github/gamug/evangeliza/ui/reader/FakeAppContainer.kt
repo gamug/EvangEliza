@@ -1,0 +1,32 @@
+package io.github.gamug.evangeliza.ui.reader
+
+import io.github.gamug.evangeliza.AppContainer
+import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
+import io.github.gamug.evangeliza.domain.AppLogger
+import io.github.gamug.evangeliza.domain.DispatcherProvider
+import io.github.gamug.evangeliza.domain.LogLevel
+import io.github.gamug.evangeliza.domain.bible.BibleImport
+import io.github.gamug.evangeliza.domain.bible.FirstRunState
+import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.ui.firstrun.FakeBibleImport
+
+/** Test helper: a container over a fake repository that logs nothing. */
+class FakeAppContainer(override val readingRepository: ReadingRepository) : AppContainer {
+    override val dispatchers: DispatcherProvider = DefaultDispatcherProvider()
+    override val logger: AppLogger = object : AppLogger {
+        override fun log(
+            level: LogLevel,
+            tag: String,
+            message: String,
+            fields: Map<String, Any?>,
+            error: Throwable?
+        ) = Unit
+    }
+    override val bibleImport: BibleImport = FakeBibleImport(FirstRunState.NotNeeded)
+    override val debugDiagnostics: Boolean = false
+}
+
+/** Test helper: a repository with an invented two-chapter Génesis. */
+fun twoChapterRepository(): FakeReadingRepository = FakeReadingRepository(
+    fakeVersion("rvg_2004", listOf(bookInfo(1, chapterCount = 2, name = "Génesis")))
+)

@@ -1,15 +1,15 @@
 package io.github.gamug.evangeliza.ui
 
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasParent
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
+import io.github.gamug.evangeliza.ui.reader.READER_TITLE_TAG
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -30,10 +30,14 @@ class MainActivityTest {
     }
 
     @Test
-    fun launchShowsLeerPlaceholderInSpanish() {
-        composeRule
-            .onNode(hasText("Leer") and hasParent(hasTestTag(TopLevelTab.Leer.screenTag)))
-            .assertIsDisplayed()
+    fun launchShowsTheReaderAtGenesisOneInSpanish() {
+        composeRule.waitUntil(timeoutMillis = IMPORT_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText("Capítulo 1").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag(READER_TITLE_TAG).assertTextContains("Génesis 1")
+        composeRule.onNodeWithText("Anterior").assertExists()
+        composeRule.onNodeWithText("Siguiente").assertExists()
     }
 
     @Test
