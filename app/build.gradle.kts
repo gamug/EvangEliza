@@ -29,12 +29,9 @@ abstract class CopyBibleAssets : DefaultTask() {
     fun copy() {
         val (present, missing) = sources.files.partition { it.isFile }
         if (requireAll.get() && missing.isNotEmpty()) {
-            throw GradleException(
-                "A release build needs every Bible file. Missing: ${missing.joinToString {
-                    it.path
-                }}. " +
-                    "See docs/ENVIRONMENT.md, \"Bible text in the build\"."
-            )
+            val paths = missing.joinToString { it.path }
+            val help = "See docs/ENVIRONMENT.md, \"Bible text in the build\"."
+            throw GradleException("A release build needs every Bible file. Missing: $paths. $help")
         }
         val target = outputDir.get().asFile.resolve("bible")
         target.deleteRecursively()
