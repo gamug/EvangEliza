@@ -4,8 +4,12 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.LogLevel
 import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.reading.ChapterRef
+import io.github.gamug.evangeliza.domain.reading.ReadingPlace
+import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
+import io.github.gamug.evangeliza.testing.FakeReadingProgressRepository
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
 import io.github.gamug.evangeliza.testing.FakeSettingsRepository
 import io.github.gamug.evangeliza.testing.MainDispatcherRule
@@ -36,6 +40,8 @@ class VersionsViewModelTest {
     private val sink = RecordingLogSink()
     private val logger = RedactingLogger(sink)
     private val active = ActiveVersion(settings, logger)
+    private val progressRepository = FakeReadingProgressRepository()
+    private val progress = ReadingProgress(progressRepository, logger)
     private val repository = FakeReadingRepository(
         fakeVersion("rvg_2004", listOf(bookInfo(1, 2))),
         fakeVersion("rv_1909", listOf(bookInfo(1, 2))),
@@ -46,7 +52,7 @@ class VersionsViewModelTest {
         versions: VersionRepository = repository,
         timingOn: Boolean = false
     ): VersionsViewModel = VersionsViewModel(
-        useCases = VersionsUseCases(repository, versions, active, logger),
+        useCases = VersionsUseCases(repository, versions, active, progress, logger),
         timing = SwitchTiming(timingOn, logger),
         timeSource = testScheduler.timeSource
     )
@@ -184,6 +190,8 @@ class VersionsViewModelTest {
         settings.failWrites = false
         viewModel.select("rv_1858")
         advanceUntilIdle()
+        viewModel.confirm()
+        advanceUntilIdle()
         val writes = settings.writes
 
         viewModel.retry()
@@ -247,5 +255,106 @@ class VersionsViewModelTest {
         advanceUntilIdle()
 
         assertTrue(sink.entries.none { it.tag == "VersionSwitch" })
+    }
+
+    private fun place(book: Int, chapter: Int) =
+        ReadingPlace("rvg_2004", ChapterRef(book, chapter), null)
+
+    @Test
+    fun aNewTestamentVersionOpensTheDialogAndSwitchesOnlyOnConfirm() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.select("rv_1858")
+        advanceUntilIdle()
+
+        assertEquals(NewTestamentDialog("rv_1858", moves = false), viewModel.state.value.dialog)
+        assertEquals("rvg_2004", viewModel.state.value.activeCode)
+        assertEquals(0, settings.writes)
+
+        viewModel.confirm()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.dialog)
+        assertEquals("rv_1858", viewModel.state.value.activeCode)
+        assertEquals("rv_1858", settings.stored["reading.version"])
+    }
+
+    @Test
+    fun theDialogSaysTheReadingMovesWhenTheSavedChapterIsMissing() = runTest {
+        progressRepository.position = place(1, 1)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.select("rv_1858")
+        advanceUntilIdle()
+
+        assertEquals(NewTestamentDialog("rv_1858", moves = true), viewModel.state.value.dialog)
+    }
+
+    @Test
+    fun theDialogDoesNotSayItMovesWhenTheSavedChapterExists() = runTest {
+        progressRepository.position = place(40, 1)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.select("rv_1858")
+        advanceUntilIdle()
+
+        assertEquals(NewTestamentDialog("rv_1858", moves = false), viewModel.state.value.dialog)
+    }
+
+    @Test
+    fun dismissingTheDialogKeepsTheVersion() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.select("rv_1858")
+        advanceUntilIdle()
+
+        viewModel.dismissDialog()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.dialog)
+        assertEquals("rvg_2004", viewModel.state.value.activeCode)
+        assertNull(viewModel.state.value.loadingCode)
+        assertEquals(0, settings.writes)
+    }
+
+    @Test
+    fun aFullVersionSwitchesWithoutADialog() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.select("rv_1909")
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.dialog)
+        assertEquals("rv_1909", viewModel.state.value.activeCode)
+    }
+
+    @Test
+    fun confirmWithoutADialogDoesNothing() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.confirm()
+        advanceUntilIdle()
+
+        assertEquals(0, settings.writes)
+        assertEquals("rvg_2004", viewModel.state.value.activeCode)
+    }
+
+    @Test
+    fun tapsAreIgnoredWhileTheDialogIsOpen() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.select("rv_1858")
+        advanceUntilIdle()
+
+        viewModel.select("rv_1909")
+        advanceUntilIdle()
+
+        assertEquals("rv_1858", viewModel.state.value.dialog?.code)
+        assertEquals(0, settings.writes)
     }
 }

@@ -693,7 +693,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-063 — Add the Reina Valera 1858 alert and book filtering
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-062
 - **Acceptance criteria:** AC-FR007-01, AC-FR007-02

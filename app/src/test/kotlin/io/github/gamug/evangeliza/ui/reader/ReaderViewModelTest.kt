@@ -552,4 +552,24 @@ class ReaderViewModelTest {
         assertEquals(ChapterRef(40, 1), shown(viewModel))
         assertNull(loaded(viewModel).scrollToVerse)
     }
+
+    @Test
+    fun aSwitchToTheNewTestamentOnlyVersionOpensMateoOne() = run {
+        val source = FakeReadingRepository(
+            fakeVersion("rvg_2004", listOf(bookInfo(1, chapterCount = 3, name = "Génesis"))),
+            fakeVersion("rv_1858", listOf(bookInfo(40, chapterCount = 4, name = "Mateo")))
+        )
+        val viewModel = viewModel(source)
+        advanceUntilIdle()
+        viewModel.open(ChapterRef(1, 2), verse = 2)
+        advanceUntilIdle()
+
+        active.select("rv_1858")
+        advanceUntilIdle()
+
+        val state = loaded(viewModel)
+        assertEquals("rv_1858", state.chapter.version.code)
+        assertEquals(ChapterRef(40, 1), shown(viewModel))
+        assertNull(state.scrollToVerse)
+    }
 }

@@ -28,6 +28,7 @@ fun rememberAjustesScreens(container: AppContainer): AjustesScreens = remember(c
                         container.readingRepository,
                         container.versionRepository,
                         container.activeVersion,
+                        container.readingProgress,
                         container.logger
                     ),
                     timing = SwitchTiming(container.debugDiagnostics, container.logger)
@@ -40,7 +41,9 @@ fun rememberAjustesScreens(container: AppContainer): AjustesScreens = remember(c
                     onBack = onBack,
                     onSelect = viewModel::select,
                     onRetry = viewModel::retry,
-                    onReload = viewModel::reload
+                    onReload = viewModel::reload,
+                    onConfirm = viewModel::confirm,
+                    onDismiss = viewModel::dismissDialog
                 ),
                 notices = viewModel.notices
             )
