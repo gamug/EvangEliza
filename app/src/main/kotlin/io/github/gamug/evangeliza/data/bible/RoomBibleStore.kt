@@ -1,25 +1,20 @@
 package io.github.gamug.evangeliza.data.bible
 
 import android.database.sqlite.SQLiteConstraintException
-import android.database.sqlite.SQLiteException
-import android.database.sqlite.SQLiteFullException
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import io.github.gamug.evangeliza.data.db.EvangelizaDatabase
 import io.github.gamug.evangeliza.data.db.entities.BibleBookEntity
 import io.github.gamug.evangeliza.data.db.entities.BibleVersionEntity
 import io.github.gamug.evangeliza.data.db.entities.VerseEntity
+import io.github.gamug.evangeliza.data.db.limitedQuery
+import io.github.gamug.evangeliza.data.db.mappedSqlite
 import io.github.gamug.evangeliza.domain.DomainException
-import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.bible.BibleStore
 import io.github.gamug.evangeliza.domain.bible.BookRecord
 import io.github.gamug.evangeliza.domain.bible.VerseRecord
 import io.github.gamug.evangeliza.domain.bible.VersionRecord
 import io.github.gamug.evangeliza.domain.bible.VersionWriter
-import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.withTimeout
-
-private const val QUERY_TIMEOUT_MILLIS = 5_000L
 
 /**
  * Data layer: [BibleStore] over Room. SQLite failures leave as [DomainException].
@@ -30,7 +25,7 @@ private const val QUERY_TIMEOUT_MILLIS = 5_000L
 class RoomBibleStore(private val database: EvangelizaDatabase) : BibleStore {
     private val dao = database.bibleDao()
 
-    override suspend fun versionStates(): Map<String, Int> = limited {
+    override suspend fun versionStates(): Map<String, Int> = limitedQuery {
         dao.versionStates().associate { it.code to it.normalizationVersion }
     }
 
@@ -38,7 +33,7 @@ class RoomBibleStore(private val database: EvangelizaDatabase) : BibleStore {
         code: String,
         write: suspend VersionWriter.() -> VersionRecord
     ) {
-        mapped {
+        mappedSqlite {
             database.useWriterConnection { connection ->
                 connection.immediateTransaction {
                     dao.deleteVersion(code)
@@ -54,28 +49,11 @@ class RoomBibleStore(private val database: EvangelizaDatabase) : BibleStore {
     }
 
     override suspend fun finalizeImport() {
-        limited {
+        limitedQuery {
             database.useWriterConnection { connection ->
                 connection.usePrepared("PRAGMA optimize") { it.step() }
             }
         }
-    }
-
-    private suspend fun <T> limited(block: suspend () -> T): T = try {
-        mapped { withTimeout(QUERY_TIMEOUT_MILLIS) { block() } }
-    } catch (e: TimeoutCancellationException) {
-        throw DomainException(ErrorCode.TIMEOUT, "database query timed out", e)
-    }
-
-    private suspend fun <T> mapped(block: suspend () -> T): T = try {
-        block()
-    } catch (e: SQLiteException) {
-        val code = when (e) {
-            is SQLiteFullException -> ErrorCode.STORAGE_FULL
-            is SQLiteConstraintException -> ErrorCode.DATA_DAMAGED
-            else -> ErrorCode.STORAGE
-        }
-        throw DomainException(code, "database operation failed", e)
     }
 
     private inner class Writer(private val code: String) : VersionWriter {

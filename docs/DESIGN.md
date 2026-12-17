@@ -520,7 +520,7 @@ TASK-035 specifies and mocks up S-02 and S-03 (reader.html), S-04 and S-05 (pick
 Purpose and entry: the reader and the one-time tab card, Screen inventory rows S-02 and S-03. S-02 is the Leer tab root and the launch destination (AC-FR005-01); S-03 is a card shown once after the first import.
 
 - Top bar: menu button (opens history.html), a title button with the book, chapter and active version (opens picker.html) and the "Aa" shortcut (hint only; Q-2).
-- Reading area: the book heading, "Capítulo N", then the verses as one paragraph with small verse numbers and, at the start of Génesis, the decorative initial. Anterior and Siguiente pills (48 dp) sit under the text; a horizontal swipe also moves between chapters (hint only).
+- Reading area: the book heading, "Capítulo N", then the verses as one paragraph with small verse numbers and, at the start of every book, the decorative initial. Anterior and Siguiente pills (48 dp) sit under the text. They move only between the chapters of one book, are disabled on its first and last chapter, and show no book name; there is no swipe, and the book is changed from the title (decided on 2026-12-16).
 - S-03 card: "Cuatro pestañas" with the explanation and an "Entendido" text button, above the tab bar, only in the first-run state.
 - Tab bar: Leer (current), Buscar, Argumentar and Ajustes, the canonical markup of the conventions.
 - Loading and error blocks replace the reading area; the snackbar is created by the shared script.

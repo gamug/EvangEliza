@@ -36,4 +36,6 @@ import io.github.gamug.evangeliza.data.db.entities.VerseEntity
 )
 abstract class EvangelizaDatabase : RoomDatabase() {
     abstract fun bibleDao(): BibleDao
+
+    abstract fun readingDao(): ReadingDao
 }

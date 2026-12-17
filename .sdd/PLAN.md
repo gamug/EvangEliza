@@ -291,7 +291,7 @@ A build without the local `bible/` folder still passes. Defaults, pending user a
 **Depends on:** WI-015  
 **Acceptance criteria:** AC-FR003-01, AC-FR003-02, AC-FR002-01
 
-Add the domain reading repository and use cases, the chapter screen with verse numbers and previous and next chapter, the book, chapter, and verse picker, and the passage-not-available message (UC-001-EX1).
+Add the domain reading repository and use cases, the chapter screen with verse numbers and previous and next chapter, the book, chapter, and verse picker, the passage-not-available message (UC-001-EX1), and the one-time four-tabs card. Previous and next stay within one book.
 
 **Exit criteria:** On the reference device a chapter displays within 1 second of selection, the reader works in airplane mode, and the gate passes.
 

@@ -262,3 +262,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Real import on the API 26 x86_64 emulator (fresh install, debug build): rvg_2004 6.1 s, rv_1909 5.1 s, rv_1858 1.3 s, about 13 s in total; each version is far inside the 120 s limit. The database is about 24 MB plus its write-ahead log.
 - Left to WI-016: focus moving to the reader after the import, the S-03 card and opening Génesis 1.
 - Verification: the gate with `jacocoCoverageVerification` passes, and `connectedDebugAndroidTest` passes 25 of 25 on API 26. The user confirmed on 2026-12-16 that the app works correctly on the phone. This closes WI-015.
+
+### WI-016 — Reading domain (TASK-053)
+
+- Added `domain/reading` (repository, use cases, passage availability) and `RoomReadingRepository`, with read-only queries in a new `ReadingDao`; the Room schema is unchanged. The shared query limit and SQLite error mapping moved to `data/db/DbCalls`.
+- Decided by the user on 2026-12-16 and recorded in TASKS.md, PLAN.md and DESIGN.md: previous and next stay within one book, no swipe; drop cap on every book; TASK-121 added for the four-tabs card. TASK-121 creates the first `SettingsRepository`, which adr-016 had placed in WI-017.
+- Verification: the gate with `jacocoCoverageVerification` passes (167 tests in `app`, 92.9% of its domain and data lines).

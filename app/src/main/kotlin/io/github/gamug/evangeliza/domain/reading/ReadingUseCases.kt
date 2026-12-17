@@ -1,0 +1,89 @@
+package io.github.gamug.evangeliza.domain.reading
+
+import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.ErrorCode
+import io.github.gamug.evangeliza.domain.bible.BundledVersions
+
+/** Domain layer: the version to read; the first stored one in catalog order, which starts with rvg_2004. */
+class ResolveReadingVersion(private val repository: ReadingRepository) {
+    suspend operator fun invoke(): VersionInfo {
+        val stored = repository.versions().associateBy { it.code }
+        return BundledVersions.all.firstNotNullOfOrNull { stored[it.code] }
+            ?: throw DomainException(ErrorCode.DATA_DAMAGED, "no version is stored")
+    }
+}
+
+/** Domain layer: the books of a version. */
+class GetBooks(private val repository: ReadingRepository) {
+    suspend operator fun invoke(version: VersionInfo): List<BookInfo> =
+        repository.books(version.code)
+}
+
+/** Domain layer: the number of chapters of a book; null when the version does not have the book. */
+class GetChapterCount(private val repository: ReadingRepository) {
+    suspend operator fun invoke(version: VersionInfo, book: Int): Int? =
+        repository.books(version.code).firstOrNull { it.number == book }?.chapterCount
+}
+
+/** Domain layer: the number of verses of a chapter. */
+class GetVerseCount(private val repository: ReadingRepository) {
+    suspend operator fun invoke(version: VersionInfo, ref: ChapterRef): Int =
+        repository.verseCount(version.code, ref)
+}
+
+/** Domain layer: one chapter with its text; an absent or empty chapter is a `VALIDATION` failure. */
+class GetChapter(private val repository: ReadingRepository) {
+    suspend operator fun invoke(version: VersionInfo, ref: ChapterRef): Chapter {
+        val book = repository.books(version.code)
+            .firstOrNull { it.number == ref.book && ref.chapter <= it.chapterCount }
+            ?: throw unavailable(ref)
+        val verses = repository.verses(version.code, ref).ifEmpty { throw unavailable(ref) }
+        return Chapter(version, book, ref.chapter, verses)
+    }
+
+    private fun unavailable(ref: ChapterRef) = DomainException(
+        ErrorCode.VALIDATION,
+        "chapter not available: ${ref.book}-${ref.chapter}"
+    )
+}
+
+/**
+ * Domain layer: says whether a requested passage is in a version, and what to offer when it is not.
+ * A book or chapter number outside the valid range is rejected by [ChapterRef].
+ */
+class CheckPassage(private val repository: ReadingRepository) {
+    suspend operator fun invoke(
+        version: VersionInfo,
+        book: Int,
+        chapter: Int,
+        verse: Int?
+    ): PassageAvailability {
+        val ref = ChapterRef(book, chapter)
+        val books = repository.books(version.code)
+        val found = books.firstOrNull { it.number == book }
+        return when {
+            found == null -> PassageAvailability.BookMissing(
+                requestedBook = book,
+                requestedBookName = nameElsewhere(version.code, book),
+                requestedChapter = chapter,
+                availableBooks = books
+            )
+
+            chapter > found.chapterCount -> PassageAvailability.ChapterMissing(found, chapter)
+
+            else -> PassageAvailability.Available(ref, existingVerse(version.code, ref, verse))
+        }
+    }
+
+    private suspend fun existingVerse(versionCode: String, ref: ChapterRef, verse: Int?): Int? =
+        verse?.takeIf { it in 1..repository.verseCount(versionCode, ref) }
+
+    private suspend fun nameElsewhere(activeCode: String, book: Int): String? {
+        val stored = repository.versions().map { it.code }.toSet()
+        return BundledVersions.all
+            .filter { it.code != activeCode && it.code in stored }
+            .firstNotNullOfOrNull { other ->
+                repository.books(other.code).firstOrNull { it.number == book }?.name
+            }
+    }
+}

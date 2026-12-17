@@ -1,6 +1,7 @@
 package io.github.gamug.evangeliza
 
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
+import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import org.junit.Assert.assertSame
@@ -28,6 +29,12 @@ class DefaultAppContainerTest {
     fun wiresTheBibleImport() {
         assertTrue(container.bibleImport is DefaultBibleImport)
         assertSame(container.bibleImport, container.bibleImport)
+    }
+
+    @Test
+    fun wiresTheReadingRepository() {
+        assertTrue(container.readingRepository is RoomReadingRepository)
+        assertSame(container.readingRepository, container.readingRepository)
     }
 
     @Test

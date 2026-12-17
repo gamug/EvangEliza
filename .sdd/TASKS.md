@@ -553,7 +553,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-053 — Write the reading domain
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-016
 - **Depends on:** TASK-052
 - **Acceptance criteria:** AC-FR003-01, AC-FR003-02
@@ -565,7 +565,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-016
 - **Depends on:** TASK-053
 - **Acceptance criteria:** AC-FR003-01, AC-FR002-01
-- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. Draw the decorative initial as the mockup does (`docs/design/reader.html`, `.dropcap`): its top aligns with the first line, and the text wraps beside it and then under it. The first version placed the letter in its own column and it sat too low (reported by the user on 2026-12-16). In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
+- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. Draw the decorative initial as the mockup does (`docs/design/reader.html`, `.dropcap`): its top aligns with the first line, and the text wraps beside it and then under it. The first version placed the letter in its own column and it sat too low (reported by the user on 2026-12-16). In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Decided by the user on 2026-12-16: previous and next move only between the chapters of one book (disabled on the first and the last chapter), there is no swipe, and the book is changed from the reader title through the picker; the drop cap goes on chapter 1 of every book; after the first import the reader opens at Génesis 1 and takes focus. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
 
 ### TASK-055 — Build the picker and the not-available message
 
@@ -575,6 +575,14 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Acceptance criteria:** AC-FR003-02
 - **Action:** Build the book, chapter, and optional verse picker and scroll to the chosen verse. For an unavailable passage, show the designed message with the available books or chapters and leave the position unchanged. Verify: `./gradlew connectedDebugAndroidTest`; manual check on an emulator; the gate passes.
 
+### TASK-121 — Show the four-tabs card once
+
+- [ ] **Done**
+- **Work Item:** WI-016
+- **Depends on:** TASK-055
+- **Acceptance criteria:** AC-FR027-01
+- **Action:** Added by the user on 2026-12-16. Show the S-03 card under the reader after the first import, until the Reader closes it with its button; never again after that. Add the minimal settings repository over the existing `setting` table (no schema change), which TASK-056 extends. Installs that imported before this task never see the card. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification connectedDebugAndroidTest`; the gate passes.
+
 ## WI-017 — Reading preferences, position, and history
 
 - [ ] **Done** (checked only when every task below is checked)
@@ -583,7 +591,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 - [ ] **Done**
 - **Work Item:** WI-017
-- **Depends on:** TASK-055
+- **Depends on:** TASK-121
 - **Acceptance criteria:** AC-FR004-01, AC-FR004-02
 - **Action:** Using the approved settings storage, expose theme and font size as a `Flow`, apply changes immediately, and persist them. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 

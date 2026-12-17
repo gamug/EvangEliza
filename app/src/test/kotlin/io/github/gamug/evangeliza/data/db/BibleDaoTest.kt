@@ -21,6 +21,7 @@ import org.robolectric.RuntimeEnvironment
 class BibleDaoTest {
     private val database = DatabaseFactory.inMemory(RuntimeEnvironment.getApplication())
     private val dao = database.bibleDao()
+    private val readingDao = database.readingDao()
 
     @After
     fun closeDatabase() {
@@ -46,6 +47,25 @@ class BibleDaoTest {
         dao.insertVerses(listOf(verse("a", 3), verse("a", 1), verse("a", 2)))
 
         assertEquals(listOf(1, 2, 3), dao.chapter("a", 1, 1).map { it.verse })
+    }
+
+    @Test
+    fun listsTheStoredVersions() = runTest {
+        assertEquals(emptyList<VersionRow>(), readingDao.versions())
+
+        dao.insertVersion(version("a"))
+
+        assertEquals(listOf(VersionRow("a", "Versión de prueba", "full")), readingDao.versions())
+    }
+
+    @Test
+    fun countsTheVersesOfOneChapterOfOneVersion() = runTest {
+        for (code in listOf("a", "b")) dao.insertVersion(version(code))
+        dao.insertVerses(listOf(verse("a", 1), verse("a", 2), verse("b", 1)))
+
+        assertEquals(2, readingDao.countChapterVerses("a", 1, 1))
+        assertEquals(0, readingDao.countChapterVerses("a", 1, 2))
+        assertEquals(0, readingDao.countChapterVerses("a", 2, 1))
     }
 
     @Test
