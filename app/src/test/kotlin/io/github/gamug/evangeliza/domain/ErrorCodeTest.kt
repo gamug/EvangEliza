@@ -11,7 +11,10 @@ class ErrorCodeTest {
             "UNKNOWN" to "unknown",
             "VALIDATION" to "validation",
             "STORAGE" to "storage",
-            "NETWORK" to "network"
+            "NETWORK" to "network",
+            "STORAGE_FULL" to "storage_full",
+            "DATA_DAMAGED" to "data_damaged",
+            "TIMEOUT" to "timeout"
         )
         assertEquals(expected, ErrorCode.entries.associate { it.name to it.code })
     }

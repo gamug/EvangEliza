@@ -248,3 +248,10 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - Added `core/text/TextNormalizer` (adr-016): lowercase, accents removed with ñ kept distinct from n, format characters removed, punctuation as word separators; `NORMALIZATION_VERSION = 1`.
 - Verification: the gate and `jacocoCoverageVerification` pass.
+
+### WI-015 — First-launch Bible importer (TASK-051)
+
+- The build copies the CSV files of `bible/` into generated assets with a manifest of sizes and SHA-256 values; the release variant fails when a file is missing, debug and CI pass without them. `.gitignore` and `docs/ENVIRONMENT.md` cover the text.
+- Added `domain/bible` (importer, run state) and `data/bible` (asset source, Room store): one transaction per version, progress as a `Flow`, versions with the current normalization version skipped, error codes `storage_full`, `data_damaged` and `timeout`, logs without text. No new dependency.
+- A failed commit cannot be rolled back on Android, so the store runs `PRAGMA foreign_key_check` before the commit. A commit that fails for another reason is not recovered until the process restarts (not observed, not tested).
+- Verification: the gate with `jacocoCoverageVerification` passes (130 tests in `app`, 92.9% of its domain and data lines). Nothing calls the importer yet; TASK-052 adds the screen.

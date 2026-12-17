@@ -533,7 +533,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-051 — Write the first-launch importer
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-050
 - **Acceptance criteria:** AC-FR002-01, AC-FR009-01

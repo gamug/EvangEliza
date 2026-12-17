@@ -243,6 +243,8 @@ keystore.properties
 
 # Bible source files: licensed text, never committed (RVG 2004 is non-profit only)
 /bible/
+# Safety net: the build copies the text into build/, never into the sources (WI-015)
+/app/src/main/assets/bible/
 
 # Environment file variants: only the template is committed
 .env.*
