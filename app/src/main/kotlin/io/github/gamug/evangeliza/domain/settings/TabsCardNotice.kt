@@ -3,9 +3,11 @@ package io.github.gamug.evangeliza.domain.settings
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.warn
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 
 private const val TAG = "TabsCardNotice"
 
@@ -50,7 +52,8 @@ class TabsCardNotice(private val settings: SettingsRepository, private val logge
 
     private suspend fun write(state: TabsCardState) {
         try {
-            settings.set(SettingKeys.TabsCard, state)
+            // A tap is always saved, even when the view model is cleared meanwhile.
+            withContext(NonCancellable) { settings.set(SettingKeys.TabsCard, state) }
         } catch (e: DomainException) {
             logger.warn(TAG, "could not save the tabs card state", mapOf("code" to e.code.name), e)
         }
