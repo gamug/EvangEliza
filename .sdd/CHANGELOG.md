@@ -316,3 +316,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - Copiar puts the passage and its reference, with the short version, on the clipboard; snackbar "Versículo copiado"/"Versículos copiados" only on Android 12 and older
 - Compartir opens the system share sheet with the same text; Buscar stays hidden until WI-024
+
+### WI-016 — Chapter screen timing recorded (TASK-054)
+
+- Measured on the API 26 emulator, debug build: 13 chapter loads (Génesis 1 to 12 and Salmos 119), maximum 426 ms, Salmos 119 270 ms; the limit is 1000 ms
+- The user checked the app on the phone on 2026-12-17; WI-016 and WI-037 are closed
