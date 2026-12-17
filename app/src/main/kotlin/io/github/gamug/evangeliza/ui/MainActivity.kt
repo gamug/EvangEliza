@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import io.github.gamug.evangeliza.EvangelizaApp
 import io.github.gamug.evangeliza.ui.theme.AppTheme
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 
@@ -12,8 +13,9 @@ class MainActivity : ComponentActivity() {
         // The settings store will provide this later.
         val theme = AppTheme.Default
         applySystemBars(theme)
+        val bibleImport = (application as EvangelizaApp).container.bibleImport
         setContent {
-            EvangelizaTheme(theme = theme) { AppShell() }
+            EvangelizaTheme(theme = theme) { AppRoot(bibleImport) }
         }
     }
 }

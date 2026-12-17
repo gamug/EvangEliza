@@ -1,0 +1,61 @@
+package io.github.gamug.evangeliza.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.gamug.evangeliza.domain.bible.BibleImport
+import io.github.gamug.evangeliza.ui.firstrun.FirstRunScreen
+import io.github.gamug.evangeliza.ui.firstrun.FirstRunUiState
+import io.github.gamug.evangeliza.ui.firstrun.FirstRunViewModel
+import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
+import kotlinx.coroutines.delay
+
+internal const val DONE_PAUSE_MILLIS = 800L
+
+/** Shows S-01 until the bundled Bibles are stored, then the app. */
+@Composable
+fun AppRoot(
+    bibleImport: BibleImport,
+    modifier: Modifier = Modifier,
+    shell: @Composable () -> Unit = { AppShell() }
+) {
+    val viewModel = viewModel {
+        FirstRunViewModel(bibleImport)
+    }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Saved so that a recreated activity does not show the end of the import again.
+    var donePauseOver by rememberSaveable { mutableStateOf(false) }
+    Box(modifier = modifier.fillMaxSize()) {
+        when (val current = state) {
+            FirstRunUiState.Checking -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(EvangelizaTheme.colors.bg)
+            )
+
+            FirstRunUiState.NotNeeded -> shell()
+
+            FirstRunUiState.Done -> if (donePauseOver) {
+                shell()
+            } else {
+                LaunchedEffect(Unit) {
+                    delay(DONE_PAUSE_MILLIS)
+                    donePauseOver = true
+                }
+                FirstRunScreen(state = FirstRunUiState.Done, onRetry = viewModel::retry)
+            }
+
+            is FirstRunUiState.Screen ->
+                FirstRunScreen(state = current, onRetry = viewModel::retry)
+        }
+    }
+}

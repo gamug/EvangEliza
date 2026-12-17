@@ -541,7 +541,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-052 — Build the first-run import screen
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-051
 - **Acceptance criteria:** AC-FR002-01
