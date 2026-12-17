@@ -369,3 +369,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - If the list cannot be read, a block with 'No se pudieron cargar las versiones' and Reintentar is shown
 - The status line on meaning search and 'Ver la descarga' wait for WI-025 (recorded in DESIGN)
 - Tests: JVM and Robolectric tests for the list, the repository and the view model; instrumented run 121 tests, 0 failures, 1 skipped by design
+
+### WI-018 — Reina Valera 1858 alert and New Testament books (TASK-063)
+
+- Choosing Reina Valera 1858 first shows 'Solo Nuevo Testamento' with Cancelar and 'Usar Reina Valera 1858'; when the saved reading is in the Old Testament it adds 'Tu lectura pasará a Mateo 1.' (AC-FR007-01)
+- After confirming, the reader opens the first available book (Mateo 1) and the book picker lists only the 27 New Testament books with the note (AC-FR007-02)
+- Cancelar keeps the current version and nothing is saved
+- Tests: JVM tests for the reading move, the dialog state and the reader; instrumented run 127 tests, 0 failures, 1 skipped by design

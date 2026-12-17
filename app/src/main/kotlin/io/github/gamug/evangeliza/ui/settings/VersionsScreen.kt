@@ -59,7 +59,9 @@ class VersionsActions(
     val onBack: () -> Unit,
     val onSelect: (String) -> Unit,
     val onRetry: () -> Unit,
-    val onReload: () -> Unit
+    val onReload: () -> Unit,
+    val onConfirm: () -> Unit,
+    val onDismiss: () -> Unit
 )
 
 /**
@@ -118,6 +120,7 @@ fun VersionsScreen(
             }
         }
         SettingsNoticeHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        state.dialog?.let { NewTestamentDialog(it.moves, actions.onConfirm, actions.onDismiss) }
     }
 }
 

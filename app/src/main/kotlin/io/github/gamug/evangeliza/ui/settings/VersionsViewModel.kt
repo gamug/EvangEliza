@@ -4,10 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.bible.Coverage
 import io.github.gamug.evangeliza.domain.error
+import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.versions.GetInstalledVersions
+import io.github.gamug.evangeliza.domain.versions.ReadingMoves
 import io.github.gamug.evangeliza.domain.versions.SwitchResult
 import io.github.gamug.evangeliza.domain.versions.SwitchVersion
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
@@ -32,9 +36,11 @@ class VersionsUseCases(
     reading: ReadingRepository,
     versions: VersionRepository,
     val active: ActiveVersion,
+    progress: ReadingProgress,
     val logger: AppLogger
 ) {
     val installed = GetInstalledVersions(versions)
+    val readingMoves = ReadingMoves(reading, progress)
     val switchVersion = SwitchVersion(reading, active, logger)
 }
 
@@ -61,9 +67,25 @@ class VersionsViewModel(
     /** Switches to [code]; the version being read and any tap during a switch are ignored. */
     fun select(code: String) {
         val current = _state.value
-        if (code == current.activeCode || current.loadingCode != null) return
-        switchTo(code)
+        val busy = current.loadingCode != null || current.dialog != null
+        if (code == current.activeCode || busy) return
+        val version = current.versions.firstOrNull { it.info.code == code }?.info
+        if (version?.coverage == Coverage.NEW_TESTAMENT) {
+            askAboutNewTestament(code, version)
+        } else {
+            switchTo(code)
+        }
     }
+
+    /** Switches to the version the open dialog asks about. */
+    fun confirm() {
+        val dialog = _state.value.dialog ?: return
+        _state.update { it.copy(dialog = null) }
+        if (_state.value.loadingCode == null) switchTo(dialog.code)
+    }
+
+    /** Closes the dialog; the version being read stays. */
+    fun dismissDialog() = _state.update { it.copy(dialog = null) }
 
     /** Tries the switch that failed once more. */
     fun retry() {
@@ -97,6 +119,13 @@ class VersionsViewModel(
                 )
                 _state.update { it.copy(listFailed = true) }
             }
+        }
+    }
+
+    private fun askAboutNewTestament(code: String, version: VersionInfo) {
+        viewModelScope.launch {
+            val moves = useCases.readingMoves(version)
+            _state.update { it.copy(dialog = NewTestamentDialog(code, moves)) }
         }
     }
 

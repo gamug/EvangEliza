@@ -52,6 +52,8 @@ class VersionsScreenTest {
     private var retries = 0
     private var reloads = 0
     private var backs = 0
+    private var confirms = 0
+    private var dismisses = 0
 
     private fun installed(code: String, name: String, coverage: Coverage, note: String) =
         InstalledVersion(VersionInfo(code, name, coverage), note)
@@ -67,7 +69,9 @@ class VersionsScreenTest {
                         onBack = { backs++ },
                         onSelect = { selected.add(it) },
                         onRetry = { retries++ },
-                        onReload = { reloads++ }
+                        onReload = { reloads++ },
+                        onConfirm = { confirms++ },
+                        onDismiss = { dismisses++ }
                     ),
                     notices = notices.receiveAsFlow()
                 )
@@ -162,5 +166,19 @@ class VersionsScreenTest {
         composeRule.onNodeWithTag(VERSIONS_BACK_TAG).performClick()
 
         assertEquals(1, backs)
+    }
+
+    @Test
+    fun theDialogInTheStateAsksAndItsButtonsReportBack() {
+        composeRule.runOnUiThread {
+            state = state.copy(dialog = NewTestamentDialog("rv_1858", moves = true))
+        }
+
+        composeRule.onNodeWithText("Tu lectura pasará a Mateo 1.").assertIsDisplayed()
+        composeRule.onNodeWithTag(NT_DIALOG_CANCEL_TAG).performClick()
+        composeRule.onNodeWithTag(NT_DIALOG_CONFIRM_TAG).performClick()
+
+        assertEquals(1, dismisses)
+        assertEquals(1, confirms)
     }
 }

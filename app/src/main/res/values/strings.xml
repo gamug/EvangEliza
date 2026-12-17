@@ -73,6 +73,11 @@
     <string name="versions_retry">Reintentar</string>
     <string name="versions_list_failed">No se pudieron cargar las versiones</string>
     <string name="versions_list_failed_body">Inténtalo de nuevo.</string>
+    <string name="versions_nt_title">Solo Nuevo Testamento</string>
+    <string name="versions_nt_body">Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros.</string>
+    <string name="versions_nt_moves">Tu lectura pasará a Mateo 1.</string>
+    <string name="versions_nt_cancel">Cancelar</string>
+    <string name="versions_nt_confirm">Usar Reina Valera 1858</string>
     <string name="reading_title">Lectura</string>
     <string name="reading_back_reader">Volver al lector</string>
     <string name="reading_theme">Tema</string>
