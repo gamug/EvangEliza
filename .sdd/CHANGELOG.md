@@ -356,3 +356,8 @@ Record completed Work Items and their associated tasks here after verification. 
 - A saved version that is no longer installed falls back to the first stored version without erasing the choice
 - The 2-second switch limit is recorded in SPEC, PLAN and DESIGN (user decision 2026-12-17); no hard timeout, the time is checked on the phone
 - Tests: JVM and Robolectric tests for the setting, the switch and the reader; instrumented run 111 tests, 0 failures, 1 skipped by design
+
+### WI-018 — License note text approved (TASK-061)
+
+- Decision (user, 2026-12-17, Q13): each version's license note in the app is the license header of its CSV, verbatim as stored, including the rights holder's contact details for Reina Valera Gómez 2004
+- Recorded in PLAN (WI-018 and Q13) and DESIGN (S-18, Notas de licencia); no license note is shown before the version list is built (TASK-062)

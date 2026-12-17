@@ -677,7 +677,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-061 — Approve the license note text
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-060
 - **Acceptance criteria:** AC-FR008-01
