@@ -597,7 +597,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-123 — Swipe between chapters
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-037
 - **Depends on:** TASK-122
 - **Acceptance criteria:** AC-FR047-01, AC-FR047-02, AC-FR047-03

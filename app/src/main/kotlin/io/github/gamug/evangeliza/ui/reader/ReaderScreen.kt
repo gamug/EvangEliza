@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
@@ -53,6 +54,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
 internal const val READER_TITLE_TAG = "reader_title"
+internal const val READER_BODY_TAG = "reader_body"
 
 // Sizes of the mockup (docs/design/reader.html).
 private val TOP_BAR_HEIGHT = Dp(value = 56f)
@@ -214,13 +216,23 @@ private fun ChapterBody(state: ReaderUiState.Loaded, actions: ReaderActions) {
         withFrameNanos { }
         actions.onChapterDrawn(state.requestId)
     }
+    val swipe = rememberChapterSwipe(
+        hasPrevious = state.chapter.hasPrevious,
+        hasNext = state.chapter.hasNext,
+        onPrevious = actions.onPrevious,
+        onNext = actions.onNext
+    )
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag(READER_BODY_TAG)
+            // True until the free selection of WI-037 can be shown.
+            .chapterSwipe(swipe, enabled = true)
             .verticalScroll(scroll)
     ) {
         Column(
             modifier = Modifier
+                .graphicsLayer { translationX = swipe.offset.value }
                 .onGloballyPositioned { content = it }
                 .padding(start = PAD_X, top = PAD_TOP, end = PAD_X, bottom = PAD_BOTTOM)
         ) {
