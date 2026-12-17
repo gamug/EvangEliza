@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 
 private const val BOOK_KEY = "book"
 private const val CHAPTER_KEY = "chapter"
+private const val REQUEST_KEY = "request"
 
 /** Holds the reading position: the last chapter shown, which a failed load never changes. */
 class ReaderViewModel(
@@ -33,7 +34,8 @@ class ReaderViewModel(
     private val _state = MutableStateFlow<ReaderUiState>(ReaderUiState.Loading(""))
     val state: StateFlow<ReaderUiState> = _state.asStateFlow()
 
-    private var requestId = 0L
+    // One below the saved id: a restored chapter keeps its id, so the screen keeps its scroll.
+    private var requestId = savedState.get<Long>(REQUEST_KEY)?.minus(1) ?: 0L
     private var request = Request(savedRef(), verse = null)
     private var undrawn: Undrawn? = null
     private var job: Job? = null
@@ -91,6 +93,7 @@ class ReaderViewModel(
                 val chapter = getChapter(version, ref)
                 savedState[BOOK_KEY] = ref.book
                 savedState[CHAPTER_KEY] = ref.chapter
+                savedState[REQUEST_KEY] = id
                 undrawn = Undrawn(id, ref, selected)
                 _state.value = ReaderUiState.Loaded(chapter, wanted.verse, id)
             } catch (e: DomainException) {

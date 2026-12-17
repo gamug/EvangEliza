@@ -173,6 +173,24 @@ class ReaderViewModelTest {
         assertEquals(ChapterRef(2, 3), shown(viewModel))
     }
 
+    // The screen scrolls to the top for a new request id, so a restored chapter must keep its own.
+    @Test
+    fun aRestoredChapterKeepsItsRequestId() = run {
+        val savedState = SavedStateHandle()
+        val before = viewModel(savedState = savedState)
+        advanceUntilIdle()
+        before.next()
+        advanceUntilIdle()
+
+        val after = viewModel(savedState = savedState)
+        advanceUntilIdle()
+
+        assertEquals(loaded(before).requestId, loaded(after).requestId)
+        after.next()
+        advanceUntilIdle()
+        assertEquals(loaded(before).requestId + 1, loaded(after).requestId)
+    }
+
     @Test
     fun openingAVerseAsksForTheScrollOnce() = run {
         val viewModel = viewModel()
