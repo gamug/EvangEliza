@@ -261,4 +261,4 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added S-01 (`ui/firstrun`, `ui/AppRoot`): the two steps with progress, the error banner with Reintentar, and the done state before the tabs. A later launch goes straight to the tabs.
 - Real import on the API 26 x86_64 emulator (fresh install, debug build): rvg_2004 6.1 s, rv_1909 5.1 s, rv_1858 1.3 s, about 13 s in total; each version is far inside the 120 s limit. The database is about 24 MB plus its write-ahead log.
 - Left to WI-016: focus moving to the reader after the import, the S-03 card and opening Génesis 1.
-- Verification: the gate with `jacocoCoverageVerification` passes, and `connectedDebugAndroidTest` passes 23 of 23 on API 26.
+- Verification: the gate with `jacocoCoverageVerification` passes, and `connectedDebugAndroidTest` passes 25 of 25 on API 26. Phone check pending.

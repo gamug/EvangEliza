@@ -1,7 +1,12 @@
 package io.github.gamug.evangeliza.ui.firstrun
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -16,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
@@ -125,6 +132,29 @@ class FirstRunScreenTest {
 
         set(running(ImportProgress.Preparing(80)))
         assertAnnounced("Preparando el índice")
+    }
+
+    @Test
+    fun atDoubleFontSizeTheRetryButtonIsReachedByScrolling() {
+        var retries = 0
+        composeRule.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 2f)) {
+                EvangelizaTheme {
+                    Box(modifier = Modifier.size(width = 320.dp, height = 400.dp)) {
+                        FirstRunScreen(
+                            state = FirstRunUiState.Failed(FirstRunFailure.Damaged),
+                            onRetry = { retries++ }
+                        )
+                    }
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Reintentar").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Reintentar").performClick()
+
+        assertEquals(1, retries)
     }
 
     private fun show() {
