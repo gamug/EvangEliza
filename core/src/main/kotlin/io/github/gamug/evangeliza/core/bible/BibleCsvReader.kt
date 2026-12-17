@@ -34,11 +34,13 @@ class BibleCsvReader(private val input: InputStream, private val source: String)
 
     override fun close() = input.close()
 
-    private fun readHeaderOrClose(): BibleCsvHeader = try {
-        readHeader()
-    } catch (e: BibleCsvFormatException) {
-        input.close()
-        throw e
+    private fun readHeaderOrClose(): BibleCsvHeader {
+        var read = false
+        try {
+            return readHeader().also { read = true }
+        } finally {
+            if (!read) input.close()
+        }
     }
 
     private fun readHeader(): BibleCsvHeader {

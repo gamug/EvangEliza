@@ -15,7 +15,7 @@ internal class BibleCsvRowParser(private val source: String) {
         val bookNumber = number(book, line)
         if (bookNumber !in FIRST_BOOK..LAST_BOOK) fail(BibleCsvError.BOOK_OUT_OF_RANGE, line)
         val verseId = VerseId(bookNumber, positive(chapter, line), positive(verse, line))
-        if (text.isBlank()) fail(BibleCsvError.EMPTY_TEXT, line)
+        if (bookName.isBlank() || text.isBlank()) fail(BibleCsvError.EMPTY_TEXT, line)
         return BibleCsvRow(line, bookName, verseId, text).also(::checkSequence)
     }
 

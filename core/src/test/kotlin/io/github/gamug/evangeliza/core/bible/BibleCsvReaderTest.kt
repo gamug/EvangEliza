@@ -1,6 +1,7 @@
 package io.github.gamug.evangeliza.core.bible
 
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.io.InputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -186,6 +187,28 @@ class BibleCsvReaderTest {
         assertThrows(BibleCsvFormatException::class.java) { BibleCsvReader(input, "empty") }
 
         assertTrue(closed)
+    }
+
+    @Test
+    fun aFailedHeaderReadClosesTheInput() {
+        var closed = false
+        val input =
+            object : InputStream() {
+                override fun read(): Int = throw IOException("broken")
+
+                override fun close() {
+                    closed = true
+                }
+            }
+
+        assertThrows(IOException::class.java) { BibleCsvReader(input, "broken") }
+
+        assertTrue(closed)
+    }
+
+    @Test
+    fun aBlankBookNameIsReported() {
+        assertRowError(BibleCsvError.EMPTY_TEXT, "1, ,1,1,1,$SECRET")
     }
 
     @Test

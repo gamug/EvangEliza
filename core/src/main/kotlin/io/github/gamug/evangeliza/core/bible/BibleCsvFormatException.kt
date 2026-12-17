@@ -10,6 +10,8 @@ enum class BibleCsvError {
     FIELD_COUNT,
     BAD_NUMBER,
     BOOK_OUT_OF_RANGE,
+
+    /** The Book Name or the Text of a row is blank. */
     EMPTY_TEXT,
     OUT_OF_ORDER,
     BOOK_NAME_CHANGED,
