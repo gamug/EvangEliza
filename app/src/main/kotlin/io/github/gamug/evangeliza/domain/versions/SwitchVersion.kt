@@ -12,11 +12,13 @@ private const val TAG = "SwitchVersion"
 
 /**
  * Domain layer: makes an installed version the one to read (AC-FR006-01). A version that is not
- * installed or has no books is a failure and the previous version stays active.
+ * installed or whose stored data does not match its import record is a failure and the previous
+ * version stays active. There is no time limit: a slow check only takes longer.
  */
 class SwitchVersion(
     private val reading: ReadingRepository,
     private val active: ActiveVersion,
+    private val check: CheckVersionData,
     private val logger: AppLogger
 ) {
     suspend operator fun invoke(code: String): SwitchResult {
@@ -41,9 +43,7 @@ class SwitchVersion(
     private suspend fun usable(code: String): VersionInfo {
         val version = reading.versions().firstOrNull { it.code == code }
             ?: throw DomainException(ErrorCode.DATA_DAMAGED, "$code: not installed")
-        if (reading.books(code).isEmpty()) {
-            throw DomainException(ErrorCode.DATA_DAMAGED, "$code: no books")
-        }
+        check(code)
         return version
     }
 }

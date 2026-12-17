@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -40,6 +41,14 @@ class VersionsFlowTest {
             )
         ),
         fakeVersion(
+            "rv_1909",
+            listOf(
+                // Its own name, so a test can tell which version the reader shows.
+                bookInfo(1, chapterCount = 2, name = "Libro de 1909"),
+                bookInfo(40, chapterCount = 3, name = "Mateo")
+            )
+        ),
+        fakeVersion(
             "rv_1858",
             listOf(
                 bookInfo(40, chapterCount = 3, name = "Mateo"),
@@ -71,6 +80,33 @@ class VersionsFlowTest {
         composeRule.onNodeWithTag(TopLevelTab.Ajustes.tabTag).performClick()
         composeRule.onNodeWithTag(SETTINGS_VERSIONS_ROW_TAG).performClick()
         composeRule.waitForIdle()
+    }
+
+    @Test
+    fun aDamagedVersionKeepsTheCurrentOneAndRetryWorksOnceItIsWhole() {
+        repository.damaged.add("rv_1909")
+        openVersions()
+
+        composeRule.onNodeWithTag(VERSION_ROW_TAG_PREFIX + "rv_1909").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("No se pudo cargar esta versión").assertIsDisplayed()
+        composeRule.onNodeWithText("Reintentar").assertIsDisplayed()
+        composeRule.onNodeWithTag(VERSION_ROW_TAG_PREFIX + "rvg_2004").assertIsSelected()
+        composeRule.onNodeWithTag(TopLevelTab.Leer.tabTag).performClick()
+        composeRule.onNodeWithTag(READER_TITLE_TAG).assertTextContains("Génesis 2")
+        // Leaving the screen drops its notice, so the switch is asked for again.
+        composeRule.onNodeWithTag(TopLevelTab.Ajustes.tabTag).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(VERSION_ROW_TAG_PREFIX + "rv_1909").performClick()
+        composeRule.waitForIdle()
+
+        repository.damaged.clear()
+        composeRule.onNodeWithText("Reintentar").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Ahora lees en Reina Valera 1909").assertIsDisplayed()
+        composeRule.onNodeWithTag(VERSION_ROW_TAG_PREFIX + "rv_1909").assertIsSelected()
     }
 
     @Test

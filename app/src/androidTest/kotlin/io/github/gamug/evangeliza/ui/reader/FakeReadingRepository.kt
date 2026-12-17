@@ -10,6 +10,7 @@ import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.versions.InstalledVersion
+import io.github.gamug.evangeliza.domain.versions.VersionIntegrity
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
 
 private const val VERSE_MARKER = "Frase inventada"
@@ -57,6 +58,25 @@ class FakeReadingRepository(vararg versions: FakeVersion) :
 
     override suspend fun installed(): List<InstalledVersion> = answer {
         stored.values.map { InstalledVersion(it.info, it.licenseNote) }
+    }
+
+    /** The codes whose stored data one verse short of the import record. */
+    val damaged = mutableSetOf<String>()
+
+    override suspend fun integrity(code: String): VersionIntegrity? = answer {
+        stored[code]?.let { version ->
+            val recorded = version.verses.values.sumOf { it.size }
+            VersionIntegrity(
+                coverage = version.info.coverage,
+                recordedVerseCount = recorded,
+                storedVerseCount = if (code in damaged) recorded - 1 else recorded,
+                bookNumbers = if (version.books.isEmpty()) {
+                    emptyList()
+                } else {
+                    version.info.coverage.books.toList()
+                }
+            )
+        }
     }
 
     override suspend fun books(versionCode: String): List<BookInfo> = answer {
