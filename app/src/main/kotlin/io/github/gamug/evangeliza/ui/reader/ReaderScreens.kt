@@ -62,7 +62,10 @@ private fun ReaderRoute(
             onPrevious = viewModel::previous,
             onNext = viewModel::next,
             onRetry = viewModel::retry,
-            onOpenPicker = { navigation.openPicker() },
+            navigation = ReaderNavigation(
+                onOpenPicker = { navigation.openPicker() },
+                onOpenReadingSettings = { navigation.openReadingSettings() }
+            ),
             progress = ReaderProgress(
                 onScrolledToVerse = viewModel::onScrolledToVerse,
                 onChapterDrawn = viewModel::onChapterDrawn

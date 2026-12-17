@@ -49,4 +49,15 @@ class TopLevelTabTest {
 
         assertEquals(tags.size, tags.distinct().size)
     }
+
+    @Test
+    fun nestedRoutesBelongToTheirGraphs() {
+        assertTrue(Routes.AJUSTES_ROOT.startsWith(Routes.AJUSTES + "/"))
+        assertTrue(Routes.AJUSTES_READING.startsWith(Routes.AJUSTES + "/"))
+        assertTrue(Routes.LEER_READING.startsWith(Routes.LEER + "/"))
+        assertEquals(
+            3,
+            setOf(Routes.AJUSTES_ROOT, Routes.AJUSTES_READING, Routes.LEER_READING).size
+        )
+    }
 }

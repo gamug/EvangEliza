@@ -173,7 +173,8 @@ class FreeSelectionTest {
                         onPrevious = onPrevious,
                         onNext = {},
                         onRetry = {},
-                        onOpenPicker = {},
+                        navigation = ReaderNavigation(onOpenPicker = {
+                        }, onOpenReadingSettings = {}),
                         progress = ReaderProgress(onScrolledToVerse = {}, onChapterDrawn = {}),
                         text = ReaderTextActions(onShareText = {}, onSearchText = onSearchText)
                     )

@@ -47,6 +47,7 @@ class MainActivityTest {
         composeRule.activityRule.scenario.recreate()
 
         composeRule.onNodeWithTag(TopLevelTab.Ajustes.tabTag).assertIsSelected()
+        composeRule.onNodeWithTag(TopLevelTab.Ajustes.screenTag).assertExists()
     }
 
     private companion object {

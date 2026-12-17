@@ -351,7 +351,7 @@ class ReaderScreenTest {
         onPrevious = onPrevious,
         onNext = onNext,
         onRetry = {},
-        onOpenPicker = {},
+        navigation = ReaderNavigation(onOpenPicker = {}, onOpenReadingSettings = {}),
         progress = ReaderProgress(onScrolledToVerse = onScrolled, onChapterDrawn = {}),
         text = ReaderTextActions(onShareText = {}, onSearchText = onSearchText)
     )

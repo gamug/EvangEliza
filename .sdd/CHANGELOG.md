@@ -327,3 +327,10 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - Theme, text size and line spacing are stored in the settings table and exposed as a flow; a change applies at once and is reverted if the write fails
 - The app theme and reading size come from the stored choice at launch; defaults are Claro, 19 sp and Normal
+
+### WI-017 — Settings screens and the Aa shortcut (TASK-057)
+
+- Ajustes tab is now a graph: a list with the Lectura row (S-17) and the Lectura screen (S-19) with theme cards, a size stepper (7 steps, 14 to 30 sp) and line spacing; each choice applies at once and is saved
+- An 'Aa' button in the reader top bar opens S-19; back from it reads 'Volver al lector' and returns to the chapter
+- Fix: system Back from S-19 went to Leer instead of the list (stale value in AppShell)
+- Tests: JVM view-model and preview tests; instrumented screen and navigation tests (99 run, 0 failures, 1 skipped by design); checked on the emulator with 200% font
