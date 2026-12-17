@@ -337,7 +337,7 @@ Record completed Work Items and their associated tasks here after verification. 
 
 ### WI-017 — Reading position and history recording (TASK-058)
 
-- The app saves the chapter being read and reopens it at its top after a restart, in the version it was read in (AC-FR005-01)
+- The app saves the chapter being read and reopens it at its top after a restart, in the active version (AC-FR005-01)
 - A history of up to 100 chapters is kept in the local database, one entry for each chapter and the newest visit first (AC-FR005-02); recorded when a chapter is shown and when the reader stops
 - No schema change (database stays at version 1)
 - Tests: 349 JVM tests; instrumented run 101 tests, 0 failures, 1 skipped by design
