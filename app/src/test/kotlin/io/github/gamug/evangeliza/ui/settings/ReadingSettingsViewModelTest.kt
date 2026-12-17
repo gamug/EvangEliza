@@ -4,6 +4,8 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.reading.GetPreviewPassage
+import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
+import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingFontStep
 import io.github.gamug.evangeliza.domain.settings.ReadingLineSpacing
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
@@ -34,13 +36,15 @@ class ReadingSettingsViewModelTest {
 
     private val settings = FakeSettingsRepository()
     private val preferences = ReadingPreferences(settings, RedactingLogger(RecordingLogSink()))
+    private val active = ActiveVersion(settings, RedactingLogger(RecordingLogSink()))
     private val repository = FakeReadingRepository(
         fakeVersion("rvg_2004", listOf(bookInfo(1, 2, "Alfa")))
     )
 
     private suspend fun viewModel(): ReadingSettingsViewModel {
         preferences.load()
-        return ReadingSettingsViewModel(preferences, GetPreviewPassage(repository))
+        val getPreview = GetPreviewPassage(repository, ResolveReadingVersion(repository, active))
+        return ReadingSettingsViewModel(preferences, getPreview)
     }
 
     private fun TestScope.countFailures(viewModel: ReadingSettingsViewModel): IntArray {

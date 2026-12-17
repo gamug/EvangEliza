@@ -5,6 +5,7 @@ import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.testing.FakeReadingProgressRepository
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
+import io.github.gamug.evangeliza.testing.FakeVersion
 import io.github.gamug.evangeliza.testing.RecordingLogSink
 import io.github.gamug.evangeliza.testing.bookInfo
 import io.github.gamug.evangeliza.testing.fakeVersion
@@ -68,5 +69,43 @@ class ResolveStartChapterTest {
         repository.failWith = DomainException(ErrorCode.TIMEOUT, "slow")
 
         assertEquals(ChapterRef(1, 1), start())
+    }
+
+    private val nt = fakeVersion(
+        "rv_1858",
+        listOf(bookInfo(40, chapterCount = 28), bookInfo(43, chapterCount = 21))
+    )
+    private val ntRepository = FakeReadingRepository(fake, nt)
+    private val ntResolve = ResolveStartChapter(ntRepository, progress)
+
+    private fun keep(version: FakeVersion, book: Int, chapter: Int, verse: Int?) = runBlocking {
+        ntResolve.keep(version.info, ReadingPlace("rvg_2004", ChapterRef(book, chapter), verse))
+    }
+
+    @Test
+    fun keepsTheSameChapterAndVerse() {
+        assertEquals(PassageAvailability.Available(ChapterRef(43, 3), 2), keep(nt, 43, 3, 2))
+    }
+
+    @Test
+    fun aVerseTheChapterLacksBecomesNull() {
+        assertEquals(PassageAvailability.Available(ChapterRef(43, 3), null), keep(nt, 43, 3, 99))
+    }
+
+    @Test
+    fun aMissingBookGivesTheFirstChapterOfTheFirstBook() {
+        assertEquals(PassageAvailability.Available(ChapterRef(40, 1), null), keep(nt, 19, 23, 1))
+    }
+
+    @Test
+    fun aMissingChapterGivesTheFirstChapterOfTheFirstBook() {
+        assertEquals(PassageAvailability.Available(ChapterRef(40, 1), null), keep(nt, 43, 22, null))
+    }
+
+    @Test
+    fun aFailedReadGivesTheFirstChapterOfTheFirstBook() {
+        ntRepository.failWith = DomainException(ErrorCode.TIMEOUT, "slow")
+
+        assertEquals(PassageAvailability.Available(ChapterRef(40, 1), null), keep(nt, 43, 3, 2))
     }
 }

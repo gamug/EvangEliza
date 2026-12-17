@@ -12,9 +12,12 @@ data class PreviewPassage(val verses: List<Verse>, val reference: String, val ve
  * Domain layer: the first verses of chapter 1 of the first book of the version to read (S-19).
  * A version without text for that chapter is a `VALIDATION` failure.
  */
-class GetPreviewPassage(private val repository: ReadingRepository) {
+class GetPreviewPassage(
+    private val repository: ReadingRepository,
+    private val resolveVersion: ResolveReadingVersion
+) {
     suspend operator fun invoke(): PreviewPassage {
-        val version = ResolveReadingVersion(repository)()
+        val version = resolveVersion()
         val book = repository.books(version.code).firstOrNull()
             ?: throw DomainException(ErrorCode.VALIDATION, "no book for the preview")
         val verses = repository.verses(version.code, ChapterRef(book.number, chapter = 1))

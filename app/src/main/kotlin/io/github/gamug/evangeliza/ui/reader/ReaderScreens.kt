@@ -44,7 +44,11 @@ fun rememberReaderScreens(container: AppContainer, focusTitle: Boolean): LeerScr
 private fun readerViewModel(owner: ViewModelStoreOwner, container: AppContainer): ReaderViewModel =
     viewModel(owner) {
         ReaderViewModel(
-            useCases = ReaderUseCases(container.readingRepository, container.readingProgress),
+            useCases = ReaderUseCases(
+                container.readingRepository,
+                container.readingProgress,
+                container.activeVersion
+            ),
             timing = ReaderTiming(container.debugDiagnostics, container.logger),
             savedState = createSavedStateHandle(),
             tabsCard = container.tabsCard

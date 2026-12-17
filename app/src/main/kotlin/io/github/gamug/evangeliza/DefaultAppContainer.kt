@@ -19,6 +19,7 @@ import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
@@ -56,6 +57,8 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
     override val readingPreferences: ReadingPreferences by lazy {
         ReadingPreferences(settings, logger)
     }
+
+    override val activeVersion: ActiveVersion by lazy { ActiveVersion(settings, logger) }
 
     override val debugDiagnostics: Boolean =
         application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0

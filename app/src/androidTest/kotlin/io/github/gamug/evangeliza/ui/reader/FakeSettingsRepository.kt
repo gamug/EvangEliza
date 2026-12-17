@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.ui.reader
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.LogLevel
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
+import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingKey
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
@@ -32,6 +33,9 @@ fun quietLogger(): AppLogger = object : AppLogger {
 
 /** Test helper: a tabs card notice over memory that logs nothing. */
 fun quietTabsCard() = TabsCardNotice(FakeSettingsRepository(), quietLogger())
+
+/** Test helper: the active version over memory that logs nothing. */
+fun quietActiveVersion() = ActiveVersion(FakeSettingsRepository(), quietLogger())
 
 /** Test helper: reading preferences over memory that log nothing. */
 fun quietReadingPreferences() = ReadingPreferences(FakeSettingsRepository(), quietLogger())

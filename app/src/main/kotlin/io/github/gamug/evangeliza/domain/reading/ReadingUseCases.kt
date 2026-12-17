@@ -3,12 +3,21 @@ package io.github.gamug.evangeliza.domain.reading
 import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.bible.BundledVersions
+import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 
-/** Domain layer: the version to read; the first stored one in catalog order, which starts with rvg_2004. */
-class ResolveReadingVersion(private val repository: ReadingRepository) {
+/**
+ * Domain layer: the version to read; the chosen one when it is stored, otherwise the first stored
+ * one in catalog order, which starts with rvg_2004. A chosen code that is no longer stored falls
+ * back silently, and the setting is not rewritten.
+ */
+class ResolveReadingVersion(
+    private val repository: ReadingRepository,
+    private val active: ActiveVersion
+) {
     suspend operator fun invoke(): VersionInfo {
         val stored = repository.versions().associateBy { it.code }
-        return BundledVersions.all.firstNotNullOfOrNull { stored[it.code] }
+        return active.current()?.let { stored[it] }
+            ?: BundledVersions.all.firstNotNullOfOrNull { stored[it.code] }
             ?: throw DomainException(ErrorCode.DATA_DAMAGED, "no version is stored")
     }
 }
@@ -109,5 +118,18 @@ class ResolveStartChapter(repository: ReadingRepository, private val progress: R
             checkPassage(version, saved.ref.book, saved.ref.chapter, verse = null)
         }.getOrElse { if (it is DomainException) return null else throw it }
         return (found as? PassageAvailability.Available)?.ref
+    }
+
+    /**
+     * Where the reader lands on [place] in another [version]: the same chapter and verse when the
+     * version holds them, a verse the chapter lacks becomes null, and a missing book or chapter, or
+     * a failed read, gives chapter 1 of the first book.
+     */
+    suspend fun keep(version: VersionInfo, place: ReadingPlace): PassageAvailability.Available {
+        val found = runCatching {
+            checkPassage(version, place.ref.book, place.ref.chapter, place.verse)
+        }.getOrElse { if (it is DomainException) null else throw it }
+        return found as? PassageAvailability.Available
+            ?: PassageAvailability.Available(ChapterRef(version.coverage.books.first, 1), null)
     }
 }

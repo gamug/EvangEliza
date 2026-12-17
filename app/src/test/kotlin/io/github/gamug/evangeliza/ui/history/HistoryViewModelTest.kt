@@ -8,8 +8,10 @@ import io.github.gamug.evangeliza.domain.reading.GetReadingHistory
 import io.github.gamug.evangeliza.domain.reading.ReadingPlace
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
+import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.testing.FakeReadingProgressRepository
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
+import io.github.gamug.evangeliza.testing.FakeSettingsRepository
 import io.github.gamug.evangeliza.testing.MainDispatcherRule
 import io.github.gamug.evangeliza.testing.RecordingLogSink
 import io.github.gamug.evangeliza.testing.bookInfo
@@ -37,10 +39,14 @@ class HistoryViewModelTest {
         progressRepository,
         RedactingLogger(RecordingLogSink())
     ) { NOW }
+    private val active = ActiveVersion(
+        FakeSettingsRepository(),
+        RedactingLogger(RecordingLogSink())
+    )
     private var zone: ZoneId = ZoneId.of("UTC")
 
     private fun viewModel() = HistoryViewModel(
-        resolveVersion = ResolveReadingVersion(repository),
+        resolveVersion = ResolveReadingVersion(repository, active),
         getHistory = GetReadingHistory(repository, progress),
         clock = { NOW },
         zone = { zone }

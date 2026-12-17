@@ -669,7 +669,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-060 — Persist and propagate the active version
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-059
 - **Acceptance criteria:** AC-FR006-01, AC-FR006-02
