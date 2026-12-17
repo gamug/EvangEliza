@@ -14,6 +14,14 @@ data class VersionRow(
     val coverage: String
 )
 
+/** The text of one verse, by its id. */
+data class VerseTextRow(
+    @ColumnInfo(name = "verse_id")
+    val verseId: String,
+    @ColumnInfo(name = "text")
+    val text: String
+)
+
 /** Read-only queries of the reading screens that [BibleDao] does not already have. */
 @Dao
 interface ReadingDao {
@@ -25,4 +33,8 @@ interface ReadingDao {
             "AND chapter = :chapter"
     )
     suspend fun countChapterVerses(code: String, book: Int, chapter: Int): Int
+
+    /** [ids] are verse ids such as "1-1-1"; at most 200 at a time. */
+    @Query("SELECT verse_id, text FROM verse WHERE version_code = :code AND verse_id IN (:ids)")
+    suspend fun verseTexts(code: String, ids: List<String>): List<VerseTextRow>
 }

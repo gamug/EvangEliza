@@ -68,7 +68,7 @@ class CheckPassage(private val repository: ReadingRepository) {
         return when {
             found == null -> PassageAvailability.BookMissing(
                 requestedBook = book,
-                requestedBookName = nameElsewhere(version.code, book),
+                requestedBookName = repository.bookNameElsewhere(version.code, book),
                 requestedChapter = chapter,
                 availableBooks = books
             )
@@ -81,15 +81,16 @@ class CheckPassage(private val repository: ReadingRepository) {
 
     private suspend fun existingVerse(versionCode: String, ref: ChapterRef, verse: Int?): Int? =
         verse?.takeIf { it in 1..repository.verseCount(versionCode, ref) }
+}
 
-    private suspend fun nameElsewhere(activeCode: String, book: Int): String? {
-        val stored = repository.versions().map { it.code }.toSet()
-        return BundledVersions.all
-            .filter { it.code != activeCode && it.code in stored }
-            .firstNotNullOfOrNull { other ->
-                repository.books(other.code).firstOrNull { it.number == book }?.name
-            }
-    }
+/** The name of [book] in a stored version other than [activeCode]; null when none has the book. */
+internal suspend fun ReadingRepository.bookNameElsewhere(activeCode: String, book: Int): String? {
+    val stored = versions().map { it.code }.toSet()
+    return BundledVersions.all
+        .filter { it.code != activeCode && it.code in stored }
+        .firstNotNullOfOrNull { other ->
+            books(other.code).firstOrNull { it.number == book }?.name
+        }
 }
 
 /**

@@ -62,6 +62,17 @@ class FakeReadingRepository(vararg versions: FakeVersion) : ReadingRepository {
         stored[versionCode]?.verses?.get(ref).orEmpty().size
     }
 
+    override suspend fun verseTexts(
+        versionCode: String,
+        ids: Collection<VerseId>
+    ): Map<VerseId, String> = answer {
+        val held = stored[versionCode]?.verses.orEmpty().values.flatten().associate {
+            it.id to
+                it.text
+        }
+        ids.mapNotNull { id -> held[id]?.let { id to it } }.toMap()
+    }
+
     private fun <T> answer(block: () -> T): T {
         calls++
         failWith?.let { throw it }

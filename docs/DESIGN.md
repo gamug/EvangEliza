@@ -673,6 +673,7 @@ Purpose and entry: the Historial tab of the Leer drawer, Screen inventory row S-
 - Drawer: the title "Leer", a close button, two tabs (Historial, Marcadores y notas) and the Historial panel.
 - Panel: groups Hoy, Ayer and Esta semana, each with rows of reference, time and a two-line snippet of the first verse in the active version; with Reina Valera 1858 active, a passage that is not in that version shows "No está en Reina Valera 1858" with an icon instead of the snippet.
 - Empty, loading and error blocks.
+- Deviation (WI-017, approved 2026-12-17): the drawer shows only the Historial panel, with no tab row, until the bookmarks work item builds the second tab. A fourth group "Anteriores" holds entries seven days old or more; its rows show the date as "d MMM" (for example "12 dic.").
 - History rule (WI-017, approved 2026-12-17): the history keeps at most 100 entries, one for each chapter whatever the version, and the newest visit wins. A chapter is recorded when it is shown and when the reader stops (tab change, picker or app in the background).
 
 Estados:
@@ -2205,6 +2206,8 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-06 | Juan 3:16 | visible | datos |
 | S-06 | 9:02 p. m. | visible | datos |
 | S-06 | Esta semana | visible | aprobada |
+| S-06 | Anteriores | visible | aprobada |
+| S-06 | 12 dic. | visible | datos |
 | S-06 | Mateo 1 | visible | datos |
 | S-06 | lun. | visible | datos |
 | S-06 | Abrir historial y marcadores | etiqueta TalkBack | aprobada |

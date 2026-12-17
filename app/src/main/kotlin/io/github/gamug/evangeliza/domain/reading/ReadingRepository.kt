@@ -1,5 +1,7 @@
 package io.github.gamug.evangeliza.domain.reading
 
+import io.github.gamug.evangeliza.core.bible.VerseId
+
 /** Domain layer: read access to stored versions. Failures are thrown as `DomainException`. */
 interface ReadingRepository {
     /** Only the versions that were completely imported. */
@@ -12,4 +14,7 @@ interface ReadingRepository {
     suspend fun verses(versionCode: String, ref: ChapterRef): List<Verse>
 
     suspend fun verseCount(versionCode: String, ref: ChapterRef): Int
+
+    /** The text of each of [ids] that the version holds; the others are absent from the map. */
+    suspend fun verseTexts(versionCode: String, ids: Collection<VerseId>): Map<VerseId, String>
 }
