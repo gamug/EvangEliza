@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import io.github.gamug.evangeliza.ui.theme.sourceSerif4
 
+internal const val SETTINGS_VERSIONS_ROW_TAG = "settings_row_versions"
 internal const val SETTINGS_READING_ROW_TAG = "settings_row_reading"
 
 // Sizes of the mockup (docs/design/settings.html).
@@ -38,9 +40,13 @@ private val SPACE_MD = Dp(value = 12f)
 private val SPACE_LG = Dp(value = 16f)
 private val ICON_SLOT = Dp(value = 24f)
 
-/** S-17, the root list of Ajustes. Only Lectura has a screen so far, so it is the only row. */
+/** S-17, the root list of Ajustes: Versiones, then Lectura. */
 @Composable
-fun SettingsScreen(onOpenReading: () -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    onOpenVersions: () -> Unit,
+    onOpenReading: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val colors = EvangelizaTheme.colors
     Column(
         modifier = modifier
@@ -63,12 +69,35 @@ fun SettingsScreen(onOpenReading: () -> Unit, modifier: Modifier = Modifier) {
             )
         }
         HorizontalDivider(thickness = BORDER, color = colors.line)
-        ReadingRow(onOpenReading)
+        SettingsRow(R.string.settings_row_versions, SETTINGS_VERSIONS_ROW_TAG, onOpenVersions) {
+            // Decorative: the title names the row.
+            Icon(
+                painter = painterResource(R.drawable.ic_tab_book),
+                contentDescription = null,
+                tint = colors.accent,
+                modifier = Modifier.size(ICON_SLOT)
+            )
+        }
+        SettingsRow(R.string.settings_row_reading, SETTINGS_READING_ROW_TAG, onOpenReading) {
+            // Decorative: the title names the row.
+            Box(modifier = Modifier.size(ICON_SLOT), contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.reading_aa),
+                    style = EvangelizaTheme.textStyles.title.copy(fontFamily = sourceSerif4),
+                    color = colors.accent
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun ReadingRow(onClick: () -> Unit) {
+private fun SettingsRow(
+    @StringRes title: Int,
+    tag: String,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit
+) {
     val colors = EvangelizaTheme.colors
     Row(
         modifier = Modifier
@@ -76,19 +105,12 @@ private fun ReadingRow(onClick: () -> Unit) {
             .heightIn(min = ROW_HEIGHT)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = SPACE_LG)
-            .testTag(SETTINGS_READING_ROW_TAG),
+            .testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Decorative: the title names the row.
-        Box(modifier = Modifier.size(ICON_SLOT), contentAlignment = Alignment.Center) {
-            Text(
-                text = stringResource(R.string.reading_aa),
-                style = EvangelizaTheme.textStyles.title.copy(fontFamily = sourceSerif4),
-                color = colors.accent
-            )
-        }
+        icon()
         Text(
-            text = stringResource(R.string.settings_row_reading),
+            text = stringResource(title),
             style = EvangelizaTheme.textStyles.body,
             color = colors.ink,
             modifier = Modifier

@@ -94,11 +94,17 @@ private fun NavGraphBuilder.ajustesGraph(
                 tabContent(TopLevelTab.Ajustes)
             } else {
                 screens.Root(
+                    onOpenVersions = {
+                        navController.navigate(Routes.AJUSTES_VERSIONS) { launchSingleTop = true }
+                    },
                     onOpenReading = {
                         navController.navigate(Routes.AJUSTES_READING) { launchSingleTop = true }
                     }
                 )
             }
+        }
+        composable(route = Routes.AJUSTES_VERSIONS) {
+            screens?.Versions(onBack = { navController.popIfCurrent(Routes.AJUSTES_VERSIONS) })
         }
         composable(route = Routes.AJUSTES_READING) {
             screens?.Reading(

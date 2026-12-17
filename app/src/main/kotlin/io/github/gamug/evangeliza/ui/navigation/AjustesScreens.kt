@@ -7,7 +7,11 @@ import androidx.compose.runtime.Composable
 interface AjustesScreens {
     /** S-17, the root list. */
     @Composable
-    fun Root(onOpenReading: () -> Unit)
+    fun Root(onOpenVersions: () -> Unit, onOpenReading: () -> Unit)
+
+    /** S-18, the versions and their license notes. */
+    @Composable
+    fun Versions(onBack: () -> Unit)
 
     /** S-19; the back button is named [backLabel] because it can return to the reader. */
     @Composable

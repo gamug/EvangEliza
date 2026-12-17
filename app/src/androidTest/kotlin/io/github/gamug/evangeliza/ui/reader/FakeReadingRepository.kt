@@ -9,6 +9,8 @@ import io.github.gamug.evangeliza.domain.reading.ChapterRef
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
+import io.github.gamug.evangeliza.domain.versions.InstalledVersion
+import io.github.gamug.evangeliza.domain.versions.VersionRepository
 
 private const val VERSE_MARKER = "Frase inventada"
 
@@ -16,7 +18,8 @@ private const val VERSE_MARKER = "Frase inventada"
 data class FakeVersion(
     val info: VersionInfo,
     val books: List<BookInfo>,
-    val verses: Map<ChapterRef, List<Verse>>
+    val verses: Map<ChapterRef, List<Verse>>,
+    val licenseNote: String = "Licencia inventada de ${info.code}."
 )
 
 /** Test helper: the catalog entry for [code] as a stored version. */
@@ -39,8 +42,10 @@ fun fakeVersion(code: String, books: List<BookInfo>, versesPerChapter: Int = 3):
     return FakeVersion(versionInfo(code), books, verses.toMap())
 }
 
-/** Test helper: an in-memory reading repository; set [failWith] to make every call fail. */
-class FakeReadingRepository(vararg versions: FakeVersion) : ReadingRepository {
+/** Test helper: an in-memory reading and version repository; set [failWith] to make every call fail. */
+class FakeReadingRepository(vararg versions: FakeVersion) :
+    ReadingRepository,
+    VersionRepository {
     private val stored = versions.associateBy { it.info.code }
     var failWith: DomainException? = null
 
@@ -49,6 +54,10 @@ class FakeReadingRepository(vararg versions: FakeVersion) : ReadingRepository {
         private set
 
     override suspend fun versions(): List<VersionInfo> = answer { stored.values.map { it.info } }
+
+    override suspend fun installed(): List<InstalledVersion> = answer {
+        stored.values.map { InstalledVersion(it.info, it.licenseNote) }
+    }
 
     override suspend fun books(versionCode: String): List<BookInfo> = answer {
         stored[versionCode]?.books.orEmpty().sortedBy { it.number }

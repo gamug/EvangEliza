@@ -13,4 +13,5 @@ object Routes {
     const val AJUSTES = "ajustes"
     const val AJUSTES_ROOT = "ajustes/root"
     const val AJUSTES_READING = "ajustes/lectura"
+    const val AJUSTES_VERSIONS = "ajustes/versiones"
 }
