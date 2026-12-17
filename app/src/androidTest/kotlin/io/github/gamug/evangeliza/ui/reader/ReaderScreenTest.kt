@@ -221,7 +221,8 @@ class ReaderScreenTest {
         onNext = {},
         onRetry = {},
         onScrolledToVerse = onScrolled,
-        onChapterDrawn = {}
+        onChapterDrawn = {},
+        onOpenPicker = {}
     )
 
     private fun loaded(chapter: Chapter, verse: Int?) =

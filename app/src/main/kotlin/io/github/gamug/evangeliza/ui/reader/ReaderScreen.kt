@@ -2,7 +2,9 @@ package io.github.gamug.evangeliza.ui.reader
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +36,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -63,7 +69,8 @@ class ReaderActions(
     val onNext: () -> Unit,
     val onRetry: () -> Unit,
     val onScrolledToVerse: () -> Unit,
-    val onChapterDrawn: (requestId: Long) -> Unit
+    val onChapterDrawn: (requestId: Long) -> Unit,
+    val onOpenPicker: () -> Unit
 )
 
 /** S-02, the reader (docs/DESIGN.md). With [focusTitle] the title takes focus once. */
@@ -79,7 +86,7 @@ fun ReaderScreen(
             .fillMaxSize()
             .background(EvangelizaTheme.colors.bg)
     ) {
-        TopBar(state, focusTitle)
+        TopBar(state, focusTitle, actions.onOpenPicker)
         when (state) {
             is ReaderUiState.Loading -> LoadingBody(state.label)
             is ReaderUiState.Loaded -> ChapterBody(state, actions)
@@ -89,9 +96,8 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun TopBar(state: ReaderUiState, focusTitle: Boolean) {
+private fun TopBar(state: ReaderUiState, focusTitle: Boolean, onOpenPicker: () -> Unit) {
     val colors = EvangelizaTheme.colors
-    val styles = EvangelizaTheme.textStyles
     val chapter = (state as? ReaderUiState.Loaded)?.chapter
     val title = when (state) {
         is ReaderUiState.Loading -> state.label
@@ -115,24 +121,66 @@ private fun TopBar(state: ReaderUiState, focusTitle: Boolean) {
     ) {
         // The history and "Aa" buttons come later; their room keeps the title centred.
         Spacer(Modifier.width(TARGET))
-        Column(
+        TitleBlock(
+            title = title,
+            version = chapter?.version?.name,
+            onOpenPicker = onOpenPicker,
             modifier = Modifier
                 .weight(1f)
+                .heightIn(min = TARGET)
                 .testTag(READER_TITLE_TAG)
                 .focusRequester(requester)
                 .focusable()
-                .semantics(mergeDescendants = true) {}
-                .padding(vertical = SPACE_XS, horizontal = SPACE_SM),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(text = title, style = styles.title, color = colors.ink)
-            if (chapter != null) {
-                Text(text = chapter.version.name, style = styles.label, color = colors.muted)
-            }
-        }
+        )
         Spacer(Modifier.width(TARGET))
     }
     HorizontalDivider(thickness = BORDER, color = colors.line)
+}
+
+/** The title and version; only a shown chapter, with a [version], opens the picker. */
+@Composable
+private fun TitleBlock(
+    title: String,
+    version: String?,
+    onOpenPicker: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = EvangelizaTheme.colors
+    val styles = EvangelizaTheme.textStyles
+    val button = if (version == null) {
+        Modifier.semantics(mergeDescendants = true) {}
+    } else {
+        val description = stringResource(R.string.reader_title_a11y, title, version)
+        Modifier
+            .clickable(role = Role.Button, onClick = onOpenPicker)
+            .semantics { contentDescription = description }
+    }
+    Column(
+        modifier = modifier
+            .then(button)
+            .padding(vertical = SPACE_XS, horizontal = SPACE_SM),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                style = styles.title,
+                color = colors.ink,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (version != null) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_down),
+                    contentDescription = null,
+                    tint = colors.ink
+                )
+            }
+        }
+        if (version != null) {
+            Text(text = version, style = styles.label, color = colors.muted)
+        }
+    }
 }
 
 @Composable

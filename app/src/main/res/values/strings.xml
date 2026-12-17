@@ -30,4 +30,43 @@
     <string name="reader_error_body">Tu posición de lectura no cambió. Inténtalo de nuevo.</string>
     <string name="reader_retry">Reintentar</string>
     <string name="reader_verse_a11y">Versículo %1$d.</string>
+    <string name="reader_title_a11y">%1$s, %2$s. Cambiar libro y capítulo</string>
+    <string name="picker_title_books">Elegir libro</string>
+    <string name="picker_title_chapters">Elegir capítulo</string>
+    <string name="picker_title_verses">Elegir versículo</string>
+    <string name="picker_steps">Pasos</string>
+    <string name="picker_step_book">Libro</string>
+    <string name="picker_step_chapter">Capítulo</string>
+    <string name="picker_step_verse">Versículo (opcional)</string>
+    <string name="picker_step_current">paso actual</string>
+    <string name="picker_ot">Antiguo Testamento</string>
+    <string name="picker_nt">Nuevo Testamento</string>
+    <string name="picker_close">Cerrar el selector</string>
+    <string name="picker_back_books">Volver a los libros</string>
+    <string name="picker_back_chapters">Volver a los capítulos</string>
+    <string name="picker_current">, lectura actual</string>
+    <string name="picker_chapter_n">Capítulo %1$d</string>
+    <string name="picker_verses">Versículos</string>
+    <string name="picker_verse_n">Versículo %1$d</string>
+    <string name="picker_read_whole">Leer %1$s completo</string>
+    <string name="picker_verse_optional">El versículo es opcional.</string>
+    <string name="picker_nt_only">%1$s contiene solo el Nuevo Testamento.</string>
+    <string name="picker_loading">Cargando libros</string>
+    <string name="picker_error">No se pudo cargar la lista de libros</string>
+    <string name="picker_error_body">Inténtalo de nuevo.</string>
+    <string name="picker_retry">Reintentar</string>
+    <string name="picker_unknown_book">Libro %1$d</string>
+    <string name="na_book_title">Este pasaje no está en %1$s</string>
+    <string name="na_book_body">%1$s no existe en esta versión. Elige un libro disponible; tu lectura sigue en %2$s.</string>
+    <string name="na_chapter_title">%1$s no tiene capítulo %2$d</string>
+    <plurals name="picker_chapter_count">
+        <item quantity="one">%1$s · %2$d capítulo</item>
+        <item quantity="many">%1$s · %2$d capítulos</item>
+        <item quantity="other">%1$s · %2$d capítulos</item>
+    </plurals>
+    <plurals name="na_chapter_body">
+        <item quantity="one">En %1$s, %2$s tiene %3$d capítulo. Elige uno; tu lectura sigue en %4$s.</item>
+        <item quantity="many">En %1$s, %2$s tiene %3$d capítulos. Elige uno; tu lectura sigue en %4$s.</item>
+        <item quantity="other">En %1$s, %2$s tiene %3$d capítulos. Elige uno; tu lectura sigue en %4$s.</item>
+    </plurals>
 </resources>

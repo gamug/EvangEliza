@@ -1,45 +1,61 @@
 package io.github.gamug.evangeliza.ui.reader
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.AppContainer
-import io.github.gamug.evangeliza.domain.reading.GetBooks
-import io.github.gamug.evangeliza.domain.reading.GetChapter
-import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
+import io.github.gamug.evangeliza.ui.navigation.LeerActions
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
+import io.github.gamug.evangeliza.ui.picker.PickerRoute
 
 /** The Leer screens over [container]; [focusTitle] is true right after the first import. */
 @Composable
 fun rememberReaderScreens(container: AppContainer, focusTitle: Boolean): LeerScreens =
     remember(container, focusTitle) {
-        LeerScreens { owner, _ -> ReaderRoute(owner, container, focusTitle) }
+        object : LeerScreens {
+            @Composable
+            override fun Reader(owner: ViewModelStoreOwner, actions: LeerActions) {
+                ReaderRoute(readerViewModel(owner, container), actions, focusTitle)
+            }
+
+            @Composable
+            override fun Picker(owner: ViewModelStoreOwner, actions: LeerActions) {
+                PickerRoute(readerViewModel(owner, container), container, actions)
+            }
+        }
     }
 
 @Composable
-private fun ReaderRoute(owner: ViewModelStoreOwner, container: AppContainer, focusTitle: Boolean) {
-    val viewModel = viewModel(owner) {
-        val repository = container.readingRepository
+private fun readerViewModel(owner: ViewModelStoreOwner, container: AppContainer): ReaderViewModel =
+    viewModel(owner) {
         ReaderViewModel(
-            resolveVersion = ResolveReadingVersion(repository),
-            getBooks = GetBooks(repository),
-            getChapter = GetChapter(repository),
+            useCases = ReaderUseCases(container.readingRepository),
             timing = ReaderTiming(container.debugDiagnostics, container.logger),
             savedState = createSavedStateHandle()
         )
     }
+
+@Composable
+private fun ReaderRoute(viewModel: ReaderViewModel, leer: LeerActions, focusTitle: Boolean) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val navigation by rememberUpdatedState(leer)
+    LaunchedEffect(viewModel) {
+        viewModel.openPicker.collect { navigation.openPicker() }
+    }
     val actions = remember(viewModel) {
         ReaderActions(
             onPrevious = viewModel::previous,
             onNext = viewModel::next,
             onRetry = viewModel::retry,
             onScrolledToVerse = viewModel::onScrolledToVerse,
-            onChapterDrawn = viewModel::onChapterDrawn
+            onChapterDrawn = viewModel::onChapterDrawn,
+            onOpenPicker = { navigation.openPicker() }
         )
     }
     ReaderScreen(state = state, actions = actions, focusTitle = focusTitle)

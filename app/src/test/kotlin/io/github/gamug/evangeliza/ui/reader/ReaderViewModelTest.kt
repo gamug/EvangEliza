@@ -5,9 +5,7 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.reading.ChapterRef
-import io.github.gamug.evangeliza.domain.reading.GetBooks
-import io.github.gamug.evangeliza.domain.reading.GetChapter
-import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
+import io.github.gamug.evangeliza.domain.reading.PassageAvailability
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
 import io.github.gamug.evangeliza.testing.MainDispatcherRule
 import io.github.gamug.evangeliza.testing.RecordingLogSink
@@ -16,9 +14,11 @@ import io.github.gamug.evangeliza.testing.fakeVersion
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -43,9 +43,7 @@ class ReaderViewModelTest {
         savedState: SavedStateHandle = SavedStateHandle(),
         debug: Boolean = true
     ) = ReaderViewModel(
-        resolveVersion = ResolveReadingVersion(source),
-        getBooks = GetBooks(source),
-        getChapter = GetChapter(source),
+        useCases = ReaderUseCases(source),
         timing = ReaderTiming(debug, RedactingLogger(sink)),
         savedState = savedState,
         timeSource = time
@@ -201,6 +199,79 @@ class ReaderViewModelTest {
         viewModel.onScrolledToVerse()
 
         assertNull(loaded(viewModel).scrollToVerse)
+    }
+
+    @Test
+    fun aRestoredReaderStillScrollsToASelectedVerse() = run {
+        val savedState = SavedStateHandle()
+        val before = viewModel(savedState = savedState)
+        advanceUntilIdle()
+
+        val after = viewModel(savedState = savedState)
+        // Selected before the restored chapter has loaded, and again on the same chapter.
+        after.open(ChapterRef(1, 1), verse = 2)
+        advanceUntilIdle()
+
+        assertTrue(loaded(after).requestId > loaded(before).requestId)
+        assertEquals(2, loaded(after).scrollToVerse)
+    }
+
+    @Test
+    fun requestingAnAvailablePassageOpensItAtTheVerse() = run {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.request(book = 2, chapter = 3, verse = 2)
+        advanceUntilIdle()
+
+        assertEquals(ChapterRef(2, 3), shown(viewModel))
+        assertEquals(2, loaded(viewModel).scrollToVerse)
+        assertNull(withTimeoutOrNull(1) { viewModel.openPicker.first() })
+    }
+
+    @Test
+    fun requestingAMissingBookKeepsThePositionAndOpensThePicker() = run {
+        val matthew = bookInfo(40, chapterCount = 28, name = "Mateo")
+        val source = FakeReadingRepository(fakeVersion("rv_1858", listOf(matthew)))
+        val savedState = SavedStateHandle()
+        val viewModel = viewModel(source, savedState)
+        advanceUntilIdle()
+
+        viewModel.request(book = 19, chapter = 23, verse = null)
+        advanceUntilIdle()
+
+        viewModel.openPicker.first()
+        assertEquals(ChapterRef(40, 1), shown(viewModel))
+        assertEquals(40, savedState.get<Int>("book"))
+        val entry = checkNotNull(viewModel.pickerEntry)
+        val notAvailable = checkNotNull(entry.notAvailable)
+        assertTrue(notAvailable.availability is PassageAvailability.BookMissing)
+        assertEquals("Mateo 1", notAvailable.currentLabel)
+        assertEquals(ChapterRef(40, 1), entry.current)
+
+        viewModel.closePicker()
+
+        assertNull(checkNotNull(viewModel.pickerEntry).notAvailable)
+    }
+
+    @Test
+    fun aFailedRequestShowsTheErrorAndKeepsThePosition() = run {
+        val savedState = SavedStateHandle()
+        val viewModel = viewModel(savedState = savedState)
+        advanceUntilIdle()
+
+        repository.failWith = DomainException(ErrorCode.TIMEOUT, "slow")
+        viewModel.request(book = 2, chapter = 3, verse = null)
+        advanceUntilIdle()
+
+        assertEquals(ReaderUiState.Error("", ErrorCode.TIMEOUT), viewModel.state.value)
+        assertEquals(1, savedState.get<Int>("book"))
+
+        repository.failWith = null
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertEquals(ChapterRef(1, 1), shown(viewModel))
     }
 
     @Test

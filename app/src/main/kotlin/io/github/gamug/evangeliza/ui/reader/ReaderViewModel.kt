@@ -5,16 +5,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.reading.ChapterRef
+import io.github.gamug.evangeliza.domain.reading.CheckPassage
 import io.github.gamug.evangeliza.domain.reading.GetBooks
 import io.github.gamug.evangeliza.domain.reading.GetChapter
+import io.github.gamug.evangeliza.domain.reading.PassageAvailability
+import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
+import io.github.gamug.evangeliza.ui.picker.NotAvailable
+import io.github.gamug.evangeliza.ui.picker.PickerEntry
 import kotlin.time.ComparableTimeMark
 import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -22,11 +30,17 @@ private const val BOOK_KEY = "book"
 private const val CHAPTER_KEY = "chapter"
 private const val REQUEST_KEY = "request"
 
+/** The domain operations of the reader. */
+class ReaderUseCases(repository: ReadingRepository) {
+    val resolveVersion = ResolveReadingVersion(repository)
+    val getBooks = GetBooks(repository)
+    val getChapter = GetChapter(repository)
+    val checkPassage = CheckPassage(repository)
+}
+
 /** Holds the reading position: the last chapter shown, which a failed load never changes. */
 class ReaderViewModel(
-    private val resolveVersion: ResolveReadingVersion,
-    private val getBooks: GetBooks,
-    private val getChapter: GetChapter,
+    private val useCases: ReaderUseCases,
     private val timing: ReaderTiming,
     private val savedState: SavedStateHandle,
     private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic
@@ -34,9 +48,22 @@ class ReaderViewModel(
     private val _state = MutableStateFlow<ReaderUiState>(ReaderUiState.Loading(""))
     val state: StateFlow<ReaderUiState> = _state.asStateFlow()
 
+    private val pickerRequests = Channel<Unit>(Channel.CONFLATED)
+
+    /** Emits when a requested passage is not available and the picker has to open. */
+    val openPicker: Flow<Unit> = pickerRequests.receiveAsFlow()
+
+    private var missingEntry: PickerEntry? = null
+
+    /** What the picker opens on now; null until a chapter has been shown. */
+    val pickerEntry: PickerEntry?
+        get() = missingEntry ?: (_state.value as? ReaderUiState.Loaded)?.chapter?.let {
+            PickerEntry(it.version, ChapterRef(it.book.number, it.number))
+        }
+
     // One below the saved id: a restored chapter keeps its id, so the screen keeps its scroll.
     private var requestId = savedState.get<Long>(REQUEST_KEY)?.minus(1) ?: 0L
-    private var request = Request(savedRef(), verse = null)
+    private var request = Request(savedState.savedRef(), verse = null)
     private var undrawn: Undrawn? = null
     private var job: Job? = null
 
@@ -47,6 +74,33 @@ class ReaderViewModel(
     fun open(ref: ChapterRef, verse: Int? = null) {
         request = Request(ref, verse)
         load()
+    }
+
+    /**
+     * Opens a passage that may be missing from the version, as history, typed references and
+     * citations will. A missing one opens the picker and leaves the position unchanged.
+     */
+    fun request(book: Int, chapter: Int, verse: Int?) {
+        viewModelScope.launch {
+            try {
+                val version = useCases.resolveVersion()
+                val found = useCases.checkPassage(version, book, chapter, verse)
+                if (found is PassageAvailability.Available) {
+                    open(found.ref, found.verse)
+                } else {
+                    val place = savedState.savedRef() ?: firstChapterOf(version)
+                    val missing = NotAvailable(found, labelOf(version, place))
+                    missingEntry = PickerEntry(version, place, missing)
+                    pickerRequests.send(Unit)
+                }
+            } catch (e: DomainException) {
+                _state.value = ReaderUiState.Error("", e.code)
+            }
+        }
+    }
+
+    fun closePicker() {
+        missingEntry = null
     }
 
     /** Loads the failed request again. */
@@ -83,14 +137,14 @@ class ReaderViewModel(
         job = viewModelScope.launch {
             var label = ""
             try {
-                val version = resolveVersion()
+                val version = useCases.resolveVersion()
                 // Without a saved position the reader opens at the first book of the version.
-                val ref = wanted.ref ?: ChapterRef(version.coverage.books.first, chapter = 1)
+                val ref = wanted.ref ?: firstChapterOf(version)
                 label = labelOf(version, ref)
                 _state.update {
                     if (it is ReaderUiState.Loading) ReaderUiState.Loading(label) else it
                 }
-                val chapter = getChapter(version, ref)
+                val chapter = useCases.getChapter(version, ref)
                 savedState[BOOK_KEY] = ref.book
                 savedState[CHAPTER_KEY] = ref.chapter
                 savedState[REQUEST_KEY] = id
@@ -103,14 +157,8 @@ class ReaderViewModel(
     }
 
     private suspend fun labelOf(version: VersionInfo, ref: ChapterRef): String {
-        val name = getBooks(version).firstOrNull { it.number == ref.book }?.name
+        val name = useCases.getBooks(version).firstOrNull { it.number == ref.book }?.name
         return name?.let { "$it ${ref.chapter}" }.orEmpty()
-    }
-
-    private fun savedRef(): ChapterRef? {
-        val book = savedState.get<Int>(BOOK_KEY)
-        val chapter = savedState.get<Int>(CHAPTER_KEY)
-        return if (book != null && chapter != null) ChapterRef(book, chapter) else null
     }
 
     private class Request(val ref: ChapterRef?, val verse: Int?)
@@ -120,4 +168,13 @@ class ReaderViewModel(
         val ref: ChapterRef,
         val selected: ComparableTimeMark
     )
+}
+
+private fun firstChapterOf(version: VersionInfo) =
+    ChapterRef(version.coverage.books.first, chapter = 1)
+
+private fun SavedStateHandle.savedRef(): ChapterRef? {
+    val book = get<Int>(BOOK_KEY)
+    val chapter = get<Int>(CHAPTER_KEY)
+    return if (book != null && chapter != null) ChapterRef(book, chapter) else null
 }

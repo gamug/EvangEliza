@@ -274,3 +274,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - The Leer tab shows a chapter with verse numbers, a decorative first letter on chapter 1 of every book, and Anterior and Siguiente within the book.
 - After the first import the reader opens at Génesis 1 with focus on the title; debug builds log the time from selection to first frame.
 - Pending before TASK-054 is ticked: the reference-device timing (at most 1 second), the airplane-mode check and the drop cap check on the phone.
+
+### WI-016 — Book, chapter and verse picker (TASK-055)
+
+- Tapping the reader title opens the picker: book, chapter, then an optional verse, or the whole chapter; the reader opens there and scrolls to the verse.
+- A passage missing from the version shows the designed not-available message with the books or chapters that exist, and the reading position stays unchanged. Nothing in the app calls it yet; history, typed references and citations will.
+- Reina Valera 1858 shows only the New Testament with a note.
+- Checked on an emulator (API 26), including 200% font. TalkBack, other themes and the phone are on the end-of-WI checklist.

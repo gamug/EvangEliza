@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,23 +34,43 @@ fun AppNavHost(
     ) {
         TopLevelTab.entries.forEach { tab ->
             if (tab == TopLevelTab.Leer) {
-                // Leer is a graph, so that its screens can share the reader's state.
-                navigation(route = tab.route, startDestination = Routes.LEER_READER) {
-                    composable(route = Routes.LEER_READER) { entry ->
-                        if (leerScreens == null) {
-                            tabContent(tab)
-                        } else {
-                            val graph = remember(entry) {
-                                navController.getBackStackEntry(Routes.LEER)
-                            }
-                            // There is no picker yet.
-                            leerScreens.Reader(graph, LeerActions(openPicker = {}))
-                        }
-                    }
-                }
+                leerGraph(navController, tabContent, leerScreens)
             } else {
                 composable(route = tab.route) { tabContent(tab) }
             }
+        }
+    }
+}
+
+// Leer is a graph, so that its screens can share the reader's state.
+private fun NavGraphBuilder.leerGraph(
+    navController: NavHostController,
+    tabContent: @Composable (TopLevelTab) -> Unit,
+    screens: LeerScreens?
+) {
+    val actions = LeerActions(
+        openPicker = {
+            navController.navigate(Routes.LEER_PICKER) { launchSingleTop = true }
+        },
+        closePicker = {
+            // A second tap during the fade must not pop the reader too.
+            if (navController.currentDestination?.route == Routes.LEER_PICKER) {
+                navController.popBackStack()
+            }
+        }
+    )
+    navigation(route = Routes.LEER, startDestination = Routes.LEER_READER) {
+        composable(route = Routes.LEER_READER) { entry ->
+            if (screens == null) {
+                tabContent(TopLevelTab.Leer)
+            } else {
+                val graph = remember(entry) { navController.getBackStackEntry(Routes.LEER) }
+                screens.Reader(graph, actions)
+            }
+        }
+        composable(route = Routes.LEER_PICKER) { entry ->
+            val graph = remember(entry) { navController.getBackStackEntry(Routes.LEER) }
+            screens?.Picker(graph, actions)
         }
     }
 }
