@@ -42,7 +42,8 @@ internal class ToolbarGaps(val above: Float, val below: Float, val side: Float)
 
 /**
  * Where the top left corner of a toolbar of [size] goes, in the window: centred over the
- * [selection], 8 dp above it, or below it when there is no room above [viewportTop].
+ * [selection], 8 dp above it, below it when there is no room above [viewportTop], and at the top
+ * of the reading area when there is room neither above nor below.
  */
 internal fun toolbarPosition(
     selection: Rect,
@@ -54,8 +55,13 @@ internal fun toolbarPosition(
     val right = max(gaps.side, window.width - size.width - gaps.side)
     val x = (selection.center.x - size.width / 2f).coerceIn(gaps.side, right)
     val above = selection.top - gaps.above - size.height
-    val y = if (above >= viewportTop) above else selection.bottom + gaps.below
     val lowest = max(0f, window.height - size.height.toFloat())
+    val below = selection.bottom + gaps.below
+    val y = when {
+        above >= viewportTop -> above
+        below <= lowest -> below
+        else -> viewportTop + gaps.above
+    }
     return IntOffset(x.roundToInt(), y.coerceIn(0f, lowest).roundToInt())
 }
 

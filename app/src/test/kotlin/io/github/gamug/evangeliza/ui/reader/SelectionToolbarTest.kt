@@ -40,4 +40,11 @@ class SelectionToolbarTest {
 
         assertEquals(1900, at.y)
     }
+
+    @Test
+    fun aSelectionTallerThanTheReadingAreaKeepsTheToolbarAtTheTop() {
+        val at = position(Rect(400f, 50f, 600f, 1950f))
+
+        assertEquals(IntOffset(350, 120), at)
+    }
 }
