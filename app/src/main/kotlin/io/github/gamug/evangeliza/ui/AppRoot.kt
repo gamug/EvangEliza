@@ -44,18 +44,18 @@ fun AppRoot(
 
             FirstRunUiState.NotNeeded -> shell()
 
-            FirstRunUiState.Done -> if (donePauseOver) {
+            // One call site for every state, so the screen and its live region stay when the import ends.
+            is FirstRunUiState.Screen -> if (current == FirstRunUiState.Done && donePauseOver) {
                 shell()
             } else {
-                LaunchedEffect(Unit) {
-                    delay(DONE_PAUSE_MILLIS)
-                    donePauseOver = true
+                if (current == FirstRunUiState.Done) {
+                    LaunchedEffect(Unit) {
+                        delay(DONE_PAUSE_MILLIS)
+                        donePauseOver = true
+                    }
                 }
-                FirstRunScreen(state = FirstRunUiState.Done, onRetry = viewModel::retry)
-            }
-
-            is FirstRunUiState.Screen ->
                 FirstRunScreen(state = current, onRetry = viewModel::retry)
+            }
         }
     }
 }
