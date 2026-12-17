@@ -264,7 +264,7 @@ class ReaderViewModelTest {
         viewModel.request(book = 2, chapter = 3, verse = null)
         advanceUntilIdle()
 
-        assertEquals(ReaderUiState.Error("", ErrorCode.TIMEOUT), viewModel.state.value)
+        assertEquals(ReaderUiState.Error("Génesis 1", ErrorCode.TIMEOUT), viewModel.state.value)
         assertEquals(1, savedState.get<Int>("book"))
 
         repository.failWith = null

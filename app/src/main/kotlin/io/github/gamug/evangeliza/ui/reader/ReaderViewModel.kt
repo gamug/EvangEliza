@@ -94,7 +94,12 @@ class ReaderViewModel(
                     pickerRequests.send(Unit)
                 }
             } catch (e: DomainException) {
-                _state.value = ReaderUiState.Error("", e.code)
+                // The position is unchanged, so the error still names the chapter on screen.
+                val shown = (_state.value as? ReaderUiState.Loaded)?.chapter
+                _state.value = ReaderUiState.Error(
+                    shown?.let { "${it.book.name} ${it.number}" }.orEmpty(),
+                    e.code
+                )
             }
         }
     }
