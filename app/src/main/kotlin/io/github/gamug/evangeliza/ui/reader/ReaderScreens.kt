@@ -6,7 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,7 +38,7 @@ fun rememberReaderScreens(container: AppContainer, focusTitle: Boolean): LeerScr
 private fun readerViewModel(owner: ViewModelStoreOwner, container: AppContainer): ReaderViewModel =
     viewModel(owner) {
         ReaderViewModel(
-            useCases = ReaderUseCases(container.readingRepository),
+            useCases = ReaderUseCases(container.readingRepository, container.readingProgress),
             timing = ReaderTiming(container.debugDiagnostics, container.logger),
             savedState = createSavedStateHandle(),
             tabsCard = container.tabsCard
@@ -54,6 +56,7 @@ private fun ReaderRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tabsCardVisible by viewModel.tabsCardVisible.collectAsStateWithLifecycle()
     val navigation by rememberUpdatedState(leer)
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onLeave() }
     LaunchedEffect(viewModel) {
         viewModel.openPicker.collect { navigation.openPicker() }
     }

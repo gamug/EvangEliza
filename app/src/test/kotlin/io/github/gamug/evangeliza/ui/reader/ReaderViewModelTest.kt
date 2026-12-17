@@ -6,8 +6,11 @@ import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.reading.ChapterRef
 import io.github.gamug.evangeliza.domain.reading.PassageAvailability
+import io.github.gamug.evangeliza.domain.reading.ReadingPlace
+import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.settings.SettingKeys
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
+import io.github.gamug.evangeliza.testing.FakeReadingProgressRepository
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
 import io.github.gamug.evangeliza.testing.FakeSettingsRepository
 import io.github.gamug.evangeliza.testing.MainDispatcherRule
@@ -18,7 +21,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
@@ -43,13 +49,15 @@ class ReaderViewModelTest {
     private val time = TestTimeSource()
     private val settings = FakeSettingsRepository()
     private val tabsCard = TabsCardNotice(settings, RedactingLogger(sink))
+    private val progressRepository = FakeReadingProgressRepository()
+    private val progress = ReadingProgress(progressRepository, RedactingLogger(sink))
 
     private fun viewModel(
         source: FakeReadingRepository = repository,
         savedState: SavedStateHandle = SavedStateHandle(),
         debug: Boolean = true
     ) = ReaderViewModel(
-        useCases = ReaderUseCases(source),
+        useCases = ReaderUseCases(source, progress),
         timing = ReaderTiming(debug, RedactingLogger(sink)),
         savedState = savedState,
         tabsCard = tabsCard,
@@ -325,5 +333,110 @@ class ReaderViewModelTest {
         viewModel.onChapterDrawn(loaded(viewModel).requestId)
 
         assertTrue(sink.entries.isEmpty())
+    }
+
+    private fun place(book: Int, chapter: Int, verse: Int? = null) =
+        ReadingPlace("rvg_2004", ChapterRef(book, chapter), verse)
+
+    @Test
+    fun aColdStartOpensTheChapterWhereTheLastSessionStopped() = run {
+        progressRepository.position = place(2, 3)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(ChapterRef(2, 3), shown(viewModel))
+    }
+
+    @Test
+    fun theFirstChapterIsNeverShownBeforeTheSavedOneIsRestored() = run {
+        progressRepository.position = place(2, 3)
+        val states = mutableListOf<ReaderUiState>()
+        val viewModel = viewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.state.toList(states)
+        }
+        advanceUntilIdle()
+
+        assertTrue(states.first() is ReaderUiState.Loading)
+        val chapters = states.filterIsInstance<ReaderUiState.Loaded>().map { it.chapter.number }
+        assertEquals(listOf(3), chapters)
+    }
+
+    @Test
+    fun theSavedStateWinsOverTheStoredPosition() = run {
+        progressRepository.position = place(2, 3)
+        val viewModel = viewModel(savedState = SavedStateHandle(mapOf("book" to 1, "chapter" to 4)))
+        advanceUntilIdle()
+
+        assertEquals(ChapterRef(1, 4), shown(viewModel))
+    }
+
+    @Test
+    fun aStoredChapterThatTheVersionLacksOpensTheFirstChapter() = run {
+        progressRepository.position = place(19, 23)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(ChapterRef(1, 1), shown(viewModel))
+    }
+
+    @Test
+    fun everyShownChapterIsRecordedWithItsVerse() = run {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.next()
+        advanceUntilIdle()
+        viewModel.open(ChapterRef(2, 5), verse = 2)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(place(1, 1), place(1, 2), place(2, 5, verse = 2)),
+            progressRepository.recorded.map { it.place }
+        )
+    }
+
+    @Test
+    fun aFailedLoadRecordsNothing() = run {
+        val viewModel = viewModel()
+        viewModel.open(ChapterRef(1, 99))
+        advanceUntilIdle()
+
+        assertTrue(progressRepository.recorded.isEmpty())
+    }
+
+    @Test
+    fun leavingRecordsTheShownChapterAgain() = run {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onLeave()
+        advanceUntilIdle()
+
+        assertEquals(listOf(place(1, 1), place(1, 1)), progressRepository.recorded.map { it.place })
+    }
+
+    @Test
+    fun leavingBeforeAChapterIsShownRecordsNothing() = run {
+        val viewModel = viewModel()
+
+        // The first chapter has not loaded yet: the scheduler has not run.
+        viewModel.onLeave()
+
+        assertTrue(viewModel.state.value is ReaderUiState.Loading)
+        assertTrue(progressRepository.recorded.isEmpty())
+    }
+
+    @Test
+    fun aFailedRecordDoesNotChangeWhatIsShown() = run {
+        progressRepository.failWrites = true
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.next()
+        advanceUntilIdle()
+        viewModel.onLeave()
+        advanceUntilIdle()
+
+        assertEquals(ChapterRef(1, 2), shown(viewModel))
     }
 }

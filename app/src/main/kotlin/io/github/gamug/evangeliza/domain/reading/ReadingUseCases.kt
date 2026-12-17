@@ -91,3 +91,22 @@ class CheckPassage(private val repository: ReadingRepository) {
             }
     }
 }
+
+/**
+ * Domain layer: the chapter a reader opens on: the saved position when [version] holds it,
+ * otherwise chapter 1 of its first book. A failed read gives the same fallback.
+ */
+class ResolveStartChapter(repository: ReadingRepository, private val progress: ReadingProgress) {
+    private val checkPassage = CheckPassage(repository)
+
+    suspend operator fun invoke(version: VersionInfo): ChapterRef =
+        progress.lastPosition()?.let { availableRef(version, it) }
+            ?: ChapterRef(version.coverage.books.first, chapter = 1)
+
+    private suspend fun availableRef(version: VersionInfo, saved: ReadingPlace): ChapterRef? {
+        val found = runCatching {
+            checkPassage(version, saved.ref.book, saved.ref.chapter, verse = null)
+        }.getOrElse { if (it is DomainException) return null else throw it }
+        return (found as? PassageAvailability.Available)?.ref
+    }
+}

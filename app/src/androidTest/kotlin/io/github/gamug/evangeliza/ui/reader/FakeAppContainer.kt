@@ -6,6 +6,7 @@ import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
+import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
@@ -15,6 +16,7 @@ import io.github.gamug.evangeliza.ui.firstrun.FakeBibleImport
 class FakeAppContainer(
     override val readingRepository: ReadingRepository,
     override val tabsCard: TabsCardNotice = quietTabsCard(),
+    override val readingProgress: ReadingProgress = quietReadingProgress(),
     override val readingPreferences: ReadingPreferences = quietReadingPreferences()
 ) : AppContainer {
     override val dispatchers: DispatcherProvider = DefaultDispatcherProvider()

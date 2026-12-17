@@ -518,7 +518,7 @@ TASK-035 specifies and mocks up S-02 and S-03 (reader.html), S-04 and S-05 (pick
 
 ### S-02 y S-03: reader.html
 
-Purpose and entry: the reader and the one-time tab card, Screen inventory rows S-02 and S-03. S-02 is the Leer tab root and the launch destination (AC-FR005-01); S-03 is a card shown once after the first import.
+Purpose and entry: the reader and the one-time tab card, Screen inventory rows S-02 and S-03. S-02 is the Leer tab root and the launch destination (AC-FR005-01); S-03 is a card shown once after the first import. Deviation (WI-017, approved 2026-12-17): on start the app reopens the last chapter read, at the top of the chapter, in the active version, or the first chapter of that version when nothing was stored or the chapter is not in the version (AC-FR005-01).
 
 - Top bar: menu button (opens history.html), a title button with the book, chapter and active version (opens picker.html) and the "Aa" shortcut (hint only; Q-2).
 - Reading area: the book heading, "Capítulo N", then the verses as one paragraph with small verse numbers and, at the start of every book, the decorative initial. Anterior and Siguiente pills (48 dp) sit under the text. They move only between the chapters of one book, are disabled on its first and last chapter, and show no book name; a horizontal swipe on the reading area does the same within the book (left: Siguiente, right: Anterior) and does nothing where the matching pill is disabled; the book is changed from the title (decided on 2026-12-16; swipe restored on 2026-12-17, WI-037). A long-press starts free text selection (S-02: selección libre de texto).
@@ -673,6 +673,7 @@ Purpose and entry: the Historial tab of the Leer drawer, Screen inventory row S-
 - Drawer: the title "Leer", a close button, two tabs (Historial, Marcadores y notas) and the Historial panel.
 - Panel: groups Hoy, Ayer and Esta semana, each with rows of reference, time and a two-line snippet of the first verse in the active version; with Reina Valera 1858 active, a passage that is not in that version shows "No está en Reina Valera 1858" with an icon instead of the snippet.
 - Empty, loading and error blocks.
+- History rule (WI-017, approved 2026-12-17): the history keeps at most 100 entries, one for each chapter whatever the version, and the newest visit wins. A chapter is recorded when it is shown and when the reader stops (tab change, picker or app in the background).
 
 Estados:
 

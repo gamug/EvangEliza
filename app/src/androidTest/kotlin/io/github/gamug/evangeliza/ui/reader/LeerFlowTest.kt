@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -25,6 +26,7 @@ import io.github.gamug.evangeliza.ui.navigation.Routes
 import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
 import io.github.gamug.evangeliza.ui.picker.PICKER_GRID_TAG
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +37,7 @@ class LeerFlowTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var navController: NavHostController
+    private val progressRepository = FakeReadingProgressRepository()
 
     private val oldAndNew = FakeReadingRepository(
         fakeVersion(
@@ -194,8 +197,26 @@ class LeerFlowTest {
         assertReading("Génesis 2")
     }
 
+    @Test
+    fun theChapterIsRecordedWhenShownAndAgainWhenTheReaderStops() {
+        show(oldAndNew)
+        composeRule.onNodeWithTag(READER_BODY_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitUntil { progressRepository.recorded.size == 2 }
+
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+
+        composeRule.waitUntil { progressRepository.recorded.size == 3 }
+        assertEquals(
+            listOf(1, 2, 2),
+            progressRepository.recorded.map { it.place.ref.chapter }
+        )
+    }
+
     private fun show(repository: FakeReadingRepository) {
-        val container = FakeAppContainer(repository)
+        val container = FakeAppContainer(
+            repository,
+            readingProgress = quietReadingProgress(progressRepository)
+        )
         composeRule.setContent {
             navController = rememberNavController()
             EvangelizaTheme {

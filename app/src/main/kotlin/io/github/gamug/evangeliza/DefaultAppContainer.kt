@@ -8,6 +8,7 @@ import io.github.gamug.evangeliza.data.bible.AssetBibleSource
 import io.github.gamug.evangeliza.data.bible.AssetOpener
 import io.github.gamug.evangeliza.data.bible.RoomBibleStore
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
+import io.github.gamug.evangeliza.data.reading.RoomReadingProgressRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.data.settings.RoomSettingsRepository
 import io.github.gamug.evangeliza.domain.AppLogger
@@ -16,6 +17,7 @@ import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
@@ -41,6 +43,10 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
     }
 
     override val readingRepository: ReadingRepository by lazy { RoomReadingRepository(database) }
+
+    override val readingProgress: ReadingProgress by lazy {
+        ReadingProgress(RoomReadingProgressRepository(database), logger)
+    }
 
     // One store for every setting, so the two notices below see the same rows.
     private val settings: SettingsRepository by lazy { RoomSettingsRepository(database) }
