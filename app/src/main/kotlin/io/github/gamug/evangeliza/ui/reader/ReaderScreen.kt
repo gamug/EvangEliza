@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -130,13 +131,21 @@ fun ReaderScreen(
             .fillMaxSize()
             .background(EvangelizaTheme.colors.bg)
     ) {
-        TopBar(state, focusTitle, actions.navigation)
+        // Opening the drawer drops a free selection, which the scrim would otherwise hide.
+        var selectionReset by remember { mutableIntStateOf(0) }
+        val openHistory = actions.navigation.onOpenHistory?.let { open ->
+            {
+                selectionReset++
+                open()
+            }
+        }
+        TopBar(state, focusTitle, actions.navigation, openHistory)
         // The card sits below the reading area, which shrinks to make room for it.
         val snackbar = remember { SnackbarHostState() }
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 is ReaderUiState.Loading -> LoadingBody(state.label)
-                is ReaderUiState.Loaded -> ChapterBody(state, actions, snackbar)
+                is ReaderUiState.Loaded -> ChapterBody(state, actions, snackbar, selectionReset)
                 is ReaderUiState.Error -> ErrorBody(actions.onRetry)
             }
             CopiedNotice(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -146,7 +155,12 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun TopBar(state: ReaderUiState, focusTitle: Boolean, navigation: ReaderNavigation) {
+private fun TopBar(
+    state: ReaderUiState,
+    focusTitle: Boolean,
+    navigation: ReaderNavigation,
+    onOpenHistory: (() -> Unit)?
+) {
     val colors = EvangelizaTheme.colors
     val chapter = (state as? ReaderUiState.Loaded)?.chapter
     val title = when (state) {
@@ -169,8 +183,8 @@ private fun TopBar(state: ReaderUiState, focusTitle: Boolean, navigation: Reader
             .padding(horizontal = SPACE_XS),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // The history button comes later; its room keeps the title centred.
-        Spacer(Modifier.width(TARGET))
+        // Without a history the empty room keeps the title centred.
+        if (onOpenHistory == null) Spacer(Modifier.width(TARGET)) else MenuButton(onOpenHistory)
         TitleBlock(
             title = title,
             version = chapter?.version?.name,
@@ -185,6 +199,25 @@ private fun TopBar(state: ReaderUiState, focusTitle: Boolean, navigation: Reader
         ReadingSettingsButton(navigation.onOpenReadingSettings)
     }
     HorizontalDivider(thickness = BORDER, color = colors.line)
+}
+
+/** Opens the drawer with the history (S-06). */
+@Composable
+private fun MenuButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.reader_menu_a11y)
+    Box(
+        modifier = Modifier
+            .size(TARGET)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_menu),
+            contentDescription = null,
+            tint = EvangelizaTheme.colors.ink
+        )
+    }
 }
 
 /** The "Aa" shortcut to the reading settings (S-19). */
@@ -259,10 +292,11 @@ private fun TitleBlock(
 private fun ChapterBody(
     state: ReaderUiState.Loaded,
     actions: ReaderActions,
-    snackbar: SnackbarHostState
+    snackbar: SnackbarHostState,
+    selectionReset: Int
 ) {
     val scroll = rememberScrollState()
-    val textState = remember(state.requestId) { ChapterTextState() }
+    val textState = remember(state.requestId, selectionReset) { ChapterTextState() }
     var content by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var text by remember { mutableStateOf<LayoutCoordinates?>(null) }
     ScrollToSelection(state, actions, scroll, textState) {

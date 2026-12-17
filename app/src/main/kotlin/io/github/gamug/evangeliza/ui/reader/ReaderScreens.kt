@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.AppContainer
+import io.github.gamug.evangeliza.ui.history.HistoryRoute
 import io.github.gamug.evangeliza.ui.navigation.LeerActions
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
 import io.github.gamug.evangeliza.ui.picker.PickerRoute
@@ -30,6 +31,11 @@ fun rememberReaderScreens(container: AppContainer, focusTitle: Boolean): LeerScr
             @Composable
             override fun Picker(owner: ViewModelStoreOwner, actions: LeerActions) {
                 PickerRoute(readerViewModel(owner, container), container, actions)
+            }
+
+            @Composable
+            override fun History(owner: ViewModelStoreOwner, open: Boolean, onClose: () -> Unit) {
+                HistoryRoute(readerViewModel(owner, container), container, owner, open, onClose)
             }
         }
     }
@@ -67,7 +73,8 @@ private fun ReaderRoute(
             onRetry = viewModel::retry,
             navigation = ReaderNavigation(
                 onOpenPicker = { navigation.openPicker() },
-                onOpenReadingSettings = { navigation.openReadingSettings() }
+                onOpenReadingSettings = { navigation.openReadingSettings() },
+                onOpenHistory = { navigation.openHistory() }
             ),
             progress = ReaderProgress(
                 onScrolledToVerse = viewModel::onScrolledToVerse,

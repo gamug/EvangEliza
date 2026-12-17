@@ -629,7 +629,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-017 — Reading preferences, position, and history
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-056 — Write the reader settings repository
 
@@ -657,7 +657,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-059 — Build the reading history UI
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-017
 - **Depends on:** TASK-058
 - **Acceptance criteria:** AC-FR005-02, AC-FR005-01

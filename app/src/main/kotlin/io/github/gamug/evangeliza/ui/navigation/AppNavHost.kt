@@ -57,7 +57,8 @@ private fun NavGraphBuilder.leerGraph(
         closePicker = { navController.popIfCurrent(Routes.LEER_PICKER) },
         openReadingSettings = {
             navController.navigate(Routes.LEER_READING) { launchSingleTop = true }
-        }
+        },
+        openHistory = shell.openLeerDrawer
     )
     navigation(route = Routes.LEER, startDestination = Routes.LEER_READER) {
         composable(route = Routes.LEER_READER) { entry ->

@@ -341,3 +341,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - A history of up to 100 chapters is kept in the local database, one entry for each chapter and the newest visit first (AC-FR005-02); recorded when a chapter is shown and when the reader stops
 - No schema change (database stays at version 1)
 - Tests: 349 JVM tests; instrumented run 101 tests, 0 failures, 1 skipped by design
+
+### WI-017 — Reading history drawer (TASK-059)
+
+- A menu button in the reader top bar opens a drawer with the reading history grouped as Hoy, Ayer, Esta semana and Anteriores, each row with the passage, the time and a two-line snippet (AC-FR005-02)
+- Tapping an entry opens that passage; a passage that is not in the active version shows 'No está en <version>' and opens the picker with the notice
+- The drawer does not take the chapter swipe or the text selection when it is closed
+- Tests: JVM and Robolectric tests for the history, groups, times and verse texts; instrumented run 111 tests, 0 failures, 1 skipped by design

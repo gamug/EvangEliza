@@ -72,6 +72,37 @@ class RoomReadingRepositoryTest {
     }
 
     @Test
+    fun verseTextsGivesTheTextOfTheIdsTheVersionHolds() = runBlocking {
+        dao.insertVersion(version("a", "full"))
+        dao.insertBooks(listOf(book("a", 43, "new")))
+        dao.insertVerses(listOf(verse("a", 1), verse("a", 2)))
+
+        val texts = repository.verseTexts(
+            "a",
+            listOf(VerseId(43, 3, 2), VerseId(43, 3, 9), VerseId(1, 1, 1), VerseId(43, 3, 2))
+        )
+
+        assertEquals(mapOf(VerseId(43, 3, 2) to "Frase inventada 2"), texts)
+        assertEquals(
+            emptyMap<VerseId, String>(),
+            repository.verseTexts("b", listOf(VerseId(43, 3, 1)))
+        )
+        assertEquals(emptyMap<VerseId, String>(), repository.verseTexts("a", emptyList()))
+    }
+
+    @Test
+    fun verseTextsAnswersMoreIdsThanOneQueryTakes() = runBlocking {
+        dao.insertVersion(version("a", "full"))
+        dao.insertBooks(listOf(book("a", 43, "new")))
+        dao.insertVerses((1..450).map { verse("a", it) })
+
+        val texts = repository.verseTexts("a", (1..450).map { VerseId(43, 3, it) })
+
+        assertEquals(450, texts.size)
+        assertEquals("Frase inventada 450", texts.getValue(VerseId(43, 3, 450)))
+    }
+
+    @Test
     fun anUnknownCoverageCodeIsDamagedData() {
         runBlocking { dao.insertVersion(version("a", "half")) }
 

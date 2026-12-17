@@ -13,6 +13,9 @@ import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
 
+// Room binds at most 999 variables in a query; the history asks for 200 at most.
+private const val MAX_IDS = 200
+
 /** Data layer: [ReadingRepository] over Room. An unknown stored code is reported as damaged data. */
 class RoomReadingRepository(database: EvangelizaDatabase) : ReadingRepository {
     private val dao = database.bibleDao()
@@ -42,6 +45,15 @@ class RoomReadingRepository(database: EvangelizaDatabase) : ReadingRepository {
 
     override suspend fun verseCount(versionCode: String, ref: ChapterRef): Int = limitedQuery {
         readingDao.countChapterVerses(versionCode, ref.book, ref.chapter)
+    }
+
+    override suspend fun verseTexts(
+        versionCode: String,
+        ids: Collection<VerseId>
+    ): Map<VerseId, String> = limitedQuery {
+        ids.map { it.toString() }.distinct().chunked(MAX_IDS).flatMap {
+            readingDao.verseTexts(versionCode, it)
+        }.associate { VerseId.parse(it.verseId) to it.text }
     }
 
     private fun damaged(field: String) =

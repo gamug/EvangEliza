@@ -7,7 +7,8 @@ import androidx.lifecycle.ViewModelStoreOwner
 class LeerActions(
     val openPicker: () -> Unit,
     val closePicker: () -> Unit,
-    val openReadingSettings: () -> Unit
+    val openReadingSettings: () -> Unit,
+    val openHistory: () -> Unit
 )
 
 /** The screens of the Leer graph; their owner is the graph, shared by all of them. */
@@ -17,4 +18,8 @@ interface LeerScreens {
 
     @Composable
     fun Picker(owner: ViewModelStoreOwner, actions: LeerActions)
+
+    /** The content of the Leer drawer; [open] is true while it is open or opening. */
+    @Composable
+    fun History(owner: ViewModelStoreOwner, open: Boolean, onClose: () -> Unit)
 }
