@@ -31,6 +31,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -152,6 +153,8 @@ private fun TitleBlock(
     } else {
         val description = stringResource(R.string.reader_title_a11y, title, version)
         Modifier
+            // The title is already one focus stop; the click must not add a second.
+            .focusProperties { canFocus = false }
             .clickable(role = Role.Button, onClick = onOpenPicker)
             .semantics { contentDescription = description }
     }
