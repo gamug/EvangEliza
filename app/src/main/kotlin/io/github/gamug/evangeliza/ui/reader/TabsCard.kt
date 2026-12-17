@@ -17,8 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -55,6 +57,7 @@ internal fun TabsCard(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
             .background(colors.surface, shape)
             .border(BORDER, colors.line, shape)
             .padding(horizontal = PAD_X, vertical = PAD_Y)
+            .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag(TABS_CARD_TAG)
     ) {
         Text(
