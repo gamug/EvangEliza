@@ -49,7 +49,7 @@ class GetChapter(private val repository: ReadingRepository) {
 
 /**
  * Domain layer: says whether a requested passage is in a version, and what to offer when it is not.
- * A book or chapter number outside the valid range is rejected by [ChapterRef].
+ * A book or chapter number outside the valid range is a `VALIDATION` failure.
  */
 class CheckPassage(private val repository: ReadingRepository) {
     suspend operator fun invoke(
@@ -58,7 +58,11 @@ class CheckPassage(private val repository: ReadingRepository) {
         chapter: Int,
         verse: Int?
     ): PassageAvailability {
-        val ref = ChapterRef(book, chapter)
+        val ref = try {
+            ChapterRef(book, chapter)
+        } catch (e: IllegalArgumentException) {
+            throw DomainException(ErrorCode.VALIDATION, "not a passage: $book-$chapter", e)
+        }
         val books = repository.books(version.code)
         val found = books.firstOrNull { it.number == book }
         return when {

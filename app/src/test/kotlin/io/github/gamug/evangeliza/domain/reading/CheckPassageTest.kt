@@ -1,5 +1,7 @@
 package io.github.gamug.evangeliza.domain.reading
 
+import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
 import io.github.gamug.evangeliza.testing.bookInfo
 import io.github.gamug.evangeliza.testing.fakeVersion
@@ -58,9 +60,11 @@ class CheckPassageTest {
     }
 
     @Test
-    fun numbersOutOfRangeAreRejected() {
-        assertThrows(IllegalArgumentException::class.java) { check(43, 0, null) }
-        assertThrows(IllegalArgumentException::class.java) { check(67, 1, null) }
+    fun numbersOutOfRangeAreValidationFailures() {
+        listOf(43 to 0, 67 to 1).forEach { (book, chapter) ->
+            val error = assertThrows(DomainException::class.java) { check(book, chapter, null) }
+            assertEquals(ErrorCode.VALIDATION, error.code)
+        }
     }
 
     private fun check(
