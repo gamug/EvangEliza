@@ -33,6 +33,14 @@ class PassageCopyTest {
     }
 
     @Test
+    fun runsComeOutInVerseOrder() {
+        assertEquals(
+            "Libro Inventado 4:1-3, 5",
+            passageReference("Libro Inventado", 4, listOf(5..5, 1..3))
+        )
+    }
+
+    @Test
     fun bundledVersionsHaveTheirShortNames() {
         assertEquals("RV 1909", shortVersionName(version("rv_1909", "Reina Valera 1909")))
         assertEquals("RV 1858", shortVersionName(version("rv_1858", "Reina Valera 1858")))
