@@ -1,6 +1,7 @@
 package io.github.gamug.evangeliza.ui.reader.menu
 
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.reading.Chapter
+import io.github.gamug.evangeliza.domain.reading.ChapterRef
 import io.github.gamug.evangeliza.ui.reader.ChapterTextState
 import io.github.gamug.evangeliza.ui.reader.MarkActions
 import io.github.gamug.evangeliza.ui.reader.ReaderActions
@@ -58,7 +60,10 @@ internal fun VerseMenuHost(
     }
     BackHandler(enabled = menu.isOpen, onBack = context::dismiss)
     LaunchedEffect(menu.openedAt) { if (applied.color != null) menu.stripOpen = true }
-    if (marks != null) OutcomeNotices(context, marks)
+    if (marks != null) {
+        OutcomeNotices(context, marks)
+        ListRequests(loaded, context, marks)
+    }
     VerseMenuPopup(
         loaded.chapter,
         menu,
@@ -151,6 +156,43 @@ private fun OutcomeNotices(context: MenuContext, marks: MarkActions) {
             val notice = latest.onOutcome(outcome)
             val host = latest.noticeHost()
             scope.launch { host.showNotice(notice, texts, android.talkBackOn()) { retry() } }
+        }
+    }
+}
+
+// What a tap in the list of bookmarks and notes asked of this chapter, once it is on screen: a
+// note opens in its editor and a bookmarked verse flashes. Each is consumed before it runs.
+@Composable
+private fun ListRequests(loaded: ReaderUiState.Loaded, context: MenuContext, marks: MarkActions) {
+    val resolver = LocalContext.current.contentResolver
+    val noteFailed = stringResource(R.string.note_open_failed)
+    val latest by rememberUpdatedState(context)
+    val ref = ChapterRef(loaded.chapter.book.number, loaded.chapter.number)
+    LaunchedEffect(marks.listRequests, ref, loaded.pending) {
+        if (loaded.pending) return@LaunchedEffect
+        marks.listRequests.collect { request ->
+            if (request != null && request.ref == ref) {
+                marks.onListRequestHandled()
+                when (request) {
+                    is ListRequest.OpenNote -> {
+                        val note = marks.loadNote(request.noteId)
+                        if (note == null) {
+                            latest.hosts.menu.showSnackbar(noteFailed)
+                        } else {
+                            latest.menu.startEditor(editorOf(loaded.chapter, note))
+                        }
+                    }
+
+                    is ListRequest.Flash -> {
+                        val animated = Settings.Global.getFloat(
+                            resolver,
+                            Settings.Global.ANIMATOR_DURATION_SCALE,
+                            1f
+                        ) != 0f
+                        latest.menu.flash.run(request.verse, animated)
+                    }
+                }
+            }
         }
     }
 }

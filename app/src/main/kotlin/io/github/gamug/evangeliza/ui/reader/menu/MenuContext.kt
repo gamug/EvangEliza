@@ -129,7 +129,7 @@ private fun newNote(chapter: Chapter, target: MenuTarget): NoteEditorTarget? {
     return NoteEditorTarget(chapter, target.reference(chapter), quote, span, null, "")
 }
 
-private fun editorOf(chapter: Chapter, note: StoredNote): NoteEditorTarget {
+internal fun editorOf(chapter: Chapter, note: StoredNote): NoteEditorTarget {
     val numbers = note.verses.numbers
     val reference = passageReference(chapter.book.name, chapter.number, listOf(numbers))
     return NoteEditorTarget(

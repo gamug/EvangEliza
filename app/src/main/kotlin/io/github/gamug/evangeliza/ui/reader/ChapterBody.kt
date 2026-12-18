@@ -196,7 +196,8 @@ private fun ReadingContent(
                 longPress = !menu.isOpen,
                 selectedVerses = tapped,
                 onTapVerse = menu::tapVerse,
-                marks = state.marks
+                marks = state.marks,
+                flash = menu.flash.current()
             )
         )
         ChapterPills(chapter, actions)

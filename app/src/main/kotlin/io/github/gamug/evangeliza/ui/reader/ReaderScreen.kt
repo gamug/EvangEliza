@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.Dp
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.annotations.StoredNote
 import io.github.gamug.evangeliza.domain.reading.Chapter
+import io.github.gamug.evangeliza.ui.reader.menu.ListRequest
 import io.github.gamug.evangeliza.ui.reader.menu.MarkNoticeVisuals
 import io.github.gamug.evangeliza.ui.reader.menu.MarkSnackbar
 import io.github.gamug.evangeliza.ui.reader.menu.MarkWrite
@@ -69,6 +70,7 @@ import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import io.github.gamug.evangeliza.ui.theme.sourceSerif4
 import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -125,13 +127,16 @@ class ReaderTextActions(
 /**
  * How the verse menu changes bookmarks, highlights and notes: [onWrite] sends a change,
  * [outcomes] says how each one ended, [onRetry] repeats the last one that failed, and [loadNote]
- * reads a whole note, or null when it cannot be read.
+ * reads a whole note, or null when it cannot be read. [listRequests] holds what the list of
+ * bookmarks and notes asked of this chapter, and [onListRequestHandled] says it was done.
  */
 class MarkActions(
     val onWrite: (MarkWrite) -> Unit,
     val onRetry: () -> Unit,
     val outcomes: Flow<WriteOutcome>,
-    val loadNote: suspend (Long) -> StoredNote?
+    val loadNote: suspend (Long) -> StoredNote?,
+    val listRequests: Flow<ListRequest?> = emptyFlow(),
+    val onListRequestHandled: () -> Unit = {}
 )
 
 /**

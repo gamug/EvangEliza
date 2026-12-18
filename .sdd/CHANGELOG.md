@@ -420,3 +420,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Bookmarks show as a ribbon, highlights as colors, notes as a dot, in every version (exact words in the version where selected, whole verses in the others).
 - A failed save shows "No se pudo guardar" with Reintentar and leaves the screen as it was; an unreadable note shows "No se pudo abrir la nota".
 - Checks: Gradle gate and gitleaks passed; 607 app JVM tests; 158 instrumented tests, 0 failures, 1 skipped. Fade timing and the ribbon line break are left for the phone checklist.
+
+### WI-020 — Bookmarks and notes list (TASK-071)
+
+- The Leer drawer has a Marcadores y notas tab next to Historial, newest first, with book, chapter, verse and the start of each note. It opens on the last tab used.
+- Tapping an entry opens that verse in the reader and flashes it; a verse missing from the active version offers the version picker.
+- Checks: Gradle gate and gitleaks passed; 618 app JVM tests; 167 instrumented tests, 0 failures, 1 skipped. The flash is left for the phone checklist.

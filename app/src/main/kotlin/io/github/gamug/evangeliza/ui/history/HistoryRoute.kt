@@ -34,10 +34,9 @@ internal fun HistoryRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val close by rememberUpdatedState(onClose)
     LaunchedEffect(open) { if (open) viewModel.refresh() }
-    HistoryDrawer(
+    HistoryPanel(
         state = state,
         actions = HistoryActions(
-            onClose = { close() },
             onSelect = { entry ->
                 close()
                 reader.request(entry.ref.book, entry.ref.chapter, entry.verse)

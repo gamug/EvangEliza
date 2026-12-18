@@ -146,14 +146,16 @@ class ChapterTextState {
  * What a chapter text does besides showing the words. With [selectable] false it takes no
  * touch. [selectedVerses] are drawn as the tapped selection, and a tap on a verse calls
  * [onTapVerse] unless a free selection is shown. A long press selects words only with
- * [longPress]. The highlights, ribbons and note dots of [marks] are drawn over the words.
+ * [longPress]. The highlights, ribbons and note dots of [marks] are drawn over the words, and
+ * [flash] lights one verse for a moment.
  */
 class ChapterTextExtras(
     val selectable: Boolean = true,
     val longPress: Boolean = true,
     val selectedVerses: Set<Int> = emptySet(),
     val onTapVerse: ((Int) -> Unit)? = null,
-    val marks: ChapterAnnotations? = null
+    val marks: ChapterAnnotations? = null,
+    val flash: VerseFlash? = null
 )
 
 /** The verses as one paragraph, with the decorative initial when [dropCap] is true. */
@@ -323,7 +325,8 @@ private class Decor(
     val marked: Set<Int>,
     val fade: MarkFade,
     val noteDots: Set<Int>,
-    val ribbon: Painter
+    val ribbon: Painter,
+    val flash: VerseFlash?
 )
 
 @Composable
@@ -340,7 +343,7 @@ private fun rememberDecor(
     }
     val dots = remember(marks) { noteDotVerses(marks) }
     val ribbon = painterResource(R.drawable.ic_bookmark_filled)
-    return Decor(extras.selectedVerses, marked, fade, dots, ribbon)
+    return Decor(extras.selectedVerses, marked, fade, dots, ribbon, extras.flash)
 }
 
 // Highlights go under the selection and the words; ribbons and note dots go over the words.
@@ -358,6 +361,7 @@ private fun DrawScope.drawChapter(
         val paint = VerseSelectionPaint(colors.selection, colors.accent, RING_WIDTH.toPx())
         drawVerseSelection(layout, decor.selected, paint, decor.marked)
     }
+    decor.flash?.let { drawFlash(layout, it, colors) }
     listOfNotNull(layout.initial, layout.side, layout.rest).forEach {
         drawText(it.result, topLeft = Offset(it.x, it.y))
     }

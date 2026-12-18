@@ -13,7 +13,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.AppContainer
-import io.github.gamug.evangeliza.ui.history.HistoryRoute
+import io.github.gamug.evangeliza.ui.drawer.DrawerLinks
+import io.github.gamug.evangeliza.ui.drawer.LeerDrawerRoute
 import io.github.gamug.evangeliza.ui.navigation.LeerActions
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
 import io.github.gamug.evangeliza.ui.picker.PickerRoute
@@ -42,8 +43,13 @@ fun rememberReaderScreens(container: AppContainer, focusTitle: Boolean): LeerScr
             }
 
             @Composable
-            override fun History(owner: ViewModelStoreOwner, open: Boolean, onClose: () -> Unit) {
-                HistoryRoute(readerViewModel(owner, container), container, owner, open, onClose)
+            override fun Drawer(owner: ViewModelStoreOwner, open: Boolean, onClose: () -> Unit) {
+                val links = DrawerLinks(
+                    readerViewModel(owner, container),
+                    marksViewModel(owner, container),
+                    onClose
+                )
+                LeerDrawerRoute(links, container, owner, open)
             }
         }
     }
@@ -111,7 +117,9 @@ private fun ReaderRoute(
                     onWrite = marks::write,
                     onRetry = marks::retry,
                     outcomes = marks.outcomes,
-                    loadNote = marks::note
+                    loadNote = marks::note,
+                    listRequests = marks.listRequest,
+                    onListRequestHandled = marks::consumeListRequest
                 )
             )
         )

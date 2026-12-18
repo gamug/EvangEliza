@@ -737,7 +737,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-020 — Verse menu and annotation UI
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-068 — Confirm the Release 1 scope decisions
 
@@ -765,7 +765,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-071 — Build the bookmarks and notes list
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-020
 - **Depends on:** TASK-070
 - **Acceptance criteria:** AC-FR011-01
