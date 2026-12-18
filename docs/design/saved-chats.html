@@ -193,6 +193,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 .crow{display:flex;align-items:center;min-height:64px}
 .crow.cur{background:var(--selection)}
 .crow .row{flex:1;min-width:0;min-height:64px}
+.row-sub{display:block;font:var(--type-caption);color:var(--muted)}
 .ctitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:var(--type-body);font-weight:600}
 .crow.cur .ctitle{font-weight:700}
 .cmore{margin-right:var(--space-xs)}
@@ -258,7 +259,6 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <div class="abmain"></div>
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
 <button class="tab" type="button" aria-current="page" data-go="charlar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
@@ -315,6 +315,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <li data-ann="6" data-ac="AC-FR034-02">Estado vacío.</li>
 <li data-ann="7" data-ac="AC-FR034-02">Nuevo chat y Cambiar nombre (grupo B); abrir un chat lleva a Charlar.</li>
 <li data-ann="8" data-ac="AC-FR027-01">Carga de la lista y error al cargar, con Reintentar (aprobada).</li>
+<li data-ann="9" data-ac="AC-FR034-02">Cada chat muestra su modo (U-15).</li>
 </ol>
 <p class="mk-linkrow">Caso con fallo al borrar: <a href="#" id="lnkErr">abrir el estado delete-error</a>.</p>
 </section>
@@ -613,16 +614,15 @@ function wireTabs(root) {
     b.addEventListener('click', function () {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
-      else if (go === 'buscar.html') MK.open('buscar.html');
       else if (go === 'charlar.html') MK.open('charlar.html');
       else MK.open('settings.html');
     });
   });
 }
 var CH = [
-  { id: 1, g: 'Hoy', t: '10:42 a. m.', title: '¿Qué enseña la Biblia sobre la fe y las obras?' },
-  { id: 2, g: 'Ayer', t: '7:15 p. m.', title: 'El perdón de los enemigos' },
-  { id: 3, g: 'Esta semana', t: 'lun.', title: '¿Qué significa nacer de nuevo?' }
+  { id: 1, g: 'Hoy', t: '10:42 a. m.', title: '¿Qué enseña la Biblia sobre la fe y las obras?', m: 'Buscar en detalle' },
+  { id: 2, g: 'Ayer', t: '7:15 p. m.', title: 'El perdón de los enemigos', m: 'Buscar' },
+  { id: 3, g: 'Esta semana', t: 'lun.', title: '¿Qué significa nacer de nuevo?', m: 'Buscar en detalle' }
 ];
 var DRAWER_HINT = 'el cajón se cierra y vuelve a Charlar (S-13, charlar.html, TASK-038).';
 var M = null;
@@ -676,10 +676,11 @@ function chatRow(c) {
   }
   var main = h('button', { 'class': 'row', type: 'button' });
   if (c.id === M.open) main.setAttribute('aria-current', 'true');
-  main.innerHTML = (c.id === M.open ? '<span class="sr">Chat abierto. </span>' : '') + '<span class="row-main"><span class="ctitle"></span></span><span class="row-meta"></span>';
+  main.innerHTML = (c.id === M.open ? '<span class="sr">Chat abierto. </span>' : '') + '<span class="row-main"><span class="ctitle"></span><span class="row-sub" data-ann="9" data-ac="AC-FR034-02"></span></span><span class="row-meta"></span>';
   main.querySelector('.ctitle').textContent = c.title;
+  main.querySelector('.row-sub').textContent = c.m;
   main.querySelector('.row-meta').textContent = c.t;
-  main.addEventListener('click', function () { MK.hint('se abre este chat en Charlar (charlar.html, TASK-038).'); });
+  main.addEventListener('click', function () { MK.hint('se abre este chat en Charlar, en su modo (charlar.html).'); });
   li.appendChild(main);
   var more = h('button', { 'class': 'iconbtn cmore', type: 'button', 'aria-label': 'Opciones de ' + c.title, 'aria-haspopup': 'menu', 'aria-expanded': String(c.id === M.menu), 'data-id': String(c.id) });
   more.innerHTML = icon('more');

@@ -259,7 +259,6 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 </div>
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
 <button class="tab" type="button" data-go="charlar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
@@ -303,7 +302,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <li data-ann="8" data-ac="AC-FR011-01">Indicadores: resaltado, cinta del marcador, punto de nota y anillo de selección.</li>
 <li data-ann="9" data-ac="AC-FR011-01">La misma marca se ve en Reina Valera 1909 y en 1858.</li>
 <li data-ann="10" data-ac="AC-FR012-01">"No se pudo guardar"; el versículo no cambia y no queda ningún dato parcial.</li>
-<li data-ann="11" data-ac="AC-FR010-01">Preguntar a la IA y Buscar pasajes relacionados abren Charlar y Buscar (Q1b).</li>
+<li data-ann="11" data-ac="AC-FR010-01">Preguntar a la IA abre Charlar en Buscar en detalle y Buscar pasajes relacionados también (Q1b, WI-039; el campo queda relleno y no se envía).</li>
 </ol>
 </section>
 <p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-08 (TASK-036). Texto bíblico: Reina Valera 1909 y 1858 (dominio público). La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. Las fuentes de lectura y de la letra capital son marcadores del sistema hasta TASK-042. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
@@ -895,8 +894,8 @@ $('a-copy').addEventListener('click', doCopy);
 $('a-save').addEventListener('click', doSave);
 $('a-hl').addEventListener('click', function () { M.strip = !M.strip; render(); });
 $('a-note').addEventListener('click', doNote);
-$('a-ai').addEventListener('click', function () { var r = refOf(); afterAction('se abre Charlar con un chat nuevo y «' + r + '» en el campo, sin enviar (S-13, charlar.html, en otra tarea).'); });
-$('a-rel').addEventListener('click', function () { afterAction('se abre Buscar con el texto de la selección y se ejecuta la búsqueda (S-11, buscar.html, en otra tarea).'); });
+$('a-ai').addEventListener('click', function () { MK.open('charlar.html', { state: 'from-verse' }); });
+$('a-rel').addEventListener('click', function () { MK.open('charlar.html', { state: 'related' }); });
 $('a-share').addEventListener('click', function () { afterAction('se abre el menú de compartir de Android con el mismo texto que Copiar versículo.'); });
 $('retryBtn').addEventListener('click', function () {
   M.marks[key(3)] = M.marks[key(3)] || {};

@@ -645,7 +645,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-129 — Update DESIGN.md for the single Charlar screen
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-039
 - **Depends on:** TASK-128, TASK-042
 - **Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01
@@ -653,7 +653,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-130 — Update the HTML mockups for the single Charlar screen
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-039
 - **Depends on:** TASK-129
 - **Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01

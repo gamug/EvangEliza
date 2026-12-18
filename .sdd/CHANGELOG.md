@@ -469,3 +469,13 @@ Record completed Work Items and their associated tasks here after verification. 
 - Re-recorded the content hash of `docs/PRODUCT.md` with the user's agreement to amend it inside this PR; the user's review of the PR is the approval.
 - Open for TASK-131: what Buscar pasajes relacionados does now that Buscar has no meaning search.
 - Verification: `validate_config.py check` and `render --verify` pass.
+
+### WI-039 — Update DESIGN.md for the single Charlar screen (TASK-129)
+
+- DESIGN.md: three-tab bar, Buscar as exact words and references only, effort list below the chat box, Buscar en detalle, Pensamiento profundo disabled, selection bar with Copiar, Compartir and Crear prédica (the prédica is a chat message), new appended section, Correcciones table and a pending approval block.
+- Verification: validate_config.py check and render --verify pass.
+
+### WI-039 — Update the HTML mockups for the single Charlar screen (TASK-130)
+
+- charlar.html (27 states) and vector-download.html rebuilt; three-tab bar and routes swept in 15 mockups; saved-chats shows each chat mode; index.html has 19 cards; buscar.html deleted.
+- Verification: shared blocks identical to reader.html, #audit=strict PASS on the edited files, no external resources, no buscar.html references.

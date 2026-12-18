@@ -249,7 +249,6 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <div class="compose"><textarea class="cin" rows="1" aria-label="Pregunta" placeholder="Escribe tu pregunta sobre la Biblia"></textarea><button class="iconbtn send" type="button" aria-label="Enviar pregunta"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
 <button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
@@ -647,7 +646,7 @@ function wireTabs(root) {
   root.querySelectorAll('.tab[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
       var g = b.getAttribute('data-go');
-      if (g === 'reader.html' || g === 'buscar.html') MK.open(g);
+      if (g === 'reader.html') MK.open(g);
       else MK.open('settings.html');
     });
   });
