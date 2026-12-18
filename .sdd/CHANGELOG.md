@@ -509,3 +509,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - Local task :core:spellingCandidates lists candidate old spellings of rv_1858 and rv_1909 against the rvg_2004 vocabulary into the git-ignored spelling-candidates/ (6994 candidates: class A 794, B 5321, C 879). Reviewed by the assistant on the owner instruction (the owner dropped the manual review): 687 entries committed in core as old-spelling-map.tsv (proper-name and loanword digraph rules ph/th/ch/doubles, plus a short hand-picked list of common words and a few names). Joined forms (hyphen or apostrophe) are report-only.
 - Verification: 39 new tests, map invariants enforced at load; ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug, validate_config and unittest pass.
+
+### WI-022 — Write normalizer v2 and re-normalize at launch (TASK-077)
+
+- TextNormalizer v2: the v1 rules, then every word goes through the reviewed old-spelling map (OldSpellingMap); NORMALIZATION_VERSION is 2, so the existing launch import re-normalizes every stored Bible version from the bundled files, off the UI thread, while the first-run screen is shown. No schema or table change. The map parser accepts Windows line ends.
+- Verification: new tests for reviewed pairs, fue/fué and a/á, every map entry, and a re-import of an older stored version; ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug pass. Known limit (unchanged): a stored version whose bundled file is missing keeps its old text.

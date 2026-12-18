@@ -28,7 +28,9 @@ object OldSpellingMapParser {
         val entries = LinkedHashMap<String, String>()
         val lineOf = HashMap<String, Int>()
         var previous = ""
-        val lines = text.split('\n').let { if (it.last().isEmpty()) it.dropLast(1) else it }
+        val lines = text.replace("\r\n", "\n").split('\n').let {
+            if (it.last().isEmpty()) it.dropLast(1) else it
+        }
         for ((index, line) in lines.withIndex()) {
             if (line.startsWith("#")) continue
             val number = index + 1
@@ -54,7 +56,9 @@ object OldSpellingMapParser {
 
     private fun check(key: String, value: String, number: Int) {
         if (key.isBlank() || value.isBlank()) fail(OldSpellingMapError.BLANK, number)
-        if (TextNormalizer.normalize(key) != key || TextNormalizer.normalize(value) != value) {
+        if (TextNormalizer.normalizeWithoutMap(key) != key ||
+            TextNormalizer.normalizeWithoutMap(value) != value
+        ) {
             fail(OldSpellingMapError.NOT_NORMALIZED, number)
         }
         if (' ' in key || ' ' in value) fail(OldSpellingMapError.MULTI_WORD, number)

@@ -16,6 +16,13 @@ class OldSpellingMapParserTest {
     }
 
     @Test
+    fun windowsLineEndsAreAccepted() {
+        val map = OldSpellingMapParser.parse("# note\r\naa\tbb\r\ncc\tdd\r\n")
+
+        assertEquals(mapOf("aa" to "bb", "cc" to "dd"), map)
+    }
+
+    @Test
     fun parsesPairsAndSkipsComments() {
         val map = OldSpellingMapParser.parse("# note\naa\tbb\n# more\ncc\tdd\n")
 
