@@ -567,7 +567,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-011` | Event-Driven | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against a verse identifier that does not depend on the version. | Must Have | `UC-003` |
 | `FR-012` | Unwanted / Error | IF a local write fails, THEN the system shall display "No se pudo guardar" and leave no partial data. | Must Have | `UC-003` |
 | `FR-013` | Event-Driven | WHEN the Reader submits a search query, the system shall embed it on the device and show up to the configured maximum results (default 15) within 2 seconds. | Must Have | `UC-004` |
-| `FR-014` | Ubiquitous | The system shall run semantic search without network access and shall not send search queries to any network service in `Buscar` mode and in the local search (`Buscar en detalle` and `Pensamiento profundo`, FR-049, are AI modes that send the query to the user's provider after the S-14 privacy notice). | Must Have | `UC-004` |
+| `FR-014` | Ubiquitous | The system shall run semantic search without network access, and semantic search and the `Buscar` mode shall never send the query to any network service; the AI modes (`Buscar en detalle`, `Pensamiento profundo`, FR-049) send data only to the provider the user selected, after the S-14 privacy notice. | Must Have | `UC-004` |
 | `FR-015` | Event-Driven | WHEN a search result is shown, the system shall display its reference, verse text, relevance indicator, and a button to open the chapter. | Must Have | `UC-004` |
 | `FR-016` | Event-Driven | WHEN the query is a valid Bible reference, the system shall open that passage in addition to listing semantic results. | Must Have | `UC-004` |
 | `FR-017` | Unwanted / Error | IF the embedding model or index cannot be loaded, THEN the system shall display "La búsqueda no está disponible" and keep reading available. | Must Have | `UC-004` |
@@ -604,7 +604,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-050` | Ubiquitous | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside verse identifiers in `Pensamiento profundo` mode (Release 4). | Should Have | `UC-005` |
 | `FR-051` | Event-Driven | WHEN the Reader selects one or more messages in Argumentar and chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified citations, and offer Copiar and Compartir for it, without creating a sermon project. | Should Have | `UC-005` |
 
-Two later requirements (numbered before the ones below) are recorded in `.sdd/SPEC.md` only. `FR-049` to `FR-051` were added by the user on 2026-12-18 (WI-038), and the user approved amending this document for them. `FR-050` is a Should Have requirement that ships in Release 4.
+`FR-049`, `FR-050`, and `FR-051` are three requirements added by the user on 2026-12-18 (WI-038); the user approved amending this document for them. Separately, two earlier requirements added after discovery are recorded in `.sdd/SPEC.md` only. `FR-050` is Should Have and ships in Release 4.
 
 - **MVP Won't Have**: Won't Have: character life summaries and AI-generated lessons, passage comparison, AI sermon review, accounts and cloud sync, a proxy server that hides the API key, an English user interface, and Reina Valera 1960 (until permission is obtained).
 
@@ -1313,7 +1313,7 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
 - **Approved on**: 2026-12-18
-- **Approved content**: sha256:ffd27028b0b45fd7eb278479b1a8a47bfa3abc5b02d01f34dc8fcfbd49d4e209
+- **Approved content**: sha256:cdd77a28df1a27a0b365e8f53b80064d0343b7c61b804f8b82f09fee018e657d
 
 ## Configuration Decisions
 

@@ -412,7 +412,7 @@ Load the model and index off the UI thread, check the metadata, and show the una
 
 The Buscar tab is removed (decided on 2026-12-18, WI-038). The Argumentar screen has an effort router and opens in Buscar mode, which runs the local search with no network, provider, or key and shows the results as cards in the chat. Each card shows the reference, verse text, relevance indicator, an open-chapter button, and the "coincidencia exacta" mark, as designed (WI-039). The bottom bar shows three tabs (TASK-139). A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens Argumentar in Buscar mode with the verse as the query. Buscar in the reader's selection toolbar appears with this Work Item and opens Argumentar in Buscar mode with the selection in the input (TASK-127).
 
-**Exit criteria:** US-004 SCENARIO 1 and SCENARIO 2 pass on the reference device in airplane mode, and the gate passes.
+**Exit criteria:** US-004 SCENARIO 1 and SCENARIO 2 and US-005 SCENARIO 4 (Buscar mode offline) pass on the reference device in airplane mode, and the gate passes.
 
 ### WI-025 — Vector downloads for Reina Valera 1909 and 1858
 
@@ -460,9 +460,9 @@ An ADR for the security boundary covers the key encryption (Q14) and the default
 **Depends on:** WI-023, WI-027, WI-039  
 **Acceptance criteria:** AC-FR018-01, AC-FR022-01, AC-FR026-01, AC-FR049-02
 
-Retrieval takes the top-K verses plus surrounding verses from the active version and tags each one `[v:b-c-v]` (adr-008), with K and the context window approved by the user. The user writes or approves the Análisis bíblico instructions in Spanish. The request builder sends only those instructions, the question, and the tagged verses. Default, pending user approval in TASK-100: the top-K and the context window are proposed from the token budget and the user approves them (Q17). Buscar en detalle (TASK-133) asks the provider for at most 3 expanded queries per round, runs them on the local indexes, merges and dedupes the verses, and sends one synthesis request under the same instructions, in at most 3 rounds and 60 seconds in total; the single-pass answer is its first round.
+Retrieval takes the top-K verses plus surrounding verses from the active version and tags each one `[v:b-c-v]` (adr-008), with K and the context window approved by the user. The user writes or approves the Análisis bíblico instructions in Spanish. The request builder sends only those instructions, the question, and the tagged verses. Default, pending user approval in TASK-100: the top-K and the context window are proposed from the token budget and the user approves them (Q17). Buscar en detalle (TASK-133) asks the provider for at most 3 expanded queries per round, runs them on the local indexes, merges and dedupes the verses, and sends one synthesis request under the same instructions, in at most 3 rounds and 60 seconds in total; one round is one provider call that returns at most 3 expanded queries, and the run adds exactly one synthesis request, so at most 4 provider calls per question; the single-pass answer is round 1.
 
-**Exit criteria:** The request-content and Buscar en detalle tests pass and coverage passes.
+**Exit criteria:** The request-content and Buscar en detalle tests pass, US-005 SCENARIO 5 (Buscar en detalle) passes with the provider stubbed, and coverage passes.
 
 ### WI-030 — Citation verification and integrity test
 
@@ -482,7 +482,7 @@ The app extracts tags from the answer, keeps only the tags it sent, and builds a
 
 The chat shows the question and the answer, with verified citations as interactive elements and a preview that opens the chapter. Failures, including the 60-second timeout, show the reason in Spanish and keep the question for retry. Preguntar a la IA in the verse menu opens this screen. The AI effort modes are added to the Argumentar screen of WI-024: Buscar en detalle, and Pensamiento profundo shown disabled until Release 4. Offline, Buscar still works and the AI modes show the error of US-005 SCENARIO 3. The Reader can select messages and use Crear prédica, which shows a plain text (S-25) with Copiar and Compartir and keeps the selection for a retry when the request fails.
 
-**Exit criteria:** US-005 SCENARIO 1 to SCENARIO 3 pass on a phone with a real provider and offline, Crear prédica works, and the gate passes.
+**Exit criteria:** US-005 SCENARIO 1 to SCENARIO 3, SCENARIO 5 (Buscar en detalle), and SCENARIO 7 (Crear prédica) pass on a phone with a real provider and offline, and the gate passes. US-005 SCENARIO 6 (Pensamiento profundo working mode) is Release 4 and is verified in WI-040.
 
 ### WI-032 — Saved chats and history controls
 
@@ -537,14 +537,14 @@ Bring the Play delivery path forward so every UI task can be checked on the user
 ### WI-040 — Offline Bible knowledge graph for Pensamiento profundo
 
 **Parent:** FR-050  
-**Depends on:** WI-015, WI-029  
+**Depends on:** WI-015, WI-029, WI-031  
 **Acceptance criteria:** AC-FR050-01, AC-FR050-02
 
 Release 4. Planned with WI-038 and started when Release 4 starts. In Release 1 Pensamiento profundo is shown disabled. TASK-134 chooses the dataset and its license (candidates: STEPBible TIPNR, Nave's Topical Bible, OpenBible.info cross-references) with the user, and records the decision in this section; the size on the device and in the Play bundle counts against `RSK-018`. TASK-135 proposes adr-018 for the graph store (default: a read-only asset database built by `index-builder`, queried with SQLite `WITH RECURSIVE`; the alternative is Room schema v3) and stops until the user accepts it. Then the graph store, the importer, the traversal queries, and the Pensamiento profundo mode are built, and every reference in the request is backed by a sent verse.
 
 **Dataset decision:** pending TASK-134.
 
-**Exit criteria:** adr-018 is Accepted, the offline traversal tests pass, the Pensamiento profundo request tests pass, coverage passes, and the gate passes.
+**Exit criteria:** adr-018 is Accepted, the offline traversal tests pass, the Pensamiento profundo request tests pass, US-005 SCENARIO 6 (Pensamiento profundo working mode, Release 4) passes, coverage passes, and the gate passes.
 
 ## Planning rules
 

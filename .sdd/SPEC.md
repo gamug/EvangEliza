@@ -32,7 +32,7 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-011` | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against verse identifiers that do not depend on the version; a highlight shall keep the exact selected words and the version where it was made, show those words in that version and the whole verses in every other version; a note shall belong to one verse or one contiguous range and highlight its words. | Must Have | `UC-003` | Release 1 | `US-003` |
 | `FR-012` | IF a local write fails, THEN the system shall display "No se pudo guardar" and leave no partial data. | Must Have | `UC-003` | Release 1 | `US-003` |
 | `FR-013` | WHEN the Reader submits a search query, the system shall embed it on the device and show up to the configured maximum results (default 15) within 2 seconds. | Must Have | `UC-004` | Release 1 | `US-004` |
-| `FR-014` | The system shall run semantic search without network access and shall not send search queries to any network service in `Buscar` mode and in the local search (`Buscar en detalle` and `Pensamiento profundo`, FR-049, are AI modes that send the query to the user's provider after the S-14 privacy notice). | Must Have | `UC-004` | Release 1 | `US-004` |
+| `FR-014` | The system shall run semantic search without network access, and semantic search and the `Buscar` mode shall never send the query to any network service; the AI modes (`Buscar en detalle`, `Pensamiento profundo`, FR-049) send data only to the provider the user selected, after the S-14 privacy notice. | Must Have | `UC-004` | Release 1 | `US-004` |
 | `FR-015` | WHEN a search result is shown, the system shall display its reference, verse text, relevance indicator, and a button to open the chapter. | Must Have | `UC-004` | Release 1 | `US-004` |
 | `FR-016` | WHEN the query is a valid Bible reference, the system shall open that passage in addition to listing semantic results. | Must Have | `UC-004` | Release 1 | `US-004` |
 | `FR-017` | IF the embedding model or index cannot be loaded, THEN the system shall display "La búsqueda no está disponible" and keep reading available. | Must Have | `UC-004` | Release 1 | `US-004` |
@@ -71,11 +71,11 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-050` | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside `[v:b-c-v]` verses in `Pensamiento profundo` mode. | Should Have | `UC-005` | Release 4 | `AC-FR050-01`, `AC-FR050-02` |
 | `FR-051` | WHEN the Reader selects one or more messages in Argumentar and chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified `[v:b-c-v]` citations, and offer Copiar and Compartir for it, without creating a sermon project. | Should Have | `UC-005` | Release 1 | `AC-FR051-01`, `AC-FR051-02` |
 
-`FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` is unchanged.
+`FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` does not contain `FR-047` or `FR-048`.
 
 `FR-049`, `FR-050`, and `FR-051` were added by the user on 2026-12-18 (WI-038) to merge the Buscar tab and the AI chat into one Argumentar screen with effort modes and to add `Crear prédica`. `docs/PRODUCT.md` was amended accordingly on the same day (the user approved it). `FR-050` ships in Release 4; until then `Pensamiento profundo` is shown disabled.
 
-`FR-011` was amended by the user on 2026-12-17 (WI-019); `docs/PRODUCT.md` is unchanged. On the same day (WI-020/TASK-068) the user decided that `US-003` SCENARIO 1, "highlighted in every version", is read with that rule: the selected words are highlighted in the version where they were selected, and the verses that hold them in the other versions. `AC-FR010-01` was changed to "the seven actions of FR-010 and Compartir".
+`FR-011` was amended by the user on 2026-12-17 (WI-019); the `FR-011` text in `docs/PRODUCT.md` was not changed. On the same day (WI-020/TASK-068) the user decided that `US-003` SCENARIO 1, "highlighted in every version", is read with that rule: the selected words are highlighted in the version where they were selected, and the verses that hold them in the other versions. `AC-FR010-01` was changed to "the seven actions of FR-010 and Compartir".
 
 Acceptance scenarios for the product requirements are the GIVEN-WHEN-THEN scenarios of the user stories `US-001` to `US-013` in section 3 of `docs/PRODUCT.md` and the `AC-FRnnn-nn` criteria defined below. `FR-039` (Release 4) has no scenario yet and needs one before its release is accepted.
 
@@ -212,7 +212,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN that passage is shown
   ```
 
-- **AC-FR006-01:** `US-001` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written. Limit decided by the user on 2026-12-17: the switch takes 2 seconds (TASK-060), not the 1 second of US-001; `docs/PRODUCT.md` is unchanged.
+- **AC-FR006-01:** `US-001` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written. Limit decided by the user on 2026-12-17: the switch takes 2 seconds (TASK-060), not the 1 second of US-001; the `US-001` text in `docs/PRODUCT.md` was not changed.
 
 - **AC-FR006-02:**
 
@@ -675,7 +675,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
   SCENARIO: Buscar en detalle mode
     GIVEN the Argumentar screen with the effort mode set to "Buscar en detalle" and a provider and key configured
     WHEN the Reader submits a topic query
-    THEN the selected provider is asked to expand the query, and each expanded query runs on the local Bible indexes, in at most 3 rounds and 60 seconds in total
+    THEN the selected provider is asked to expand the query, and each expanded query runs on the local Bible indexes, in at most 3 rounds and 60 seconds in total (one round is one provider call that returns at most 3 expanded queries, plus exactly one synthesis request, so at most 4 provider calls per question)
     AND the answer cites only verified `[v:b-c-v]` verses that were sent
   ```
 
