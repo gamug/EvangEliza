@@ -80,6 +80,27 @@ Query rules proposed: recursion only along family edges, `sub` and `see` edges a
 - **Can:** who a person is and their family; where a place is; which verses name them; which topics a verse is filed under; related verses by cross reference; related topics by "See" links.
 - **Cannot:** typed claims ("X fulfils Y", "A accuses B"), certainty per link, who said what. Pensamiento profundo must describe results as "indexed under ... by Nave", "cross-referenced (TSK / OpenBible votes)", never as a theological conclusion.
 
+### How insight is produced
+
+The graph does not draw theological conclusions; the AI model does. The graph decides **what the model reads**:
+
+1. It chains connected material: a concept (a Nave's topic) to its subtopics, "See" links and verses; those verses to strongly voted cross references; and the people and places in them (TIPNR).
+2. It can report **overlaps** between two concepts, for example that two topics list the same passages. This is a computed fact about the indexes, not a statement about what the Bible teaches.
+3. The model receives the outline, the verses of the active version and the links, and writes the synthesis. That synthesis is **interpretation**. Under FR-022 (Análisis bíblico) the app must prioritise the verses, label interpretations as interpretations and acknowledge disagreement.
+
+Because the graph has no typed relations and no certainty per link, it cannot say *why* two things are connected or how sound a connection is. Richer machine-made suggestions would need typed links, which this selection of sources does not contain (see section 5 for a possible curated layer).
+
+### Interpretación IA (requested feature, proposed)
+
+The owner asked that AI interpretation of the presented facts be an explicit, separate feature, so that it is never mistaken for a confirmed fact:
+
+- A new switch in Ajustes called **"Interpretación IA"**.
+- When it is **on**, Pensamiento profundo adds a **summarising text at the end** of its answer.
+- That text is **clearly flagged as AI-generated** (a visible label, not only a footnote), and is kept apart from the facts above it (verses, topics, links, people), which keep their source labels.
+- When it is **off**, Pensamiento profundo shows the grounded material only, with no AI summary.
+
+This is a **proposal recorded here, not yet a requirement**. It needs a new FR with acceptance criteria, a settings item and a UI design (WI-039 style mockup), and it touches TASK-137 and FR-022. Decisions still open are listed in section 7.
+
 ---
 
 ## 4. Known problems to fix in the importer
@@ -127,7 +148,7 @@ Each follows the Evangeliza workflow (Read, Design, Code, Verify). None has star
 | 3 | **RSK-012 / verse mapping** | Test TVTMS on the three Reina Valera files with invented fixtures; decide the method (decision 9). | Decision |
 | 4 | **TASK-135** | Propose adr-018 with the tables above, the maximum depth, the "See" loop guard, the size budget and the migration plan. | **User approval** (adr-018 stays Proposed until then) |
 | 5 | **TASK-136** | Importer in `index-builder` and traversal queries, with tests on invented data only (never the raw files or licensed Bible text). A new dependency (for example a CSV reader) needs approval. | Gate |
-| 6 | **TASK-137** | Pensamiento profundo: traverse the graph, fetch the verses of the **active version**, label each result with its source, show TIPNR descriptions with the AI label, add attribution in Ajustes > Acerca de. | Gate |
+| 6 | **TASK-137** | Pensamiento profundo: traverse the graph, fetch the verses of the **active version**, label each result with its source, show TIPNR descriptions with the AI label, add attribution in Ajustes > Acerca de. If the owner confirms it, the optional **Interpretación IA** summary (section 3) is added here or in its own task. | Gate |
 | 7 | Later | The Adventist lens (section 5) as its own work item after the owner provides the bibliography and approves the product change. | **User approval** |
 
 ### Attribution lines the app will need
@@ -145,3 +166,5 @@ STEP Bible (www.STEPBible.org) and Tyndale House, Cambridge; Orville J. Nave (18
 5. The **size** of the final database (not measured).
 6. **Typing the Nave's headings** (person, place, concept) beyond the join to TIPNR.
 7. Whether the AI-labelled TIPNR descriptions should be **on by default or opt-in** in the app.
+8. **Interpretación IA**: is it **off by default** (recommended, so the default answer is facts only)? What exact label text? Does the summary also apply to Buscar en detalle, or only to Pensamiento profundo? Is the setting stored per chat or globally? Which FR number and where in Ajustes?
+9. Does the AI summary **cite verses** (every reference backed by a sent verse, as AC-FR050-02 requires) and state disagreements, as FR-022 requires?
