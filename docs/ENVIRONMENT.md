@@ -232,6 +232,24 @@ Determinism check (RSK-004):
 
 It builds a small invented excerpt (`index-builder/src/test/resources/determinism/excerpt.csv`) twice with the real model and fails if the two builds differ. It then compares the result with `excerpt-real-model.sha256` in the same folder: the hash must match, or the file must be within tolerance of the stored reference file `excerpt-real-model.vec` (int8 values differ by at most 1, scales by at most 0.1%), because floating-point kernels can differ between CPU types. If no hash is stored yet, it prints the hash and skips the comparison. The gate runs a hermetic version of this test with a fake encoder and the stored `excerpt-fake.sha256`.
 
+## Old-spelling candidates
+
+This section is local only. It is not part of CI, the gate or the Git hooks. `:core:spellingCandidates` reads the real CSV files in `bible/` and lists the word forms of `rv_1858` and `rv_1909` that `rvg_2004` does not have, with a proposed modern form for each. The output goes to the git-ignored `spelling-candidates/` folder at the repository root. It holds word forms and counts only, never verse text, and is never committed because the forms come from licensed text.
+
+```bash
+./gradlew :core:spellingCandidates
+```
+
+Options, each as `-Pname=value`: `evangeliza.bibleDir` (default `bible/`) and `evangeliza.spellingOutDir` (default `spelling-candidates/`). The task fails if one of `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv` is missing. The console shows counts only.
+
+Output files:
+
+- `review.tsv`: one row per candidate, with a blank `decision` column. `class` A means a spelling rule proposed an attested modern word, B the nearest word by edit distance, C no proposal. Rows are sorted by class, then by total uses. `cap_pct` is the percent of uses that start with a capital letter (a high value points to a proper name).
+- `summary.md`: candidate counts per version, per class and per rule.
+- `joins.tsv`: forms joined by a hyphen or an apostrophe (for example `aa-bb`). The normalizer splits them, so the map cannot fix them; they are only reported.
+
+Review: write `y` in `decision` for each row to accept. Class A: review all rows if there are at most 1500, otherwise the 500 most used plus every 10th of the rest; a rule whose sample is accepted at 95% or more may be accepted in bulk, otherwise review it fully or drop it. Class B: review the 300 most used only. Class C is never mapped; scan the 100 most used to find missing rules. Check false merges, such as different words that differ only by a leading `h`, `f`, `b` or `v`. Only accepted rows go into `core/src/main/resources/io/github/gamug/evangeliza/core/text/spelling/old-spelling-map.tsv` (`variant`, a tab, `modern`; sorted by variant, normalized, one word each; the parser in `OldSpellingMapParser` rejects a bad file).
+
 ## Search latency benchmark (RSK-001)
 
 This section is not part of the quality gates, the Git hooks or CI. It measures end-to-end search latency and memory (tokenize, embed, int8 scan, top 15) with the real model and a throwaway synthetic vector file, once with the vectors on the Java heap and once memory-mapped. `SearchLatencyBenchmarkTest` is skipped unless `-e rsk001 true` is given, so a plain `connectedDebugAndroidTest` still runs. The synthetic file (`cacheDir/rsk001/synthetic-vectors.i8`, raw int8, no header) is not the WI-021 index format and is deleted after the run. The debug APK must carry `assets/bible/rvg_2004.csv` (see "Bible text in the build"), because the verse count comes from it.

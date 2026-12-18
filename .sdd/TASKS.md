@@ -861,7 +861,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-076 — Build the old-spelling map with the user
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-052
 - **Acceptance criteria:** AC-FR038-02
