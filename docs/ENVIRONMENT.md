@@ -203,6 +203,35 @@ The script runs `zipalign -c -P 16 -v 4` and an ELF check of every `lib/<abi>/*.
 - 1: a check failed, or the APK has no `.so` file.
 - 2: a setup step failed (APK, SDK or zipalign missing, or zipalign did not run).
 
+## Building the vector indexes
+
+This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder` embeds every verse of the real Bible CSV files with the real model and writes one index file per version (format: adr-019). The files come from licensed text, so they go to the git-ignored `indexes/` folder at the repository root and are never committed.
+
+Prerequisites: the model and tokenizer files in `models/multilingual-e5-small/` (see "Embedding model"; the builder refuses to run if the model file hash differs from adr-012) and the CSV files `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv` in `bible/`.
+
+```bash
+./gradlew :index-builder:buildIndexes
+```
+
+Options, each as `-Pname=value`:
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `evangeliza.bibleDir` | `bible/` | Folder with the CSV files |
+| `evangeliza.modelDir` | `models/multilingual-e5-small/` | Folder with the model and tokenizer files |
+| `evangeliza.indexOutDir` | `indexes/` | Output folder |
+| `evangeliza.indexVersions` | `rvg_2004,rv_1909,rv_1858` | Versions to build, comma-separated |
+
+For each version the task writes `<version>.vec` and `<version>.vec.sha256` (the full-file SHA-256 in `sha256sum` format). A file is written under a temporary name, read back with every check including the payload hash, and only then moved into place. The log shows versions, counts and sizes, never verse text. A full version takes a few minutes. Expected sizes: 12205312 bytes for `rvg_2004` and `rv_1909`, 3137408 bytes for `rv_1858`.
+
+Determinism check (RSK-004):
+
+```bash
+./gradlew :index-builder:indexDeterminism
+```
+
+It builds a small invented excerpt (`index-builder/src/test/resources/determinism/excerpt.csv`) twice with the real model and fails if the two builds differ. It then compares the result with `excerpt-real-model.sha256` in the same folder: the hash must match, or the file must be within tolerance of the stored reference file `excerpt-real-model.vec` (int8 values differ by at most 1, scales by at most 0.1%), because floating-point kernels can differ between CPU types. If no hash is stored yet, it prints the hash and skips the comparison. The gate runs a hermetic version of this test with a fake encoder and the stored `excerpt-fake.sha256`.
+
 ## Search latency benchmark (RSK-001)
 
 This section is not part of the quality gates, the Git hooks or CI. It measures end-to-end search latency and memory (tokenize, embed, int8 scan, top 15) with the real model and a throwaway synthetic vector file, once with the vectors on the Java heap and once memory-mapped. `SearchLatencyBenchmarkTest` is skipped unless `-e rsk001 true` is given, so a plain `connectedDebugAndroidTest` still runs. The synthetic file (`cacheDir/rsk001/synthetic-vectors.i8`, raw int8, no header) is not the WI-021 index format and is deleted after the run. The debug APK must carry `assets/bible/rvg_2004.csv` (see "Bible text in the build"), because the verse count comes from it.

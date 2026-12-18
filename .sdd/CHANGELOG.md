@@ -494,3 +494,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - core.index: IndexWriter (deterministic), IndexReader (header and structure checks, optional payload SHA-256, memory-mappable read-only vector view), 12 typed rejection reasons, VerseIdTable, PinnedIndexIdentity (adr-012 values), core.hash.Sha256.
 - Verification: 47 new tests (every rejection reason, golden bytes, round trip against HeapInt8Vectors for heap, direct, offset and mapped buffers); ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug pass.
+
+### WI-021 — Create the index-builder module (TASK-074)
+
+- New index-builder JVM module (ONNX Runtime JVM 1.32.0, approved): PassageIndexBuilder, IndexBuildRunner (checks the adr-012 model hash, atomic write, read-back with payload check, .vec.sha256 sidecar), local buildIndexes and indexDeterminism tasks, /indexes/ git-ignored, CI lockfile check extended, docs/ENVIRONMENT.md section. The shared encoder seam and SequenceEmbedder moved into core.
+- Verification: 36 index-builder tests (fake encoder, invented CSV); ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug, gitleaks, validate_config and unittest pass. The real model and buildIndexes are not run until TASK-075.

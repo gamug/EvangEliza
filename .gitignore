@@ -258,3 +258,6 @@ keystore.properties
 
 # bundletool jar: downloaded per docs/ENVIRONMENT.md, developer machine only, never committed (WI-011)
 /tools/bundletool/
+
+# Vector indexes built from the licensed Bible text: derived data, never committed (WI-021)
+/indexes/
