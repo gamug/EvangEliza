@@ -24,7 +24,7 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 - The bottom bar has four tabs: Leer, Buscar, Argumentar and Ajustes.
 - Saved chats live in a history drawer inside Argumentar, opened from the top-left menu icon like the history of ChatGPT and Claude (new chat, rename, delete).
 - Reading history and the bookmarks and notes list live in a drawer inside Leer.
-- Q12: Release 1 has a simple list of bookmarks and notes (book, chapter and verse, and a snippet of the note). Recommended. It is confirmed again in TASK-068.
+- Q12: Release 1 has a simple list of bookmarks and notes (book, chapter and verse, and a snippet of the note). Recommended. Approved by the user on 2026-12-17 (TASK-068).
 
 ### Group C: reader
 
@@ -38,10 +38,10 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 
 ### Group D: verse menu
 
-- The verse menu is a bottom sheet with Copiar versículo, Compartir, Marcar, Nota and Resaltar. Recommended.
+- The verse menu is a bottom sheet with the seven FR-010 actions and Compartir (eight rows; see screen decision Q1 and the S-08 table). A plain tap on a verse opens it (approved 2026-12-17, TASK-068).
 - The user can select several verses, by tapping more verses to extend the selection, and the sheet acts on the whole selection. Recommended.
 - Copiar versículo copies the text and then, on a new line, the reference and the version, for example "Génesis 1:1 (RV 1909)". A range is joined and shown as "Génesis 1:1-3". Recommended.
-- Q11: Añadir a sermón is shown but disabled in Release 1, with an explanation that it arrives in a later release. Recommended. It is confirmed again in TASK-068.
+- Q11: Añadir a sermón is shown but disabled in Release 1, with an explanation that it arrives in a later release. Recommended. Approved by the user on 2026-12-17 (TASK-068).
 
 ### Group E: Buscar
 
@@ -1098,7 +1098,7 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 
 These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
 
-- Seven or eight actions: AC-FR010-01 says "the menu shows the seven actions of FR-010", and screen decision Q1 (confirmed by the user) adds Compartir as an eighth. The design meets the AC because the seven labels are present in order. The user decides whether the AC text should later say "the seven actions of FR-010 and Compartir"; no change is made now.
+- Seven or eight actions: AC-FR010-01 says "the menu shows the seven actions of FR-010", and screen decision Q1 (confirmed by the user) adds Compartir as an eighth. The design meets the AC because the seven labels are present in order. On 2026-12-17 the user approved changing the AC text to "the seven actions of FR-010 and Compartir" (TASK-068); SPEC.md AC-FR010-01 was amended.
 - Q11 and Q12 IDs: Decisions use Q11 for Añadir a sermón (group D, chosen by the user and "confirmed again in TASK-068") and Q12 for the bookmarks and notes list (group B, also "confirmed again in TASK-068"). The Screen decisions reuse Q11 for the back rule and Q12 for the note editor, both "default, approved at the TASK-042 review". The same ID carries two subjects with two different statuses. This section qualifies each reference. A later edit could rename the screen decisions (for example SQ11 and SQ12) if the user agrees.
 - Release 1 sermon: group D Q11 and group B Q12 are both confirmed again in TASK-068, so the disabled Añadir a sermón and the S-07 list in these mockups depend on that later confirmation.
 

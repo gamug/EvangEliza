@@ -141,8 +141,8 @@ The design left some decisions open. Each row below records the designer's recom
 | Q8 | Bible text delivery | Copy the CSV files from the local `bible/` folder into the assets at build time and import them on first launch | Approved by the user on 2026-12-16 (WI-015/TASK-047, adr-016) |
 | Q9 | Settings storage | A Room table, added with the Room library in WI-015; WI-014 uses a settings interface with an in-memory implementation and adds no dependency | Approved by the user on 2026-12-16 (WI-014/TASK-043, adr-015) |
 | Q10 | DAO tests under the 80% gate | Robolectric, a new dependency, added to the catalog in WI-015 together with Room | Approved by the user on 2026-12-16 (WI-014/TASK-043, adr-015) |
-| Q11 | Añadir a sermón in Release 1 | Shown and disabled, with an explanation | Default, pending user approval in WI-020/TASK-068 |
-| Q12 | Bookmarks and notes list in Release 1 | Yes, a simple list | Default, pending user approval in WI-020/TASK-068 |
+| Q11 | Añadir a sermón in Release 1 | Shown and disabled, with an explanation | Approved by the user on 2026-12-17 (WI-020/TASK-068) |
+| Q12 | Bookmarks and notes list in Release 1 | Yes, a simple list | Approved by the user on 2026-12-17 (WI-020/TASK-068) |
 | Q13 | In-app license note text | The license header of each CSV, verbatim (`bible_version.license_note`), including the rights holder's contact details for Reina Valera Gómez 2004 | Approved by the user on 2026-12-17 (WI-018/TASK-061) |
 | Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Default, pending user approval in WI-028/TASK-096 |
 | Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Default, pending user approval in WI-028/TASK-096 |
@@ -343,7 +343,7 @@ Add the repository for bookmarks, highlights, and notes, keyed by verse ID. Each
 **Depends on:** WI-016, WI-019, WI-037  
 **Acceptance criteria:** AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01
 
-The verse menu offers the seven FR-010 actions with their verbatim labels, plus Compartir as an eighth action (screen decision Q1 in docs/DESIGN.md), and opens within 200 ms. Copiar versículo and Compartir work and reuse the copy format and the clipboard and share code of WI-037. Guardar, Resaltar, and Añadir nota show on the verse in every version, can be removed, and display "No se pudo guardar" on failure. Preguntar a la IA and Buscar pasajes relacionados are wired in WI-031 and WI-024. Defaults, pending user approval in TASK-068: Añadir a sermón is shown and disabled with an explanation until Release 2 (Q11), and a simple bookmarks and notes list is built (Q12).
+The verse menu offers the seven FR-010 actions with their verbatim labels, plus Compartir as an eighth action (screen decision Q1 in docs/DESIGN.md), and opens within 200 ms. Copiar versículo and Compartir work and reuse the copy format and the clipboard and share code of WI-037. Guardar, Resaltar, and Añadir nota show on the verse (the exact words in the version where they were selected, the whole verses in the other versions, as amended in FR-011), can be removed, and display "No se pudo guardar" on failure. Preguntar a la IA and Buscar pasajes relacionados are wired in WI-031 and WI-024. Approved by the user on 2026-12-17 in TASK-068: Añadir a sermón is shown and disabled with the line "Llegará en una próxima versión" (Q11); a simple bookmarks and notes list is built, without highlights (Q12); a plain tap on a verse opens the menu, while a long press on the verse number still selects the whole verse (TASK-125) and the menu follows the selection; AC-FR010-01 was amended (eight actions), and US-003 SCENARIO 1 is read with the per-version highlight rule of FR-011 (recorded in SPEC.md; `docs/PRODUCT.md` is unchanged).
 
 **Exit criteria:** US-003 SCENARIO 1 and SCENARIO 2 pass on an emulator and the gate passes.
 

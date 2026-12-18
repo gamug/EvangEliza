@@ -70,7 +70,7 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 
 `FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` is unchanged.
 
-`FR-011` was amended by the user on 2026-12-17 (WI-019); `docs/PRODUCT.md` is unchanged.
+`FR-011` was amended by the user on 2026-12-17 (WI-019); `docs/PRODUCT.md` is unchanged. On the same day (WI-020/TASK-068) the user decided that `US-003` SCENARIO 1, "highlighted in every version", is read with that rule: the selected words are highlighted in the version where they were selected, and the verses that hold them in the other versions. `AC-FR010-01` was changed to "the seven actions of FR-010 and Compartir".
 
 Acceptance scenarios for the product requirements are the GIVEN-WHEN-THEN scenarios of the user stories `US-001` to `US-013` in section 3 of `docs/PRODUCT.md` and the `AC-FRnnn-nn` criteria defined below. `FR-039` (Release 4) has no scenario yet and needs one before its release is accepted.
 
@@ -264,7 +264,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
   SCENARIO: Verse menu
     GIVEN a visible verse
     WHEN the Reader taps it
-    THEN the menu shows the seven actions of FR-010 within 200 ms
+    THEN the menu shows the seven actions of FR-010 and Compartir within 200 ms
   ```
 
 - **AC-FR010-02:**

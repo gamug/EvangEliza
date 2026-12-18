@@ -741,7 +741,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-068 — Confirm the Release 1 scope decisions
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-020
 - **Depends on:** TASK-055, TASK-067
 - **Acceptance criteria:** AC-FR010-01
