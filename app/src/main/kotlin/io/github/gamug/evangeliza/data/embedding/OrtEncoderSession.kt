@@ -3,6 +3,9 @@ package io.github.gamug.evangeliza.data.embedding
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import io.github.gamug.evangeliza.core.embedding.EncoderSession
+import io.github.gamug.evangeliza.core.embedding.HiddenState
+import io.github.gamug.evangeliza.core.embedding.PinnedEncoder
 import java.io.File
 import java.nio.LongBuffer
 

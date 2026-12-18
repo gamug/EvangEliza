@@ -1,4 +1,4 @@
-package io.github.gamug.evangeliza.data.embedding
+package io.github.gamug.evangeliza.core.embedding
 
 /**
  * Tensor names and size of the pinned multilingual-e5-small export (adr-012; verified by

@@ -1,5 +1,9 @@
 package io.github.gamug.evangeliza.data.embedding
 
+import io.github.gamug.evangeliza.core.embedding.EncoderSession
+import io.github.gamug.evangeliza.core.embedding.HiddenState
+import io.github.gamug.evangeliza.core.embedding.PinnedEncoder
+
 /** Records what the embedder sends and returns a configurable [HiddenState]. */
 class FakeEncoderSession(
     override val inputNames: Set<String> = PinnedEncoder.INPUT_NAMES,

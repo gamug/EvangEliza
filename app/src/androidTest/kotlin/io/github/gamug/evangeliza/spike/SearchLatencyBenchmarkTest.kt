@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.spike
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.gamug.evangeliza.core.bible.BibleCsvReader
+import io.github.gamug.evangeliza.core.embedding.PinnedEncoder
 import io.github.gamug.evangeliza.core.search.BufferInt8Vectors
 import io.github.gamug.evangeliza.core.search.HeapInt8Vectors
 import io.github.gamug.evangeliza.core.search.Int8Vectors
@@ -10,7 +11,6 @@ import io.github.gamug.evangeliza.core.tokenizer.E5Tokenizer
 import io.github.gamug.evangeliza.core.tokenizer.E5TokenizerLoader
 import io.github.gamug.evangeliza.data.embedding.OnnxEmbedder
 import io.github.gamug.evangeliza.data.embedding.OrtEncoderSession
-import io.github.gamug.evangeliza.data.embedding.PinnedEncoder
 import io.github.gamug.evangeliza.data.embedding.loadOnnxEmbedder
 import java.io.File
 import java.io.FileNotFoundException
