@@ -1,7 +1,7 @@
 package io.github.gamug.evangeliza.data.embedding
 
-import io.github.gamug.evangeliza.core.embedding.MeanPooling
-import io.github.gamug.evangeliza.core.embedding.encoderInputs
+import io.github.gamug.evangeliza.core.embedding.EncoderSession
+import io.github.gamug.evangeliza.core.embedding.SequenceEmbedder
 import java.io.Closeable
 import java.io.File
 import java.io.FileNotFoundException
@@ -13,42 +13,15 @@ class OnnxEmbedder(
     private val session: EncoderSession,
     private val dispatcher: CoroutineDispatcher
 ) : Closeable {
-    init {
-        check(session.inputNames == PinnedEncoder.INPUT_NAMES) {
-            "Model inputs are ${session.inputNames}, expected ${PinnedEncoder.INPUT_NAMES}"
-        }
-    }
+    private val embedder = SequenceEmbedder(session)
 
     /** Unit-length embedding of [tokenIds] (already tokenized, with special tokens). Runs on the dispatcher. */
     suspend fun embed(tokenIds: IntArray): FloatArray = withContext(dispatcher) {
-        val inputs = encoderInputs(tokenIds)
-        val named =
-            mapOf(
-                PinnedEncoder.INPUT_IDS to inputs.inputIds,
-                PinnedEncoder.ATTENTION_MASK to inputs.attentionMask,
-                PinnedEncoder.TOKEN_TYPE_IDS to inputs.tokenTypeIds
-            )
-        val hidden = session.run(named, tokenIds.size)
-        checkShape(hidden, tokenIds.size)
-        MeanPooling.poolAndNormalize(
-            hidden.values,
-            inputs.attentionMask,
-            PinnedEncoder.DIMENSION
-        )
+        embedder.embed(tokenIds)
     }
 
     override fun close() {
         session.close()
-    }
-
-    private fun checkShape(hidden: HiddenState, tokenCount: Int) {
-        val expected = longArrayOf(1, tokenCount.toLong(), PinnedEncoder.DIMENSION.toLong())
-        check(hidden.shape.contentEquals(expected)) {
-            "Model output shape is ${hidden.shape.contentToString()}, expected ${expected.contentToString()}"
-        }
-        check(hidden.values.size == tokenCount * PinnedEncoder.DIMENSION) {
-            "Model output has ${hidden.values.size} values, expected ${tokenCount * PinnedEncoder.DIMENSION}"
-        }
     }
 }
 

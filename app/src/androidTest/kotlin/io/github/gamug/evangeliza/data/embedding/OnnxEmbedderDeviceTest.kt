@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.data.embedding
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.gamug.evangeliza.core.embedding.PinnedEncoder
 import java.io.File
 import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers

@@ -1,8 +1,8 @@
-package io.github.gamug.evangeliza.data.embedding
+package io.github.gamug.evangeliza.core.embedding
 
 import java.io.Closeable
 
-/** Data layer seam over the ONNX session, so the embedder logic is unit-tested without native code. */
+/** Seam over the ONNX session, so the embedder logic is unit-tested without native code. */
 interface EncoderSession : Closeable {
     val inputNames: Set<String>
 

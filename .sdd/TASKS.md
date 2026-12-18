@@ -841,7 +841,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-074 — Create the index-builder module
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-073, TASK-049
 - **Acceptance criteria:** AC-FR013-01, AC-FR013-07

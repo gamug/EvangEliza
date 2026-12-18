@@ -1,0 +1,14 @@
+"Muestra inventada, no es un texto bíblico"
+
+
+"Licencia inventada para las pruebas, con una coma"
+
+"Verse ID","Book Name","Book Number",Chapter,Verse,Text
+1,Primero,1,1,1,"El río cantó una canción antigua; ¿quién la oyó?"
+2,Primero,1,1,2,"Dijo ""hola"" [al viento] y se alejó."
+3,Primero,1,2,1,"La mañana llegó temprano, sin aviso."
+4,Primero,1,2,2,"Tres pájaros, una piedra y un camino largo."
+5,"Segundo Libro",2,1,1,"¡Qué luz tan clara, dijo ella!"
+6,"Segundo Libro",2,1,2,"Nadie recordó el nombre del valle."
+7,"Libro Nuevo",40,1,1,"Una barca pequeña cruzó la bahía."
+8,"Libro Nuevo",40,1,2,"El mercado abrió con música y pan fresco."
