@@ -261,3 +261,6 @@ keystore.properties
 
 # Vector indexes built from the licensed Bible text: derived data, never committed (WI-021)
 /indexes/
+
+# Old-spelling candidates from bible/: word forms derived from Bible text, never committed (WI-022)
+/spelling-candidates/
