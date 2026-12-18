@@ -478,7 +478,7 @@ The app extracts tags from the answer, keeps only the tags it sent, and builds a
 
 **Parent:** FR-021  
 **Depends on:** WI-024, WI-028, WI-030, WI-039  
-**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02, AC-FR051-01, AC-FR051-02
+**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-02
 
 The chat shows the question and the answer, with verified citations as interactive elements and a preview that opens the chapter. Failures, including the 60-second timeout, show the reason in Spanish and keep the question for retry. Preguntar a la IA in the verse menu opens this screen. The AI effort modes are added to the Argumentar screen of WI-024: Buscar en detalle, and Pensamiento profundo shown disabled until Release 4. Offline, Buscar still works and the AI modes show the error of US-005 SCENARIO 3. The Reader can select messages and use Crear prédica, which shows a plain text (S-25) with Copiar and Compartir and keeps the selection for a retry when the request fails.
 
@@ -538,7 +538,7 @@ Bring the Play delivery path forward so every UI task can be checked on the user
 
 **Parent:** FR-050  
 **Depends on:** WI-015, WI-029  
-**Acceptance criteria:** AC-FR050-01, AC-FR050-02, AC-FR049-03
+**Acceptance criteria:** AC-FR050-01, AC-FR050-02
 
 Release 4. Planned with WI-038 and started when Release 4 starts. In Release 1 Pensamiento profundo is shown disabled. TASK-134 chooses the dataset and its license (candidates: STEPBible TIPNR, Nave's Topical Bible, OpenBible.info cross-references) with the user, and records the decision in this section; the size on the device and in the Play bundle counts against `RSK-018`. TASK-135 proposes adr-018 for the graph store (default: a read-only asset database built by `index-builder`, queried with SQLite `WITH RECURSIVE`; the alternative is Room schema v3) and stops until the user accepts it. Then the graph store, the importer, the traversal queries, and the Pensamiento profundo mode are built, and every reference in the request is backed by a sent verse.
 

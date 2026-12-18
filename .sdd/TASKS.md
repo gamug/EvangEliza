@@ -629,11 +629,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-038 — Argumentar: one screen with effort modes (record in the SDD documents)
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-128 — Record WI-038 in the SDD documents
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-038
 - **Depends on:** TASK-122
 - **Acceptance criteria:** AC-FR049-01, AC-FR050-01, AC-FR051-01
@@ -1164,8 +1164,8 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-083, TASK-099, TASK-104
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR049-02
-- **Action:** On the Argumentar screen of TASK-083, enable Buscar en detalle (TASK-133) and show Pensamiento profundo disabled with "llega en una versión posterior" until Release 4. Build the designed sending state and the answer, with verified citations as interactive elements. The distinction of quotation, explanation, and interpretation follows the design. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR049-02, AC-FR049-03
+- **Action:** On the Argumentar screen of TASK-083, enable Buscar en detalle (TASK-133) and show Pensamiento profundo disabled with "llega en una versión posterior" until Release 4, and add a UI test that selecting it sends nothing. Build the designed sending state and the answer, with verified citations as interactive elements. The distinction of quotation, explanation, and interpretation follows the design. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-106 — Add the citation preview
 
@@ -1356,5 +1356,5 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-133, TASK-136
-- **Acceptance criteria:** AC-FR049-03, AC-FR050-02
+- **Acceptance criteria:** AC-FR050-02
 - **Action:** Combine the graph traversal results with retrieved `[v:b-c-v]` verses of the active version and build the request under the Análisis bíblico instructions, so that every reference in the request is backed by a sent verse. Enable the mode in the effort selector. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.

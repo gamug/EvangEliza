@@ -193,7 +193,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 - **Secondary Actors**: LLM provider (selected in `UC-006`)
 - **Brief Description**: In "Argumentar" mode the Reader asks a biblical question. Argumentar is one screen with an effort mode: "Buscar" (the default) runs the local search offline and shows the passages as result cards in the chat, "Buscar en detalle" lets the provider expand the query over the local indexes, and "Pensamiento profundo" adds an offline Bible knowledge graph (Release 4; shown disabled before). In the AI modes the app retrieves passages from the local Bible, sends them to the provider, and shows an answer whose citations were checked against the retrieved verses. The answer follows the "Análisis bíblico" rules. The Reader can also select messages and use "Crear prédica" to get a preaching text with Copiar and Compartir.
 - **Preconditions**:
-  - A provider and API key are configured (`UC-006`).
+  - A provider and API key are configured (`UC-006`) (not needed in Buscar mode).
   - The device has internet access (not needed in Buscar mode).
 - **Triggers**:
   - The Reader submits a question in the Argumentar screen with an AI effort mode (Buscar en detalle or Pensamiento profundo), or taps "Preguntar a la IA" on a verse.
@@ -567,7 +567,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-011` | Event-Driven | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against a verse identifier that does not depend on the version. | Must Have | `UC-003` |
 | `FR-012` | Unwanted / Error | IF a local write fails, THEN the system shall display "No se pudo guardar" and leave no partial data. | Must Have | `UC-003` |
 | `FR-013` | Event-Driven | WHEN the Reader submits a search query, the system shall embed it on the device and show up to the configured maximum results (default 15) within 2 seconds. | Must Have | `UC-004` |
-| `FR-014` | Ubiquitous | The system shall run semantic search without network access and shall not send search queries to any network service. | Must Have | `UC-004` |
+| `FR-014` | Ubiquitous | The system shall run semantic search without network access and shall not send search queries to any network service in `Buscar` mode and in the local search (`Buscar en detalle` and `Pensamiento profundo`, FR-049, are AI modes that send the query to the user's provider after the S-14 privacy notice). | Must Have | `UC-004` |
 | `FR-015` | Event-Driven | WHEN a search result is shown, the system shall display its reference, verse text, relevance indicator, and a button to open the chapter. | Must Have | `UC-004` |
 | `FR-016` | Event-Driven | WHEN the query is a valid Bible reference, the system shall open that passage in addition to listing semantic results. | Must Have | `UC-004` |
 | `FR-017` | Unwanted / Error | IF the embedding model or index cannot be loaded, THEN the system shall display "La búsqueda no está disponible" and keep reading available. | Must Have | `UC-004` |
@@ -601,10 +601,10 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-045` | Event-Driven | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` |
 | `FR-046` | Unwanted / Error | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` |
 | `FR-049` | Event-Driven | WHEN the Reader uses Argumentar, the system shall provide one chat screen with a selectable effort mode: `Buscar` (local reference, exact-text, and semantic search with no network request, the default), `Buscar en detalle` (the selected provider expands the query, with at most 3 rounds and 60 seconds in total, over the local indexes before the answer), and `Pensamiento profundo` (offline Bible knowledge-graph traversal combined with retrieved verses, shown disabled until Release 4). | Must Have | `UC-005` |
-| `FR-050` | Ubiquitous | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside verse identifiers in `Pensamiento profundo` mode (Release 4). | Must Have | `UC-005` |
+| `FR-050` | Ubiquitous | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside verse identifiers in `Pensamiento profundo` mode (Release 4). | Should Have | `UC-005` |
 | `FR-051` | Event-Driven | WHEN the Reader selects one or more messages in Argumentar and chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified citations, and offer Copiar and Compartir for it, without creating a sermon project. | Should Have | `UC-005` |
 
-Two later requirements are recorded in `.sdd/SPEC.md` only. `FR-049` to `FR-051` were added by the user on 2026-12-18 (WI-038), and the user approved amending this document for them. `FR-050` is a Must Have requirement that ships in Release 4.
+Two later requirements, `FR-047` and `FR-048`, are recorded in `.sdd/SPEC.md` only. `FR-049` to `FR-051` were added by the user on 2026-12-18 (WI-038), and the user approved amending this document for them. `FR-050` is a Should Have requirement that ships in Release 4.
 
 - **MVP Won't Have**: Won't Have: character life summaries and AI-generated lessons, passage comparison, AI sermon review, accounts and cloud sync, a proxy server that hides the API key, an English user interface, and Reina Valera 1960 (until permission is obtained).
 
@@ -1313,7 +1313,7 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
 - **Approved on**: 2026-12-18
-- **Approved content**: sha256:d5f5596d2c38fd8fe4c6195edf07cd28a8edf901d8e820810a825f79d5e9919b
+- **Approved content**: sha256:2f2394d4489e7f578afc30e9cf804ace8f4e6eff030408a5011f37430675bde0
 
 ## Configuration Decisions
 
