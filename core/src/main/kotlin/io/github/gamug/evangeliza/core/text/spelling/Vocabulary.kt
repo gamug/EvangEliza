@@ -32,7 +32,7 @@ class VocabularyBuilder {
     fun build(): Vocabulary = Vocabulary(counts.toMap(), capitalized.toMap(), joined.toMap())
 
     private fun addToken(token: String) {
-        val pieces = TextNormalizer.normalize(token).split(' ').filter { it.isNotEmpty() }
+        val pieces = TextNormalizer.normalizeWithoutMap(token).split(' ').filter { it.isNotEmpty() }
         val first = token.codePointAt(0)
         pieces.forEachIndexed { index, piece ->
             counts.merge(piece, 1, Int::plus)
@@ -43,7 +43,7 @@ class VocabularyBuilder {
     }
 
     private fun addJoined(run: String) {
-        val pieces = run.split(PIECE_SEPARATOR).map { TextNormalizer.normalize(it) }
+        val pieces = run.split(PIECE_SEPARATOR).map { TextNormalizer.normalizeWithoutMap(it) }
         if (pieces.any { it.isEmpty() || ' ' in it }) return
         joined.merge(pieces.joinToString("-"), 1, Int::plus)
     }

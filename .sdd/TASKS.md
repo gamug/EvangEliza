@@ -869,7 +869,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-077 — Write normalizer v2 and re-normalize at launch
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-076
 - **Acceptance criteria:** AC-FR038-02

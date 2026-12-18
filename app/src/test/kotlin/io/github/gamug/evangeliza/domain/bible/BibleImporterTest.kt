@@ -122,6 +122,24 @@ class BibleImporterTest {
     }
 
     @Test
+    fun anOutdatedVersionIsImportedAgainWithTheOldSpellingMap() = runTest {
+        store.states[NEW_TESTAMENT] = TextNormalizer.NORMALIZATION_VERSION - 1
+        val csv = String(bibleCsv(40..66)).replace("$VERSE_MARKER 1 de", "$VERSE_MARKER zelo 1 de")
+        val source = FakeBibleSource(mapOf(NEW_TESTAMENT to csv.toByteArray()))
+
+        val progress = run(source)
+
+        assertEquals(
+            ImportProgress.Done(listOf(NEW_TESTAMENT), emptyList(), listOf(FULL, OLD_FULL)),
+            progress.last()
+        )
+        assertEquals(
+            "frase inventada celo 1 de maria",
+            store.stored.getValue(NEW_TESTAMENT).verses.first().normalizedText
+        )
+    }
+
+    @Test
     fun reportsOnlyDoneWhenNothingIsBundled() = runTest {
         val progress = run(FakeBibleSource(emptyMap()))
 
