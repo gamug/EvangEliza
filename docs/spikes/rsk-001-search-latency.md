@@ -4,7 +4,7 @@ FR-013, WI-010, TASK-028, AC-FR013-05. Run on 2026-12-18.
 
 Verdict: PASS
 
-PASS means the worst warm end-to-end p95 over the four constrained runs (B1, B2, B3, C) is at most 2000 ms for the access mode recommended for WI-021 (memory-mapped), with both modes reported, and no correctness failure (the heap and memory-mapped scans return identical hits; the embedder matches the RSK-014 reference).
+PASS means the worst warm end-to-end p95 over the four constrained runs (B1, B2, B3, C) is at most 2000 ms for the access mode recommended for WI-021 (memory-mapped), with both modes reported, and no correctness failure (the heap and memory-mapped scans return identical hits on the cold query; the embedder matches the RSK-014 reference).
 
 Recommendation for WI-021: **memory-mapped** vector access (the adr-004 decision text). Heap access is not needed. See "Heap vs memory-mapped".
 
@@ -17,7 +17,7 @@ Recommendation for WI-021: **memory-mapped** vector access (the adr-004 decision
 | Cold first query reported | 63.2 to 93.8 ms memory-mapped, 70.4 to 99.5 ms heap (table "Load and cold query") | PASS |
 | Model load reported | Tokenizer 1486 to 1543 ms, model 429 to 573 ms | PASS |
 | Peak memory reported | VmHWM 456 MB without ballast; 434 to 441 MB above the ballast with it; peak Java heap at most 70 MB | PASS |
-| Heap and memory-mapped hits are identical | The test fails on any difference; all five runs ended `OK (1 test)` | PASS |
+| Heap and memory-mapped hits are identical | The test asserts equal hits on the cold first query (`Heap and memory-mapped hits differ on the cold query`); all five runs ended `OK (1 test)`. The 215 warm queries per run record `hitsEqual` but do not assert it | PASS (cold query only) |
 | The embedder output is correct on the device | `OnnxEmbedderDeviceTest` on the phone: `OK (1 test)` (cosine against the RSK-014 reference, 0.9976 on the emulator run of TASK-027) | PASS |
 | The quality gate passes | `./gradlew ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug`, `gitleaks detect`, and the three SDD document checks passed | PASS |
 
@@ -177,6 +177,7 @@ The per-query timings (microseconds, no text, only query indices) of all five ru
 - The vectors are synthetic and use the benchmark's layout, not the WI-021 index format; the scan cost depends only on the count, the dimension and the access mode, but the real file layout is decided in WI-021 (TASK-072).
 - The ballast runs in the same process. A 4 GB phone also runs other apps and the system, which are not present here.
 - The file cache was warm: the vectors file is created and read by the test in the same process, so a cold flash read of a memory-mapped file is not measured. WI-021 should measure the first query after the app starts on a real index.
+- Hit equality is asserted only on the cold first query; the warm queries are not compared, so heap and memory-mapped agreement over all 43 queries is not shown. The scan code is the same for both modes (the access mode only changes the `Int8Vectors` source), and TASK-026 unit tests compare the two sources.
 - The query set is provisional until TASK-089; with 43 queries and 5 rounds the p95 rests on 215 samples per mode.
 - Performance profile and RAM Plus were set by the user and not verified by a script; the phone was not rebooted by this session.
 - The ballast targets a value of free memory (1500 MB) that is an assumption about a 4 GB phone, not a measured figure.
