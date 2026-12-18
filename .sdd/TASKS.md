@@ -309,11 +309,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-012 — Phase 0 gate review
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-031 — Decide the Phase 0 gate
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-012
 - **Depends on:** TASK-021, TASK-025, TASK-028, TASK-030
 - **Acceptance criteria:** AC-FR013-03, AC-FR013-04, AC-FR013-05, AC-FR013-06
@@ -786,7 +786,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
   - the verse-ID table
   - the int8 vectors and their scales
   - the byte order
-  - the access mode chosen from TASK-028
+  - the access mode chosen from TASK-028: memory-mapped (RSK-001, `docs/spikes/rsk-001-search-latency.md`)
   - its relation to adr-004: a clarification, or a supersession if the decision changes
 
   Stop until it is accepted (data format approval). Verify: the gate passes.
@@ -1184,7 +1184,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-034
 - **Depends on:** TASK-112, TASK-091
 - **Acceptance criteria:** AC-FR027-02
-- **Action:** Add the R8 rules (ONNX Runtime, kotlinx.serialization), the version code and name, and the asset delivery from WI-011 (build config approval). Add a check that fails when `HF_TOKEN` or an `hf_` token is in the bundle (`RSK-008`). Verify: `./gradlew bundleRelease`; `gitleaks detect --no-git --source <unzipped bundle>`; the gate passes.
+- **Action:** Add the R8 rules (ONNX Runtime, kotlinx.serialization), the version code and name, and the asset delivery from WI-011 (the base module, no asset pack, per RSK-018; build config approval). Add a check that fails when `HF_TOKEN` or an `hf_` token is in the bundle (`RSK-008`). Verify: `./gradlew bundleRelease`; `gitleaks detect --no-git --source <unzipped bundle>`; the gate passes.
 
 ### TASK-114 — Set up signing
 

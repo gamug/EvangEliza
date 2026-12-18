@@ -96,7 +96,7 @@ The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the d
 
 | Stage | Scope | Requirements | Work Items | Starts when |
 | :--- | :--- | :--- | :--- | :--- |
-| Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done |
+| Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done. **Phase 0 passed on 2026-12-18** (go approved by the user): RSK-014, RSK-006, RSK-001 and RSK-018 all PASS and no FAIL needs an ADR |
 | Release 1, MVP | Reader, versions, notes, offline semantic and exact search, AI chat with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048` | WI-013 to WI-037 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
 | Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | planned when the stage starts | Release 1 is released |
 | Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
@@ -207,6 +207,8 @@ Record Google Play's current size limits from the official documentation, with U
 Consolidate the four verdicts, make sure every failure has a decided ADR, present the result to the user, and record the go or no-go. Apply the outcome to the affected Release 1 Work Items: index access mode in WI-021, asset delivery in WI-034.
 
 **Exit criteria:** The user's decision is recorded in this plan and in the CHANGELOG. No Release 1 Work Item other than WI-013 starts before it.
+
+**Decision (2026-12-18):** Go. The four reports record `Verdict: PASS` (`docs/spikes/rsk-014-onnx-16kb.md`, `rsk-006-tokenizer-parity.md`, `rsk-001-search-latency.md`, `rsk-018-play-size.md`), so no FAIL needed a decided ADR. Index access mode: memory-mapped (RSK-001: worst warm end-to-end p95 46.4 ms on the Galaxy S24 FE under a 1500 MB free-memory squeeze, against 2000 ms; the memory-mapped scan was 1.7 to 2.7 ms slower than heap). Asset delivery: everything in the base module, no asset pack (RSK-018: at most 120.7 MB, about 24% of the 500 MB limit).
 
 ### WI-013 — Design the Release 1 UX/UI
 
@@ -353,7 +355,7 @@ The verse menu offers the seven FR-010 actions with their verbatim labels, plus 
 **Depends on:** WI-012, WI-015  
 **Acceptance criteria:** AC-FR013-01, AC-FR045-02
 
-Propose index file format v1 as an ADR that clarifies the storage wording of adr-004 (memory-mapped or in memory, chosen from the WI-010 results). The header holds a magic value, format version, model ID, dimension, preprocessing version, vector count, the verse-ID table, and the int8 vectors with their scales. Then:
+Propose index file format v1 as an ADR that clarifies the storage wording of adr-004. The WI-010 results (RSK-001, 2026-12-18) choose **memory-mapped** access; the ADR must say so, because the adr-004 title says in memory and its decision text says memory-mapped. The header holds a magic value, format version, model ID, dimension, preprocessing version, vector count, the verse-ID table, and the int8 vectors with their scales. Then:
 - implement the reader, writer, and header check in `core`
 - include `index-builder` in Gradle with ONNX Runtime for the JVM
 - build the three indexes locally from `bible/`, with a determinism test on a fixture excerpt (`RSK-004`)
@@ -490,7 +492,7 @@ Audit the app and add tests: the manifest permissions, no account, no analytics 
 **Depends on:** WI-026, WI-033  
 **Acceptance criteria:** AC-FR027-02, AC-FR003-01, AC-FR013-01, AC-FR013-02, AC-FR020-02
 
-Configure the release build (R8 rules, version code, and the asset delivery chosen in WI-011) and add a check that HF_TOKEN is not in the bundle (`RSK-008`). Set up Play App Signing with an upload key kept outside the repository. Then verify the release candidate on the reference device and an API 26 emulator. Report: `docs/releases/release-1.md`.
+Configure the release build (R8 rules, version code, and the asset delivery chosen in WI-011: the base module, with no asset pack, per RSK-018) and add a check that HF_TOKEN is not in the bundle (`RSK-008`). Set up Play App Signing with an upload key kept outside the repository. Then verify the release candidate on the reference device and an API 26 emulator. Report: `docs/releases/release-1.md`.
 
 **Exit criteria:** A signed release bundle exists, and the release report records every Release 1 exit criterion except the Play release itself.
 
