@@ -23,4 +23,7 @@ interface HighlightDao {
 
     @Query("DELETE FROM highlight WHERE id IN (:ids)")
     suspend fun delete(ids: List<Long>)
+
+    @Query("DELETE FROM highlight WHERE note_id = :noteId")
+    suspend fun deleteForNote(noteId: Long)
 }

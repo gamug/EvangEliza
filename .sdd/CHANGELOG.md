@@ -394,3 +394,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - Each bookmark, highlight and note save is one transaction; a failure, including a full disk, returns SaveFailed and leaves no partial row (AC-FR012-01)
 - Failures are logged with operation, error code and counts only, never note or verse text
 - A new note highlights its words in yellow in the same transaction (AC-FR011-04); a note body is at most 200,000 characters
+
+### WI-019 — Removal, editing and the bookmarks and notes list (TASK-067)
+
+- Removing a bookmark, highlight or note, and editing a note. Removing a highlight made in another version takes out only the selected verses.
+- A list of bookmarks and notes, newest first; a bookmark and a note share a row only when the note is exactly that verse.
+- An `Annotations` facade wired into the app container. No screen yet (WI-020), so no new phone check.
+- Checks: Gradle gate and gitleaks passed; 547 app JVM tests; 128 instrumented tests, 0 failures, 1 skipped; database schema unchanged.

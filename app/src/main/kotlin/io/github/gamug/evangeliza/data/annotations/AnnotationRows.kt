@@ -2,15 +2,19 @@ package io.github.gamug.evangeliza.data.annotations
 
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.data.db.NoteHeaderRow
+import io.github.gamug.evangeliza.data.db.NoteListRow
 import io.github.gamug.evangeliza.data.db.entities.HighlightEntity
 import io.github.gamug.evangeliza.data.db.entities.HighlightLinkColumns
 import io.github.gamug.evangeliza.data.db.entities.HighlightPlaceColumns
+import io.github.gamug.evangeliza.data.db.entities.NoteEntity
 import io.github.gamug.evangeliza.domain.annotations.ExactWords
 import io.github.gamug.evangeliza.domain.annotations.HighlightColor
 import io.github.gamug.evangeliza.domain.annotations.HighlightDraft
 import io.github.gamug.evangeliza.domain.annotations.NoteHeader
+import io.github.gamug.evangeliza.domain.annotations.NoteListing
 import io.github.gamug.evangeliza.domain.annotations.Stamps
 import io.github.gamug.evangeliza.domain.annotations.StoredHighlight
+import io.github.gamug.evangeliza.domain.annotations.StoredNote
 import io.github.gamug.evangeliza.domain.annotations.TextPoint
 import io.github.gamug.evangeliza.domain.annotations.VerseRange
 
@@ -65,4 +69,14 @@ internal fun toEntity(highlight: StoredHighlight): HighlightEntity {
 internal fun toHeader(row: NoteHeaderRow): NoteHeader? = runCatching {
     val verses = VerseRange(VerseId.parse(row.firstVerseId), VerseId.parse(row.lastVerseId))
     NoteHeader(row.id, verses, row.updatedAt)
+}.getOrNull()
+
+internal fun toListing(row: NoteListRow): NoteListing? = runCatching {
+    val verses = VerseRange(VerseId.parse(row.firstVerseId), VerseId.parse(row.lastVerseId))
+    NoteListing(row.id, verses, row.snippet, row.updatedAt)
+}.getOrNull()
+
+internal fun toStoredNote(row: NoteEntity): StoredNote? = runCatching {
+    val verses = VerseRange(VerseId.parse(row.firstVerseId), VerseId.parse(row.lastVerseId))
+    StoredNote(row.id, verses, row.body, Stamps(row.stamps.createdAt, row.stamps.updatedAt))
 }.getOrNull()

@@ -1,8 +1,12 @@
 package io.github.gamug.evangeliza.domain.annotations
 
+import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.reading.Chapter
 
 private const val ADD = "add_note"
+private const val EDIT = "edit_note"
+private const val REMOVE = "remove_note"
 
 /** The longest note body: a much longer row could be stored and then never read back. */
 const val MAX_NOTE_LENGTH = 200_000
@@ -31,6 +35,25 @@ class Notes(private val repository: NoteRepository, private val writes: Annotati
         )
         return writes.save(ADD, fields) { at -> repository.add(draft, at) }
     }
+
+    /** Changes the text of a note; its verses and highlight stay. */
+    suspend fun edit(id: Long, body: String): SaveResult<Unit> = if (!isStorable(body)) {
+        writes.rejected(EDIT)
+    } else {
+        writes.save(EDIT, mapOf("ids" to 1)) { at ->
+            if (!repository.edit(id, body, at)) {
+                throw DomainException(ErrorCode.DATA_DAMAGED, "note not found")
+            }
+        }
+    }
+
+    /** Removes a note and its highlight; a note that is already gone counts as removed. */
+    suspend fun remove(id: Long): SaveResult<Unit> = writes.save(REMOVE, mapOf("ids" to 1)) {
+        repository.remove(id)
+    }
+
+    /** The whole note, or null; a failed read is thrown as `DomainException`. */
+    suspend fun get(id: Long): StoredNote? = repository.note(id)
 
     private fun isStorable(body: String) = body.isNotBlank() && body.length <= MAX_NOTE_LENGTH
 }

@@ -4,6 +4,9 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import io.github.gamug.evangeliza.data.AndroidLogSink
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
+import io.github.gamug.evangeliza.data.annotations.RoomBookmarkRepository
+import io.github.gamug.evangeliza.data.annotations.RoomHighlightRepository
+import io.github.gamug.evangeliza.data.annotations.RoomNoteRepository
 import io.github.gamug.evangeliza.data.bible.AssetBibleSource
 import io.github.gamug.evangeliza.data.bible.AssetOpener
 import io.github.gamug.evangeliza.data.bible.RoomBibleStore
@@ -15,6 +18,13 @@ import io.github.gamug.evangeliza.data.versions.RoomVersionRepository
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.annotations.AnnotationWrites
+import io.github.gamug.evangeliza.domain.annotations.Annotations
+import io.github.gamug.evangeliza.domain.annotations.Bookmarks
+import io.github.gamug.evangeliza.domain.annotations.GetChapterAnnotations
+import io.github.gamug.evangeliza.domain.annotations.Highlights
+import io.github.gamug.evangeliza.domain.annotations.ListAnnotations
+import io.github.gamug.evangeliza.domain.annotations.Notes
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
@@ -63,6 +73,21 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
     override val activeVersion: ActiveVersion by lazy { ActiveVersion(settings, logger) }
 
     override val versionRepository: VersionRepository by lazy { RoomVersionRepository(database) }
+
+    override val annotations: Annotations by lazy {
+        val bookmarks = RoomBookmarkRepository(database)
+        val highlights = RoomHighlightRepository(database)
+        val notes = RoomNoteRepository(database)
+        // One instance, so that all annotation writes run one at a time.
+        val writes = AnnotationWrites(logger)
+        Annotations(
+            chapter = GetChapterAnnotations(bookmarks, highlights, notes),
+            bookmarks = Bookmarks(bookmarks, writes),
+            highlights = Highlights(highlights, readingRepository, writes),
+            notes = Notes(notes, writes),
+            list = ListAnnotations(bookmarks, notes, readingRepository)
+        )
+    }
 
     override val debugDiagnostics: Boolean =
         application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0

@@ -9,4 +9,9 @@ interface BookmarkRepository {
 
     /** Adds the missing ones only; an existing bookmark keeps its creation time. */
     suspend fun add(ids: Collection<VerseId>, at: Long)
+
+    suspend fun remove(ids: Collection<VerseId>)
+
+    /** Every bookmark, newest first. */
+    suspend fun all(): List<StoredBookmark>
 }

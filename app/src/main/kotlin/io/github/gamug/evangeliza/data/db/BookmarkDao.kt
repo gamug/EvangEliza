@@ -15,4 +15,10 @@ interface BookmarkDao {
 
     @Query("SELECT verse_id FROM bookmark WHERE verse_id >= :from AND verse_id < :until")
     suspend fun inChapter(from: String, until: String): List<String>
+
+    @Query("DELETE FROM bookmark WHERE verse_id IN (:ids)")
+    suspend fun delete(ids: List<String>)
+
+    @Query("SELECT * FROM bookmark ORDER BY created_at DESC, verse_id")
+    suspend fun all(): List<BookmarkEntity>
 }

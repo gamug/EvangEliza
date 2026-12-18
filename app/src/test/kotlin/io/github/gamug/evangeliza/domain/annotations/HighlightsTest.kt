@@ -4,8 +4,12 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.reading.ChapterRef
+import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.testing.FakeAnnotationRepositories
+import io.github.gamug.evangeliza.testing.FakeReadingRepository
+import io.github.gamug.evangeliza.testing.FakeVersion
 import io.github.gamug.evangeliza.testing.RecordingLogSink
+import io.github.gamug.evangeliza.testing.versionInfo
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,8 +19,15 @@ import org.junit.Test
 class HighlightsTest {
     private val sink = RecordingLogSink()
     private val fake = FakeAnnotationRepositories()
+    private val reading = FakeReadingRepository(
+        FakeVersion(
+            versionInfo("rv_1909"),
+            emptyList(),
+            mapOf(REF to TEXTS.map { (verse, text) -> Verse(verseId(verse), text) })
+        )
+    )
     private val highlights =
-        Highlights(fake.highlights, AnnotationWrites(RedactingLogger(sink)) { 7L })
+        Highlights(fake.highlights, reading, AnnotationWrites(RedactingLogger(sink)) { 7L })
     private val valid = span(point(1, 0), point(1, 8))
 
     @Test
@@ -65,6 +76,39 @@ class HighlightsTest {
         }
 
         assertEquals(0, fake.calls)
+    }
+
+    @Test
+    fun removeCutsAnotherVersionUsingItsTexts() = runTest {
+        fake.storedHighlights = listOf(highlight(5, point(1, 4), point(2, 8), version = "rv_1909"))
+
+        val result = highlights.remove(chapter(), listOf(valid))
+
+        assertEquals(SaveResult.Saved(Unit), result)
+        assertEquals(
+            words(point(2, 0), point(2, 8), "rv_1909"),
+            fake.appliedChanges.single().inserts.single().draft.exact
+        )
+    }
+
+    @Test
+    fun removeRejectsAnInvalidSelection() = runTest {
+        val result = highlights.remove(chapter(), emptyList())
+
+        assertEquals(SaveResult.SaveFailed(ErrorCode.VALIDATION), result)
+        assertEquals(0, fake.calls)
+    }
+
+    @Test
+    fun aFailedReadOfTheOtherVersionIsReturned() = runTest {
+        fake.storedHighlights = listOf(highlight(5, point(1, 4), point(2, 8), version = "rv_1909"))
+        reading.failWith = DomainException(ErrorCode.TIMEOUT, "injected")
+
+        val result = highlights.remove(chapter(), listOf(valid))
+
+        assertEquals(SaveResult.SaveFailed(ErrorCode.TIMEOUT), result)
+        assertTrue(sink.entries.last().text.contains("operation=remove_highlight"))
+        assertTrue(fake.appliedChanges.isEmpty())
     }
 
     @Test

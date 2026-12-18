@@ -68,6 +68,49 @@ class NotesTest {
     }
 
     @Test
+    fun editStoresTheBodyVerbatim() = runTest {
+        val result = notes.edit(3, BODY)
+
+        assertEquals(SaveResult.Saved(Unit), result)
+        assertEquals(listOf(Triple(3L, BODY, 7L)), fake.editedNotes)
+    }
+
+    @Test
+    fun editRejectsABlankOrTooLongBody() = runTest {
+        val results = listOf(notes.edit(3, " "), notes.edit(3, "a".repeat(MAX_NOTE_LENGTH + 1)))
+
+        results.forEach { assertEquals(SaveResult.SaveFailed(ErrorCode.VALIDATION), it) }
+        assertEquals(0, fake.calls)
+    }
+
+    @Test
+    fun editingAMissingNoteFailsButRemovingItDoesNot() = runTest {
+        fake.noteExists = false
+
+        assertEquals(SaveResult.SaveFailed(ErrorCode.DATA_DAMAGED), notes.edit(3, BODY))
+        assertFalse(sink.entries.last().text.contains("Nota inventada"))
+        assertEquals(SaveResult.Saved(Unit), notes.remove(3))
+        assertEquals(listOf(3L), fake.removedNotes)
+    }
+
+    @Test
+    fun aFailedEditOrRemovalIsReturned() = runTest {
+        fake.failWith = DomainException(ErrorCode.STORAGE, "injected")
+
+        assertEquals(SaveResult.SaveFailed(ErrorCode.STORAGE), notes.edit(3, BODY))
+        assertEquals(SaveResult.SaveFailed(ErrorCode.STORAGE), notes.remove(3))
+        assertTrue(sink.entries.last().text.contains("operation=remove_note"))
+    }
+
+    @Test
+    fun getReturnsTheStoredNote() = runTest {
+        val note = StoredNote(3, range(1), BODY, Stamps(1, 2))
+        fake.storedNote = note
+
+        assertEquals(note, notes.get(3))
+    }
+
+    @Test
     fun aFailureIsReturnedAndLoggedWithoutNoteOrVerseText() = runTest {
         val codes = listOf(ErrorCode.STORAGE_FULL, ErrorCode.STORAGE, ErrorCode.TIMEOUT)
 

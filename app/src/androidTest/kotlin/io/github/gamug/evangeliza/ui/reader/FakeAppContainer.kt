@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.AppContainer
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
+import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
@@ -23,7 +24,8 @@ class FakeAppContainer(
     override val readingProgress: ReadingProgress = quietReadingProgress(),
     override val readingPreferences: ReadingPreferences = quietReadingPreferences(),
     override val versionRepository: VersionRepository =
-        readingRepository as? VersionRepository ?: NoVersions
+        readingRepository as? VersionRepository ?: NoVersions,
+    override val annotations: Annotations = quietAnnotations(readingRepository)
 ) : AppContainer {
     override val dispatchers: DispatcherProvider = DefaultDispatcherProvider()
     override val logger: AppLogger = quietLogger()
