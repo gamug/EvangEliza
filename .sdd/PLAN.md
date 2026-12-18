@@ -329,9 +329,11 @@ The active version is a persisted setting that the reader uses now and that sear
 
 **Parent:** FR-011  
 **Depends on:** WI-015  
-**Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR012-01, AC-FR026-01
+**Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR011-03, AC-FR011-04, AC-FR012-01, AC-FR026-01
 
-Add the repository for bookmarks, highlights, and notes, keyed by verse ID and independent of the version. Each write is a single transaction, a failed write maps to a domain `SaveFailed` error with no partial row, and the module provides removal and list queries.
+Room schema v2 with Migration 1 to 2 (adr-017): notes per verse range and highlights on exact words of a version. Decisions of the user (2026-12-17): highlights from another version are kept; removing on whole verses removes only the selected verses; removing or recoloring a note highlight affects all of it; a bookmark and a note share a list row only when the note is exactly that verse; a note body is at most 200,000 characters.
+
+Add the repository for bookmarks, highlights, and notes, keyed by verse ID. Each write is a single transaction, a failed write maps to a domain `SaveFailed` error with no partial row, and the module provides removal and list queries.
 
 **Exit criteria:** The failure-injection tests prove that no partial data remains, and coverage passes.
 

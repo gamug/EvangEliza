@@ -713,18 +713,18 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-065 — Store annotations by verse ID
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-019
 - **Depends on:** TASK-052
-- **Acceptance criteria:** AC-FR011-01, AC-FR026-01
-- **Action:** Add the bookmark, highlight (color token ID), and note entities and DAOs keyed by verse ID, a `domain` interface, and a `data` repository. Queries do not depend on the version. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Acceptance criteria:** AC-FR011-01, AC-FR011-03, AC-FR026-01
+- **Action:** Schema v2 and Migration 1 to 2 with a migration test (adr-017). Add the bookmark, highlight and note entities and DAOs keyed by verse ID, a `domain` interface, and a `data` repository. Queries do not depend on the version. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-066 — Make writes atomic and map failures
 
 - [ ] **Done**
 - **Work Item:** WI-019
 - **Depends on:** TASK-065
-- **Acceptance criteria:** AC-FR012-01
+- **Acceptance criteria:** AC-FR012-01, AC-FR011-04
 - **Action:** Run each save in one transaction, and map `SQLiteException`, including `SQLiteFullException`, to a domain `SaveFailed` error with structured logging. Add a test that injects a failure and checks that no partial row exists. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-067 — Add removal and list queries
@@ -732,8 +732,8 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-019
 - **Depends on:** TASK-066
-- **Acceptance criteria:** AC-FR011-02
-- **Action:** Add removal of a bookmark, highlight, or note, and list queries for bookmarks and notes. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Acceptance criteria:** AC-FR011-02, AC-FR011-04
+- **Action:** Add removal of a bookmark, highlight, or note (a note takes its own highlight with it), and list queries for bookmarks and notes. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ## WI-020 — Verse menu and annotation UI
 
@@ -760,7 +760,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-020
 - **Depends on:** TASK-069
-- **Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR012-01
+- **Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR011-03, AC-FR011-04, AC-FR012-01
 - **Action:** Connect the three actions to the repository. Show the indicators on the verse in every version, offer removal when the action is already applied, and display "No se pudo guardar" on failure. Add UI tests with a failing fake. Manually check US-003 SCENARIO 1 across versions. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-071 — Build the bookmarks and notes list

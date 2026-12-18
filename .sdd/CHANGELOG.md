@@ -382,3 +382,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Before switching, the stored verse count and book list of the version are compared with its import record; on a mismatch the previous version stays, 'No se pudo cargar esta versión' is shown with Reintentar and only an error code is logged (AC-FR009-01)
 - Fault-injection tests at domain, database and UI level
 - Check time on the emulator: 59 to 74 ms for the three versions; instrumented run 128 tests, 0 failures, 1 skipped by design
+
+### WI-019 — Store annotations by verse ID, schema v2 (TASK-065)
+
+- Database version 2 with Migration 1 to 2 (adr-017): a note belongs to a verse range and a highlight stores the exact words of one version with a fingerprint, never the text; bookmarks unchanged
+- Highlights show the exact words in their version and the whole verses elsewhere or when the text changed (AC-FR011-03)
+- Tests: migration, repository, fingerprint, planner and resolver; 495 JVM tests; instrumented run 128 tests, 0 failures, 1 skipped by design
