@@ -17,17 +17,20 @@ class Notes(private val repository: NoteRepository, private val writes: Annotati
      * highlights its words; both are stored, or neither. Returns the new note id.
      */
     suspend fun add(chapter: Chapter, span: TextSpan, body: String): SaveResult<Long> {
-        val hash = chapter.fingerprintOf(span)
-        if (hash == null || body.isBlank() || body.length > MAX_NOTE_LENGTH) {
+        val words = chapter.trimmed(span)
+        val hash = words?.let { chapter.fingerprintOf(it) }
+        if (words == null || hash == null || !isStorable(body)) {
             return writes.rejected(ADD)
         }
-        val words = ExactWords(span.versionCode, span.start, span.end, hash)
-        val draft = NoteDraft(span.verses, body, words, NOTE_HIGHLIGHT_COLOR)
+        val exact = ExactWords(words.versionCode, words.start, words.end, hash)
+        val draft = NoteDraft(words.verses, body, exact, NOTE_HIGHLIGHT_COLOR)
         val fields = mapOf(
             "spans" to 1,
-            "verses" to span.verseCount,
+            "verses" to words.verseCount,
             "version" to chapter.version.code
         )
         return writes.save(ADD, fields) { at -> repository.add(draft, at) }
     }
+
+    private fun isStorable(body: String) = body.isNotBlank() && body.length <= MAX_NOTE_LENGTH
 }

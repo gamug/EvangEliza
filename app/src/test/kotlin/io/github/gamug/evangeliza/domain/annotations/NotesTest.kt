@@ -34,6 +34,17 @@ class NotesTest {
     }
 
     @Test
+    fun aVerseTheSelectionOnlyTouchesIsLeftOutOfTheNote() = runTest {
+        notes.add(chapter(), span(point(1, 0), point(2, 0)), BODY)
+        val nothing = notes.add(chapter(), span(point(1, len(1)), point(2, 0)), BODY)
+
+        val draft = fake.addedNotes.single().first
+        assertEquals(range(1), draft.verses)
+        assertEquals(point(1, len(1)), draft.highlight.end)
+        assertEquals(SaveResult.SaveFailed(ErrorCode.VALIDATION), nothing)
+    }
+
+    @Test
     fun aBodyAtTheCapIsStored() = runTest {
         val result = notes.add(chapter(), selection, "a".repeat(MAX_NOTE_LENGTH))
 

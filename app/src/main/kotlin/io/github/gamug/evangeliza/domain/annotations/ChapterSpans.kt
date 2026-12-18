@@ -20,5 +20,16 @@ internal fun Chapter.fingerprintOf(span: TextSpan): String? =
         null
     }
 
+/**
+ * [span] without the verse it only touches at an edge: a start at the end of a verse moves to the
+ * next one, and an end at the start of a verse to the one before. Null when no words are left.
+ */
+internal fun Chapter.trimmed(span: TextSpan): TextSpan? {
+    val texts = textsByNumber()
+    val run = canonical(TextRun(span.start, span.end), texts)
+    if (run.isEmpty) return null
+    return TextSpan(span.versionCode, span.ref, run.start, asStoredEnd(run.end, texts))
+}
+
 /** The number of verses that [span] touches, for the log. */
 internal val TextSpan.verseCount: Int get() = end.verse - start.verse + 1
