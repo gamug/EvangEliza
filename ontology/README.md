@@ -34,6 +34,7 @@ Written 2026-12-18 from the owner's answers to the open questions of the four re
 | 8 | Licences | **Accept the declared licences** (CC BY 4.0 statements and file headers) and record attribution. No extra verification step. |
 | 9 | Verse mapping to Reina Valera | **Use TVTMS (STEPBible) as the method**, tested on the real files with invented fixtures under RSK-012; the final choice is confirmed with those results. |
 | 10 | Interpretación IA | A proposed setting, defined in section 3 (**off by default, global, in Ajustes > IA, for Pensamiento profundo and Buscar en detalle**). |
+| 11 | Nave's headings types | **Join to TIPNR by name; every other heading stays an untyped topic.** No AI, no guessing. |
 
 Consequences worth keeping in view:
 
@@ -110,9 +111,58 @@ Decisions taken (2026-12-18):
 | Label | A visible tag **"Interpretación generada por IA"** above the text, plus a short line: **"No es un hecho confirmado; contrasta con los versículos."** |
 | Rules for the summary | **Cite only verses sent in the request** (AC-FR050-02, checked by the TASK-103 extraction); **keep it short** (a fixed maximum length, to be set in the design); **keep it separate** from the facts above it. |
 | Other AI-written text | The **TIPNR person descriptions** (Claude 3 Opus, 2024) appear **only behind the same switch**, with the same AI label. One switch controls all AI-written text. |
+| Length | **It depends on the connections found.** If the graph shows little interconnectivity for the question, the summary is short; if it shows many connections, it is longer. The measure of interconnectivity and the limits are set in the design (section 3, proposed FR). |
 | Disagreements | Not listed as a rule of this feature by the owner, but **FR-022 still applies** (acknowledge significant disagreements), so the summary prompt must keep it. |
 
-This is a **proposal recorded here, not yet a requirement.** It still needs a new FR number with acceptance criteria, a settings item (a change to the Ajustes design, WI-039 style), the maximum length, and the exact prompt wording; it touches TASK-137 and FR-022. No code before those are approved.
+This is a **proposal recorded here, not yet a requirement.** It still needs a new FR number with acceptance criteria, a settings item (a change to the Ajustes design, WI-039 style), the measure of interconnectivity that sets the length, and the exact prompt wording; it touches TASK-137 and FR-022. No code before those are approved. A draft of the FR follows.
+
+### Draft FR for Interpretación IA (proposal for approval; not in `.sdd/`)
+
+Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the next free number there is FR-052; confirm when amending SPEC). Priority and release are proposals.
+
+| ID | Requirement | Priority | UC | Release | Acceptance |
+|---|---|---|---|---|---|
+| `FR-052` | WHERE the Reader has turned on "Interpretación IA" in Ajustes > IA, the system shall end an AI answer in `Pensamiento profundo` or `Buscar en detalle` with a short summary text that is visibly flagged as AI-generated, kept apart from the sourced material, citing only verses sent in the request, and sized by how interconnected the retrieved graph material is. | Should Have | `UC-005` | Release 4 | `AC-FR052-01`, `AC-FR052-02`, `AC-FR052-03` |
+
+```gherkin
+- AC-FR052-01:
+  SCENARIO: The setting is off by default
+    GIVEN a new installation
+    WHEN the Reader opens Ajustes > IA
+    THEN "Interpretación IA" is off
+    AND a Pensamiento profundo answer contains no AI summary and no AI-written person descriptions
+
+  SCENARIO: The summary is flagged and separate
+    GIVEN "Interpretación IA" is on
+    WHEN a Pensamiento profundo or Buscar en detalle answer completes
+    THEN the answer ends with a block labelled "Interpretación generada por IA"
+    AND the block carries the line "No es un hecho confirmado; contrasta con los versículos."
+    AND the sourced material above it keeps its source labels
+    AND Buscar (exact words) never shows the block
+
+- AC-FR052-02:
+  SCENARIO: The summary cites only sent verses
+    GIVEN "Interpretación IA" is on and the request carried the verses V
+    WHEN the summary is generated
+    THEN every biblical reference in the summary is in V
+    AND a reference not in V is not shown
+
+  SCENARIO: The summary follows Análisis bíblico
+    GIVEN "Interpretación IA" is on
+    WHEN the summary is generated
+    THEN it labels interpretation as interpretation and acknowledges significant disagreements (FR-022)
+
+- AC-FR052-03:
+  SCENARIO: Length follows the connections found
+    GIVEN the graph returns few connections for the question
+    WHEN the summary is generated
+    THEN it is short
+    GIVEN the graph returns many connections for the question
+    WHEN the summary is generated
+    THEN it is longer, within a maximum set in the design
+```
+
+Open points for the design stage: the connection measure and the length bands (for example number of distinct topics, cross references and people linked to the sent verses); the Ajustes > IA mockup; the exact prompt; the state of the setting in an exported or restored backup (a schema question, needs approval if stored in the database).
 
 ---
 
@@ -139,7 +189,7 @@ This is a **proposal recorded here, not yet a requirement.** It still needs a ne
 The owner asked for an Adventist-related selection, and clarified it in two parts:
 
 1. **Release 4 imports the most voted** cross references (10 votes or more), as in decision 5.
-2. **The Adventist "depuration" comes in a later release.** The owner wrote "release 2". The project's Releases 1 to 4 are fixed in `.sdd/PLAN.md`, and the graph itself is Release 4, so this must be confirmed: it probably means *the second release of the graph*, not Release 2 of the app.
+2. **The Adventist "depuration" comes in a later release: the second release of the knowledge graph** (confirmed by the owner on 2026-12-18; not Release 2 of the app).
 3. **How it will be built is future design.** The idea is to **provide Adventist bibliography** and use it to set up the selection. The sources, the selection rule and who defines it are **not decided**.
 
 Points to settle before that design starts:
@@ -173,10 +223,9 @@ STEP Bible (www.STEPBible.org) and Tyndale House, Cambridge; Orville J. Nave (18
 ## 7. Still open
 
 1. **Confirming TVTMS** as the verse-mapping method once RSK-012 gives results (decision 9).
-2. **What "release 2" means** for the Adventist selection, and whether it is a new FR (section 5).
+2. **Whether the Adventist selection needs its own FR** (section 5); it is the second release of the graph.
 3. **Who supplies the Adventist bibliography**, and the rule that turns it into a selection.
 4. Whether to **ask STEPBible and the other authors for written confirmation** of the licences later (the owner chose not to verify now).
 5. The **size** of the final database (not measured).
-6. **Typing the Nave's headings** (person, place, concept) beyond the join to TIPNR.
-7. **New FR for Interpretación IA**: its number, acceptance criteria, the maximum length of the summary and the exact prompt wording.
-8. **Interpretación IA design**: the Ajustes > IA mockup and how the flagged block looks in the chat.
+6. **Interpretación IA design**: the Ajustes > IA mockup and how the flagged block looks in the chat.
+7. **Approval of the draft FR for Interpretación IA** (section 3): its number, acceptance criteria, the connection measure and length bands, and the exact prompt wording.
