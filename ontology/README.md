@@ -109,7 +109,7 @@ Decisions taken (2026-12-18):
 | Scope | **One global setting** in **Ajustes > IA**, next to the other AI settings. It is not stored per chat, so no chat schema change is needed. |
 | Modes | **Pensamiento profundo and Buscar en detalle.** Buscar (exact words) never shows it. |
 | Label | A visible tag **"Interpretación generada por IA"** above the text, plus a short line: **"No es un hecho confirmado; contrasta con los versículos."** |
-| Rules for the summary | **Cite only verses sent in the request** (AC-FR050-02, checked by the TASK-103 extraction); **keep it short** (a fixed maximum length, to be set in the design); **keep it separate** from the facts above it. |
+| Rules for the summary | **Cite only verses sent in the request** (AC-FR050-02, checked by the TASK-103 extraction); **keep it proportionate to the connections found** (see the Length row), with a maximum set in the design; **keep it separate** from the facts above it. |
 | Other AI-written text | The **TIPNR person descriptions** (Claude 3 Opus, 2024) appear **only behind the same switch**, with the same AI label. One switch controls all AI-written text. |
 | Length | **It depends on the connections found.** If the graph shows little interconnectivity for the question, the summary is short; if it shows many connections, it is longer. The measure of interconnectivity and the limits are set in the design (section 3, proposed FR). |
 | Disagreements | Not listed as a rule of this feature by the owner, but **FR-022 still applies** (acknowledge significant disagreements), so the summary prompt must keep it. |
@@ -157,6 +157,8 @@ Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the ne
     GIVEN the graph returns few connections for the question
     WHEN the summary is generated
     THEN it is short
+
+  SCENARIO: A richly connected question gets a longer summary
     GIVEN the graph returns many connections for the question
     WHEN the summary is generated
     THEN it is longer, within a maximum set in the design
