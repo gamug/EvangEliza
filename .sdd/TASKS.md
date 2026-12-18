@@ -833,7 +833,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-073 — Write the index reader, writer, and header check in core
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-072
 - **Acceptance criteria:** AC-FR045-02, AC-FR013-01, AC-FR013-07
