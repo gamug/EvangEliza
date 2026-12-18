@@ -256,7 +256,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-010 — Spike: search latency and memory on a 4 GB device (RSK-001)
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-026 — Build the embedding wrapper and the vector scan
 
@@ -281,7 +281,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-028 — Measure on the reference device and write the spike report
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-010
 - **Depends on:** TASK-027
 - **Acceptance criteria:** AC-FR013-05

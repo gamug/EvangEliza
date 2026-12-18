@@ -438,3 +438,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - An instrumented benchmark that measures model load, the first query, warm p50 and p95 for tokenize, embed and both scans, and peak memory; it runs only with -e rsk001 true and can fill memory with incompressible ballast.
 - A device test checks the embedder against the RSK-014 reference (cosine 0.9976). docs/ENVIRONMENT.md has the new "Search latency benchmark (RSK-001)" section.
 - Checks: Gradle gate and gitleaks passed; emulator smoke run passed with identical heap and memory-mapped hits (emulator numbers are smoke only); 171 instrumented tests, 0 failures, 2 skipped (the known one and the benchmark without its flag).
+
+### WI-010 — Measure on the reference device and write the spike report (TASK-028)
+
+- Ran the benchmark on the Samsung Galaxy S24 FE (Android 17): baseline A plus constrained runs B1, B2, B3 and C (2 ORT threads) with a 1500 MB availMem ballast. Worst warm end-to-end p95 is 46.4 ms memory-mapped and 44.5 ms heap, against 2000 ms.
+- Verdict PASS in `docs/spikes/rsk-001-search-latency.md`. Recommendation for WI-021: memory-mapped access (scan p95 1.7 to 2.7 ms slower than heap, cold scan at most 29 ms).
+- Fixed the benchmark ballast (SharedMemory on API 27 and later; direct buffers stopped at 192 MB on the phone). Raw per-query timings are in `docs/spikes/rsk-001-raw-numbers.csv`.
+- Verification: every `am instrument` run ended `OK (1 test)`; the gate and gitleaks pass.
