@@ -29,7 +29,7 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-008` | The system shall display the license note of each Bible version in the app. | Must Have | `UC-002` | Release 1 | `AC-FR008-01`, `AC-FR008-02` |
 | `FR-009` | IF the data of a selected version cannot be loaded, THEN the system shall keep the previous version and display "No se pudo cargar esta versión". | Must Have | `UC-002` | Release 1 | `AC-FR009-01` |
 | `FR-010` | WHEN the Reader taps a verse, the system shall show a menu with Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón. | Must Have | `UC-003` | Release 1 | `US-003` |
-| `FR-011` | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against a verse identifier that does not depend on the version. | Must Have | `UC-003` | Release 1 | `US-003` |
+| `FR-011` | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against verse identifiers that do not depend on the version; a highlight shall keep the exact selected words and the version where it was made, show those words in that version and the whole verses in every other version; a note shall belong to one verse or one contiguous range and highlight its words. | Must Have | `UC-003` | Release 1 | `US-003` |
 | `FR-012` | IF a local write fails, THEN the system shall display "No se pudo guardar" and leave no partial data. | Must Have | `UC-003` | Release 1 | `US-003` |
 | `FR-013` | WHEN the Reader submits a search query, the system shall embed it on the device and show up to the configured maximum results (default 15) within 2 seconds. | Must Have | `UC-004` | Release 1 | `US-004` |
 | `FR-014` | The system shall run semantic search without network access and shall not send search queries to any network service. | Must Have | `UC-004` | Release 1 | `US-004` |
@@ -69,6 +69,8 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-048` | WHEN the Reader long-presses the chapter text, the system shall let the Reader select any part of the chapter and offer Copiar and Compartir for the selection, and Buscar once the Buscar screen exists (`WI-024`), without network access. | Should Have | `UC-001` | Release 1 | `AC-FR048-01` to `AC-FR048-04` |
 
 `FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` is unchanged.
+
+`FR-011` was amended by the user on 2026-12-17 (WI-019); `docs/PRODUCT.md` is unchanged.
 
 Acceptance scenarios for the product requirements are the GIVEN-WHEN-THEN scenarios of the user stories `US-001` to `US-013` in section 3 of `docs/PRODUCT.md` and the `AC-FRnnn-nn` criteria defined below. `FR-039` (Release 4) has no scenario yet and needs one before its release is accepted.
 
@@ -284,6 +286,10 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     WHEN the Reader picks the applied action and confirms
     THEN the mark is removed
   ```
+
+- **AC-FR011-03:** A highlight is shown on the exact selected words in the version where they were selected, and on the whole verses in every other version.
+
+- **AC-FR011-04:** Saving a note highlights its words in Amarillo, and removing the note removes that highlight and no other.
 
 - **AC-FR012-01:** `US-003` SCENARIO 2 in section 3 of `docs/PRODUCT.md`, as written.
 

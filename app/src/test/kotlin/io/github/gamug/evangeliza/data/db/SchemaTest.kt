@@ -45,7 +45,11 @@ class SchemaTest {
     fun hasEveryNamedIndex() {
         val indexes = listOf(
             "index_conversation_updated_at",
+            "index_highlight_first_verse_id",
+            "index_highlight_note_id",
             "index_message_conversation_id_position",
+            "index_note_first_verse_id_last_verse_id",
+            "index_note_updated_at",
             "index_reading_history_visited_at",
             "index_verse_version_code_verse_id"
         )

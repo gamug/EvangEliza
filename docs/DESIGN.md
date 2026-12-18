@@ -754,7 +754,7 @@ Acciones:
 | 1 | Copiar versículo | i-copy | always | Copies the selection in the format of "Formato de Copiar versículo", closes the sheet, clears the selection and shows the snackbar "Versículo copiado" or "Versículos copiados" (V-7). | none |
 | 2 | Guardar | i-bookmark | always | Bookmarks every selected verse in one transaction. On success it closes the sheet, clears the selection, shows the ribbon on each verse and shows the snackbar "Versículo guardado" or "Versículos guardados". | Applied when every selected verse has a bookmark. The icon is filled, a trailing i-check is shown and the subtitle reads "Guardado". A tap opens S-10 for the bookmark. |
 | 3 | Resaltar | i-highlight | always | Opens or closes the highlight strip. Choosing a color applies it to every selected verse in one transaction. On success it closes the sheet and clears the selection. Changing from one color to another needs no confirmation. | When every selected verse has the same color, the subtitle shows its name (for example "Amarillo") and the strip opens already expanded, with i-check on that swatch. A tap on the checked swatch or on Quitar opens S-10 for the highlight. |
-| 4 | Añadir nota | i-note | Enabled for one verse or a contiguous range. Disabled for a non-contiguous selection, with the subtitle "Selecciona versículos seguidos para añadir una nota" (V-5). | Opens S-09 for the selection, and closes S-08 first. | Applied when a note exists for exactly this verse or range. The subtitle reads "Tiene una nota", and the action opens S-09 with that note, which offers Quitar nota (S-10). |
+| 4 | Añadir nota | i-note | A note highlights its words in Amarillo (2026-12-17). Enabled for one verse or a contiguous range. Disabled for a non-contiguous selection, with the subtitle "Selecciona versículos seguidos para añadir una nota" (V-5). | Opens S-09 for the selection, and closes S-08 first. | Applied when a note exists for exactly this verse or range. The subtitle reads "Tiene una nota", and the action opens S-09 with that note, which offers Quitar nota (S-10). |
 | 5 | Preguntar a la IA | i-sparkle | always | Switches to Argumentar and opens a new chat in S-13 with the reference of the selection (for example "Juan 3:16") in the input, not sent (screen decision Q1b). | none |
 | 6 | Buscar pasajes relacionados | i-search | always | Switches to Buscar and opens S-11 with the text of the selection as the query, then runs it (screen decision Q1b; V-8 for long selections). | none |
 | 7 | Añadir a sermón | i-plus | Disabled in Release 1 (group D Q11). | Nothing. The row is shown at opacity .45, with the subtitle "Llegará en una próxima versión" in --muted at full opacity so that it stays readable. It points ahead to FR-030 (Release 2). | none |
@@ -895,6 +895,7 @@ Confirmation: the snackbar reads "Versículo copiado" for one verse and "Versíc
 
 - Order of the TalkBack additions after the verse text: highlight, bookmark, note, then selection. Example: "Versículo 6. … Resaltado en Rosa. Guardado. Con nota. Seleccionado." (aprobada).
 - In paragraph flow several verses can start on the same line. The ribbon is inline so that it always belongs to one verse. When two noted verses start on the same line, one margin dot stands for both, and TalkBack and the menu ("Tiene una nota") tell them apart (V-4).
+- Highlights cover the selected words: in the version where they were made those words are painted, and in other versions the whole verses (FR-011, amended 2026-12-17).
 - Marks are stored against the version-independent verse identifier (FR-011), so the same marks show in every version that contains the verse. In Reina Valera 1858, marks on Old Testament verses are kept but are not shown in the reader.
 - A tap on a marked verse opens S-08 like any other verse. The marks that apply to the whole selection show as applied (Guardar "Guardado", the checked swatch, Añadir nota "Tiene una nota"). Removal is always the applied action followed by S-10 (AC-FR011-02). The ribbon and the dot are not touch targets.
 - Highlight changes fade over --motion-medium (200 ms); with reduced motion they apply at once. An indicator appears only after the write is committed: there is no optimistic display (FR-012).
@@ -909,7 +910,7 @@ Purpose and entry: the note editor, Screen inventory row S-09, and the remove co
 - S-09 rules:
   - The field gets focus and the keyboard opens when the sheet opens, and the sheet sits above the keyboard. It slides with --motion-sheet.
   - Guardar is disabled while the field is empty or unchanged. Clearing an existing note does not delete it; Quitar nota does.
-  - The text is kept exactly as typed, with no character limit in Release 1 (V-6).
+  - The text is kept exactly as typed, up to 200,000 characters (V-6).
   - Saving is one transaction. While it runs, Guardar reads "Guardando…" and is disabled. The label appears only if the save takes over 300 ms.
   - On success the sheet closes, the dot appears on the verse and the snackbar reads "Nota guardada".
 - Discard dialog: it opens when the text differs from the last saved text and the Reader presses back, taps the scrim, swipes the sheet down or taps Cancelar. Title "¿Descartar la nota?", body "Lo que escribiste no se guardará.", buttons "Seguir editando" and "Descartar" (filled --error with --on-error). Back and a tap outside mean Seguir editando. With no unsaved change, these gestures close the sheet at once.
@@ -989,7 +990,7 @@ The same pattern covers every local write: saving or removing a bookmark, saving
 Purpose and entry: the Marcadores y notas tab of the Leer drawer, Screen inventory row S-07 (screen decision Q2; group B Q12, confirmed again in TASK-068). It opens from the menu icon in the S-02 top bar and then the second tab. It closes with the scrim, the close button or Atrás.
 
 - Background and drawer: the same as history.html (the dimmed, inert reader; the title "Leer", the close button and the tabs Historial and Marcadores y notas), with the second tab selected and underlined.
-- Panel: a simple list with no groups and no filters, ordered by the last time each item was created or edited, newest first (V-9). One row per verse or note range. A verse with both a bookmark and a note is one row.
+- Panel: a simple list with no groups and no filters, ordered by the last time each item was created or edited, newest first (V-9). One row per verse or note range. A verse with both a bookmark and a note is one row only when the note covers exactly that verse (2026-12-17).
 - Row (at least 72 dp): leading icons (i-bookmark, i-note, or both) in --accent; the reference in --type-body, weight 600 (for example "Juan 3:16" or "Génesis 1:1-3"); under it a snippet:
   - a row with a note shows the note text in --type-body-sm --ink, clamped to two lines;
   - a bookmark-only row shows the first line of the verse in the active version in --font-read at 14 sp, clamped to one line, as in history.html.
@@ -1082,8 +1083,8 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 - V-2 (non-contiguous copy): the runs are joined with " … " in the text and with ", " in the reference ("Génesis 1:1, 3").
 - V-3 (version in the copied reference): group D's short form "RV 1909" is kept, with "RV 1858" by the same pattern and "RVG 2004" for Reina Valera Gómez 2004. The full names stay on screen. The alternative is the full name in the copy, for example "(Reina Valera 1909)".
 - V-4 (indicators in paragraph flow): the ribbon is inline after the verse number; the note dot stays in the margin (group C), with one dot per line when two noted verses start on the same line.
-- V-5 (note anchor): a note belongs to one verse or to one contiguous range, stored as the version-independent IDs of its first and last verses. Añadir nota is disabled for a non-contiguous selection. This fixes a data shape for the later storage Work Item, and the user must confirm it before that Work Item uses it. The alternative is one note per verse, with Añadir nota disabled for more than one verse.
-- V-6 (note length): no character limit in Release 1.
+- V-5 (note anchor): a note belongs to one verse or to one contiguous range, stored as the version-independent IDs of its first and last verses. Añadir nota is disabled for a non-contiguous selection. Confirmed by the user on 2026-12-17 (WI-019).
+- V-6 (note length): at most 200,000 characters, a technical cap approved by the user on 2026-12-17; beyond it the save fails.
 - V-7 (copy confirmation): the "Versículo copiado" snackbar shows only on API 26 to 32, because Android 13 and later shows its own clipboard confirmation. The clipboard label is "Versículo".
 - V-8 (related search for a long selection): the query is the joined text of the selection, trimmed by the search engine to its input limit (a detail for the search Work Item).
 - V-9 (S-07 order): the last created or edited item first. The alternative is canonical Bible order.

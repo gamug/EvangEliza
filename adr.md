@@ -701,3 +701,38 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
   - Room 3.x: stable (3.0.3) on 2026-12-16, but it moves to the `androidx.room3` package and a driver-based API, and adr-003 and this design assume the 2.x API. Moving to it later is its own decision.
 - **Traceability**: `FR-002`, `FR-005`, `FR-009`, `FR-011`, `FR-034`, `FR-038`, `WI-015`, `TASK-047`, `AC-FR002-01`, `AC-FR011-01`, `AC-FR038-02`, adr-003, adr-006, adr-009, adr-015, Q8, Q9, Q10, Q18
 - **External Docs**: https://developer.android.com/jetpack/androidx/releases/room, https://github.com/google/ksp/releases, https://robolectric.org/, https://github.com/robolectric/robolectric/releases
+
+### `adr-017`: Room schema v2: verse-range notes and exact-word highlights
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-17
+- **Approved by**: gamug
+- **Approved on**: 2026-12-17
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+
+#### Context
+
+Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user decided that a note belongs to one verse range (DESIGN V-5) and that highlights cover exactly the selected words of one version, shown as whole verses in the other versions.
+
+#### Decision
+
+- `note`: `id`, `first_verse_id`, `last_verse_id`, `body`, `created_at`, `updated_at`; unique on the verse range.
+- `highlight`: `id`, `version_code`, `first_verse_id`, `start_offset`, `last_verse_id`, `end_offset`, `text_hash` (SHA-256 of the highlighted words, no verse text), `color`, `note_id` (cascade on delete), `created_at`, `updated_at`.
+- Offsets are UTF-16 units into the verbatim verse text of that version. When the fingerprint no longer matches (for example after a corrected CSV), the whole verses are shown.
+- `bookmark` is unchanged.
+- Migration 1 to 2 rebuilds `note` and `highlight` and copies every row. No destructive fallback.
+
+#### Options considered
+
+1. Exact words with a fingerprint and a whole-verse fallback (chosen).
+2. Whole-verse highlights: rejected by the user.
+3. Store the quoted words and re-anchor them: keeps licensed text in user rows and can match wrongly.
+4. Map offsets across versions: not possible without an alignment of the texts.
+
+#### Consequences
+
+- Other versions, and changed texts, show whole verses.
+- Verse numbering differences between versions can move a whole-verse mark.
+- Traceability: FR-011, FR-012, adr-009, adr-016.
