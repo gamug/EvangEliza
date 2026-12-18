@@ -25,14 +25,15 @@ Written 2026-12-18 from the owner's answers to the open questions of the four re
 | # | Question | Decision |
 |---|---|---|
 | 1 | Source mix for the Release 4 graph | **TIPNR + Nave's + OpenBible cross references.** The Bible Ontology stays a design reference only. |
-| 2 | AI-written content | **Show TIPNR descriptions with an AI label** (kept in a separate field, clearly marked as AI-written). The Bible Ontology data and the OpenBible Labs items are not used. |
+| 2 | AI-written content | **Show TIPNR descriptions with an AI label**, kept in a separate field and shown **only when Interpretación IA is on** (decision 10). The Bible Ontology data and the OpenBible Labs items are not used. |
 | 3 | Source of the Nave's text | **Brady CSV, with the cut entry patched.** Get the complete `JESUS, THE CHRIST` entry once by hand from CCEL in a browser and store it as a small patch. |
 | 4 | Spanish labels | **English label plus the Spanish verse text of the active version.** No translation task in Release 4. |
 | 5 | Which cross references to import | **The most voted: 10 votes or more** (about 46,000 links). An Adventist selection comes later (section 5). |
 | 6 | Cross references with a verse range as target (26%) | **Store ranges as from-to**; the query returns every verse in the range. |
 | 7 | OpenBible Topical Bible and Geocoding | **Include both, labelled.** Topics go in a separate table marked "what people search for", never merged with Nave's. Geocoding adds place confidence and joins to TIPNR by ID. |
 | 8 | Licences | **Accept the declared licences** (CC BY 4.0 statements and file headers) and record attribution. No extra verification step. |
-| 9 | Verse mapping to Reina Valera | **Not decided.** TVTMS (STEPBible) is the candidate; it must be tested on the real files under RSK-012. |
+| 9 | Verse mapping to Reina Valera | **Use TVTMS (STEPBible) as the method**, tested on the real files with invented fixtures under RSK-012; the final choice is confirmed with those results. |
+| 10 | Interpretación IA | A proposed setting, defined in section 3 (**off by default, global, in Ajustes > IA, for Pensamiento profundo and Buscar en detalle**). |
 
 Consequences worth keeping in view:
 
@@ -99,7 +100,19 @@ The owner asked that AI interpretation of the presented facts be an explicit, se
 - That text is **clearly flagged as AI-generated** (a visible label, not only a footnote), and is kept apart from the facts above it (verses, topics, links, people), which keep their source labels.
 - When it is **off**, Pensamiento profundo shows the grounded material only, with no AI summary.
 
-This is a **proposal recorded here, not yet a requirement**. It needs a new FR with acceptance criteria, a settings item and a UI design (WI-039 style mockup), and it touches TASK-137 and FR-022. Decisions still open are listed in section 7.
+Decisions taken (2026-12-18):
+
+| Point | Decision |
+|---|---|
+| Default | **Off.** The default answer is facts only (verses, topics, links, people). |
+| Scope | **One global setting** in **Ajustes > IA**, next to the other AI settings. It is not stored per chat, so no chat schema change is needed. |
+| Modes | **Pensamiento profundo and Buscar en detalle.** Buscar (exact words) never shows it. |
+| Label | A visible tag **"Interpretación generada por IA"** above the text, plus a short line: **"No es un hecho confirmado; contrasta con los versículos."** |
+| Rules for the summary | **Cite only verses sent in the request** (AC-FR050-02, checked by the TASK-103 extraction); **keep it short** (a fixed maximum length, to be set in the design); **keep it separate** from the facts above it. |
+| Other AI-written text | The **TIPNR person descriptions** (Claude 3 Opus, 2024) appear **only behind the same switch**, with the same AI label. One switch controls all AI-written text. |
+| Disagreements | Not listed as a rule of this feature by the owner, but **FR-022 still applies** (acknowledge significant disagreements), so the summary prompt must keep it. |
+
+This is a **proposal recorded here, not yet a requirement.** It still needs a new FR number with acceptance criteria, a settings item (a change to the Ajustes design, WI-039 style), the maximum length, and the exact prompt wording; it touches TASK-137 and FR-022. No code before those are approved.
 
 ---
 
@@ -159,12 +172,11 @@ STEP Bible (www.STEPBible.org) and Tyndale House, Cambridge; Orville J. Nave (18
 
 ## 7. Still open
 
-1. **Verse mapping** from English to the three Reina Valera files (decision 9).
+1. **Confirming TVTMS** as the verse-mapping method once RSK-012 gives results (decision 9).
 2. **What "release 2" means** for the Adventist selection, and whether it is a new FR (section 5).
 3. **Who supplies the Adventist bibliography**, and the rule that turns it into a selection.
 4. Whether to **ask STEPBible and the other authors for written confirmation** of the licences later (the owner chose not to verify now).
 5. The **size** of the final database (not measured).
 6. **Typing the Nave's headings** (person, place, concept) beyond the join to TIPNR.
-7. Whether the AI-labelled TIPNR descriptions should be **on by default or opt-in** in the app.
-8. **Interpretación IA**: is it **off by default** (recommended, so the default answer is facts only)? What exact label text? Does the summary also apply to Buscar en detalle, or only to Pensamiento profundo? Is the setting stored per chat or globally? Which FR number and where in Ajustes?
-9. Does the AI summary **cite verses** (every reference backed by a sent verse, as AC-FR050-02 requires) and state disagreements, as FR-022 requires?
+7. **New FR for Interpretación IA**: its number, acceptance criteria, the maximum length of the summary and the exact prompt wording.
+8. **Interpretación IA design**: the Ajustes > IA mockup and how the flagged block looks in the chat.
