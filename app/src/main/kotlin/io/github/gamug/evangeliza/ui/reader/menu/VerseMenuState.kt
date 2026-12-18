@@ -39,13 +39,8 @@ internal class VerseMenuState(
         if (current == null) {
             open(MenuTarget.Verses(setOf(verse)))
         } else {
-            val next = if (verse in
-                current.numbers
-            ) {
-                current.numbers - verse
-            } else {
-                current.numbers + verse
-            }
+            val numbers = current.numbers
+            val next = if (verse in numbers) numbers - verse else numbers + verse
             if (next.isEmpty()) close() else target = MenuTarget.Verses(next)
         }
     }
