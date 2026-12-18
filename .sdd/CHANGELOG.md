@@ -451,3 +451,12 @@ Record completed Work Items and their associated tasks here after verification. 
 - Phase 0 passed on 2026-12-18 (go approved by the user): RSK-014, RSK-006, RSK-001 and RSK-018 all record `Verdict: PASS`; no FAIL, so no ADR was needed.
 - WI-021 now names memory-mapped access (RSK-001: worst warm p95 46.4 ms against 2000 ms); WI-034 and its task name the base module with no asset pack (RSK-018: at most 120.7 MB of 500 MB).
 - Verification: `grep -H Verdict: docs/spikes/*.md` lists the four reports with PASS; the gate and document checks pass.
+
+## 2026-12-18
+
+### WI-038 — Argumentar: one screen with effort modes (TASK-128)
+
+- Added FR-049 (one Argumentar screen with the Buscar, Buscar en detalle, and Pensamiento profundo modes), FR-050 (offline knowledge graph, Release 4), and FR-051 (Crear prédica) with their criteria to SPEC.md; FR-048 and AC-FR048-04 now open Argumentar in Buscar mode. The Buscar tab is removed
+- Added WI-038 to WI-040 and TASK-128 to TASK-139 to PLAN.md and TASKS.md; WI-039 (design) must finish before any UI or backend task of WI-024, WI-029, and WI-031; WI-024, WI-025, WI-029, WI-030, WI-031, and WI-032 were re-scoped; WI-040 (graph, TASK-134 to TASK-137) is in Release 4
+- Amended docs/PRODUCT.md with the user's approval (requirements, US-005 scenarios 4 to 7, the Argumentar descriptions, the roadmap). docs/DESIGN.md and docs/design are changed in WI-039
+- Verification: `validate_config.py check` and `render --verify` pass with the new PRODUCT.md content hash recorded; `python -m unittest discover -s tests` passes; the gate and gitleaks pass.
