@@ -1,129 +1,89 @@
-package io.github.gamug.evangeliza.ui.history
+package io.github.gamug.evangeliza.ui.annotations
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import io.github.gamug.evangeliza.R
-import io.github.gamug.evangeliza.domain.reading.HistoryEntry
+import io.github.gamug.evangeliza.domain.annotations.AnnotationListItem
+import io.github.gamug.evangeliza.ui.reader.SKELETON_DELAY_MILLIS
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
+import kotlinx.coroutines.delay
 
-// Sizes of the mockup (docs/design/history.html).
-private val TOP_BAR_HEIGHT = Dp(value = 56f)
 private val TARGET = Dp(value = 48f)
-private val SPACE_XS = Dp(value = 4f)
 private val SPACE_SM = Dp(value = 8f)
 private val SPACE_LG = Dp(value = 16f)
 private val SPACE_XL = Dp(value = 24f)
-private val BORDER = Dp(value = 1f)
 private val RADIUS = Dp(value = 12f)
 private val MESSAGE_ICON = Dp(value = 24f)
+private val SKELETON_RADIUS = Dp(value = 4f)
+private val SKELETON_LINE = Dp(value = 14f)
+private val SKELETON_WIDTH = Dp(value = 120f)
+private const val SKELETON_ROWS = 5
+private const val SKELETON_SHORT = 0.4f
 
-/** What the history panel asks of its owner. */
-class HistoryActions(
-    val onClose: () -> Unit,
-    val onSelect: (HistoryEntry) -> Unit,
-    val onRetry: () -> Unit
-)
+/** What the panel of bookmarks and notes asks of its owner. */
+class AnnotationsActions(val onSelect: (AnnotationListItem) -> Unit, val onRetry: () -> Unit)
 
-/**
- * The content of the Leer drawer (S-06). It holds the Historial panel only: the tab row comes
- * with the bookmarks and notes (S-07).
- */
+/** The Marcadores y notas tab of the Leer drawer (S-07). */
 @Composable
-fun HistoryDrawer(state: HistoryUiState, actions: HistoryActions, modifier: Modifier = Modifier) {
-    val pane = stringResource(R.string.drawer_pane)
-    Column(modifier = modifier.fillMaxSize().semantics { paneTitle = pane }) {
-        DrawerHead(actions.onClose)
-        HorizontalDivider(thickness = BORDER, color = EvangelizaTheme.colors.line)
+fun AnnotationsPanel(
+    state: AnnotationsUiState,
+    actions: AnnotationsActions,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxSize()) {
         when (state) {
-            HistoryUiState.Loading -> HistoryLoading()
-            HistoryUiState.Empty -> HistoryEmpty()
-            HistoryUiState.Error -> HistoryError(actions.onRetry)
-            is HistoryUiState.Loaded -> HistoryList(state, actions.onSelect)
-        }
-    }
-}
+            AnnotationsUiState.Loading -> AnnotationsLoading()
 
-@Composable
-private fun DrawerHead(onClose: () -> Unit) {
-    val colors = EvangelizaTheme.colors
-    val close = stringResource(R.string.drawer_close)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = TOP_BAR_HEIGHT)
-            .padding(start = SPACE_LG, end = SPACE_XS),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = stringResource(R.string.drawer_title),
-            style = EvangelizaTheme.textStyles.title,
-            color = colors.ink,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { heading() }
-        )
-        Box(
-            modifier = Modifier
-                .size(TARGET)
-                .clickable(role = Role.Button, onClick = onClose)
-                .semantics { contentDescription = close },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_close),
-                contentDescription = null,
-                tint = colors.ink
-            )
-        }
-    }
-}
+            AnnotationsUiState.Empty -> AnnotationsEmpty()
 
-@Composable
-private fun HistoryList(state: HistoryUiState.Loaded, onSelect: (HistoryEntry) -> Unit) {
-    val rows = rememberHistoryRows(state)
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        rows.forEach { section ->
-            item(key = "group-${section.group}") { GroupHeader(section.group) }
-            items(section.rows, key = { it.key }) { row ->
-                HistoryRow(row, state.versionName) { onSelect(row.entry) }
+            AnnotationsUiState.Error -> AnnotationsError(actions.onRetry)
+
+            is AnnotationsUiState.Loaded -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(state.items, key = { annotationRowTag(it.entry) }) { item ->
+                    AnnotationRow(item, state.versionName) { actions.onSelect(item) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun HistoryEmpty() {
+private fun AnnotationsEmpty() {
     val colors = EvangelizaTheme.colors
     val styles = EvangelizaTheme.textStyles
     Column(
@@ -134,13 +94,13 @@ private fun HistoryEmpty() {
         verticalArrangement = Arrangement.spacedBy(SPACE_SM, Alignment.CenterVertically)
     ) {
         Text(
-            text = stringResource(R.string.history_empty_title),
+            text = stringResource(R.string.marks_list_empty_title),
             style = styles.subtitle,
             color = colors.ink,
             textAlign = TextAlign.Center
         )
         Text(
-            text = stringResource(R.string.history_empty_body),
+            text = stringResource(R.string.marks_list_empty_body),
             style = styles.body,
             color = colors.muted,
             textAlign = TextAlign.Center
@@ -149,7 +109,7 @@ private fun HistoryEmpty() {
 }
 
 @Composable
-private fun HistoryError(onRetry: () -> Unit) {
+private fun AnnotationsError(onRetry: () -> Unit) {
     val colors = EvangelizaTheme.colors
     val styles = EvangelizaTheme.textStyles
     Column(
@@ -167,7 +127,7 @@ private fun HistoryError(onRetry: () -> Unit) {
             modifier = Modifier.size(MESSAGE_ICON)
         )
         Text(
-            text = stringResource(R.string.history_error),
+            text = stringResource(R.string.marks_list_error),
             style = styles.subtitle,
             color = colors.ink,
             textAlign = TextAlign.Center
@@ -188,4 +148,41 @@ private fun HistoryError(onRetry: () -> Unit) {
             )
         }
     }
+}
+
+/** Five skeleton rows, shown only when the list takes longer than [SKELETON_DELAY_MILLIS]. */
+@Composable
+private fun AnnotationsLoading() {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SKELETON_DELAY_MILLIS)
+        visible = true
+    }
+    if (!visible) return
+    val description = stringResource(R.string.marks_list_loading_a11y)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(SPACE_LG)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(SPACE_LG)
+    ) {
+        repeat(SKELETON_ROWS) {
+            Column(verticalArrangement = Arrangement.spacedBy(SPACE_SM)) {
+                SkeletonBlock(Modifier.width(SKELETON_WIDTH))
+                SkeletonBlock(Modifier.fillMaxWidth())
+                SkeletonBlock(Modifier.fillMaxWidth(SKELETON_SHORT))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkeletonBlock(modifier: Modifier) {
+    Box(
+        modifier
+            .height(SKELETON_LINE)
+            .background(EvangelizaTheme.colors.line, RoundedCornerShape(SKELETON_RADIUS))
+    )
 }

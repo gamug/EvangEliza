@@ -36,9 +36,13 @@ class ChapterMarksViewModel(private val annotations: Annotations) : ViewModel() 
     private var loadedFor: Chapter? = null
     private var loading: Job? = null
     private var failed: MarkWrite? = null
+    private val requested = MutableStateFlow<ListRequest?>(null)
 
     val marks: StateFlow<ShownMarks?> = shown.asStateFlow()
     val outcomes: Flow<WriteOutcome> = results.receiveAsFlow()
+
+    /** What the list of bookmarks and notes asked of the reader, until it is consumed. */
+    val listRequest: StateFlow<ListRequest?> = requested.asStateFlow()
 
     /**
      * Loads the marks of [chapter] unless they are already loaded for an equal chapter. A failed
@@ -82,6 +86,15 @@ class ChapterMarksViewModel(private val annotations: Annotations) : ViewModel() 
         annotations.notes.get(id)
     } catch (_: DomainException) {
         null
+    }
+
+    /** Keeps [request] until the reader has shown its chapter and consumed it. */
+    fun requestFromList(request: ListRequest) {
+        requested.value = request
+    }
+
+    fun consumeListRequest() {
+        requested.value = null
     }
 
     private suspend fun load(chapter: Chapter, keepOld: Boolean) {

@@ -19,7 +19,7 @@ interface LeerScreens {
     @Composable
     fun Picker(owner: ViewModelStoreOwner, actions: LeerActions)
 
-    /** The content of the Leer drawer; [open] is true while it is open or opening. */
+    /** The content of the Leer drawer, with its tabs; [open] is true while it is open or opening. */
     @Composable
-    fun History(owner: ViewModelStoreOwner, open: Boolean, onClose: () -> Unit)
+    fun Drawer(owner: ViewModelStoreOwner, open: Boolean, onClose: () -> Unit)
 }

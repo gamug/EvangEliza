@@ -62,7 +62,7 @@ fun AppShell(
             drawerContent = {
                 DrawerSheet(drawerState) { open ->
                     if (owner != null) {
-                        leerScreens.History(
+                        leerScreens.Drawer(
                             owner = owner,
                             open = open,
                             onClose = { scope.launch { drawerState.close() } }

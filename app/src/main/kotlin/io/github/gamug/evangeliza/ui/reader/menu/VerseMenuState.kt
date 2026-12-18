@@ -36,6 +36,9 @@ internal class VerseMenuState(
         private set
     val isOpen: Boolean get() = target != null
 
+    /** The verse flashed after the list of bookmarks opened it. */
+    val flash = FlashState()
+
     /**
      * Closed: opens on [verse]. Open on tapped verses: adds [verse], or removes it when it is
      * already there, and the last one removed closes the menu.

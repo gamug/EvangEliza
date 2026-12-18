@@ -115,6 +115,15 @@
     <string name="history_loading_a11y">Cargando historial…</string>
     <string name="history_error">No se pudo cargar el historial</string>
     <string name="history_retry">Reintentar</string>
+    <string name="drawer_tab_history">Historial</string>
+    <string name="drawer_tab_marks">Marcadores y notas</string>
+    <string name="marks_list_empty_title">Aún no tienes marcadores ni notas</string>
+    <string name="marks_list_empty_body">Toca un versículo y elige Guardar o Añadir nota.</string>
+    <string name="marks_list_loading_a11y">Cargando marcadores y notas…</string>
+    <string name="marks_list_error">No se pudieron cargar tus marcadores y notas</string>
+    <string name="marks_row_both_a11y">%1$s, marcador y nota. %2$s</string>
+    <string name="marks_row_bookmark_a11y">%1$s, marcador.</string>
+    <string name="marks_row_note_a11y">%1$s, nota. %2$s</string>
     <string name="settings_title">Ajustes</string>
     <string name="settings_row_versions">Versiones</string>
     <string name="settings_row_reading">Lectura</string>

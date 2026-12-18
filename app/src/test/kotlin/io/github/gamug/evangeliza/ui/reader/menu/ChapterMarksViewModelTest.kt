@@ -159,4 +159,17 @@ class ChapterMarksViewModelTest {
 
         assertNull(model.note(5))
     }
+
+    @Test
+    fun aListRequestIsKeptUntilConsumed() {
+        val model = viewModel()
+        val request = ListRequest.Flash(ChapterRef(1, 2), verse = 3)
+
+        model.requestFromList(request)
+
+        assertEquals(request, model.listRequest.value)
+        assertEquals(request, model.listRequest.value)
+        model.consumeListRequest()
+        assertNull(model.listRequest.value)
+    }
 }
