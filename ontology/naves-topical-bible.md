@@ -2,6 +2,8 @@
 
 Research note of 2026-12-18. It decides nothing. It answers one question: **is `BSB-publishing/bsb-data` enough to document Nave's as a knowledge-graph source?** Short answer: **no, not by itself**, but the search found a better source, and this note is written from that source.
 
+> **Decisions:** the owner's answers to the questions in this note are recorded in [`README.md`](README.md). The questions below are kept as the record of what was asked.
+
 **How this was checked.** I read the `bsb-data` README, `ATTRIBUTION.md`, `scripts/enrich_topics.py` and `scripts/fetch-sources.sh` through the GitHub API. I looked for other sources with a web search and the GitHub API. I downloaded one dataset (`NavesTopicalDictionary.csv`, 1.46 MB) to a scratch folder outside the project and parsed all of it. Numbers marked *(counted)* come from that parse. I did **not** read the original 1896 book, the CCEL text (it refuses automated downloads, see section 2) or any legal opinion on its copyright.
 
 ---

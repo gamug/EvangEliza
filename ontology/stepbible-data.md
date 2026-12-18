@@ -2,6 +2,8 @@
 
 Research note of 2026-12-18 about `https://github.com/STEPBible/STEPBible-Data`, a candidate for the offline knowledge graph (FR-050, WI-040, TASK-134). It decides nothing. It is written to be read later and compared with `bible-ontology.md`.
 
+> **Decisions:** the owner's answers to the questions in this note are recorded in [`README.md`](README.md). The questions below are kept as the record of what was asked.
+
 **How this was checked.** I read the repository README and its file listing through the GitHub API, then downloaded two data files (TIPNR, TVTMS) to a scratch folder outside the project and read their headers and records. Numbers marked *(counted)* come from parsing the TIPNR file. Everything else comes from the repository README or file headers and is quoted or paraphrased. I did **not** open the Hebrew and Greek text files (TAHOT, TAGNT), the lexicons or the morphology files beyond their names, sizes and README descriptions.
 
 ---

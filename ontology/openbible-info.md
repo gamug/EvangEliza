@@ -2,6 +2,8 @@
 
 Research note of 2026-12-18. It decides nothing. It was written because the project owner found that OpenBible.info is **not an ontology**; it is a website that hosts several unrelated Bible datasets and experiments. WI-040 (TASK-134) lists "the OpenBible.info cross-references" as one of three candidate sources. This note splits the site into its parts and says which parts are data, which are experiments, and what each is worth for a knowledge graph.
 
+> **Decisions:** the owner's answers to the questions in this note are recorded in [`README.md`](README.md). The questions below are kept as the record of what was asked.
+
 **How this was checked.** I read the site pages Labs, Cross References, Topical Bible and Geocoding (fetched 2026-12-18). I downloaded the two published data files, `cross-references.zip` and `topic-scores.zip`, and parsed them in a sandbox *(counted)*. For geocoding I read the GitHub repository listing and its 54 KB readme (not the 11 MB data file). I did **not** read the Bible Cross References visualisations, the blog, or any Labs experiment other than its listing. The site and the GitHub repository do not describe each other's licences identically; the exact statements are quoted below.
 
 ---

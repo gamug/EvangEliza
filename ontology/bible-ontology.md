@@ -2,6 +2,8 @@
 
 This document describes the **Bible Ontology** (Doug Egge, bibleontology.org), release **1.8.0**, modified 2026-11-27. It was written from the five Turtle files of that release (`structure.ttl`, `meaning.ttl`, `relation.ttl`, `claims.ttl`, `biblio.ttl`, 247 KB), which were removed from this folder on 2026-12-18 once their content was documented here; they can be downloaded again from the namespace addresses listed in the references. The document explains what the ontology is, how its five modules fit together, what the Evangeliza knowledge graph (FR-050, WI-040) can take from it, and the steps ahead.
 
+> **Decisions:** the owner's answers to the questions in this note are recorded in [`README.md`](README.md). The questions below are kept as the record of what was asked.
+
 > **Concern raised on 2026-12-18:** the owner prefers not to depend on a graph built mainly by AI (see section 8, last paragraph). The alternative under study is in `stepbible-data.md`. This file is kept as a reference and for its design ideas.
 >
 > **Status of this document.** It is research material written on 2026-12-18. It decides nothing. Every choice marked **Decision needed** belongs to the user and to the approval gates of TASK-134 and TASK-135 (see section 9). Numbers in sections 2 to 6 were counted by parsing the five files in this folder with `rdflib` 7.6.0. Numbers about the published graph (records, links) come from the site and are marked as such.
@@ -303,7 +305,7 @@ Each step names its owner and the gate it must pass under the Evangeliza workflo
 
 **Decision needed.** WI-040 lists three candidates (STEPBible TIPNR, Nave's Topical Bible, OpenBible.info cross-references). The Bible Ontology is not on the list. Options:
 
-- Add it as a fourth candidate in TASK-134 (recommended, because it is the only one with relation types, certainty and verse per link, all under CC BY 4.0).
+- Add it as a fourth candidate in TASK-134 (this was the first recommendation; **the owner decided otherwise on 2026-12-18**: design reference only, see `README.md`), because it is the only one with relation types, certainty and verse per link, all under CC BY 4.0).
 - Use it only as a **design reference** and keep the three candidates.
 - Reject it (for example for its English-only labels and the AI-drafted content).
 
