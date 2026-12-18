@@ -17,6 +17,7 @@ import io.github.gamug.evangeliza.ui.history.HistoryRoute
 import io.github.gamug.evangeliza.ui.navigation.LeerActions
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
 import io.github.gamug.evangeliza.ui.picker.PickerRoute
+import io.github.gamug.evangeliza.ui.reader.menu.ChapterMarksViewModel
 import io.github.gamug.evangeliza.ui.reader.menu.VerseMenuTiming
 
 /** The Leer screens over [container]; [focusTitle] is true right after the first import. */
@@ -26,7 +27,13 @@ fun rememberReaderScreens(container: AppContainer, focusTitle: Boolean): LeerScr
         object : LeerScreens {
             @Composable
             override fun Reader(owner: ViewModelStoreOwner, actions: LeerActions) {
-                ReaderRoute(readerViewModel(owner, container), container, actions, focusTitle)
+                ReaderRoute(
+                    readerViewModel(owner, container),
+                    marksViewModel(owner, container),
+                    container,
+                    actions,
+                    focusTitle
+                )
             }
 
             @Composable
@@ -57,21 +64,32 @@ private fun readerViewModel(owner: ViewModelStoreOwner, container: AppContainer)
     }
 
 @Composable
+private fun marksViewModel(
+    owner: ViewModelStoreOwner,
+    container: AppContainer
+): ChapterMarksViewModel = viewModel(owner) { ChapterMarksViewModel(container.annotations) }
+
+@Composable
 private fun ReaderRoute(
     viewModel: ReaderViewModel,
+    marks: ChapterMarksViewModel,
     container: AppContainer,
     leer: LeerActions,
     focusTitle: Boolean
 ) {
     val context = LocalContext.current
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val loaded by viewModel.state.collectAsStateWithLifecycle()
+    val shown by marks.marks.collectAsStateWithLifecycle()
+    val state = loaded.withMarks(shown)
+    val chapter = (loaded as? ReaderUiState.Loaded)?.chapter
+    LaunchedEffect(chapter) { chapter?.let(marks::show) }
     val tabsCardVisible by viewModel.tabsCardVisible.collectAsStateWithLifecycle()
     val navigation by rememberUpdatedState(leer)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onLeave() }
     LaunchedEffect(viewModel) {
         viewModel.openPicker.collect { navigation.openPicker() }
     }
-    val actions = remember(viewModel, context, container) {
+    val actions = remember(viewModel, marks, context, container) {
         ReaderActions(
             onPrevious = viewModel::previous,
             onNext = viewModel::next,
@@ -87,7 +105,15 @@ private fun ReaderRoute(
                 onMenuShown = VerseMenuTiming(container.debugDiagnostics, container.logger)::report
             ),
             // The Buscar button stays hidden until WI-024.
-            text = ReaderTextActions(onShareText = { context.sharePassage(it, container.logger) })
+            text = ReaderTextActions(
+                onShareText = { context.sharePassage(it, container.logger) },
+                marks = MarkActions(
+                    onWrite = marks::write,
+                    onRetry = marks::retry,
+                    outcomes = marks.outcomes,
+                    loadNote = marks::note
+                )
+            )
         )
     }
     ReaderScreen(

@@ -58,10 +58,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.domain.annotations.StoredNote
 import io.github.gamug.evangeliza.domain.reading.Chapter
+import io.github.gamug.evangeliza.ui.reader.menu.MarkNoticeVisuals
+import io.github.gamug.evangeliza.ui.reader.menu.MarkSnackbar
+import io.github.gamug.evangeliza.ui.reader.menu.MarkWrite
+import io.github.gamug.evangeliza.ui.reader.menu.WriteOutcome
+import io.github.gamug.evangeliza.ui.reader.menu.rememberVerseMenuState
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import io.github.gamug.evangeliza.ui.theme.sourceSerif4
 import kotlin.time.Duration
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -106,11 +113,25 @@ class ReaderProgress(
 
 /**
  * What the toolbar of a free selection asks of its owner. [onSearchText] is null while there is
- * nothing to search with: the Buscar button is then not shown.
+ * nothing to search with: the Buscar button is then not shown. Without [marks] the Guardar,
+ * Resaltar and Añadir nota rows of the verse menu do nothing.
  */
 class ReaderTextActions(
     val onShareText: (String) -> Unit,
-    val onSearchText: ((String) -> Unit)? = null
+    val onSearchText: ((String) -> Unit)? = null,
+    val marks: MarkActions? = null
+)
+
+/**
+ * How the verse menu changes bookmarks, highlights and notes: [onWrite] sends a change,
+ * [outcomes] says how each one ended, [onRetry] repeats the last one that failed, and [loadNote]
+ * reads a whole note, or null when it cannot be read.
+ */
+class MarkActions(
+    val onWrite: (MarkWrite) -> Unit,
+    val onRetry: () -> Unit,
+    val outcomes: Flow<WriteOutcome>,
+    val loadNote: suspend (Long) -> StoredNote?
 )
 
 /**
@@ -141,13 +162,21 @@ fun ReaderScreen(
         TopBar(state, focusTitle, actions.navigation, openHistory)
         // The card sits below the reading area, which shrinks to make room for it.
         val snackbar = remember { SnackbarHostState() }
+        val chapter = (state as? ReaderUiState.Loaded)?.chapter
+        // The menu belongs to the chapter on screen; while it is open it shows the notices itself.
+        val menu = rememberVerseMenuState(
+            chapter?.let { Triple(it.version.code, it.book.number, it.number) }
+        )
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 is ReaderUiState.Loading -> LoadingBody(state.label)
-                is ReaderUiState.Loaded -> ChapterBody(state, actions, snackbar, selectionReset)
+
+                is ReaderUiState.Loaded ->
+                    ChapterBody(state, actions, snackbar, selectionReset, menu)
+
                 is ReaderUiState.Error -> ErrorBody(actions.onRetry)
             }
-            CopiedNotice(snackbar, Modifier.align(Alignment.BottomCenter))
+            if (!menu.isOpen) CopiedNotice(snackbar, Modifier.align(Alignment.BottomCenter))
         }
         onDismissTabsCard?.let { TabsCard(onDismiss = it) }
     }
@@ -292,12 +321,16 @@ private fun TitleBlock(
 internal fun CopiedNotice(snackbar: SnackbarHostState, modifier: Modifier = Modifier) {
     val colors = EvangelizaTheme.colors
     SnackbarHost(hostState = snackbar, modifier = modifier) { data ->
-        Snackbar(
-            snackbarData = data,
-            shape = RoundedCornerShape(NOTICE_RADIUS),
-            containerColor = colors.inverseSurface,
-            contentColor = colors.onInverse
-        )
+        if (data.visuals is MarkNoticeVisuals) {
+            MarkSnackbar(data)
+        } else {
+            Snackbar(
+                snackbarData = data,
+                shape = RoundedCornerShape(NOTICE_RADIUS),
+                containerColor = colors.inverseSurface,
+                contentColor = colors.onInverse
+            )
+        }
     }
 }
 

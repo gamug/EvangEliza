@@ -1,6 +1,5 @@
 package io.github.gamug.evangeliza.ui.reader.menu
 
-import android.provider.Settings
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -28,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -60,7 +59,10 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.domain.annotations.HighlightColor
 import io.github.gamug.evangeliza.domain.reading.Chapter
+import io.github.gamug.evangeliza.ui.reader.CopiedNotice
+import io.github.gamug.evangeliza.ui.reader.animationsOn
 import io.github.gamug.evangeliza.ui.reader.labelRes
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import kotlin.time.Duration
@@ -84,7 +86,8 @@ private val DISMISS_DRAG = Dp(value = 56f)
 internal class VerseMenuActions(
     val onRow: (MenuRowId) -> Unit,
     val onDismiss: () -> Unit,
-    val onShown: (Duration) -> Unit
+    val onShown: (Duration) -> Unit,
+    val onColor: (HighlightColor?) -> Unit
 )
 
 private object BottomPositioner : PopupPositionProvider {
@@ -98,13 +101,15 @@ private object BottomPositioner : PopupPositionProvider {
 
 /**
  * S-08, the verse menu: a sheet at the bottom of the window with no scrim, so the reader above
- * it takes more taps. The popup is not focusable, so touches outside it reach the reader.
+ * it takes more taps. The popup is not focusable, so touches outside it reach the reader. The
+ * [notices] show above the sheet.
  */
 @Composable
 internal fun VerseMenuPopup(
     chapter: Chapter,
     menu: VerseMenuState,
     applied: AppliedMarks,
+    notices: SnackbarHostState,
     actions: VerseMenuActions
 ) {
     val target = menu.target ?: return
@@ -126,28 +131,25 @@ internal fun VerseMenuPopup(
     ) {
         val animated = animationsOn()
         val shown = remember { MutableTransitionState(false).apply { targetState = true } }
-        AnimatedVisibility(
-            visibleState = shown,
-            enter = if (animated) {
-                slideInVertically(tween(SLIDE_MILLIS)) {
-                    it
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            CopiedNotice(notices)
+            AnimatedVisibility(
+                visibleState = shown,
+                enter = if (animated) {
+                    slideInVertically(tween(SLIDE_MILLIS)) {
+                        it
+                    }
+                } else {
+                    EnterTransition.None
+                },
+                exit = ExitTransition.None
+            ) {
+                Box(Modifier.heightIn(max = maxHeight)) {
+                    Sheet(chapter, target, menu, applied, actions)
                 }
-            } else {
-                EnterTransition.None
-            },
-            exit = ExitTransition.None
-        ) {
-            Box(Modifier.heightIn(max = maxHeight)) {
-                Sheet(chapter, target, menu, applied, actions)
             }
         }
     }
-}
-
-@Composable
-private fun animationsOn(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
 }
 
 @Composable
@@ -185,9 +187,12 @@ private fun Sheet(
                         spec = spec,
                         label = stringResource(labelOf(spec.id)),
                         subtitle = subtitleOf(spec, applied),
-                        icon = iconOf(spec.id),
+                        icon = iconOf(spec),
                         onClick = { actions.onRow(spec.id) }
                     )
+                    if (spec.id == MenuRowId.HIGHLIGHT && menu.stripOpen) {
+                        HighlightStrip(applied, actions.onColor)
+                    }
                 }
             }
         }
@@ -272,14 +277,22 @@ private fun labelOf(id: MenuRowId): Int = when (id) {
 }
 
 @DrawableRes
-private fun iconOf(id: MenuRowId): Int = when (id) {
+private fun iconOf(spec: MenuRowSpec): Int = when (spec.id) {
     MenuRowId.COPY -> R.drawable.ic_copy
-    MenuRowId.BOOKMARK -> R.drawable.ic_bookmark
+
+    MenuRowId.BOOKMARK ->
+        if (spec.applied) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark
+
     MenuRowId.HIGHLIGHT -> R.drawable.ic_highlight
+
     MenuRowId.NOTE -> R.drawable.ic_note
+
     MenuRowId.ASK -> R.drawable.ic_sparkle
+
     MenuRowId.RELATED -> R.drawable.ic_tab_search
+
     MenuRowId.SERMON -> R.drawable.ic_plus
+
     MenuRowId.SHARE -> R.drawable.ic_share
 }
 

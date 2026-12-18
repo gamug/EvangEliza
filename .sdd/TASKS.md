@@ -757,7 +757,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-070 — Wire Guardar, Resaltar, and Añadir nota
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-020
 - **Depends on:** TASK-069
 - **Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR011-03, AC-FR011-04, AC-FR012-01

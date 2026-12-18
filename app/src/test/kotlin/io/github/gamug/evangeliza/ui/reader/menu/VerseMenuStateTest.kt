@@ -72,4 +72,27 @@ class VerseMenuStateTest {
         menu.tapVerse(4)
         assertEquals(MenuTarget.Verses(setOf(4)), menu.target)
     }
+
+    @Test
+    fun startEditorClosesTheMenuAndShowsTheEditor() {
+        menu.tapVerse(2)
+        menu.removal = Removal.Note(1, "ref")
+        val editor = NoteEditorTarget(markChapter(), "ref", "texto", markSpan(), null, "")
+
+        menu.startEditor(editor)
+
+        assertFalse(menu.isOpen)
+        assertNull(menu.removal)
+        assertEquals(editor, menu.editor)
+    }
+
+    @Test
+    fun closeKeepsTheEditor() {
+        val editor = NoteEditorTarget(markChapter(), "ref", "texto", markSpan(), 3, "nota")
+        menu.editor = editor
+
+        menu.close()
+
+        assertEquals(editor, menu.editor)
+    }
 }

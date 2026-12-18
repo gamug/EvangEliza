@@ -1,10 +1,12 @@
 package io.github.gamug.evangeliza.ui.reader
 
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.domain.reading.Verse
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -96,4 +98,31 @@ class ChapterParagraphTest {
         dropCap = true,
         numberStyle = NUMBER_STYLE
     ) { "Versículo $it." }
+
+    @Test
+    fun aRibbonSitsAfterTheNumberAndKeepsVerseOffsets() {
+        val plain = build(dropCap = false)
+        val ribbon = buildChapterParagraph(verses, false, NUMBER_STYLE, setOf(2)) { "V$it" }
+
+        val second = ribbon.verseSpans[1]
+
+        assertEquals(listOf(second.numberStart + 1), ribbon.ribbons)
+        assertEquals(RIBBON_MARK, ribbon.text.text[second.numberStart + 1])
+        assertEquals(second.numberStart + 3, second.textStart)
+        assertEquals(
+            plain.verseSpans[1].end - plain.verseSpans[1].textStart,
+            second.end - second.textStart
+        )
+        assertEquals(plain.verseSpans[0], ribbon.verseSpans[0])
+    }
+
+    @Test
+    fun copyTextIgnoresTheRibbon() {
+        val ribbon = buildChapterParagraph(verses, false, NUMBER_STYLE, setOf(1, 2)) { "V$it" }
+
+        val picked = ribbon.selectedText(TextRange(0, ribbon.text.length))
+
+        assertEquals("Palabra inventada uno. Segunda frase.", picked?.text)
+        assertFalse(picked?.text?.contains(RIBBON_MARK) == true)
+    }
 }

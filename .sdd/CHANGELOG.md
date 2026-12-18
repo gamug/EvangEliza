@@ -413,3 +413,10 @@ Record completed Work Items and their associated tasks here after verification. 
 - A plain tap on a verse opens a bottom menu with the seven FR-010 actions and Compartir. Copiar versículo and Compartir work; the other rows are disabled for now.
 - The selection toolbar has a new "Más" button that opens the menu on the selected words.
 - Checks: Gradle gate and gitleaks passed; 572 app JVM tests; 141 instrumented tests, 0 failures, 1 skipped. The 200 ms budget is logged in debug builds, not asserted exactly; the sheet position is for the phone checklist.
+
+### WI-020 — Guardar, Resaltar, Añadir nota and their marks (TASK-070)
+
+- The verse menu now saves a bookmark, highlights in four colors and adds a note; each can be removed, and a note can be edited.
+- Bookmarks show as a ribbon, highlights as colors, notes as a dot, in every version (exact words in the version where selected, whole verses in the others).
+- A failed save shows "No se pudo guardar" with Reintentar and leaves the screen as it was; an unreadable note shows "No se pudo abrir la nota".
+- Checks: Gradle gate and gitleaks passed; 607 app JVM tests; 158 instrumented tests, 0 failures, 1 skipped. Fade timing and the ribbon line break are left for the phone checklist.

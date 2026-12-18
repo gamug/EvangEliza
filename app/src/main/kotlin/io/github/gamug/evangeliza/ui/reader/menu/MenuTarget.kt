@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.reader.menu
 
+import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.domain.annotations.TextPoint
 import io.github.gamug.evangeliza.domain.annotations.TextSpan
 import io.github.gamug.evangeliza.domain.reading.Chapter
@@ -82,3 +83,7 @@ internal fun MenuTarget.spans(chapter: Chapter): List<TextSpan> = when (this) {
 /** The one span a note covers; null when the target is not contiguous. */
 internal fun MenuTarget.noteSpan(chapter: Chapter): TextSpan? =
     if (isContiguous) spans(chapter).singleOrNull() else null
+
+/** The ids of the verses of the target in [chapter], ascending. */
+internal fun MenuTarget.verseIds(chapter: Chapter): List<VerseId> =
+    verses.map { VerseId(chapter.book.number, chapter.number, it) }

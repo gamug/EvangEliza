@@ -5,6 +5,7 @@ import io.github.gamug.evangeliza.domain.annotations.TextPoint
 import io.github.gamug.evangeliza.domain.annotations.TextSpan
 import io.github.gamug.evangeliza.domain.reading.Chapter
 import io.github.gamug.evangeliza.domain.reading.ChapterRef
+import kotlin.math.max
 
 /** The characters of [span]'s verse that the decorative initial holds: 0 except verse 1 with a drop cap. */
 internal fun ChapterParagraph.cutOf(span: VerseSpan): Int =
@@ -59,5 +60,25 @@ private fun ChapterParagraph.endPoint(offset: Int): TextPoint? {
         offset <= span.end -> TextPoint(span.verse, offset - span.textStart + cutOf(span))
 
         else -> TextPoint(span.verse, lengthOf(span))
+    }
+}
+
+/** A part of the paragraph to paint; [coversInitial] paints the box of the drop cap too. */
+internal data class PaintRange(val range: TextRange, val coversInitial: Boolean)
+
+/**
+ * Verse-text offsets [start, end) of [verse] as paragraph offsets. Offsets inside the initial
+ * clamp to where the words start. Null when the verse is not in the paragraph or nothing is left.
+ */
+internal fun ChapterParagraph.paintRangeOf(verse: Int, start: Int, end: Int): PaintRange? {
+    val span = verseSpans.firstOrNull { it.verse == verse } ?: return null
+    val cut = cutOf(span)
+    val from = span.textStart + max(0, start - cut)
+    val until = span.textStart + max(0, end - cut)
+    val coversInitial = cut > 0 && start < cut
+    return if (from < until || coversInitial) {
+        PaintRange(TextRange(from, until), coversInitial)
+    } else {
+        null
     }
 }

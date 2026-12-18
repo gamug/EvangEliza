@@ -5,14 +5,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.TextRange
 
-/** A block, with the paragraph offset where its text begins. */
-private class PlacedBlock(val block: TextBlock, val shift: Int) {
-    val length: Int get() = block.result.layoutInput.text.length
-
-    fun local(offset: Int): Int = (offset - shift).coerceIn(0, length)
-}
-
-private fun ChapterTextLayout.placed(offset: Int, earlier: Boolean = false): PlacedBlock? {
+internal fun ChapterTextLayout.placed(offset: Int, earlier: Boolean = false): PlacedBlock? {
     val inSide = if (earlier) offset <= offsets.sideEnd else offset < offsets.sideEnd
     return when {
         side != null && (inSide || rest == null) -> PlacedBlock(side, 0)
@@ -74,7 +67,7 @@ internal fun ChapterTextLayout.highlight(range: TextRange): SelectionHighlight {
     return SelectionHighlight(paths, box).also { highlightCache = range to it }
 }
 
-private fun PlacedBlock.pathOf(range: TextRange): Path? {
+internal fun PlacedBlock.pathOf(range: TextRange): Path? {
     val start = local(range.min)
     val end = local(range.max)
     return if (start < end) {
