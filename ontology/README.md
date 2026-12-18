@@ -97,9 +97,9 @@ Because the graph has no typed relations and no certainty per link, it cannot sa
 The owner asked that AI interpretation of the presented facts be an explicit, separate feature, so that it is never mistaken for a confirmed fact:
 
 - A new switch in Ajustes called **"Interpretación IA"**.
-- When it is **on**, Pensamiento profundo adds a **summarising text at the end** of its answer.
+- When it is **on**, the two AI modes, **Pensamiento profundo and Buscar en detalle**, add a **summarising text at the end** of their answer. Buscar (exact words) never does.
 - That text is **clearly flagged as AI-generated** (a visible label, not only a footnote), and is kept apart from the facts above it (verses, topics, links, people), which keep their source labels.
-- When it is **off**, Pensamiento profundo shows the grounded material only, with no AI summary.
+- When it is **off**, both modes show the grounded material only, with no AI summary.
 
 Decisions taken (2026-12-18):
 
@@ -130,7 +130,7 @@ Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the ne
     GIVEN a new installation
     WHEN the Reader opens Ajustes > IA
     THEN "Interpretación IA" is off
-    AND a Pensamiento profundo answer contains no AI summary and no AI-written person descriptions
+    AND a Pensamiento profundo or Buscar en detalle answer contains no AI summary and no AI-written person descriptions
 
   SCENARIO: The summary is flagged and separate
     GIVEN "Interpretación IA" is on
@@ -211,7 +211,7 @@ Each follows the Evangeliza workflow (Read, Design, Code, Verify). None has star
 | 3 | **RSK-012 / verse mapping** | Test TVTMS on the three Reina Valera files with invented fixtures; decide the method (decision 9). | Decision |
 | 4 | **TASK-135** | Propose adr-018 with the tables above, the maximum depth, the "See" loop guard, the size budget and the migration plan. | **User approval** (adr-018 stays Proposed until then) |
 | 5 | **TASK-136** | Importer in `index-builder` and traversal queries, with tests on invented data only (never the raw files or licensed Bible text). A new dependency (for example a CSV reader) needs approval. | Gate |
-| 6 | **TASK-137** | Pensamiento profundo: traverse the graph, fetch the verses of the **active version**, label each result with its source, show TIPNR descriptions with the AI label, add attribution in Ajustes > Acerca de. If the owner confirms it, the optional **Interpretación IA** summary (section 3) is added here or in its own task. | Gate |
+| 6 | **TASK-137** | Pensamiento profundo: traverse the graph, fetch the verses of the **active version**, label each result with its source, show TIPNR descriptions with the AI label, add attribution in Ajustes > Acerca de. If the owner confirms it, the optional **Interpretación IA** summary (section 3) is added here or in its own task, and it must also cover the Buscar en detalle answer, which is built by a different task. | Gate |
 | 7 | Later | The Adventist lens (section 5) as its own work item after the owner provides the bibliography and approves the product change. | **User approval** |
 
 ### Attribution lines the app will need
