@@ -641,7 +641,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-039 — Charlar single-screen design (DESIGN.md and HTML mockups)
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-129 — Update DESIGN.md for the single Charlar screen
 
@@ -661,7 +661,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-131 — Approve the single-screen design
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-039
 - **Depends on:** TASK-130
 - **Acceptance criteria:** AC-FR027-03

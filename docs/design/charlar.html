@@ -341,8 +341,8 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <li data-ann="13" data-ac="AC-FR027-01">Aviso único antes del primer mensaje en un modo de IA: la pregunta y los versículos se envían al proveedor (S-14, Q9).</li>
 <li data-ann="14" data-ac="AC-FR021-02">Enviando: la espera dura como máximo 60 s; después sale el estado de tiempo agotado.</li>
 <li data-ann="15" data-ac="AC-FR027-03">Acciones de la respuesta: abre la hoja con Copiar, Compartir y Guardar (S-24, Q10).</li>
-<li data-ann="16" data-ac="AC-FR049-01">Lista de modo debajo del campo; Buscar es el modo predeterminado (propuesta).</li>
-<li data-ann="17" data-ac="AC-FR049-01 AC-FR049-02 AC-FR049-03">Menú de modos; Pensamiento profundo deshabilitado con «llega en una versión posterior» (propuesta).</li>
+<li data-ann="16" data-ac="AC-FR049-01">Lista de modo debajo del campo; Buscar es el modo predeterminado (aprobada).</li>
+<li data-ann="17" data-ac="AC-FR049-01 AC-FR049-02 AC-FR049-03">Menú de modos; Pensamiento profundo deshabilitado con «llega en una versión posterior» (aprobada).</li>
 <li data-ann="18" data-ac="AC-FR049-01 AC-FR014-01">Buscar: tarjetas en el chat, sin red, vectores, proveedor ni clave.</li>
 <li data-ann="19" data-ac="AC-FR015-01 AC-FR038-01">Tarjeta: referencia, texto con las palabras marcadas, «coincidencia exacta», orden bíblico.</li>
 <li data-ann="20" data-ac="AC-FR015-02">Abrir capítulo abre el lector en el versículo.</li>
@@ -361,7 +361,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 </ol>
 <p class="mk-linkrow">Simulaciones de la maqueta: <a href="#" id="lp">Simular pulsación larga</a> (selecciona los mensajes) · <a href="#" id="simresp">Simular respuesta</a> (solo mientras se crea la prédica).</p>
 </section>
-<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-13 y S-14 (TASK-038; revisada en WI-039, TASK-130). Texto bíblico: Reina Valera 1909 (dominio público). La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. La respuesta, la prédica y sus citas son un ejemplo escrito para la maqueta, no la salida de un modelo. Las fuentes son marcadores del sistema hasta TASK-042. Los textos nuevos de WI-039 son (propuesta) hasta TASK-131. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
+<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-13 y S-14 (TASK-038; revisada en WI-039, TASK-130). Texto bíblico: Reina Valera 1909 (dominio público). La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. La respuesta, la prédica y sus citas son un ejemplo escrito para la maqueta, no la salida de un modelo. Las fuentes son marcadores del sistema hasta TASK-042. Los textos nuevos de WI-039 son (aprobada) desde TASK-131. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
 <script>
 // mk-shared-js:begin v1
 var MK = (function () {
@@ -976,8 +976,8 @@ $('cretry').addEventListener('click', function () { MK.go('creating'); });
 
 MK.init({
   states: [
-    ['buscar-empty', 'Buscar: vacío', 'Chat nuevo en modo Buscar, el modo predeterminado (propuesta). Sin red, sin vectores, sin proveedor.'],
-    ['mode-menu', 'Lista de modo abierta', 'Lista debajo del campo, abierta hacia arriba (propuesta). Pensamiento profundo está deshabilitado: llega en una versión posterior (AC-FR049-03).'],
+    ['buscar-empty', 'Buscar: vacío', 'Chat nuevo en modo Buscar, el modo predeterminado (aprobada). Sin red, sin vectores, sin proveedor.'],
+    ['mode-menu', 'Lista de modo abierta', 'Lista debajo del campo, abierta hacia arriba (aprobada). Pensamiento profundo está deshabilitado: llega en una versión posterior (AC-FR049-03).'],
     ['buscar-from-selection', 'Buscar: desde la selección', 'Llegada desde la barra de selección del lector: texto en el campo, nada enviado (AC-FR048-04).'],
     ['buscar-searching', 'Buscar: buscando', 'Tarjetas de carga si la búsqueda tarda más de 300 ms.'],
     ['buscar-results', 'Buscar: resultados, modo avión', 'Modo avión: sin aviso de red ni peticiones (AC-FR014-01). Tarjetas en orden bíblico y nota de corte en el máximo. Consulta de ejemplo «luz».'],
@@ -998,9 +998,9 @@ MK.init({
     ['auth', 'Clave no válida', 'Error de autenticación (AC-FR021-03): «Abrir ajustes de IA» lleva a Ajustes > IA. Ningún mensaje muestra la clave (AC-FR025-02).'],
     ['rate-limit', 'Límite de uso', 'El proveedor rechaza por límite de uso (UC-005-EX1).'],
     ['timeout', 'Tiempo agotado', 'El proveedor no respondió en 60 segundos (AC-FR021-02). La cifra solo aparece en esta nota; el mensaje de la app no la muestra.'],
-    ['select', 'Selección de mensajes', 'Pulsación larga en un mensaje: la barra superior ofrece Copiar, Compartir y Crear prédica (AC-FR051-01). El campo y la lista de modo se ocultan (propuesta).'],
+    ['select', 'Selección de mensajes', 'Pulsación larga en un mensaje: la barra superior ofrece Copiar, Compartir y Crear prédica (AC-FR051-01). El campo y la lista de modo se ocultan (aprobada).'],
     ['predica-notice', 'Aviso antes de crear la prédica', 'S-14, variante diálogo: una sola vez, si el aviso del proveedor nunca se aceptó. Cancelar vuelve a la selección; Continuar crea la prédica.'],
-    ['creating', 'Creando la prédica', 'Espera mientras el proveedor redacta (propuesta). Enlace de la maqueta «Simular respuesta» para pasar al resultado.'],
+    ['creating', 'Creando la prédica', 'Espera mientras el proveedor redacta (aprobada). Enlace de la maqueta «Simular respuesta» para pasar al resultado.'],
     ['create-error', 'Fallo al crear la prédica', 'Sin conexión: los mensajes siguen seleccionados y Reintentar vuelve a crear (AC-FR021-01).'],
     ['predica', 'Prédica en el chat', 'La prédica es un mensaje del chat: secciones fijas, chips «Verificada», nota de citas omitidas y Copiar y Compartir. Texto de ejemplo escrito para la maqueta (AC-FR051-02).']
   ],

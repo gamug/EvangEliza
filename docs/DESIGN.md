@@ -114,7 +114,7 @@ General back rule: system back closes the topmost dialog, then a sheet, then a d
 |---|---|---|---|---|---|---|---|
 | S-01 | Preparando tu Biblia (importación inicial) (aprobada) | full screen, no bottom bar | FR-002, FR-027 | AC-FR002-01, AC-FR027-01 | first launch with no imported version (PLAN.md:140, :280) | no in-app back; system back leaves the app; import is transactional and idempotent (PLAN.md:280) | first-run.html (TASKS.md:417) |
 | S-02 | Lector (capítulo) (aprobada) | Leer tab root | FR-002, FR-003, FR-004, FR-005, FR-011 | AC-FR002-01, AC-FR003-01, AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR011-01 | launch at the last position (AC-FR005-01); end of S-01 at Génesis 1 (DESIGN.md:68); Leer tab; S-04, S-06, S-07, S-13, S-15 | start destination: system back exits the app (arrivals from other tabs follow Q11) | reader.html (TASKS.md:363) |
-| S-03 | Tarjeta de las pestañas (aprobada; texto revisado en WI-039, propuesta) | card on S-02, shown once (DESIGN.md:69) | FR-027 | AC-FR027-01 | first S-02 after S-01 | not a back entry; dismissed only by its close control, never shown again | estado en reader.html |
+| S-03 | Tarjeta de las pestañas (aprobada; texto revisado en WI-039, aprobada) | card on S-02, shown once (DESIGN.md:69) | FR-027 | AC-FR027-01 | first S-02 after S-01 | not a back entry; dismissed only by its close control, never shown again | estado en reader.html |
 | S-04 | Selector de libro y capítulo (aprobada) | full-screen: book grid grouped Antiguo/Nuevo Testamento, then chapter grid, then optional verse grid (DESIGN.md:32; Q3) | FR-003, FR-007 | AC-FR003-01, AC-FR003-02, AC-FR007-01 | tap the book and chapter title in the S-02 top bar (Q3) | verse grid to chapter grid to book grid, then close to S-02 unchanged | picker.html (TASKS.md:364) |
 | S-05 | Pasaje no disponible (aprobada) | banner inside S-04 (Q8) | FR-003 | AC-FR003-02 | a passage not in the active version (history, typed reference, citation, version change) | the picker opens on available books/chapters; close leaves the reading position unchanged (SPEC.md:179) | estado en picker.html |
 | S-06 | Historial de lectura (aprobada) | tab 1 of the Leer drawer (DESIGN.md:26; Q2) | FR-005 | AC-FR005-02 | menu icon top-left in S-02 | closes the drawer | history.html (TASKS.md:365) |
@@ -3764,38 +3764,38 @@ These rows replace the rows S-03 and S-11 to S-14 of "Matriz de estados (TASK-04
 
 ### Textos (WI-039)
 
-P = "(propuesta)", se aprueba en TASK-131; R = reused "(aprobada)" string; SPEC = verbatim from SPEC.md. A cell with two values lists one status per string, in order.
+P = "(aprobada)", se aprueba en TASK-131; R = reused "(aprobada)" string; SPEC = verbatim from SPEC.md. A cell with two values lists one status per string, in order.
 
 | Pantalla | Elemento | Texto | Estado |
 | --- | --- | --- | --- |
-| S-03 | Título / cuerpo | Tres pestañas / Leer, Charlar y Ajustes. En Charlar buscas pasajes sin conexión o preguntas a la IA. Toca un versículo para guardarlo o resaltarlo. | (propuesta) |
-| S-02, S-03 | Pestañas | Leer, Charlar, Ajustes; Navegación principal | (propuesta); (aprobada) |
-| S-13 | Lista de modo (visible / TalkBack) | Buscar, Buscar en detalle / Modo: <modo>. Cambiar modo | SPEC; (propuesta) |
-| S-13 | Opción Buscar | Buscar: Palabras exactas y referencias, en tu teléfono y sin conexión. | SPEC; (propuesta) |
-| S-13 | Opción detalle | Buscar en detalle: La IA amplía tu pregunta y responde con versículos comprobados. Tu pregunta se envía al proveedor de IA. | SPEC; (propuesta) |
+| S-03 | Título / cuerpo | Tres pestañas / Leer, Charlar y Ajustes. En Charlar buscas pasajes sin conexión o preguntas a la IA. Toca un versículo para guardarlo o resaltarlo. | (aprobada) |
+| S-02, S-03 | Pestañas | Leer, Charlar, Ajustes; Navegación principal | (aprobada); (aprobada) |
+| S-13 | Lista de modo (visible / TalkBack) | Buscar, Buscar en detalle / Modo: <modo>. Cambiar modo | SPEC; (aprobada) |
+| S-13 | Opción Buscar | Buscar: Palabras exactas y referencias, en tu teléfono y sin conexión. | SPEC; (aprobada) |
+| S-13 | Opción detalle | Buscar en detalle: La IA amplía tu pregunta y responde con versículos comprobados. Tu pregunta se envía al proveedor de IA. | SPEC; (aprobada) |
 | S-13 | Opción profunda | Pensamiento profundo: llega en una versión posterior | SPEC |
-| S-13 | TalkBack opción profunda | Pensamiento profundo, no disponible, llega en una versión posterior | (propuesta) |
-| S-13 | Anuncio de modo | Modo: <modo> | (propuesta) |
-| S-13 | Campo Buscar | Búsqueda (etiqueta); Busca unas palabras o una referencia (marcador); Buscar (botón) | (propuesta); (propuesta); (aprobada) |
+| S-13 | TalkBack opción profunda | Pensamiento profundo, no disponible, llega en una versión posterior | (aprobada) |
+| S-13 | Anuncio de modo | Modo: <modo> | (aprobada) |
+| S-13 | Campo Buscar | Búsqueda (etiqueta); Busca unas palabras o una referencia (marcador); Buscar (botón) | (aprobada); (aprobada); (aprobada) |
 | S-13 | Campo IA | Pregunta; Escribe tu pregunta sobre la Biblia; Enviar pregunta | (aprobada) |
-| S-13 | Campo con un versículo | Juan 3:16 ; Pasajes relacionados con Génesis 1:3 | (aprobada, patrón); (propuesta) |
-| S-13 | Vacío Buscar | Busca en la Biblia / Escribe unas palabras, como «Jesús lloró», o una referencia, como «Juan 3:16». Funciona sin conexión. | (propuesta) |
+| S-13 | Campo con un versículo | Juan 3:16 ; Pasajes relacionados con Génesis 1:3 | (aprobada, patrón); (aprobada) |
+| S-13 | Vacío Buscar | Busca en la Biblia / Escribe unas palabras, como «Jesús lloró», o una referencia, como «Juan 3:16». Funciona sin conexión. | (aprobada) |
 | S-13 | Vacío IA | Pregunta sobre la Biblia / La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | (aprobada) |
-| S-13 | Bloque de Buscar | Resultados · Reina Valera 1909; coincidencia exacta; Abrir capítulo | (propuesta); SPEC; (aprobada) |
-| S-13 | Corte | Se muestran las primeras 15 coincidencias. Puedes cambiarlo en Ajustes > Buscar.; Ajustes de búsqueda | (propuesta); (aprobada) |
+| S-13 | Bloque de Buscar | Resultados · Reina Valera 1909; coincidencia exacta; Abrir capítulo | (aprobada); SPEC; (aprobada) |
+| S-13 | Corte | Se muestran las primeras 15 coincidencias. Puedes cambiarlo en Ajustes > Buscar.; Ajustes de búsqueda | (aprobada); (aprobada) |
 | S-13 | Carga Buscar | Buscando… | (aprobada) |
 | S-13 | Sin resultados | No se encontraron pasajes / Prueba con otras palabras o con una referencia, como «Juan 3:16». | (aprobada) |
-| S-13 | No disponible (IA) | La búsqueda no está disponible / Puedes seguir leyendo y usar el modo Buscar, que no la necesita. / Usar el modo Buscar; Reintentar | SPEC; (propuesta); (propuesta); (aprobada) |
-| S-13 | Fases | Ampliando tu pregunta…; Buscando versículos…; Escribiendo la respuesta… | (propuesta) |
-| S-13 | Sin versículos | No se encontraron versículos para tu pregunta / Prueba con otras palabras o usa el modo Buscar. | (propuesta) |
-| S-13 | Sin conexión (IA) | the banner of the TASK-038 section and the text button «Buscar sin conexión» | (aprobada); (propuesta) |
-| S-13 | Selección | 1 seleccionado / N seleccionados; Copiar mensajes; Compartir mensajes (TalkBack); Crear prédica; Mensajes copiados (snackbar, API 26 a 32); Cancelar selección; Seleccionar mensaje (acción de TalkBack); Seleccionado (estado oculto) | (propuesta); (propuesta); (propuesta); SPEC; (propuesta); (propuesta); (propuesta); (propuesta) |
-| S-13 | Creando | Creando la prédica… | (propuesta) |
-| S-13 | Fallo de prédica | No se pudo crear la prédica; the four «Motivo: …» reasons of the failure table of the TASK-038 section; «Tus mensajes siguen seleccionados. …» bodies: Conéctate y vuelve a intentarlo. (sin conexión), Revisa la clave en Ajustes > IA. (clave), Espera unos minutos y vuelve a intentarlo. (límite), Puedes volver a intentarlo. (tiempo); Reintentar; Abrir ajustes de IA | (propuesta); (aprobada) |
-| S-13 | Mensaje de prédica | Borrador creado con IA a partir de N mensajes (singular 1 mensaje); Texto base; Introducción; Desarrollo; Aplicación; Conclusión; Interpretación; Copiar; Compartir; Copiar prédica / Compartir prédica (TalkBack); Prédica copiada | (propuesta); (propuesta); SPEC; (aprobada); (propuesta); (propuesta) |
-| S-14 | Diálogo de prédica | Antes de crear la prédica / Los mensajes que elegiste y sus versículos se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA. / Cancelar / Continuar | (propuesta) |
-| S-12 | Oferta en modo de IA | Búsqueda por significado / Buscar en detalle usa la búsqueda por significado. Para Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto, la IA solo encuentra versículos con las mismas palabras de tu pregunta. | (aprobada); (propuesta) |
-| S-20 | Leyenda del máximo | Se aplica a los resultados de Buscar y de Buscar en detalle. | (propuesta) |
+| S-13 | No disponible (IA) | La búsqueda no está disponible / Puedes seguir leyendo y usar el modo Buscar, que no la necesita. / Usar el modo Buscar; Reintentar | SPEC; (aprobada); (aprobada); (aprobada) |
+| S-13 | Fases | Ampliando tu pregunta…; Buscando versículos…; Escribiendo la respuesta… | (aprobada) |
+| S-13 | Sin versículos | No se encontraron versículos para tu pregunta / Prueba con otras palabras o usa el modo Buscar. | (aprobada) |
+| S-13 | Sin conexión (IA) | the banner of the TASK-038 section and the text button «Buscar sin conexión» | (aprobada); (aprobada) |
+| S-13 | Selección | 1 seleccionado / N seleccionados; Copiar mensajes; Compartir mensajes (TalkBack); Crear prédica; Mensajes copiados (snackbar, API 26 a 32); Cancelar selección; Seleccionar mensaje (acción de TalkBack); Seleccionado (estado oculto) | (aprobada); (aprobada); (aprobada); SPEC; (aprobada); (aprobada); (aprobada); (aprobada) |
+| S-13 | Creando | Creando la prédica… | (aprobada) |
+| S-13 | Fallo de prédica | No se pudo crear la prédica; the four «Motivo: …» reasons of the failure table of the TASK-038 section; «Tus mensajes siguen seleccionados. …» bodies: Conéctate y vuelve a intentarlo. (sin conexión), Revisa la clave en Ajustes > IA. (clave), Espera unos minutos y vuelve a intentarlo. (límite), Puedes volver a intentarlo. (tiempo); Reintentar; Abrir ajustes de IA | (aprobada); (aprobada) |
+| S-13 | Mensaje de prédica | Borrador creado con IA a partir de N mensajes (singular 1 mensaje); Texto base; Introducción; Desarrollo; Aplicación; Conclusión; Interpretación; Copiar; Compartir; Copiar prédica / Compartir prédica (TalkBack); Prédica copiada | (aprobada); (aprobada); SPEC; (aprobada); (aprobada); (aprobada) |
+| S-14 | Diálogo de prédica | Antes de crear la prédica / Los mensajes que elegiste y sus versículos se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA. / Cancelar / Continuar | (aprobada) |
+| S-12 | Oferta en modo de IA | Búsqueda por significado / Buscar en detalle usa la búsqueda por significado. Para Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto, la IA solo encuentra versículos con las mismas palabras de tu pregunta. | (aprobada); (aprobada) |
+| S-20 | Leyenda del máximo | Se aplica a los resultados de Buscar y de Buscar en detalle. | (aprobada) |
 | S-16 | Modo en fila | Buscar / Buscar en detalle | SPEC |
 
 #### Adiciones y sustituciones al inventario de textos (WI-039)
@@ -3888,7 +3888,7 @@ The line numbers are those of this file at commit 827e2f2, before WI-039. They s
 | Línea | Afirmación anterior | Corrección |
 | --- | --- | --- |
 | :24 | The bottom bar has four tabs | Three tabs: Leer, Charlar, Ajustes (edited in place). |
-| :112, :553, :555, :570, :571, :1993, :2127, :2128 | S-03 "Cuatro pestañas", the tab list with Buscar, and the S-03 matrix row | Edited in place for :112, :553, :555, :570 and :571 (S-03 strings "(propuesta)"); the matrix row and the inventory rows of :1993, :2127 and :2128 are replaced by "Matriz de estados (WI-039)" and "Textos (WI-039)". |
+| :112, :553, :555, :570, :571, :1993, :2127, :2128 | S-03 "Cuatro pestañas", the tab list with Buscar, and the S-03 matrix row | Edited in place for :112, :553, :555, :570 and :571 (S-03 strings "(aprobada)"); the matrix row and the inventory rows of :1993, :2127 and :2128 are replaced by "Matriz de estados (WI-039)" and "Textos (WI-039)". |
 | :1111-:1121 | S-11 is a tab root with its title, query box, submit, clear, focus (W-20), default block, back with a kept query, and version re-run | S-11 is retired. U-4 and U-5 apply (field, submit and results are in S-13); W-20 and the version re-run are dropped. |
 | :1129, :1145 | "Back returns to S-11" | Back returns to S-13 with the chat kept. |
 | :1148 | "S-11 keeps the query" | The bubble stays in the chat and no pinned card is shown. |
@@ -3909,7 +3909,7 @@ The line numbers are those of this file at commit 827e2f2, before WI-039. They s
 
 ### Points for the user (WI-039)
 
-- The S-03 text, every "(propuesta)" string of "Textos (WI-039)" and the sample prédica prose are confirmed at TASK-131.
+- The S-03 text, every "(aprobada)" string of "Textos (WI-039)" and the sample prédica prose are confirmed at TASK-131.
 - The data shapes of U-3 (the stored mode of a chat) and U-20 (a prédica saved with its chat) are schema changes that WI-031 and WI-032 submit for approval.
 - Long-press is the only way to start a selection, and it has no visible hint (TalkBack has an action). A visible entry, for example in S-24, is not proposed.
 - The sample of buscar-results shows the cut-off note under three cards to show its place; a real list holds up to the S-20 maximum before the note.
@@ -3920,14 +3920,14 @@ The line numbers are those of this file at commit 827e2f2, before WI-039. They s
 
 TASK-131 (AC-FR027-03, AC-FR049-01, AC-FR051-01). The user reviews the WI-039 changes of this document and the mockups opened from `docs/design/index.html`.
 
-- Approved by: pendiente
-- Approved on: pendiente
-- Approved commit: pendiente
+- Approved by: gamug
+- Approved on: 2026-12-18
+- Approved commit: d92e845 (the head of PR #75 when the user approved it; the only later change is the status wording of the strings, "propuesta" to "aprobada")
 
 Mockups reviewed: `index.html`, `charlar.html`, `vector-download.html`, `reader.html`, `saved-chats.html`, `settings-search.html`, `verse-menu.html` and the three-tab bar of the other files; `buscar.html` is deleted.
 
 ### Decisions of the review (WI-039)
 
-- pendiente (U-1 to U-20 and the answers to the WI-039 questions).
+- The user approved the single-screen design on 2026-12-18 with U-1 to U-20 and the proposed copy as written, including the S-03 card text and the answers to the questions of the session (list box below the chat box, Buscar without vectors, Charlar as the tab name, prédica as a chat message).
 
-On approval, every "(propuesta)" of the WI-039 changes becomes "(aprobada)". No UI or backend task of WI-024, WI-025 (card parts) or WI-029 to WI-032 starts before this block is filled.
+Approved: every "(propuesta)" of the WI-039 changes became "(aprobada)" in this file and in the mockups. No UI or backend task of WI-024, WI-025 (card parts) or WI-029 to WI-032 starts before this block is filled.
