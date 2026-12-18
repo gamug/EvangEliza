@@ -358,6 +358,17 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
 
   Approved by the user on 2026-12-15. Only the documented hard limits count, with no extra download-size target (Q5).
 
+- **AC-FR013-07:**
+
+  ```gherkin
+  SCENARIO: A hit names its verse (Release 1, WI-021)
+    GIVEN the index of a Bible version
+    WHEN a meaning search returns a hit
+    THEN the hit shows the verse whose text produced that vector
+  ```
+
+  Approved by the user on 2026-12-18 with the index file format (adr-019). The determinism of the index build is traced to RSK-004 and TASK-075.
+
 - **AC-FR014-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md` (the airplane-mode condition), as written.
 
 - **AC-FR014-02:**
