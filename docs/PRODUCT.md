@@ -158,7 +158,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 - **Preconditions**:
   - The vector index for the selected version is installed on the device.
 - **Triggers**:
-  - The Reader types a query in the Search tab or taps "Buscar pasajes relacionados".
+  - The Reader types a query in Argumentar in Buscar mode (the Argumentar screen has no separate search tab), or taps "Buscar pasajes relacionados".
 
 #### Basic Flow (Happy Path)
 1. The Reader enters a query and submits it.
@@ -191,12 +191,12 @@ Reina Valera 1960 is excluded until permission is obtained.
 
 - **Primary Actor**: Reader
 - **Secondary Actors**: LLM provider (selected in `UC-006`)
-- **Brief Description**: In "Argumentar" mode the Reader asks a biblical question. The app retrieves passages from the local Bible, sends them to the provider, and shows an answer whose citations were checked against the retrieved verses. The answer follows the "Análisis bíblico" rules.
+- **Brief Description**: In "Argumentar" mode the Reader asks a biblical question. Argumentar is one screen with an effort mode: "Buscar" (the default) runs the local search offline and shows the passages as result cards in the chat, "Buscar en detalle" lets the provider expand the query over the local indexes, and "Pensamiento profundo" adds an offline Bible knowledge graph (Release 4; shown disabled before). In the AI modes the app retrieves passages from the local Bible, sends them to the provider, and shows an answer whose citations were checked against the retrieved verses. The answer follows the "Análisis bíblico" rules. The Reader can also select messages and use "Crear prédica" to get a preaching text with Copiar and Compartir.
 - **Preconditions**:
   - A provider and API key are configured (`UC-006`).
-  - The device has internet access.
+  - The device has internet access (not needed in Buscar mode).
 - **Triggers**:
-  - The Reader submits a question in the Chat tab, or taps "Preguntar a la IA" on a verse.
+  - The Reader submits a question in the Argumentar screen with an AI effort mode (Buscar en detalle or Pensamiento profundo), or taps "Preguntar a la IA" on a verse.
 
 #### Basic Flow (Happy Path)
 1. The Reader enters a question.
@@ -492,7 +492,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 - **Preconditions**:
   - The vector index and text index of the selected version are installed.
 - **Triggers**:
-  - The Reader opens the scope selector in the Search tab.
+  - The Reader opens the scope selector in Argumentar in Buscar mode.
 
 #### Basic Flow (Happy Path)
 1. The Reader opens the scope selector.
@@ -600,6 +600,11 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-044` | Ubiquitous | The system shall show the attribution required by the Nave's and STEPBible TIPNR datasets wherever their data is displayed. | Should Have | `UC-015` |
 | `FR-045` | Event-Driven | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` |
 | `FR-046` | Unwanted / Error | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` |
+| `FR-049` | Event-Driven | WHEN the Reader uses Argumentar, the system shall provide one chat screen with a selectable effort mode: `Buscar` (local reference, exact-text, and semantic search with no network request, the default), `Buscar en detalle` (the selected provider expands the query, with at most 3 rounds and 60 seconds in total, over the local indexes before the answer), and `Pensamiento profundo` (offline Bible knowledge-graph traversal combined with retrieved verses, shown disabled until Release 4). | Must Have | `UC-005` |
+| `FR-050` | Ubiquitous | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside verse identifiers in `Pensamiento profundo` mode (Release 4). | Must Have | `UC-005` |
+| `FR-051` | Event-Driven | WHEN the Reader selects one or more messages in Argumentar and chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified citations, and offer Copiar and Compartir for it, without creating a sermon project. | Should Have | `UC-005` |
+
+Two later requirements are recorded in `.sdd/SPEC.md` only. `FR-049` to `FR-051` were added by the user on 2026-12-18 (WI-038), and the user approved amending this document for them. `FR-050` is a Must Have requirement that ships in Release 4.
 
 - **MVP Won't Have**: Won't Have: character life summaries and AI-generated lessons, passage comparison, AI sermon review, accounts and cloud sync, a proxy server that hides the API key, an English user interface, and Reina Valera 1960 (until permission is obtained).
 
@@ -697,7 +702,7 @@ SCENARIO 2: Direct reference
 - **Card**: As a Reader, I want AI answers whose references I can open and trust, so that the AI never invents Scripture.
 - **Epic**: AI Chat
 - **Priority**: Must Have
-- **Traceability**: `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`
+- **Traceability**: `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-049`, `FR-050`, `FR-051`
 
 #### Acceptance Criteria (Given-When-Then)
 ```gherkin
@@ -716,6 +721,31 @@ SCENARIO 3: Provider failure
   GIVEN the device is offline
   WHEN the Reader submits a question
   THEN the reason is displayed in Spanish and the question stays for retry
+
+SCENARIO 4: Buscar mode offline
+  GIVEN the device is in airplane mode and Argumentar is in Buscar mode
+  WHEN the Reader submits "El perdón de los enemigos" or "Juan 3:16"
+  THEN the passages are shown as result cards in the chat, each with its reference, text, relevance, and an open-chapter button
+  AND no request leaves the device and no provider or key is needed
+
+SCENARIO 5: Buscar en detalle
+  GIVEN a provider and key are configured and Argumentar is in Buscar en detalle mode
+  WHEN the Reader submits a topic question
+  THEN the provider expands the query over the local indexes in at most 3 rounds and 60 seconds in total
+  AND the answer shows only citations found in the retrieved verses
+
+SCENARIO 6: Pensamiento profundo
+  GIVEN the offline knowledge graph has shipped (Release 4)
+  WHEN the Reader submits a conceptual, character, or theological question in Pensamiento profundo mode
+  THEN the graph and the verses retrieved with it are sent under the Análisis bíblico rules
+  AND every reference shown is backed by a retrieved verse
+  (Before Release 4 the mode is shown disabled with "llega en una versión posterior".)
+
+SCENARIO 7: Crear prédica
+  GIVEN the Reader has selected one or more messages in Argumentar
+  WHEN the Reader taps "Crear prédica"
+  THEN a structured preaching text in Spanish is shown with Copiar and Compartir
+  AND only verified citations are shown as references and no sermon project is created
 ```
 
 ### User Story `US-006`: Choose an AI provider
@@ -1257,10 +1287,10 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
   - The Kotlin tokenizer matches the reference tokenizer output (`RSK-006`).
   - Query embedding plus the vector scan answers within 2 seconds, with the model load and memory measured (`RSK-001`).
   - The Play install, with the model and default-version data, fits Google Play's size limits (`RSK-018`).
-- **MVP, Release 1 (use cases `UC-001` to `UC-006` and `UC-013`)**: Read and navigate, choose a Bible version, interact with a verse and notes, semantic and exact search, AI chat (Argumentar) with provider setup, and saved-chat controls. Requirements: `FR-002` to `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`. Exit criteria: search meets the top-5 quality metric on the Spanish test query set, citation integrity is 100% on the test set, the verification command passes, and the app is released on Google Play with the license notes of `FR-008`. Open risks tracked here: `RSK-003`, `RSK-004`, `RSK-007`, `RSK-009`, `RSK-010`, `RSK-015`.
+- **MVP, Release 1 (use cases `UC-001` to `UC-006` and `UC-013`)**: Read and navigate, choose a Bible version, interact with a verse and notes, Argumentar as one screen (the bottom bar has the tabs Leer, Argumentar, and Ajustes) with the Buscar mode (offline semantic and exact search), the Buscar en detalle mode, and Pensamiento profundo shown disabled, Crear prédica, provider setup, and saved-chat controls. Requirements: `FR-002` to `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-049`, `FR-051` (amended by the user on 2026-12-18). Exit criteria: search meets the top-5 quality metric on the Spanish test query set, citation integrity is 100% on the test set, the verification command passes, and the app is released on Google Play with the license notes of `FR-008`. Open risks tracked here: `RSK-003`, `RSK-004`, `RSK-007`, `RSK-009`, `RSK-010`, `RSK-015`.
 - **Release 2, Sermon workspace (Should Have, `UC-009` to `UC-011`)**: Create a sermon project, edit a structured outline with verses added from the reader or search, and generate an AI-suggested outline. Requirements: `FR-028` to `FR-032`. Gives the Preacher persona its main value.
 - **Release 3, Verse context (Should Have, `UC-007`)**: Verse context explorer with surrounding verses, the full chapter, and related passages found by semantic search. Requirement: `FR-033`.
-- **Release 4, Study data and delivery (Should Have, `UC-008`, `UC-012`, `UC-014`, `UC-015`)**: Cross-references and topics, preaching mode, search by scope, and browsing topics and people. Requirements: `FR-036`, `FR-037`, `FR-039` to `FR-044`. This release depends on the dataset license and numbering checks and the AI translation review (the section 4 spikes; `RSK-011`, `RSK-012`, `RSK-013`), which run before it starts.
+- **Release 4, Study data and delivery (Should Have, `UC-008`, `UC-012`, `UC-014`, `UC-015`)**: Cross-references and topics, preaching mode, search by scope, and browsing topics and people, and the offline Bible knowledge graph for Pensamiento profundo. Requirements: `FR-036`, `FR-037`, `FR-039` to `FR-044`, `FR-050`. This release depends on the dataset license and numbering checks and the AI translation review (the section 4 spikes; `RSK-011`, `RSK-012`, `RSK-013`), which run before it starts.
 - **Not scheduled (outside this plan)**: a proxy server that hides the default API key (`RSK-009`), Reina Valera 1960 once permission is granted (`RSK-010`), an English user interface, and the other Won't Have items in section 3. Each needs its own decision and approval to enter a release.
 
 ---
@@ -1273,7 +1303,7 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 - **Tool configuration**: Canonical files: `.editorconfig` (ktlint), `config/detekt/detekt.yml`, `lint.xml`, `gradle/libs.versions.toml`, and `.gitleaks.toml`. Layout (author's call): Gradle module `app/` for the Android app, with `src/main`, `src/test` (unit tests), and `src/androidTest`; Gradle module `index-builder/` for the Kotlin/JVM index build. Test fixtures are small hand-made excerpts under `src/test/resources`, never full Bible files or full vector files, so test data respects each version's license.
 - **Coding agent**: Claude Code. Instruction file `CLAUDE.md`, created with `/init` if missing, not tracked in Git (`CLAUDE.md` is added to `.gitignore` during environment setup, WI-004). It must reference `docs/PRODUCT.md`, `adr.md`, `.sdd/constitution.md`, `.sdd/SPEC.md`, `.sdd/PLAN.md`, and `.sdd/TASKS.md`.
 - **Agent limits**: The agent needs the developer's approval before adding a dependency or library (including Gradle plugins and native libraries), changing architecture or an ADR, changing data or schema (Room schema, index file format, verse identifier format), and changing CI, hooks, or secrets handling. Destructive-history boundary: no force-push, and no hard reset or discarding of changes, without approval. After pushing a pull request branch, the agent leaves the working tree on that branch.
-- **Naming**: These terms must not be renamed: Argumentar and Buscar; Preparar Predicación and Modo Predicación; Análisis bíblico; the trust labels Verificada, Sugerida por IA, and Traducido por IA.
+- **Naming**: These terms must not be renamed: Argumentar and Buscar (Buscar is the default offline mode of Argumentar); Preparar Predicación and Modo Predicación; Análisis bíblico; the trust labels Verificada, Sugerida por IA, and Traducido por IA.
 - **Governance**: Constitution version `1.0.0`, ratified on the date `docs/PRODUCT.md` is approved by gamug, with amendments logged in `.sdd/CHANGELOG.md`.
 
 ---
@@ -1282,8 +1312,8 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
-- **Approved on**: 2026-12-15
-- **Approved content**: sha256:e9665066b8b1b5ffe7348e25f4ad32ad985387d4c870f0b7779dd8569485b3db
+- **Approved on**: 2026-12-18
+- **Approved content**: sha256:d5f5596d2c38fd8fe4c6195edf07cd28a8edf901d8e820810a825f79d5e9919b
 
 ## Configuration Decisions
 

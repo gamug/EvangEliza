@@ -92,15 +92,15 @@ Add the Phase 0 and Release 1 Work Items and tasks to this plan and to `TASKS.md
 
 ## Product delivery plan
 
-The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the delivery of the product requirements `FR-002` to `FR-048` (`FR-047` and `FR-048` were added by the user on 2026-12-17). Each product Work Item names one parent requirement. A Work Item that also serves other requirements lists their acceptance criteria. Work Items for Releases 2 to 4 are added when each release starts, continuing the WI and TASK numbering.
+The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the delivery of the product requirements `FR-002` to `FR-051` (`FR-047` and `FR-048` were added by the user on 2026-12-17, `FR-049` to `FR-051` on 2026-12-18). Each product Work Item names one parent requirement. A Work Item that also serves other requirements lists their acceptance criteria. Work Items for Releases 2 to 4 are added when each release starts, continuing the WI and TASK numbering.
 
 | Stage | Scope | Requirements | Work Items | Starts when |
 | :--- | :--- | :--- | :--- | :--- |
 | Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done |
-| Release 1, MVP | Reader, versions, notes, offline semantic and exact search, AI chat with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048` | WI-013 to WI-037 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
+| Release 1, MVP | Reader, versions, notes, Argumentar (one screen with the Buscar, Buscar en detalle, and Pensamiento profundo (disabled) modes) with provider setup, Crear prédica, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048`, `FR-049`, `FR-051` | WI-013 to WI-039 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
 | Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | planned when the stage starts | Release 1 is released |
 | Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
-| Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044` | planned when the stage starts | Release 3 is released, after the dataset license and numbering checks |
+| Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people, offline Bible knowledge graph for Pensamiento profundo | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044`, `FR-050` | WI-040 (the other Work Items are planned when the stage starts) | Release 3 is released, after the dataset license and numbering checks |
 
 Release 1 exit criteria: search meets the top-5 quality metric on the Spanish test query set (`AC-FR013-02`), citation integrity is 100% on the test set (`AC-FR020-02`), the verification command passes, and the app is released on Google Play with the license notes of `FR-008` (`AC-FR008-02`).
 
@@ -305,6 +305,26 @@ Decided by the user on 2026-12-17, reversing the 2026-12-16 "no swipe" decision.
 
 **Exit criteria:** The swipe and selection criteria pass on an emulator, the phone checklist passes, and the gate and coverage pass.
 
+### WI-038 — Argumentar: one screen with effort modes (record in the SDD documents)
+
+**Parent:** FR-049  
+**Depends on:** WI-037  
+**Acceptance criteria:** AC-FR049-01, AC-FR050-01, AC-FR051-01
+
+Decided by the user on 2026-12-18. Argumentar becomes one screen that replaces the Buscar tab: the bottom bar becomes Leer, Argumentar, and Ajustes, and Buscar is the default offline mode of Argumentar. The effort modes are Buscar (offline, with no network or key), Buscar en detalle (the provider expands the queries, at most 3 rounds and 60 seconds in total per FR-021, and the single-pass answer of FR-018 is its first round), and Pensamiento profundo (offline knowledge graph plus the provider). Buscar results appear as result cards in the chat. The graph and Pensamiento profundo ship in Release 4 (FR-050, WI-040) and are shown disabled in Release 1 ("llega en una versión posterior"). Crear prédica turns selected messages into a plain text with Copiar and Compartir and creates no sermon project (FR-051), which overlaps the Release 2 sermon features without replacing them. This Work Item records the decision only: `FR-049` to `FR-051` and their criteria in `.sdd/SPEC.md`, this plan and `.sdd/TASKS.md`, the CHANGELOG, and `docs/PRODUCT.md` (amended with the user's approval). The names Buscar en detalle, Pensamiento profundo, and Crear prédica are not added to the protected names. No code is written.
+
+**Exit criteria:** The documents agree, and `validate_config.py check`, `validate_config.py render --verify`, and `python -m unittest discover -s tests` pass.
+
+### WI-039 — Argumentar single-screen design (DESIGN.md and HTML mockups)
+
+**Parent:** FR-049  
+**Depends on:** WI-038  
+**Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01
+
+Design before code. Update `docs/DESIGN.md` and the mockups under `docs/design/` for the single screen: S-11 is retired and merged into S-13, the S-12 download card moves into S-13 in Buscar mode, and S-13 gains the effort selector, the Buscar result cards, the disabled Pensamiento profundo, the message-selection state, and the new screen S-25 Prédica (text, Copiar, Compartir). S-14 shows only before the first message in an AI mode, the bottom bar has three tabs, and the S-03 card copy changes. The user approves the design in TASK-131. No UI or backend task of WI-024, WI-025 (the card parts), or WI-029 to WI-032 starts before that approval.
+
+**Exit criteria:** The user has approved the single-screen design, and `docs/DESIGN.md` and the mockups agree.
+
 ### WI-017 — Reading preferences, position, and history
 
 **Parent:** FR-004  
@@ -384,13 +404,13 @@ Load the model and index off the UI thread, check the metadata, and show the una
 
 **Exit criteria:** The use-case and parser tests pass, the unavailable path is tested, and coverage passes.
 
-### WI-024 — Buscar screen
+### WI-024 — Argumentar screen: Buscar mode
 
 **Parent:** FR-015  
-**Depends on:** WI-020, WI-023  
-**Acceptance criteria:** AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR038-01, AC-FR013-01, AC-FR017-01, AC-FR048-04
+**Depends on:** WI-020, WI-023, WI-039  
+**Acceptance criteria:** AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR038-01, AC-FR013-01, AC-FR017-01, AC-FR048-04, AC-FR049-01
 
-Results show the reference, verse text, relevance indicator, an open-chapter button, and the "coincidencia exacta" mark, as designed. A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens this search. Buscar in the reader's selection toolbar appears with this Work Item and pre-fills S-11 (TASK-127).
+The Buscar tab is removed (decided on 2026-12-18, WI-038). The Argumentar screen has an effort router and opens in Buscar mode, which runs the local search with no network, provider, or key and shows the results as cards in the chat. Each card shows the reference, verse text, relevance indicator, an open-chapter button, and the "coincidencia exacta" mark, as designed (WI-039). The bottom bar shows three tabs (TASK-139). A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens Argumentar in Buscar mode with the verse as the query. Buscar in the reader's selection toolbar appears with this Work Item and opens Argumentar in Buscar mode with the selection in the input (TASK-127).
 
 **Exit criteria:** US-004 SCENARIO 1 and SCENARIO 2 pass on the reference device in airplane mode, and the gate passes.
 
@@ -400,7 +420,7 @@ Results show the reference, verse text, relevance indicator, an open-chapter but
 **Depends on:** WI-018, WI-024  
 **Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01
 
-The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand. HF_TOKEN never enters the repository or any script. A committed manifest records each file's URL, size, and SHA-256. The downloader uses OkHttp with Range resume, timeouts, and bounded exponential retries, and checks the SHA-256 and the header before an atomic move. The UI offers the download when a version without vectors is selected, shows progress and failure reasons, and keeps reading and exact search available. Default, pending user approval in TASK-086: the user uploads by hand and names the dataset repository (Q22).
+The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand. HF_TOKEN never enters the repository or any script. A committed manifest records each file's URL, size, and SHA-256. The downloader uses OkHttp with Range resume, timeouts, and bounded exponential retries, and checks the SHA-256 and the header before an atomic move. The UI offers the download, as a card in Argumentar in Buscar mode (S-13, designed in WI-039), when a version without vectors is selected, shows progress and failure reasons, and keeps reading and exact search available. Default, pending user approval in TASK-086: the user uploads by hand and names the dataset repository (Q22).
 
 **Exit criteria:** The interruption, resume, checksum-mismatch, and header-mismatch tests pass, a real download works on a phone, and the gate passes.
 
@@ -434,35 +454,35 @@ An ADR for the security boundary covers the key encryption (Q14) and the default
 
 **Exit criteria:** The redaction tests pass, the Keystore round trip passes on an emulator, CI builds with an empty default key, and the gate passes.
 
-### WI-029 — Argumentar retrieval and Análisis bíblico instructions
+### WI-029 — Argumentar retrieval, Buscar en detalle, and Análisis bíblico instructions
 
 **Parent:** FR-018  
-**Depends on:** WI-023, WI-027  
-**Acceptance criteria:** AC-FR018-01, AC-FR022-01, AC-FR026-01
+**Depends on:** WI-023, WI-027, WI-039  
+**Acceptance criteria:** AC-FR018-01, AC-FR022-01, AC-FR026-01, AC-FR049-02
 
-Retrieval takes the top-K verses plus surrounding verses from the active version and tags each one `[v:b-c-v]` (adr-008), with K and the context window approved by the user. The user writes or approves the Análisis bíblico instructions in Spanish. The request builder sends only those instructions, the question, and the tagged verses. Default, pending user approval in TASK-100: the top-K and the context window are proposed from the token budget and the user approves them (Q17).
+Retrieval takes the top-K verses plus surrounding verses from the active version and tags each one `[v:b-c-v]` (adr-008), with K and the context window approved by the user. The user writes or approves the Análisis bíblico instructions in Spanish. The request builder sends only those instructions, the question, and the tagged verses. Default, pending user approval in TASK-100: the top-K and the context window are proposed from the token budget and the user approves them (Q17). Buscar en detalle (TASK-133) asks the provider for at most 3 expanded queries per round, runs them on the local indexes, merges and dedupes the verses, and sends one synthesis request under the same instructions, in at most 3 rounds and 60 seconds in total; the single-pass answer is its first round.
 
-**Exit criteria:** The request-content tests pass and coverage passes.
+**Exit criteria:** The request-content and Buscar en detalle tests pass and coverage passes.
 
 ### WI-030 — Citation verification and integrity test
 
 **Parent:** FR-019  
 **Depends on:** WI-029  
-**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR020-02
+**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR020-02, AC-FR051-02
 
-The app extracts tags from the answer, keeps only the tags it sent, and builds an answer model of text segments and verified citations. Every other tag is dropped (adr-008). A hermetic citation-integrity test set of recorded or synthetic answers proves that 100% of rendered citations were sent. Approved by the user on 2026-12-15: a hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
+The app extracts tags from the answer, keeps only the tags it sent, and builds an answer model of text segments and verified citations, for the AI effort modes and for Crear prédica. Every other tag is dropped (adr-008). A hermetic citation-integrity test set of recorded or synthetic answers proves that 100% of rendered citations were sent. Approved by the user on 2026-12-15: a hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
 
 **Exit criteria:** The integrity test set passes at 100% and coverage passes.
 
-### WI-031 — Argumentar screen
+### WI-031 — Argumentar: AI modes, citations, and Crear prédica
 
 **Parent:** FR-021  
-**Depends on:** WI-028, WI-030  
-**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03
+**Depends on:** WI-024, WI-028, WI-030, WI-039  
+**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02, AC-FR051-01, AC-FR051-02
 
-The chat shows the question and the answer, with verified citations as interactive elements and a preview that opens the chapter. Failures, including the 60-second timeout, show the reason in Spanish and keep the question for retry. Preguntar a la IA in the verse menu opens this screen.
+The chat shows the question and the answer, with verified citations as interactive elements and a preview that opens the chapter. Failures, including the 60-second timeout, show the reason in Spanish and keep the question for retry. Preguntar a la IA in the verse menu opens this screen. The AI effort modes are added to the Argumentar screen of WI-024: Buscar en detalle, and Pensamiento profundo shown disabled until Release 4. Offline, Buscar still works and the AI modes show the error of US-005 SCENARIO 3. The Reader can select messages and use Crear prédica, which shows a plain text (S-25) with Copiar and Compartir and keeps the selection for a retry when the request fails.
 
-**Exit criteria:** US-005 SCENARIO 1 to SCENARIO 3 pass on a phone with a real provider and offline, and the gate passes.
+**Exit criteria:** US-005 SCENARIO 1 to SCENARIO 3 pass on a phone with a real provider and offline, Crear prédica works, and the gate passes.
 
 ### WI-032 — Saved chats and history controls
 
@@ -470,7 +490,7 @@ The chat shows the question and the answer, with verified citations as interacti
 **Depends on:** WI-031  
 **Acceptance criteria:** AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03
 
-Conversations are stored only while "Guardar historial" is on. The Reader can list, open, and delete one conversation, or use Borrar todo with confirmation. If deletion fails, the data is kept and an error is shown.
+Conversations, with their effort mode, and the prédicas are stored only while "Guardar historial" is on. The Reader can list, open, and delete one conversation, or use Borrar todo with confirmation. If deletion fails, the data is kept and an error is shown.
 
 **Exit criteria:** US-010 SCENARIO 1 and SCENARIO 2 pass, deletion completes in under 1 second on the reference device, and the gate and coverage pass.
 
@@ -513,6 +533,18 @@ Publish the Spanish store listing that the user approved, with the license note 
 Bring the Play delivery path forward so every UI task can be checked on the user's phone from a real Play install. TASK-119 sets up the upload key (kept outside the repository), Play App Signing and the first manual upload to internal testing. TASK-120 automates that upload from CI, and it needs its own ADR and the user's approval of the CI and secrets changes. The Play Console account is a personal account, so production still needs the closed test that Google requires for new personal accounts. WI-034 and WI-035 reuse this signing setup. Before any upload that contains licensed Bible text (from WI-015), the user confirms that the license allows the testers' copies.
 
 **Exit criteria:** A signed build installs from Play internal testing on the reference phone, the procedure is documented, and the CI upload exists or the user has deferred it.
+
+### WI-040 — Offline Bible knowledge graph for Pensamiento profundo
+
+**Parent:** FR-050  
+**Depends on:** WI-015, WI-029  
+**Acceptance criteria:** AC-FR050-01, AC-FR050-02, AC-FR049-03
+
+Release 4. Planned with WI-038 and started when Release 4 starts. In Release 1 Pensamiento profundo is shown disabled. TASK-134 chooses the dataset and its license (candidates: STEPBible TIPNR, Nave's Topical Bible, OpenBible.info cross-references) with the user, and records the decision in this section; the size on the device and in the Play bundle counts against `RSK-018`. TASK-135 proposes adr-018 for the graph store (default: a read-only asset database built by `index-builder`, queried with SQLite `WITH RECURSIVE`; the alternative is Room schema v3) and stops until the user accepts it. Then the graph store, the importer, the traversal queries, and the Pensamiento profundo mode are built, and every reference in the request is backed by a sent verse.
+
+**Dataset decision:** pending TASK-134.
+
+**Exit criteria:** adr-018 is Accepted, the offline traversal tests pass, the Pensamiento profundo request tests pass, coverage passes, and the gate passes.
 
 ## Planning rules
 
