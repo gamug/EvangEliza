@@ -60,9 +60,10 @@ object TextNormalizer {
         }
         return out.toString()
     }
+}
 
-    private fun isDropped(codePoint: Int): Boolean {
-        val type = Character.getType(codePoint)
-        return type == Character.NON_SPACING_MARK.toInt() || type == Character.FORMAT.toInt()
-    }
+/** True for a character the normalizer removes: a nonspacing mark or a format character. */
+internal fun isDropped(codePoint: Int): Boolean {
+    val type = Character.getType(codePoint)
+    return type == Character.NON_SPACING_MARK.toInt() || type == Character.FORMAT.toInt()
 }
