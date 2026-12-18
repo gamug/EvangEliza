@@ -432,3 +432,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - core: input building, masked mean pooling with unit length, int8 quantizer, heap and memory-mapped vector stores, top-k selection and the cosine scan, tested against a float reference.
 - app: an ONNX embedder behind a small session interface, loaded off the UI thread; only the thin ONNX adapter has no unit test (the benchmark in TASK-027 runs it on a device).
 - Checks: Gradle gate and gitleaks passed; 244 core and 628 app unit tests; app coverage 0.965.
+
+### WI-010 — Search latency benchmark harness (TASK-027)
+
+- An instrumented benchmark that measures model load, the first query, warm p50 and p95 for tokenize, embed and both scans, and peak memory; it runs only with -e rsk001 true and can fill memory with incompressible ballast.
+- A device test checks the embedder against the RSK-014 reference (cosine 0.9976). docs/ENVIRONMENT.md has the new "Search latency benchmark (RSK-001)" section.
+- Checks: Gradle gate and gitleaks passed; emulator smoke run passed with identical heap and memory-mapped hits (emulator numbers are smoke only); 171 instrumented tests, 0 failures, 2 skipped (the known one and the benchmark without its flag).

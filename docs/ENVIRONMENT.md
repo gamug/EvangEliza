@@ -203,6 +203,46 @@ The script runs `zipalign -c -P 16 -v 4` and an ELF check of every `lib/<abi>/*.
 - 1: a check failed, or the APK has no `.so` file.
 - 2: a setup step failed (APK, SDK or zipalign missing, or zipalign did not run).
 
+## Search latency benchmark (RSK-001)
+
+This section is not part of the quality gates, the Git hooks or CI. It measures end-to-end search latency and memory (tokenize, embed, int8 scan, top 15) with the real model and a throwaway synthetic vector file, once with the vectors on the Java heap and once memory-mapped. `SearchLatencyBenchmarkTest` is skipped unless `-e rsk001 true` is given, so a plain `connectedDebugAndroidTest` still runs. The synthetic file (`cacheDir/rsk001/synthetic-vectors.i8`, raw int8, no header) is not the WI-021 index format and is deleted after the run. The debug APK must carry `assets/bible/rvg_2004.csv` (see "Bible text in the build"), because the verse count comes from it.
+
+Push the model, the three tokenizer files and the queries file, and check the hashes against adr-012 and the host files:
+
+```bash
+adb shell mkdir -p /data/local/tmp/evangeliza-models
+adb push models/multilingual-e5-small/intfloat-multilingual-e5-small_quantized.onnx /data/local/tmp/evangeliza-models/
+adb push models/multilingual-e5-small/tokenizer.json /data/local/tmp/evangeliza-models/
+adb push models/multilingual-e5-small/tokenizer_config.json /data/local/tmp/evangeliza-models/
+adb push models/multilingual-e5-small/config.json /data/local/tmp/evangeliza-models/
+adb push core/src/test/resources/tokenizer/parity-queries.txt /data/local/tmp/evangeliza-models/
+adb shell chmod 755 /data/local/tmp/evangeliza-models
+adb shell chmod 644 /data/local/tmp/evangeliza-models/*
+adb shell sha256sum /data/local/tmp/evangeliza-models/*
+```
+
+Correctness of the embedder on the device (cosine of at least 0.99 with the RSK-014 reference), the percentile test, and the benchmark smoke run on an emulator (timings are not meaningful there):
+
+```bash
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.data.embedding.OnnxEmbedderDeviceTest
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.spike.LatencyStatsTest
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.spike.SearchLatencyBenchmarkTest -Pandroid.testInstrumentationRunnerArguments.rsk001=true -Pandroid.testInstrumentationRunnerArguments.rounds=1
+```
+
+On a phone, do not use `connectedDebugAndroidTest`: AGP uninstalls the APKs afterwards, which deletes the data of the debug install. Install with `./gradlew :app:installDebug :app:installDebugAndroidTest` and run:
+
+```bash
+adb logcat -c
+adb shell am instrument -w -r -e class io.github.gamug.evangeliza.spike.SearchLatencyBenchmarkTest -e rsk001 true -e rounds 5 -e ballastTargetAvailMb 1500 -e runLabel B1 io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner
+adb logcat -d -s Rsk001Spike
+```
+
+Arguments (all optional except `rsk001`): `modelDir` (default `/data/local/tmp/evangeliza-models`), `rounds` (default 5), `ballastTargetAvailMb` (default 0, no ballast; the run command above chooses 1500), `ballastMaxMb` (default 3072), `ortThreads` (default 0, the ORT default), `seed` (default 20261218) and `runLabel` (default `run`). The ballast allocates incompressible 64 MB direct buffers until the available memory reaches the target, before the model and the vectors are loaded.
+
+The log carries one `key=value` line per result and one `raw,...` line per sample (numbers and query indices only, never query or verse text). The test fails on a missing precondition or when the heap and memory-mapped hits differ, never on latency.
+
+If SELinux on a production device blocks reads of `/data/local/tmp`, push the same files to `/sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models` and add `-e modelDir /sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models`. The emulator allowed the first folder in RSK-014; a physical device is not verified.
+
 ## Testing on the phone over USB
 
 Until the Play internal testing channel works (TASK-119 is paused while the Play Console verifies the account), UI tasks are checked with the debug APK.

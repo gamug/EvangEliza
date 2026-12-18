@@ -268,7 +268,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-027 — Write the latency benchmark harness
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-010
 - **Depends on:** TASK-026
 - **Acceptance criteria:** AC-FR013-05
