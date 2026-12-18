@@ -244,7 +244,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
 <button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
-<button class="tab" type="button" data-go="argumentar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Argumentar</button>
+<button class="tab" type="button" data-go="charlar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" aria-current="page" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
 <div class="scrim on dlg-scrim" id="dscrim" data-states="confirm-1858"></div>
@@ -267,7 +267,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <h2 id="mk-legend-h">Anotaciones</h2>
 <ol>
 <li data-ann="1" data-ac="AC-FR008-01">Cada versión muestra su nota de licencia.</li>
-<li data-ann="2" data-ac="AC-FR006-01">La versión elegida se aplica al lector, Buscar y Argumentar; el pasaje se muestra en menos de 1 segundo.</li>
+<li data-ann="2" data-ac="AC-FR006-01">La versión elegida se aplica al lector, Buscar y Charlar; el pasaje se muestra en menos de 1 segundo.</li>
 <li data-ann="3" data-ac="AC-FR006-01">Mientras carga, la versión anterior sigue activa.</li>
 <li data-ann="4" data-ac="AC-FR007-01">Reina Valera 1858: aviso de que contiene solo el Nuevo Testamento, con confirmación.</li>
 <li data-ann="5" data-ac="AC-FR007-01 AC-FR007-02">Con 1858 activa, los selectores muestran solo el Nuevo Testamento; una lectura del Antiguo pasa a Mateo 1.</li>
@@ -573,7 +573,7 @@ function wireTabs(root) {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
       else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else if (go === 'charlar.html') MK.open('charlar.html');
       else MK.open('settings.html');
     });
   });
@@ -667,7 +667,7 @@ MK.init({
   states: [
     ['default', 'Predeterminado', 'Reina Valera 1909 está activa y el lector está en Juan 3. Cada fila muestra su cobertura, su nota de licencia y el estado de la búsqueda por significado (AC-FR008-01). Las notas de licencia son marcadores hasta que haya bible/.'],
     ['loading', 'Cargando una versión', 'Se tocó Reina Valera Gómez 2004: la versión anterior sigue marcada y activa mientras carga. Pasados 300 ms, la fila muestra el indicador y «Cargando…», y las demás filas se desactivan (AC-FR006-01).'],
-    ['switched', 'Versión cambiada', 'Gómez 2004 está activa. El lector, Buscar y Argumentar la usan, y Juan 3 se muestra en Gómez 2004 en menos de 1 segundo (se mide en la app); la maqueta no muestra texto de Gómez 2004 (AC-FR006-01).'],
+    ['switched', 'Versión cambiada', 'Gómez 2004 está activa. El lector, Buscar y Charlar la usan, y Juan 3 se muestra en Gómez 2004 en menos de 1 segundo (se mide en la app); la maqueta no muestra texto de Gómez 2004 (AC-FR006-01).'],
     ['confirm-1858', 'Aviso de Reina Valera 1858', 'Cancelar y Atrás conservan la versión actual; el foco empieza en el título (AC-FR007-01). La segunda línea solo sale si la lectura está en el Antiguo Testamento, por ejemplo en Génesis 1; con la lectura en Juan 3 no aparece (AC-FR007-02).'],
     ['active-1858', 'Reina Valera 1858 activa', 'Los selectores de libros muestran solo los 27 libros del Nuevo Testamento (AC-FR007-01). Su búsqueda por significado requiere descarga: «Ver la descarga» abre la tarjeta de S-12 (AC-FR045-01).'],
     ['load-error', 'Fallo al cargar', 'La versión anterior sigue marcada y activa, y la fila tocada vuelve a quedar sin marcar. Reintentar repite la carga (AC-FR009-01).']

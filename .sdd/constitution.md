@@ -43,7 +43,7 @@ Governing principles for **Evangeliza** under a specification-driven development
   - secret scanning: .gitleaks.toml 
 - Application settings must be injected through validated environment variables or the configured equivalent; secrets must never be hardcoded or committed to Git history.
 - Naming follows these mappings; do not create a new term for an established stage or storage concept: 
-  - AI chat mode: Argumentar 
+  - AI chat mode: Charlar 
   - search mode: Buscar 
   - sermon preparation: Preparar Predicación 
   - sermon delivery: Modo Predicación 

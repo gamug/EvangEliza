@@ -33,7 +33,7 @@ project_structure:
     secret scanning: .gitleaks.toml
 naming:
   mappings:
-    AI chat mode: Argumentar
+    AI chat mode: Charlar
     search mode: Buscar
     sermon preparation: Preparar Predicación
     sermon delivery: Modo Predicación

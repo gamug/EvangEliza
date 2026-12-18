@@ -337,7 +337,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-013
 - **Depends on:** TASK-032
 - **Acceptance criteria:** AC-FR027-03, AC-FR002-01
-- **Action:** In `docs/DESIGN.md`, list every Release 1 screen and sheet with an ID, its FR and AC IDs, its entry points, its back behavior, and the name of its mockup file under `docs/design/` (one file per view). Add a text navigation map for La Biblia, Buscar, Argumentar, and the Settings tab label from TASK-032. Describe the first-run flow: the Bible import, default version Reina Valera Gómez 2004, and model loading. Map every Release 1 FR to a screen or mark it non-visual. Verify: each Release 1 FR from SPEC.md appears in the mapping; the gate passes.
+- **Action:** In `docs/DESIGN.md`, list every Release 1 screen and sheet with an ID, its FR and AC IDs, its entry points, its back behavior, and the name of its mockup file under `docs/design/` (one file per view). Add a text navigation map for La Biblia, Buscar, Charlar, and the Settings tab label from TASK-032. Describe the first-run flow: the Bible import, default version Reina Valera Gómez 2004, and model loading. Map every Release 1 FR to a screen or mark it non-visual. Verify: each Release 1 FR from SPEC.md appears in the mapping; the gate passes.
 
 ### TASK-034 — Define the visual system and theme tokens
 
@@ -394,14 +394,14 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
   Each file shows the three themes and its key states. Verify: the external-request grep of TASK-035 prints nothing; each file opens offline in a browser; every listed AC has an element in a mockup; the gate passes.
 
-### TASK-038 — Specify and mock up Argumentar and the citation preview
+### TASK-038 — Specify and mock up Charlar and the citation preview
 
 - [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-037
 - **Acceptance criteria:** AC-FR027-03, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-03
 - **Action:** Specify in `docs/DESIGN.md` and build as self-contained files under `docs/design/`:
-  - Argumentar (`argumentar.html`): the message layout, the question input, the sending state, the distinction of quotation, explanation, and interpretation, the dropped-citation handling, and failure, retry, and timeout
+  - Charlar (`charlar.html`): the message layout, the question input, the sending state, the distinction of quotation, explanation, and interpretation, the dropped-citation handling, and failure, retry, and timeout
   - the citation element and its preview with the open-chapter button (`citation-preview.html`)
   - the notice that the question and the verses are sent to the provider
 
@@ -627,7 +627,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Acceptance criteria:** AC-FR048-02, AC-FR048-03
 - **Action:** Copiar puts the formatted text on the clipboard, clears the selection, and shows the "Versículo copiado" or "Versículos copiados" snackbar only below Android 13. Compartir opens the share sheet with the same text and shows a snackbar when no app can handle it. No manifest change and no network access. Verify: `./gradlew connectedDebugAndroidTest` on API 26 and on API 33 or later when available; the gate passes.
 
-## WI-038 — Argumentar: one screen with effort modes (record in the SDD documents)
+## WI-038 — Charlar: one screen with effort modes (record in the SDD documents)
 
 - [x] **Done** (checked only when every task below is checked)
 
@@ -637,27 +637,27 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-038
 - **Depends on:** TASK-122
 - **Acceptance criteria:** AC-FR049-01, AC-FR050-01, AC-FR051-01
-- **Action:** Added by the user on 2026-12-18. Document only, no code. Add `FR-049`, `FR-050` (Release 4), and `FR-051` with their acceptance criteria to `.sdd/SPEC.md`, amend `FR-048` and `AC-FR048-04` so that Buscar in the selection toolbar opens Argumentar in Buscar mode, add WI-038 to WI-040 to `.sdd/PLAN.md` (the Release 1 row gains `FR-049` and `FR-051`, the Release 4 row gains `FR-050` and WI-040), add these sections to `.sdd/TASKS.md` with the re-scoped WI-024, WI-029, WI-031, and WI-032 tasks, add the CHANGELOG entry, and amend `docs/PRODUCT.md` with the user's approval (requirements, the US-005 scenarios, the Argumentar and tab descriptions, and the roadmap). `docs/DESIGN.md` and `docs/design/` are not changed here: WI-039 does that. Verify: `validate_config.py check`, `validate_config.py render --verify`, `python -m unittest discover -s tests`; the gate passes.
+- **Action:** Added by the user on 2026-12-18. Document only, no code. Add `FR-049`, `FR-050` (Release 4), and `FR-051` with their acceptance criteria to `.sdd/SPEC.md`, amend `FR-048` and `AC-FR048-04` so that Buscar in the selection toolbar opens Charlar in Buscar mode, add WI-038 to WI-040 to `.sdd/PLAN.md` (the Release 1 row gains `FR-049` and `FR-051`, the Release 4 row gains `FR-050` and WI-040), add these sections to `.sdd/TASKS.md` with the re-scoped WI-024, WI-029, WI-031, and WI-032 tasks, add the CHANGELOG entry, and amend `docs/PRODUCT.md` with the user's approval (requirements, the US-005 scenarios, the Charlar and tab descriptions, and the roadmap). `docs/DESIGN.md` and `docs/design/` are not changed here: WI-039 does that. Verify: `validate_config.py check`, `validate_config.py render --verify`, `python -m unittest discover -s tests`; the gate passes.
 
-## WI-039 — Argumentar single-screen design (DESIGN.md and HTML mockups)
+## WI-039 — Charlar single-screen design (DESIGN.md and HTML mockups)
 
 - [ ] **Done** (checked only when every task below is checked)
 
-### TASK-129 — Update DESIGN.md for the single Argumentar screen
+### TASK-129 — Update DESIGN.md for the single Charlar screen
 
 - [ ] **Done**
 - **Work Item:** WI-039
 - **Depends on:** TASK-128, TASK-042
 - **Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01
-- **Action:** Design only, no code. In `docs/DESIGN.md`, merge S-11 into S-13 (mark S-11 "retirada, fusionada en S-13"), move the S-12 download card into S-13 in Buscar mode, and add the effort selector (Buscar, Buscar en detalle, Pensamiento profundo disabled with "llega en una versión posterior"), the Buscar result cards (reference, text, relevance bar, Abrir capítulo, the "coincidencia exacta" mark), the message-selection state, and the new screen S-25 "Prédica" (text, Copiar, Compartir). S-14 shows only before the first message in an AI mode. The bottom bar has three tabs (Leer, Argumentar, Ajustes), and the S-03 card copy changes to match. Update the navigation tree (`docs/DESIGN.md:160-197`), Group B (`:24`), the screen rows (`:120-126`), Group E (`:46-51`), Group F (`:53-59`), the FR-to-screen table (`:241-255`), and the completeness count (`:257`), checking the line numbers first. State the loading, empty, error, and offline copy in Spanish for each mode. Verify: `validate_config.py check`; the gate passes.
+- **Action:** Design only, no code. In `docs/DESIGN.md`, merge S-11 into S-13 (mark S-11 "retirada, fusionada en S-13"), move the S-12 download card into S-13 for the AI modes that use vectors (Buscar uses none), and add the effort list below the chat box (Buscar, Buscar en detalle, Pensamiento profundo disabled with "llega en una versión posterior"), the Buscar result cards (reference, text with the matched words marked, Abrir capítulo, the "coincidencia exacta" mark, no relevance bar), and the message-selection state with Copiar, Compartir, and Crear prédica, whose result appears as a chat message with Copiar and Compartir (no S-25 screen). The screen is named Charlar (decided 2026-12-18, WI-039). S-14 shows only before the first message in an AI mode. The bottom bar has three tabs (Leer, Charlar, Ajustes), and the S-03 card copy changes to match. Update the navigation tree (`docs/DESIGN.md:160-197`), Group B (`:24`), the screen rows (`:120-126`), Group E (`:46-51`), Group F (`:53-59`), the FR-to-screen table (`:241-255`), and the completeness count (`:257`), checking the line numbers first. State the loading, empty, error, and offline copy in Spanish for each mode. Verify: `validate_config.py check`; the gate passes.
 
-### TASK-130 — Update the HTML mockups for the single Argumentar screen
+### TASK-130 — Update the HTML mockups for the single Charlar screen
 
 - [ ] **Done**
 - **Work Item:** WI-039
 - **Depends on:** TASK-129
 - **Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01
-- **Action:** Design only, no code. Under `docs/design/`, update `argumentar.html` (effort selector, Buscar result cards, the vector download card, disabled Pensamiento profundo, message selection), `reader.html` (the S-03 card and the three-tab bar), and `vector-download.html` as needed, add `predica.html` (S-25), mark `buscar.html` as retired, and update `citation-preview.html`, `answer-sheet.html`, `saved-chats.html`, and `index.html` where they refer to the Buscar tab. Keep the existing mockup conventions of `docs/design/` (self-contained and offline, the approved visual direction, one file per view). Verify: `validate_config.py check`; every inventory view of `docs/DESIGN.md` has a file; the gate passes.
+- **Action:** Design only, no code. Under `docs/design/`, update `charlar.html` (effort selector, Buscar result cards, the vector download card, disabled Pensamiento profundo, message selection), `reader.html` (the S-03 card and the three-tab bar), and `vector-download.html` as needed, delete `buscar.html` (the S-11 row is retired), rename `argumentar.html` to `charlar.html`, and update `citation-preview.html`, `answer-sheet.html`, `saved-chats.html`, and `index.html` where they refer to the Buscar tab. Keep the existing mockup conventions of `docs/design/` (self-contained and offline, the approved visual direction, one file per view). Verify: `validate_config.py check`; every inventory view of `docs/DESIGN.md` has a file; the gate passes.
 
 ### TASK-131 — Approve the single-screen design
 
@@ -917,9 +917,9 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-023
 - **Depends on:** TASK-081
 - **Acceptance criteria:** AC-FR013-01, AC-FR038-01
-- **Action:** In `core`, fuse the semantic and exact results with reciprocal rank fusion (the starting constant is set in the design and tuned in WI-026). Keep the exact-match flag and expose the raw score and rank for the relevance indicator. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** In `core`, fuse the semantic and exact results with reciprocal rank fusion (the starting constant is set in the design and tuned in WI-026). Keep the exact-match flag; the ranking serves the retrieval of the AI modes (Buscar shows exact matches only and no relevance indicator, WI-039). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
-## WI-024 — Argumentar screen: Buscar mode
+## WI-024 — Charlar screen: Buscar mode
 
 - [ ] **Done** (checked only when every task below is checked)
 
@@ -929,15 +929,15 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-024
 - **Depends on:** TASK-082, TASK-131
 - **Acceptance criteria:** AC-FR049-01, AC-FR014-01
-- **Action:** Add the domain effort-mode type (Buscar, Buscar en detalle, Pensamiento profundo) and the router. Buscar uses the reference parser, exact-text search, and semantic search, with no network request, provider, or key, and returns result items with the reference, the text, the relevance, and the exact-match flag. The AI modes report "no disponible" until WI-029 and, for Pensamiento profundo, the Release 4 graph (WI-040). Tests assert that Buscar makes no network call. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Add the domain effort-mode type (Buscar, Buscar en detalle, Pensamiento profundo) and the router. Buscar uses the reference parser and exact-text search only, with no network request, provider, key, or vectors, and returns result items with the reference, the text with the matched words, and the exact-match flag, in Bible order. The AI modes report "no disponible" until WI-029 and, for Pensamiento profundo, the Release 4 graph (WI-040). Tests assert that Buscar makes no network call. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
-### TASK-083 — Build the Argumentar screen with the Buscar mode
+### TASK-083 — Build the Charlar screen with the Buscar mode
 
 - [ ] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-132, TASK-071
 - **Acceptance criteria:** AC-FR015-01, AC-FR038-01, AC-FR017-01, AC-FR013-01, AC-FR049-01
-- **Action:** Build the designed Argumentar screen in Buscar mode: the query box and the effort selector, and the results as cards in the chat with the reference, verse text, relevance indicator, open-chapter button, and the "coincidencia exacta" mark, with the loading, empty, and unavailable states, and the vector download card of WI-025 reserved as designed. Add UI tests on a fake search. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Build the designed Charlar screen in Buscar mode: the query box and the effort selector, and the results as cards in the chat with the reference, verse text with the matched words marked, open-chapter button, and the "coincidencia exacta" mark, with the loading and empty states, and the effort list below the chat box as designed; the vector download card of WI-025 belongs to the AI modes. Add UI tests on a fake search. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-084 — Open direct references and results
 
@@ -953,7 +953,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-024
 - **Depends on:** TASK-084
 - **Acceptance criteria:** AC-FR013-01
-- **Action:** The verse-menu action opens Argumentar in Buscar mode with the verse text as the query and runs it. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** The verse-menu action opens Charlar in the mode decided in TASK-131 (open question: Buscar has no meaning search) with the verse text as the query. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-127 — Open Buscar from the selection toolbar
 
@@ -961,7 +961,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-024
 - **Depends on:** TASK-083, TASK-125
 - **Acceptance criteria:** AC-FR048-04
-- **Action:** Added with WI-037 (2026-12-17) and amended with WI-038 (2026-12-18). Show Buscar in the reader's selection toolbar and open Argumentar in Buscar mode with the selected text in its input, with no network request. Until this task is done Buscar stays hidden. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Added with WI-037 (2026-12-17) and amended with WI-038 (2026-12-18). Show Buscar in the reader's selection toolbar and open Charlar in Buscar mode with the selected text in its input, with no network request. Until this task is done Buscar stays hidden. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-139 — Show three tabs and update the S-03 card
 
@@ -969,7 +969,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-024
 - **Depends on:** TASK-083, TASK-121, TASK-131
 - **Acceptance criteria:** AC-FR027-01
-- **Action:** Remove the Buscar tab from the bottom bar so that it shows Leer, Argumentar, and Ajustes, as designed in WI-039, and change the S-03 card copy to the approved text. Readers who closed the card do not see it again. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Remove the Buscar tab from the bottom bar so that it shows Leer, Charlar, and Ajustes, as designed in WI-039, and change the S-03 card copy to the approved text. Readers who closed the card do not see it again. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ## WI-025 — Vector downloads for Reina Valera 1909 and 1858
 
@@ -997,7 +997,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-025
 - **Depends on:** TASK-087, TASK-085
 - **Acceptance criteria:** AC-FR045-01, AC-FR046-01
-- **Action:** Selecting a version without vectors offers the download as a card in Argumentar in Buscar mode (S-13), replacing the S-11 card. Semantic search for that version stays off until the file is verified. Progress, failure reasons, resume, and retry follow the design, and reading and exact search stay available. On a phone, check a real download and an interrupted one. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Selecting a version without vectors offers the download as a card in Charlar in the AI modes that use vectors (S-13), replacing the S-11 card. Semantic search for that version stays off until the file is verified. Progress, failure reasons, resume, and retry follow the design, and reading and exact search stay available. On a phone, check a real download and an interrupted one. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ## WI-026 — Search quality evaluation and relevance calibration
 
@@ -1099,7 +1099,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Acceptance criteria:** AC-FR023-01, AC-FR024-01
 - **Action:** Build the designed provider list and masked key field, with confirmation and an entry point that an authentication error can open. Verify: `./gradlew connectedDebugAndroidTest`; manual check of US-006 SCENARIO 1 on an emulator; the gate passes.
 
-## WI-029 — Argumentar retrieval, Buscar en detalle, and Análisis bíblico instructions
+## WI-029 — Charlar retrieval, Buscar en detalle, and Análisis bíblico instructions
 
 - [ ] **Done** (checked only when every task below is checked)
 
@@ -1155,17 +1155,17 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Acceptance criteria:** AC-FR020-02, AC-FR051-02
 - **Action:** Add hermetic fixtures of provider answers: valid tags, invented tags, malformed tags, tags outside the sent set, and tags valid in another version. Add a test asserting that 100% of the rendered citations were sent. One manual live run per provider is recorded in the release report of TASK-115 (Q23, approved by the user on 2026-12-15). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
-## WI-031 — Argumentar: AI modes, citations, and Crear prédica
+## WI-031 — Charlar: AI modes, citations, and Crear prédica
 
 - [ ] **Done** (checked only when every task below is checked)
 
-### TASK-105 — Add the AI effort modes to the Argumentar screen
+### TASK-105 — Add the AI effort modes to the Charlar screen
 
 - [ ] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-083, TASK-099, TASK-104
 - **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR049-02, AC-FR049-03
-- **Action:** On the Argumentar screen of TASK-083, enable Buscar en detalle (TASK-133) and show Pensamiento profundo disabled with "llega en una versión posterior" until Release 4, and add a UI test that selecting it sends nothing. Build the designed sending state and the answer, with verified citations as interactive elements. The distinction of quotation, explanation, and interpretation follows the design. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** On the Charlar screen of TASK-083, enable Buscar en detalle (TASK-133) and show Pensamiento profundo disabled with "llega en una versión posterior" until Release 4, and add a UI test that selecting it sends nothing. Build the designed sending state and the answer, with verified citations as interactive elements. The distinction of quotation, explanation, and interpretation follows the design. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-106 — Add the citation preview
 
@@ -1189,7 +1189,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-031
 - **Depends on:** TASK-107
 - **Acceptance criteria:** AC-FR018-01
-- **Action:** The verse-menu action opens Argumentar with the designed prefill for that verse. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** The verse-menu action opens Charlar with the designed prefill for that verse. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-138 — Select messages and Crear prédica
 
@@ -1197,7 +1197,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-031
 - **Depends on:** TASK-106
 - **Acceptance criteria:** AC-FR051-01, AC-FR051-02
-- **Action:** A long-press starts the designed message-selection state. Crear prédica sends the selected messages and their verified verses under the Análisis bíblico instructions, verifies the citations as in TASK-103, and shows S-25 with Copiar and Compartir. A failure keeps the selection for a retry (FR-021). No sermon project is created. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification connectedDebugAndroidTest`; the gate passes.
+- **Action:** A long-press starts the designed message-selection state. Crear prédica sends the selected messages and their verified verses under the Análisis bíblico instructions, verifies the citations as in TASK-103, and shows the text as a chat message with Copiar and Compartir. A failure keeps the selection for a retry (FR-021). No sermon project is created. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification connectedDebugAndroidTest`; the gate passes.
 
 ## WI-032 — Saved chats and history controls
 
