@@ -118,7 +118,7 @@ This is a **proposal recorded here, not yet a requirement.** It still needs a ne
 
 ### Draft FR for Interpretación IA (proposal for approval; not in `.sdd/`)
 
-Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the next free number there is FR-052; confirm when amending SPEC). Priority and release are proposals.
+Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the next free number there is FR-052; confirm when amending SPEC). Priority and release are proposals. **Release is an open choice:** Release 4 fits Pensamiento profundo (it needs the graph), but Buscar en detalle (FR-049, Release 1) does not need the graph, so its part could ship earlier as a separate FR.
 
 | ID | Requirement | Priority | UC | Release | Acceptance |
 |---|---|---|---|---|---|
