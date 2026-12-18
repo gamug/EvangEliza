@@ -103,7 +103,7 @@ Topic	OSIS	Quality Score (based on percentage of votes for the passage)
 
 ### Limitations (these matter)
 
-1. **The topic list is a record of web searches, not of the Bible.** It contains news and culture items (a film title, a disaster, a word some people find offensive), and the author says he only moderates "some of the more offensive topics". A Bible-study app cannot present such a list as "what the Bible says about..." without a filter.
+1. **The topic list is a record of web searches, not of the Bible.** It contains news and culture items (a film title, a disaster, a word some people find offensive), and the author says only "some of the more offensive topics" are moderated. A Bible-study app cannot present such a list as "what the Bible says about..." without a filter.
 2. **The scores are vote shares** ("percentage of votes for the passage"), a popularity signal, with no scholarship behind them.
 3. **Seeded from search-engine results** (Yahoo!) and the **ESV** web service. The verse choice is thus partly shaped by the ESV's wording; the passages are in English wording terms.
 4. **No hierarchy and no links between topics** (no sub-topics, no "see also"), unlike Nave's.
