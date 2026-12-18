@@ -749,7 +749,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-069 — Build the verse menu and Copiar versículo
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-020
 - **Depends on:** TASK-055, TASK-067, TASK-068, TASK-126
 - **Acceptance criteria:** AC-FR010-01, AC-FR010-02

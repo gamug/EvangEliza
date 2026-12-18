@@ -407,3 +407,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Approved by the user: Añadir a sermón is shown and disabled ("Llegará en una próxima versión"); a simple bookmarks and notes list is built.
 - A plain tap on a verse opens the menu; a long press on a verse number still selects the whole verse.
 - AC-FR010-01 now says seven actions and Compartir; US-003 SCENARIO 1 is read with the per-version highlight rule of FR-011 (recorded in SPEC; PRODUCT.md unchanged).
+
+### WI-020 — Verse menu, Copiar versículo and Compartir (TASK-069)
+
+- A plain tap on a verse opens a bottom menu with the seven FR-010 actions and Compartir. Copiar versículo and Compartir work; the other rows are disabled for now.
+- The selection toolbar has a new "Más" button that opens the menu on the selected words.
+- Checks: Gradle gate and gitleaks passed; 572 app JVM tests; 141 instrumented tests, 0 failures, 1 skipped. The 200 ms budget is logged in debug builds, not asserted exactly; the sheet position is for the phone checklist.

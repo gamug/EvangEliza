@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onPlaced
@@ -31,16 +30,22 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.constrainHeight
 import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.domain.annotations.TextSpan
+import io.github.gamug.evangeliza.domain.reading.Chapter
 import io.github.gamug.evangeliza.domain.reading.Verse
+import io.github.gamug.evangeliza.ui.theme.EvangelizaColors
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import io.github.gamug.evangeliza.ui.theme.initialStyle
 import io.github.gamug.evangeliza.ui.theme.readerBodyStyle
 import io.github.gamug.evangeliza.ui.theme.verseNumberStyle
 import kotlin.math.ceil
 import kotlin.math.max
+
+private val RING_WIDTH = Dp(value = 2f)
 
 /** A measured block of the paragraph and where it goes. */
 internal class TextBlock(val result: TextLayoutResult, val x: Float, val y: Float) {
@@ -67,6 +72,9 @@ internal class ChapterTextLayout(
     /** The last highlight painted, so a still selection is not measured again on every frame. */
     var highlightCache: Pair<TextRange, SelectionHighlight>? = null
 
+    /** The last tapped verses painted, for the same reason. */
+    var versesCache: Pair<Set<Int>, List<SelectionHighlight>>? = null
+
     fun verseTop(verse: Int): Float? {
         val offset = offsets.verseStarts[verse] ?: return null
         return if (side != null && offset < offsets.sideEnd) {
@@ -91,6 +99,10 @@ class ChapterTextState {
     internal fun selectedText(): SelectedText? =
         selection?.let { range -> paragraph?.selectedText(range) }
 
+    /** The free selection as a span of [chapter]; null when nothing, or only numbers, is selected. */
+    internal fun selectedSpan(chapter: Chapter): TextSpan? =
+        selection?.let { range -> paragraph?.textSpanOf(range, chapter) }
+
     /** True while a finger is dragging the selection or one of its handles. */
     internal var dragging by mutableStateOf(false)
 
@@ -104,6 +116,19 @@ class ChapterTextState {
     fun verseTop(verse: Int): Float? = layout?.verseTop(verse)
 }
 
+/**
+ * What a chapter text does besides showing the words. With [selectable] false it takes no
+ * touch. [selectedVerses] are drawn as the tapped selection, and a tap on a verse calls
+ * [onTapVerse] unless a free selection is shown. A long press selects words only with
+ * [longPress].
+ */
+class ChapterTextExtras(
+    val selectable: Boolean = true,
+    val longPress: Boolean = true,
+    val selectedVerses: Set<Int> = emptySet(),
+    val onTapVerse: ((Int) -> Unit)? = null
+)
+
 /** The verses as one paragraph, with the decorative initial when [dropCap] is true. */
 @Composable
 fun ChapterText(
@@ -111,7 +136,7 @@ fun ChapterText(
     dropCap: Boolean,
     modifier: Modifier = Modifier,
     state: ChapterTextState = remember { ChapterTextState() },
-    selectable: Boolean = true
+    extras: ChapterTextExtras = ChapterTextExtras()
 ) {
     val colors = EvangelizaTheme.colors
     val size = EvangelizaTheme.reader.size
@@ -135,14 +160,26 @@ fun ChapterText(
     val measurer = rememberTextMeasurer()
     val bodyFontPx = with(LocalDensity.current) { size.fontSize.toPx() }
     val initialFontPx = with(LocalDensity.current) { capStyle.fontSize.toPx() }
-    val composer = ParagraphComposer(measurer, bodyStyle, capStyle)
+    val composer = remember(measurer, bodyStyle, capStyle) {
+        ParagraphComposer(measurer, bodyStyle, capStyle)
+    }
 
     Layout(
         modifier = modifier
             .fillMaxWidth()
             .onPlaced { state.origin = it.positionInParent() }
-            .drawBehind { state.layout?.let { drawChapter(it, state.selection, colors.selection) } }
-            .then(if (selectable) Modifier.selectionGestures(state) else Modifier)
+            .drawBehind {
+                state.layout?.let {
+                    drawChapter(it, state.selection, extras.selectedVerses, colors)
+                }
+            }
+            .then(
+                if (extras.selectable) {
+                    Modifier.selectionGestures(state, extras.longPress, extras.onTapVerse)
+                } else {
+                    Modifier
+                }
+            )
             .clearAndSetSemantics { text = AnnotatedString(paragraph.accessibleText) }
     ) { _, constraints ->
         val width = constraints.maxWidth
@@ -212,8 +249,23 @@ private class ParagraphComposer(
         measurer.measure(text, style, constraints = Constraints(maxWidth = width))
 }
 
-private fun DrawScope.drawChapter(layout: ChapterTextLayout, selection: TextRange?, color: Color) {
-    if (selection != null && !selection.collapsed) drawHighlight(layout.highlight(selection), color)
+private fun DrawScope.drawChapter(
+    layout: ChapterTextLayout,
+    selection: TextRange?,
+    selectedVerses: Set<Int>,
+    colors: EvangelizaColors
+) {
+    if (selection != null && !selection.collapsed) {
+        drawHighlight(layout.highlight(selection), colors.selection)
+    }
+    if (selectedVerses.isNotEmpty()) {
+        drawVerseSelection(
+            layout.verseHighlights(selectedVerses),
+            fill = colors.selection,
+            ring = colors.accent,
+            ringWidth = RING_WIDTH.toPx()
+        )
+    }
     listOfNotNull(layout.initial, layout.side, layout.rest).forEach {
         drawText(it.result, topLeft = Offset(it.x, it.y))
     }

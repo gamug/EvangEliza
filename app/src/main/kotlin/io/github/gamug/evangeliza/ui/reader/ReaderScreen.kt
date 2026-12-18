@@ -61,6 +61,7 @@ import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.reading.Chapter
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import io.github.gamug.evangeliza.ui.theme.sourceSerif4
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -73,9 +74,6 @@ private val TARGET = Dp(value = 48f)
 private val BORDER = Dp(value = 1f)
 private val SPACE_XS = Dp(value = 4f)
 private val SPACE_SM = Dp(value = 8f)
-private val PAD_X = Dp(value = 24f)
-private val PAD_TOP = Dp(value = 20f)
-private val PAD_BOTTOM = Dp(value = 28f)
 private val HEADING_GAP = Dp(value = 14f)
 private val NOTICE_RADIUS = Dp(value = 12f)
 
@@ -102,7 +100,8 @@ class ReaderNavigation(
 /** What the reader reports about the chapter it shows. */
 class ReaderProgress(
     val onScrolledToVerse: () -> Unit,
-    val onChapterDrawn: (requestId: Long) -> Unit
+    val onChapterDrawn: (requestId: Long) -> Unit,
+    val onMenuShown: (Duration) -> Unit = {}
 )
 
 /**
@@ -288,70 +287,6 @@ private fun TitleBlock(
     }
 }
 
-@Composable
-private fun ChapterBody(
-    state: ReaderUiState.Loaded,
-    actions: ReaderActions,
-    snackbar: SnackbarHostState,
-    selectionReset: Int
-) {
-    val scroll = rememberScrollState()
-    val textState = remember(state.requestId, selectionReset) { ChapterTextState() }
-    var content by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var text by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    ScrollToSelection(state, actions, scroll, textState) {
-        val from = content
-        val to = text
-        if (from?.isAttached == true && to?.isAttached == true) {
-            from.localPositionOf(to, Offset.Zero).y
-        } else {
-            null
-        }
-    }
-    LaunchedEffect(state.requestId) {
-        withFrameNanos { }
-        actions.progress.onChapterDrawn(state.requestId)
-    }
-    val swipe = rememberChapterSwipe(
-        hasPrevious = state.chapter.hasPrevious,
-        hasNext = state.chapter.hasNext,
-        onPrevious = actions.onPrevious,
-        onNext = actions.onNext
-    )
-    val selecting = textState.selection != null
-    BackHandler(enabled = selecting) { textState.selection = null }
-    val handlers = rememberSelectionHandlers(state.chapter, snackbar, actions.text.onShareText)
-    var viewport by remember { mutableStateOf<Rect?>(null) }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag(READER_BODY_TAG)
-            .onGloballyPositioned { viewport = it.boundsInWindow() }
-            // The text follows the finger only while nothing is selected.
-            .chapterSwipe(swipe, enabled = !selecting)
-            .verticalScroll(scroll)
-    ) {
-        Box(
-            modifier = Modifier
-                .graphicsLayer { translationX = swipe.offset.value }
-                .onGloballyPositioned { content = it }
-                .padding(start = PAD_X, top = PAD_TOP, end = PAD_X, bottom = PAD_BOTTOM)
-        ) {
-            ReadingContent(state.chapter, actions, textState) { text = it }
-            SelectionOverlay(
-                state = textState,
-                actions = toolbarActions(
-                    textState,
-                    searchAvailable = actions.text.onSearchText != null,
-                    handlers = handlers
-                ),
-                viewport = viewport,
-                modifier = Modifier.matchParentSize()
-            )
-        }
-    }
-}
-
 /** The short message that says a passage was copied (inverse colours, 12 dp radius). */
 @Composable
 internal fun CopiedNotice(snackbar: SnackbarHostState, modifier: Modifier = Modifier) {
@@ -367,53 +302,7 @@ internal fun CopiedNotice(snackbar: SnackbarHostState, modifier: Modifier = Modi
 }
 
 @Composable
-private fun ReadingContent(
-    chapter: Chapter,
-    actions: ReaderActions,
-    textState: ChapterTextState,
-    onTextPlaced: (LayoutCoordinates) -> Unit
-) {
-    Column {
-        BookHeading(chapter)
-        ChapterText(
-            verses = chapter.verses,
-            dropCap = chapter.number == 1,
-            state = textState,
-            modifier = Modifier.onGloballyPositioned(onTextPlaced)
-        )
-        ChapterPills(chapter, actions)
-    }
-}
-
-/** A new chapter starts at the top, or at the selected verse once its text is measured. */
-@Composable
-private fun ScrollToSelection(
-    state: ReaderUiState.Loaded,
-    actions: ReaderActions,
-    scroll: ScrollState,
-    textState: ChapterTextState,
-    textTop: () -> Float?
-) {
-    // Saved so that coming back to the tab keeps the place in the chapter.
-    var shown by rememberSaveable { mutableLongStateOf(0L) }
-    LaunchedEffect(state.requestId) {
-        if (shown != state.requestId) {
-            scroll.scrollTo(0)
-            shown = state.requestId
-        }
-        val verse = state.scrollToVerse ?: return@LaunchedEffect
-        val target = snapshotFlow {
-            val top = textTop()
-            val line = textState.verseTop(verse)
-            if (top != null && line != null) top + line else null
-        }.filterNotNull().first()
-        scroll.scrollTo(target.toInt())
-        actions.progress.onScrolledToVerse()
-    }
-}
-
-@Composable
-private fun BookHeading(chapter: Chapter) {
+internal fun BookHeading(chapter: Chapter) {
     val styles = EvangelizaTheme.textStyles
     val colors = EvangelizaTheme.colors
     Column(

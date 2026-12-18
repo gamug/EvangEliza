@@ -14,9 +14,10 @@ import io.github.gamug.evangeliza.domain.reading.Chapter
 import kotlinx.coroutines.launch
 
 /**
- * The toolbar buttons of a free selection, in order: Copiar, Compartir, and Buscar only when
- * [searchAvailable]. Copiar and Compartir pass the selected words to [handlers] and then clear
- * the selection; without handlers they only clear it. Buscar comes with TASK-127.
+ * The toolbar buttons of a free selection, in order: Copiar, Compartir, Buscar only when
+ * [searchAvailable], and Más only when [handlers] has an `onMore`. Copiar and Compartir pass the
+ * selected words to [handlers] and then clear the selection; without handlers they only clear
+ * it. Más opens the verse menu and keeps the selection. Buscar comes with TASK-127.
  */
 @Composable
 internal fun toolbarActions(
@@ -27,12 +28,14 @@ internal fun toolbarActions(
     val copy = stringResource(R.string.reader_selection_copy)
     val share = stringResource(R.string.reader_selection_share)
     val search = stringResource(R.string.reader_selection_search)
-    return remember(state, searchAvailable, handlers, copy, share, search) {
+    val more = stringResource(R.string.reader_selection_more)
+    return remember(state, searchAvailable, handlers, copy, share, search, more) {
         val clear = { state.selection = null }
         listOfNotNull(
             ToolbarAction(copy) { state.finish(handlers?.onCopy) },
             ToolbarAction(share) { state.finish(handlers?.onShare) },
-            ToolbarAction(search, clear).takeIf { searchAvailable }
+            ToolbarAction(search, clear).takeIf { searchAvailable },
+            handlers?.onMore?.let { onMore -> ToolbarAction(more, onMore) }
         )
     }
 }
@@ -45,12 +48,13 @@ private fun ChapterTextState.finish(handler: ((SelectedText) -> Unit)?) {
 
 /**
  * Copiar puts the passage text of [chapter] on the clipboard and, before Android 13, says so in
- * [snackbar]; Compartir hands it to [onShareText].
+ * [snackbar]; Compartir hands it to [onShareText]. With [onMore] the toolbar gets a Más button.
  */
 @Composable
 internal fun rememberSelectionHandlers(
     chapter: Chapter,
     snackbar: SnackbarHostState,
+    onMore: (() -> Unit)? = null,
     onShareText: (String) -> Unit
 ): SelectionHandlers {
     val clipboard = LocalClipboard.current
@@ -58,7 +62,8 @@ internal fun rememberSelectionHandlers(
     val one = stringResource(R.string.reader_copied_one)
     val many = stringResource(R.string.reader_copied_many)
     val share by rememberUpdatedState(onShareText)
-    return remember(chapter, clipboard, scope, snackbar, one, many) {
+    val more by rememberUpdatedState(onMore)
+    return remember(chapter, clipboard, scope, snackbar, one, many, onMore != null) {
         SelectionHandlers(
             onCopy = { picked ->
                 val text = passageText(chapter, picked)
@@ -70,7 +75,8 @@ internal fun rememberSelectionHandlers(
                     }
                 }
             },
-            onShare = { share(passageText(chapter, it)) }
+            onShare = { share(passageText(chapter, it)) },
+            onMore = if (onMore != null) ({ more?.invoke() }) else null
         )
     }
 }
