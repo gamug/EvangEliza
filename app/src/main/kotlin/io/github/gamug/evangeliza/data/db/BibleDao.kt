@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import io.github.gamug.evangeliza.data.db.entities.BibleBookEntity
 import io.github.gamug.evangeliza.data.db.entities.BibleVersionEntity
 import io.github.gamug.evangeliza.data.db.entities.VerseEntity
@@ -48,4 +50,8 @@ interface BibleDao {
 
     @Query("SELECT * FROM verse WHERE version_code = :code AND verse_id = :verseId")
     suspend fun verseById(code: String, verseId: String): VerseEntity?
+
+    /** Runs the scan built by `exactScanQuery`; the rows come back in Bible order. */
+    @RawQuery
+    suspend fun exactScan(query: RoomRawQuery): List<ExactScanRow>
 }

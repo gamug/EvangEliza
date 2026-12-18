@@ -290,6 +290,28 @@ The log carries one `key=value` line per result and one `raw,...` line per sampl
 
 If SELinux on a production device blocks reads of `/data/local/tmp`, push the same files to `/sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models` and add `-e modelDir /sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models`. The emulator allowed the first folder in RSK-014; a physical device is not verified.
 
+## Exact-text scan benchmark (TASK-078)
+
+This section is not part of the quality gates, the Git hooks or CI. It measures the exact-text search (FR-038) on invented text: a scan of `verse.normalized_text` (the shipped design) and, for comparison, an FTS4 index created only in a throwaway database. `ExactScanBenchmarkTest` is skipped unless `-e exactScan true` is given. It builds the database `exact-scan-benchmark.db` (never the app database) with three invented versions of 31102, 31102 and 7957 verses, and deletes it before and after the run. It fails on a wrong precondition or a wrong result, never on latency. The log tag is `ExactScanBench`; it holds `key=value` numbers only, never text.
+
+Decision rule: the scan wins when the p95 of query Q0 (two words that are never found, a full scan) is 150 ms or less. Otherwise an FTS4 proposal (schema v3) is written for approval.
+
+Emulator run. Always set `ANDROID_SERIAL`: without it `connectedDebugAndroidTest` runs on every connected device, including the phone (R5CY3216GCT), and uninstalls its debug app.
+
+```bash
+ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.data.search.ExactScanBenchmarkTest -Pandroid.testInstrumentationRunnerArguments.exactScan=true
+adb -s emulator-5554 logcat -d -s ExactScanBench
+```
+
+Phone run, only at the end of the WI checklist and only through the path that does not uninstall:
+
+```bash
+./gradlew :app:installDebug :app:installDebugAndroidTest
+adb logcat -c
+adb shell am instrument -w -r -e class io.github.gamug.evangeliza.data.search.ExactScanBenchmarkTest -e exactScan true io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner
+adb logcat -d -s ExactScanBench
+```
+
 ## Testing on the phone over USB
 
 Until the Play internal testing channel works (TASK-119 is paused while the Play Console verifies the account), UI tasks are checked with the debug APK.

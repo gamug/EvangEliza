@@ -857,7 +857,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-022 — Exact-text search
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-076 — Build the old-spelling map with the user
 
@@ -877,7 +877,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-078 — Add the exact-text query
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-077
 - **Acceptance criteria:** AC-FR038-01
