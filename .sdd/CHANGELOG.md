@@ -445,3 +445,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Verdict PASS in `docs/spikes/rsk-001-search-latency.md`. Recommendation for WI-021: memory-mapped access (scan p95 1.7 to 2.7 ms slower than heap, cold scan at most 29 ms).
 - Fixed the benchmark ballast (SharedMemory on API 27 and later; direct buffers stopped at 192 MB on the phone). Raw per-query timings are in `docs/spikes/rsk-001-raw-numbers.csv`.
 - Verification: every `am instrument` run ended `OK (1 test)`; the gate and gitleaks pass.
+
+### WI-012 — Decide the Phase 0 gate (TASK-031)
+
+- Phase 0 passed on 2026-12-18 (go approved by the user): RSK-014, RSK-006, RSK-001 and RSK-018 all record `Verdict: PASS`; no FAIL, so no ADR was needed.
+- WI-021 now names memory-mapped access (RSK-001: worst warm p95 46.4 ms against 2000 ms); WI-034 and its task name the base module with no asset pack (RSK-018: at most 120.7 MB of 500 MB).
+- Verification: `grep -H Verdict: docs/spikes/*.md` lists the four reports with PASS; the gate and document checks pass.
