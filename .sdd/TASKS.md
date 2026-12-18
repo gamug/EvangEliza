@@ -817,7 +817,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-072 — Propose index file format v1
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-031
 - **Acceptance criteria:** AC-FR045-02

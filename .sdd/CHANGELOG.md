@@ -484,3 +484,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - The user approved the single-screen design on 2026-12-18; the approval block in docs/DESIGN.md records approver, date and commit, and every "(propuesta)" became "(aprobada)". WI-024, WI-025 (card parts) and WI-029 to WI-032 can now start.
 - Verification: validate_config.py check and render --verify pass.
+
+### WI-021 — Propose index file format v1 (TASK-072)
+
+- adr-019 (index file format v1) accepted by the user on 2026-12-18: little-endian 4096-byte header, packed verse-ID table, float32 scales, 16 KB-aligned int8 block, payload SHA-256, typed rejection reasons; clarifies adr-004. Added AC-FR013-07 to SPEC.md.
+- Verification: validate_config.py check and render --verify pass; unittest 172 OK.

@@ -739,10 +739,10 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 
 ### `adr-019`: Index file format v1 for the int8 verse vectors
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Proposed on**: 2026-12-18
-- **Approved by**: N/A
-- **Approved on**: N/A
+- **Approved by**: gamug
+- **Approved on**: 2026-12-18
 - **Rejected by**: N/A
 - **Rejected on**: N/A
 - **Rejection reason**: N/A
