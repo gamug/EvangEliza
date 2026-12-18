@@ -813,7 +813,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-021 — Search core: index file format, index builder, and Release 1 indexes
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-072 — Propose index file format v1
 
@@ -849,7 +849,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-075 — Build the three indexes and test determinism
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-074
 - **Acceptance criteria:** AC-FR013-01, AC-FR045-02, AC-FR013-07
