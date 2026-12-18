@@ -17,6 +17,7 @@ import io.github.gamug.evangeliza.ui.history.HistoryRoute
 import io.github.gamug.evangeliza.ui.navigation.LeerActions
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
 import io.github.gamug.evangeliza.ui.picker.PickerRoute
+import io.github.gamug.evangeliza.ui.reader.menu.VerseMenuTiming
 
 /** The Leer screens over [container]; [focusTitle] is true right after the first import. */
 @Composable
@@ -82,7 +83,8 @@ private fun ReaderRoute(
             ),
             progress = ReaderProgress(
                 onScrolledToVerse = viewModel::onScrolledToVerse,
-                onChapterDrawn = viewModel::onChapterDrawn
+                onChapterDrawn = viewModel::onChapterDrawn,
+                onMenuShown = VerseMenuTiming(container.debugDiagnostics, container.logger)::report
             ),
             // The Buscar button stays hidden until WI-024.
             text = ReaderTextActions(onShareText = { context.sharePassage(it, container.logger) })

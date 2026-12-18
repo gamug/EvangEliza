@@ -13,10 +13,12 @@ import io.github.gamug.evangeliza.domain.reading.formatPassageCopy
 import io.github.gamug.evangeliza.domain.reading.passageReference
 import io.github.gamug.evangeliza.domain.reading.shortVersionName
 import io.github.gamug.evangeliza.domain.warn
+import io.github.gamug.evangeliza.ui.reader.menu.runsOf
 
 private const val CLIP_LABEL = "Versículo"
 private const val MIME_TEXT = "text/plain"
 private const val TAG = "PassageSharing"
+private const val RUN_GAP = " … "
 
 // From Android 13 the system shows its own confirmation when the clipboard changes.
 private const val SYSTEM_CONFIRMS_FROM = Build.VERSION_CODES.TIRAMISU
@@ -24,7 +26,9 @@ private const val SYSTEM_CONFIRMS_FROM = Build.VERSION_CODES.TIRAMISU
 /** What Copiar and Compartir do with the words of the selection. */
 internal class SelectionHandlers(
     val onCopy: (SelectedText) -> Unit,
-    val onShare: (SelectedText) -> Unit
+    val onShare: (SelectedText) -> Unit,
+    /** Opens the verse menu on the selected words; null where the toolbar has no Más button. */
+    val onMore: (() -> Unit)? = null
 )
 
 /** Puts [text] on the clipboard as plain text. */
@@ -59,3 +63,18 @@ internal fun passageText(chapter: Chapter, picked: SelectedText): String = forma
     ),
     shortVersion = shortVersionName(chapter.version)
 )
+
+/**
+ * The two lines of copied or shared tapped [verses]: the texts verbatim, one space inside a run
+ * and " … " between runs, then the reference with the version.
+ */
+internal fun versesText(chapter: Chapter, verses: Set<Int>): String {
+    val texts = chapter.verses.associate { it.id.verse to it.text }
+    val runs = runsOf(verses)
+    val body = runs.joinToString(RUN_GAP) { run -> run.mapNotNull { texts[it] }.joinToString(" ") }
+    return formatPassageCopy(
+        body = body,
+        reference = passageReference(chapter.book.name, chapter.number, runs),
+        shortVersion = shortVersionName(chapter.version)
+    )
+}

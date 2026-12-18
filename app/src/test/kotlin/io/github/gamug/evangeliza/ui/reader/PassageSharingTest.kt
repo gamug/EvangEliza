@@ -47,4 +47,32 @@ class PassageSharingTest {
         assertTrue(SelectedText(3, 3, "texto").isOneVerse)
         assertFalse(SelectedText(3, 4, "texto").isOneVerse)
     }
+
+    private val longer = chapter.copy(
+        verses = listOf(
+            Verse(VerseId(1, 2, 1), "Frase inventada uno."),
+            Verse(VerseId(1, 2, 2), "Frase inventada dos."),
+            Verse(VerseId(1, 2, 3), "Frase inventada tres."),
+            Verse(VerseId(1, 2, 4), "Frase inventada cuatro.")
+        )
+    )
+
+    @Test
+    fun versesTextJoinsRunsWithEllipsisAndCommas() {
+        val text = versesText(longer, setOf(4, 1, 2))
+
+        assertEquals(
+            "Frase inventada uno. Frase inventada dos. … Frase inventada cuatro.\n" +
+                "Libro inventado 2:1-2, 4 (RVG 2004)",
+            text
+        )
+    }
+
+    @Test
+    fun versesTextKeepsTheInitialOfVerseOne() {
+        assertEquals(
+            "Frase inventada uno.\nLibro inventado 2:1 (RVG 2004)",
+            versesText(longer, setOf(1))
+        )
+    }
 }

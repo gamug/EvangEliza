@@ -45,6 +45,7 @@ import io.github.gamug.evangeliza.domain.settings.ReadingLineSpacing
 import io.github.gamug.evangeliza.domain.settings.ReadingStyle
 import io.github.gamug.evangeliza.domain.settings.ReadingTheme
 import io.github.gamug.evangeliza.ui.reader.ChapterText
+import io.github.gamug.evangeliza.ui.reader.ChapterTextExtras
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import kotlinx.coroutines.flow.Flow
 
@@ -255,6 +256,10 @@ private fun PreviewCard(preview: PreviewPassage) {
             color = colors.muted
         )
         // The text follows the size and spacing at once; selecting it would do nothing here.
-        ChapterText(verses = preview.verses, dropCap = true, selectable = false)
+        ChapterText(
+            verses = preview.verses,
+            dropCap = true,
+            extras = ChapterTextExtras(selectable = false)
+        )
     }
 }
