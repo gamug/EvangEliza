@@ -1,6 +1,6 @@
 # Evangeliza
 
-Evangeliza is a free Spanish Bible study app for Android. It has a reader for the bundled Reina Valera versions, offline semantic and exact-text search, an AI chat (Argumentar) that cites only verified verses, and a planned sermon workspace. The product definition is in [`docs/PRODUCT.md`](./docs/PRODUCT.md).
+Evangeliza is a free Spanish Bible study app for Android. It has a reader for the bundled Reina Valera versions, offline semantic and exact-text search, an AI chat (Charlar) that cites only verified verses, and a planned sermon workspace. The product definition is in [`docs/PRODUCT.md`](./docs/PRODUCT.md).
 
 ## Status
 

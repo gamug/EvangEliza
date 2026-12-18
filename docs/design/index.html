@@ -45,7 +45,7 @@ footer{margin-top:32px;color:var(--muted);font-size:13px}
 <div class="mark" aria-hidden="true">E</div>
 <div>
 <h1>Maquetas de Evangeliza</h1>
-<p class="lead">Diseño de la versión 1 (FR-027, WI-013): 20 maquetas y este índice. Todas funcionan sin conexión y muestran los temas Claro, Oscuro y Sepia, sus estados y sus anotaciones de AC.</p>
+<p class="lead">Diseño de la versión 1 (FR-027, WI-013): 19 maquetas y este índice. Todas funcionan sin conexión y muestran los temas Claro, Oscuro y Sepia, sus estados y sus anotaciones de AC.</p>
 </div>
 </header>
 <div class="themes" role="group" aria-label="Tema">
@@ -70,7 +70,7 @@ footer{margin-top:32px;color:var(--muted);font-size:13px}
 </ul></details>
 </li>
 </ul>
-<p class="after">Después de la importación: <a href="reader.html#state=first-run">S-03 Tarjeta de las cuatro pestañas (reader.html, estado first-run)</a>.</p>
+<p class="after">Después de la importación: <a href="reader.html#state=first-run">S-03 Tarjeta de las pestañas (reader.html, estado first-run)</a>.</p>
 </section>
 <section aria-labelledby="g-leer">
 <h2 id="g-leer">Leer</h2>
@@ -164,24 +164,41 @@ footer{margin-top:32px;color:var(--muted);font-size:13px}
 </li>
 </ul>
 </section>
-<section aria-labelledby="g-buscar">
-<h2 id="g-buscar">Buscar</h2>
+<section aria-labelledby="g-charlar">
+<h2 id="g-charlar">Charlar</h2>
 <ul class="cards">
-<li class="card" data-file="buscar.html" data-screens="S-11" data-ac="AC-FR013-01 AC-FR014-01 AC-FR015-01 AC-FR015-02 AC-FR016-01 AC-FR017-01 AC-FR038-01 AC-FR046-01">
-<a class="open" href="buscar.html"><span class="sid">S-11</span><span class="ctitle">Buscar</span></a>
-<span class="file">buscar.html</span>
-<span class="acs">AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR038-01, AC-FR046-01</span>
-<details><summary>Estados (10)</summary><ul class="states">
-<li><a href="buscar.html#state=default">Predeterminado</a></li>
-<li><a href="buscar.html#state=preparing">Preparando la búsqueda</a></li>
-<li><a href="buscar.html#state=searching">Buscando (aprobada)</a></li>
-<li><a href="buscar.html#state=results">Resultados, modo avión</a></li>
-<li><a href="buscar.html#state=exact">Coincidencia exacta</a></li>
-<li><a href="buscar.html#state=reference">Referencia directa</a></li>
-<li><a href="buscar.html#state=related">Pasajes relacionados (desde S-08)</a></li>
-<li><a href="buscar.html#state=empty">Sin resultados</a></li>
-<li><a href="buscar.html#state=unavailable">La búsqueda no está disponible</a></li>
-<li><a href="buscar.html#state=no-vectors">Versión sin vectores</a></li>
+<li class="card" data-file="charlar.html" data-screens="S-13 S-14" data-ac="AC-FR013-01 AC-FR014-01 AC-FR015-01 AC-FR015-02 AC-FR016-01 AC-FR017-01 AC-FR019-01 AC-FR020-01 AC-FR021-01 AC-FR021-02 AC-FR021-03 AC-FR025-02 AC-FR034-02 AC-FR038-01 AC-FR046-01 AC-FR048-04 AC-FR049-01 AC-FR049-02 AC-FR049-03 AC-FR051-01 AC-FR051-02 AC-FR027-01">
+<a class="open" href="charlar.html"><span class="sid">S-13, S-14</span><span class="ctitle">Charlar</span></a>
+<span class="file">charlar.html</span>
+<span class="acs">AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR025-02, AC-FR034-02, AC-FR038-01, AC-FR046-01, AC-FR048-04, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-02, AC-FR027-01</span>
+<details><summary>Estados (27)</summary><ul class="states">
+<li><a href="charlar.html#state=buscar-empty">Buscar: vacío</a></li>
+<li><a href="charlar.html#state=mode-menu">Lista de modo</a></li>
+<li><a href="charlar.html#state=buscar-from-selection">Buscar: desde la selección</a></li>
+<li><a href="charlar.html#state=buscar-searching">Buscar: buscando</a></li>
+<li><a href="charlar.html#state=buscar-results">Buscar: resultados, modo avión</a></li>
+<li><a href="charlar.html#state=buscar-reference">Buscar: referencia</a></li>
+<li><a href="charlar.html#state=buscar-empty-results">Buscar: sin resultados</a></li>
+<li><a href="charlar.html#state=notice">Aviso de privacidad (primera vez)</a></li>
+<li><a href="charlar.html#state=empty">Chat nuevo</a></li>
+<li><a href="charlar.html#state=from-verse">Desde un versículo</a></li>
+<li><a href="charlar.html#state=related">Pasajes relacionados (desde S-08)</a></li>
+<li><a href="charlar.html#state=ai-no-vectors">Versión sin vectores</a></li>
+<li><a href="charlar.html#state=sending">Enviando</a></li>
+<li><a href="charlar.html#state=answer">Respuesta</a></li>
+<li><a href="charlar.html#state=dropped">Citas omitidas</a></li>
+<li><a href="charlar.html#state=dropped-details">Citas omitidas: detalles</a></li>
+<li><a href="charlar.html#state=no-verses">Sin versículos</a></li>
+<li><a href="charlar.html#state=unavailable">La búsqueda no está disponible</a></li>
+<li><a href="charlar.html#state=offline">Sin conexión</a></li>
+<li><a href="charlar.html#state=auth">Clave no válida</a></li>
+<li><a href="charlar.html#state=rate-limit">Límite de uso</a></li>
+<li><a href="charlar.html#state=timeout">Tiempo agotado</a></li>
+<li><a href="charlar.html#state=select">Selección de mensajes</a></li>
+<li><a href="charlar.html#state=predica-notice">Aviso antes de la prédica</a></li>
+<li><a href="charlar.html#state=creating">Creando la prédica</a></li>
+<li><a href="charlar.html#state=create-error">Fallo al crear la prédica</a></li>
+<li><a href="charlar.html#state=predica">Prédica en el chat</a></li>
 </ul></details>
 </li>
 <li class="card" data-file="vector-download.html" data-screens="S-12" data-ac="AC-FR045-01 AC-FR045-02 AC-FR046-01">
@@ -200,29 +217,6 @@ footer{margin-top:32px;color:var(--muted);font-size:13px}
 <li><a href="vector-download.html#state=interrupted">Interrumpida</a></li>
 <li><a href="vector-download.html#state=failed">Fallida</a></li>
 <li><a href="vector-download.html#state=check-failed">Archivo no válido</a></li>
-</ul></details>
-</li>
-</ul>
-</section>
-<section aria-labelledby="g-argumentar">
-<h2 id="g-argumentar">Argumentar</h2>
-<ul class="cards">
-<li class="card" data-file="argumentar.html" data-screens="S-13 S-14" data-ac="AC-FR019-01 AC-FR020-01 AC-FR021-01 AC-FR021-02 AC-FR021-03 AC-FR025-02 AC-FR027-01 AC-FR034-02">
-<a class="open" href="argumentar.html"><span class="sid">S-13, S-14</span><span class="ctitle">Argumentar</span></a>
-<span class="file">argumentar.html</span>
-<span class="acs">AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR025-02, AC-FR027-01, AC-FR034-02</span>
-<details><summary>Estados (11)</summary><ul class="states">
-<li><a href="argumentar.html#state=notice">Aviso de privacidad (primera vez)</a></li>
-<li><a href="argumentar.html#state=empty">Chat nuevo</a></li>
-<li><a href="argumentar.html#state=from-verse">Desde un versículo</a></li>
-<li><a href="argumentar.html#state=sending">Enviando</a></li>
-<li><a href="argumentar.html#state=answer">Respuesta</a></li>
-<li><a href="argumentar.html#state=dropped">Citas omitidas</a></li>
-<li><a href="argumentar.html#state=dropped-details">Citas omitidas: detalles</a></li>
-<li><a href="argumentar.html#state=offline">Sin conexión</a></li>
-<li><a href="argumentar.html#state=auth">Clave no válida</a></li>
-<li><a href="argumentar.html#state=rate-limit">Límite de uso</a></li>
-<li><a href="argumentar.html#state=timeout">Tiempo agotado</a></li>
 </ul></details>
 </li>
 <li class="card" data-file="citation-preview.html" data-screens="S-15" data-ac="AC-FR019-01">

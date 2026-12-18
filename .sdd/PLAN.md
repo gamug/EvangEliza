@@ -97,7 +97,7 @@ The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the d
 | Stage | Scope | Requirements | Work Items | Starts when |
 | :--- | :--- | :--- | :--- | :--- |
 | Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done. **Phase 0 passed on 2026-12-18** (go approved by the user): RSK-014, RSK-006, RSK-001 and RSK-018 all PASS and no FAIL needs an ADR |
-| Release 1, MVP | Reader, versions, notes, Argumentar (one screen with the Buscar, Buscar en detalle, and Pensamiento profundo (disabled) modes) with provider setup, Crear prédica, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048`, `FR-049`, `FR-051` | WI-013 to WI-039 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
+| Release 1, MVP | Reader, versions, notes, Charlar (one screen with the Buscar, Buscar en detalle, and Pensamiento profundo (disabled) modes) with provider setup, Crear prédica, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048`, `FR-049`, `FR-051` | WI-013 to WI-039 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
 | Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | planned when the stage starts | Release 1 is released |
 | Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
 | Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people, offline Bible knowledge graph for Pensamiento profundo | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044`, `FR-050` | WI-040 (the other Work Items are planned when the stage starts) | Release 3 is released, after the dataset license and numbering checks |
@@ -147,7 +147,7 @@ The design left some decisions open. Each row below records the designer's recom
 | Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Default, pending user approval in WI-028/TASK-096 |
 | Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Default, pending user approval in WI-028/TASK-096 |
 | Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Default, pending user approval in WI-027/TASK-092 |
-| Q17 | Argumentar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
+| Q17 | Charlar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
 | Q18 | Normalization of ñ | ñ stays distinct from n | Approved by the user on 2026-12-16 (WI-015/TASK-047, adr-016) |
 | Q19 | Test query set and top-5 threshold | The assistant drafts about 30 queries with expected verse IDs, the user approves the set in WI-026/TASK-089, and the threshold is 100% of the set with the expected reference in the top 5 | Approved by the user on 2026-12-15 (WI-007/TASK-019); the set itself is approved in WI-026/TASK-089 |
 | Q20 | Instrumented and UI tests in CI | Local only for Release 1, CI unchanged | Approved by the user on 2026-12-16 (WI-014/TASK-043, adr-015) |
@@ -222,13 +222,13 @@ Produce the approved UX/UI design for Release 1 in two parts: `docs/DESIGN.md`, 
 - the screen inventory with screen IDs, their FR and AC IDs, and the mockup file of each view
 - the navigation map and the first-run flow
 - the visual system and theme tokens: light, dark, and sepia color roles with contrast ratios, typography, reader font-size steps, spacing, shapes, motion, and highlight colors
-- per-screen specifications: reader, picker, history, verse menu, note editor, bookmarks and notes list, Buscar, vector download, Argumentar and citation rendering, saved chats, and Settings with versions, license notes, reading, AI, and privacy
+- per-screen specifications: reader, picker, history, verse menu, note editor, bookmarks and notes list, Buscar, vector download, Charlar and citation rendering, saved chats, and Settings with versions, license notes, reading, AI, and privacy
 - the loading, empty, error, and offline states of every screen
 - the Spanish copy inventory
 - the accessibility requirements
 - the mockup conventions and the mockup inventory
 
-The mockups are one self-contained HTML file per frontend view (screen or sheet) of the screen inventory, stored as `docs/design/<view>.html` (for example `reader.html`, `picker.html`, `buscar.html`, `argumentar.html`, and `settings-ai.html`), plus `docs/design/index.html` that links every mockup. They follow these rules:
+The mockups are one self-contained HTML file per frontend view (screen or sheet) of the screen inventory, stored as `docs/design/<view>.html` (for example `reader.html`, `picker.html`, `buscar.html`, `charlar.html`, and `settings-ai.html`), plus `docs/design/index.html` that links every mockup. They follow these rules:
 - static and offline: inline CSS, no external network request, no CDN, no web font, and no remote image; switching themes and states uses CSS only or a small inline script, and nothing is fetched
 - each file shows the light, dark, and sepia themes and the key states of its view (loading, empty, error, offline, and the view's own states), switchable inside the file or side by side as chosen in the brainstorming session
 - very stylized, detailed, modern, and aesthetic, in the visual direction the user decides in group M of the brainstorming session
@@ -242,7 +242,7 @@ Brainstorming questions (TASK-032), asked one group at a time with options and a
 - (C) Reader: the book picker style; verse-per-line or paragraph layout; verse-number style; chapter navigation by swipe or buttons; system font or a bundled font (a bundled font is a dependency with a license); font-size range and steps; line spacing; the sepia palette; highlight colors and how many; how bookmarks and notes show on a verse.
 - (D) Verse menu: bottom sheet or popup; single or multiple verse selection; the format of Copiar versículo; the Release 1 behavior of Añadir a sermón (Q11).
 - (E) Buscar: one query box for semantic, reference, and exact search; exact matches merged into the list or in a separate section; the form of the relevance indicator (bar, label, percentage, or rank); whether and where the maximum result count (default 15) can be changed; the vector download prompt and progress.
-- (F) Argumentar: message layout; the citation element; what the user sees when citations were dropped; how quotation, explanation, and interpretation are told apart; the preview sheet; failure and retry; a notice that the question and the verses are sent to the provider.
+- (F) Charlar: message layout; the citation element; what the user sees when citations were dropped; how quotation, explanation, and interpretation are told apart; the preview sheet; failure and retry; a notice that the question and the verses are sent to the provider.
 - (G) Settings: section order; masking of the API key field; showing whether the default key is in use.
 - (H) First run: the import progress; whether there is a welcome screen.
 - (I) States and copy: snackbars or dialogs; tú or usted; neutral Latin American or Spain Spanish.
@@ -307,23 +307,23 @@ Decided by the user on 2026-12-17, reversing the 2026-12-16 "no swipe" decision.
 
 **Exit criteria:** The swipe and selection criteria pass on an emulator, the phone checklist passes, and the gate and coverage pass.
 
-### WI-038 — Argumentar: one screen with effort modes (record in the SDD documents)
+### WI-038 — Charlar: one screen with effort modes (record in the SDD documents)
 
 **Parent:** FR-049  
 **Depends on:** WI-037  
 **Acceptance criteria:** AC-FR049-01, AC-FR050-01, AC-FR051-01
 
-Decided by the user on 2026-12-18. Argumentar becomes one screen that replaces the Buscar tab: the bottom bar becomes Leer, Argumentar, and Ajustes, and Buscar is the default offline mode of Argumentar. The effort modes are Buscar (offline, with no network or key), Buscar en detalle (the provider expands the queries, at most 3 rounds and 60 seconds in total per FR-021, and the single-pass answer of FR-018 is its first round), and Pensamiento profundo (offline knowledge graph plus the provider). Buscar results appear as result cards in the chat. The graph and Pensamiento profundo ship in Release 4 (FR-050, WI-040) and are shown disabled in Release 1 ("llega en una versión posterior"). Crear prédica turns selected messages into a plain text with Copiar and Compartir and creates no sermon project (FR-051), which overlaps the Release 2 sermon features without replacing them. This Work Item records the decision only: `FR-049` to `FR-051` and their criteria in `.sdd/SPEC.md`, this plan and `.sdd/TASKS.md`, the CHANGELOG, and `docs/PRODUCT.md` (amended with the user's approval). The names Buscar en detalle, Pensamiento profundo, and Crear prédica are not added to the protected names. No code is written.
+Decided by the user on 2026-12-18. Charlar becomes one screen that replaces the Buscar tab: the bottom bar becomes Leer, Charlar, and Ajustes, and Buscar is the default offline mode of Charlar. The effort modes are Buscar (offline exact words and references, with no network, key, or vectors; amended on 2026-12-18 in WI-039, which removed meaning search from Buscar), Buscar en detalle (the provider expands the queries, at most 3 rounds and 60 seconds in total per FR-021, and the single-pass answer of FR-018 is its first round), and Pensamiento profundo (offline knowledge graph plus the provider). Buscar results appear as result cards in the chat. The graph and Pensamiento profundo ship in Release 4 (FR-050, WI-040) and are shown disabled in Release 1 ("llega en una versión posterior"). Crear prédica turns selected messages into a plain text, shown as a message in the chat with Copiar and Compartir (amended in WI-039), and creates no sermon project (FR-051), which overlaps the Release 2 sermon features without replacing them. This Work Item records the decision only: `FR-049` to `FR-051` and their criteria in `.sdd/SPEC.md`, this plan and `.sdd/TASKS.md`, the CHANGELOG, and `docs/PRODUCT.md` (amended with the user's approval). The names Buscar en detalle, Pensamiento profundo, and Crear prédica are not added to the protected names. No code is written.
 
 **Exit criteria:** The documents agree, and `validate_config.py check`, `validate_config.py render --verify`, and `python -m unittest discover -s tests` pass.
 
-### WI-039 — Argumentar single-screen design (DESIGN.md and HTML mockups)
+### WI-039 — Charlar single-screen design (DESIGN.md and HTML mockups)
 
 **Parent:** FR-049  
 **Depends on:** WI-038  
 **Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01
 
-Design before code. Update `docs/DESIGN.md` and the mockups under `docs/design/` for the single screen: S-11 is retired and merged into S-13, the S-12 download card moves into S-13 in Buscar mode, and S-13 gains the effort selector, the Buscar result cards, the disabled Pensamiento profundo, the message-selection state, and the new screen S-25 Prédica (text, Copiar, Compartir). S-14 shows only before the first message in an AI mode, the bottom bar has three tabs, and the S-03 card copy changes. The user approves the design in TASK-131. No UI or backend task of WI-024, WI-025 (the card parts), or WI-029 to WI-032 starts before that approval.
+Design before code. Update `docs/DESIGN.md` and the mockups under `docs/design/` for the single screen: S-11 is retired and merged into S-13, the S-12 download card moves into S-13 and shows in Buscar en detalle and Pensamiento profundo, which use vectors (Buscar uses none), and S-13 gains the effort list below the chat box, the Buscar result cards, the disabled Pensamiento profundo, and the message-selection state (Copiar, Compartir, Crear prédica, with the prédica shown as a chat message, so there is no S-25 screen). The tab is named Charlar (the name Argumentar is dropped everywhere). S-14 shows only before the first message in an AI mode, the bottom bar has three tabs, and the S-03 card copy changes. The user approves the design in TASK-131. No UI or backend task of WI-024, WI-025 (the card parts), or WI-029 to WI-032 starts before that approval.
 
 **Exit criteria:** The user has approved the single-screen design, and `docs/DESIGN.md` and the mockups agree.
 
@@ -398,21 +398,21 @@ Build the 1858 and 1909 old-spelling map from candidates found in the text, with
 **Depends on:** WI-021, WI-022  
 **Acceptance criteria:** AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR016-01, AC-FR017-01
 
-Load the model and index off the UI thread, check the metadata, and show the unavailable state with "La búsqueda no está disponible" while reading keeps working. Add:
+Load the model and index off the UI thread, check the metadata, and show the unavailable state with "La búsqueda no está disponible" in the AI modes while reading and Buscar keep working. Semantic retrieval serves Buscar en detalle and Pensamiento profundo only (amended in WI-039). Add:
 - the search use case: "query: " prefix, top-N with N configurable (default 15), for the active version
 - a test proving that search makes no network call
 - the Spanish Bible reference parser, with an abbreviation list the user approves
-- hybrid ranking (reciprocal rank fusion in `core`) that carries the exact-match flag and a score for the relevance indicator
+- hybrid ranking (reciprocal rank fusion in `core`) that carries the exact-match flag, for the retrieval step of the AI modes (Buscar shows exact matches only and no relevance indicator)
 
 **Exit criteria:** The use-case and parser tests pass, the unavailable path is tested, and coverage passes.
 
-### WI-024 — Argumentar screen: Buscar mode
+### WI-024 — Charlar screen: Buscar mode
 
 **Parent:** FR-015  
 **Depends on:** WI-020, WI-023, WI-039  
 **Acceptance criteria:** AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR038-01, AC-FR013-01, AC-FR017-01, AC-FR048-04, AC-FR049-01
 
-The Buscar tab is removed (decided on 2026-12-18, WI-038). The Argumentar screen has an effort router and opens in Buscar mode, which runs the local search with no network, provider, or key and shows the results as cards in the chat. Each card shows the reference, verse text, relevance indicator, an open-chapter button, and the "coincidencia exacta" mark, as designed (WI-039). The bottom bar shows three tabs (TASK-139). A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens Argumentar in Buscar mode with the verse as the query. Buscar in the reader's selection toolbar appears with this Work Item and opens Argumentar in Buscar mode with the selection in the input (TASK-127).
+The Buscar tab is removed (decided on 2026-12-18, WI-038). The Charlar screen has an effort router and opens in Buscar mode, which runs the local reference and exact-word search with no network, provider, key, or vectors and shows the results as cards in the chat. Each card shows the reference, the verse text with the matched words marked, and an open-chapter button, in Bible order, as designed (WI-039); there is no relevance indicator. The bottom bar shows three tabs (TASK-139). A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens Charlar in the mode decided in TASK-131 (open question: Buscar has no meaning search). Buscar in the reader's selection toolbar appears with this Work Item and opens Charlar in Buscar mode with the selection in the input (TASK-127).
 
 **Exit criteria:** US-004 SCENARIO 1 and SCENARIO 2 and US-005 SCENARIO 4 (Buscar mode offline) pass on the reference device in airplane mode, and the gate passes.
 
@@ -422,7 +422,7 @@ The Buscar tab is removed (decided on 2026-12-18, WI-038). The Argumentar screen
 **Depends on:** WI-018, WI-024  
 **Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01
 
-The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand. HF_TOKEN never enters the repository or any script. A committed manifest records each file's URL, size, and SHA-256. The downloader uses OkHttp with Range resume, timeouts, and bounded exponential retries, and checks the SHA-256 and the header before an atomic move. The UI offers the download, as a card in Argumentar in Buscar mode (S-13, designed in WI-039), when a version without vectors is selected, shows progress and failure reasons, and keeps reading and exact search available. Default, pending user approval in TASK-086: the user uploads by hand and names the dataset repository (Q22).
+The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand. HF_TOKEN never enters the repository or any script. A committed manifest records each file's URL, size, and SHA-256. The downloader uses OkHttp with Range resume, timeouts, and bounded exponential retries, and checks the SHA-256 and the header before an atomic move. The UI offers the download, as a card in Charlar in the AI modes that use vectors (S-13, designed in WI-039), when a version without vectors is selected, shows progress and failure reasons, and keeps reading and exact search available. Default, pending user approval in TASK-086: the user uploads by hand and names the dataset repository (Q22).
 
 **Exit criteria:** The interruption, resume, checksum-mismatch, and header-mismatch tests pass, a real download works on a phone, and the gate passes.
 
@@ -432,7 +432,7 @@ The user uploads the 1909 and 1858 index files to the public Hugging Face datase
 **Depends on:** WI-023  
 **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 
-The user approves the Spanish test query set, with expected verse IDs, and the pass threshold. A local JVM evaluation harness in `index-builder` reuses the `core` ranking. Tune the fusion and, if needed, the embedding preprocessing; a preprocessing change means a new index format version and a rebuild. Calibrate the relevance indicator in the form `docs/DESIGN.md` chose (`RSK-005`, `RSK-015`). Report: `docs/evaluation/search-quality.md`. Approved by the user on 2026-12-15: the old-spelling quality check of `docs/PRODUCT.md` is measured here before release and is not added to Phase 0 (Q24). The test query set and its top-5 threshold are decided by the user on 2026-12-15 (Q19): the assistant drafts about 30 queries, the user approves the set in TASK-089, and the threshold is 100% of the set.
+The user approves the Spanish test query set, with expected verse IDs, and the pass threshold. A local JVM evaluation harness in `index-builder` reuses the `core` ranking. Tune the fusion and, if needed, the embedding preprocessing; a preprocessing change means a new index format version and a rebuild. Calibrate the relevance indicator if the design shows one (Buscar no longer does, WI-039; `RSK-005`, `RSK-015`). Report: `docs/evaluation/search-quality.md`. Approved by the user on 2026-12-15: the old-spelling quality check of `docs/PRODUCT.md` is measured here before release and is not added to Phase 0 (Q24). The test query set and its top-5 threshold are decided by the user on 2026-12-15 (Q19): the assistant drafts about 30 queries, the user approves the set in TASK-089, and the threshold is 100% of the set.
 
 **Exit criteria:** The report shows the top-5 metric met for all three versions.
 
@@ -456,7 +456,7 @@ An ADR for the security boundary covers the key encryption (Q14) and the default
 
 **Exit criteria:** The redaction tests pass, the Keystore round trip passes on an emulator, CI builds with an empty default key, and the gate passes.
 
-### WI-029 — Argumentar retrieval, Buscar en detalle, and Análisis bíblico instructions
+### WI-029 — Charlar retrieval, Buscar en detalle, and Análisis bíblico instructions
 
 **Parent:** FR-018  
 **Depends on:** WI-023, WI-027, WI-039  
@@ -476,13 +476,13 @@ The app extracts tags from the answer, keeps only the tags it sent, and builds a
 
 **Exit criteria:** The integrity test set passes at 100% and coverage passes.
 
-### WI-031 — Argumentar: AI modes, citations, and Crear prédica
+### WI-031 — Charlar: AI modes, citations, and Crear prédica
 
 **Parent:** FR-021  
 **Depends on:** WI-024, WI-028, WI-030, WI-039  
 **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-02
 
-The chat shows the question and the answer, with verified citations as interactive elements and a preview that opens the chapter. Failures, including the 60-second timeout, show the reason in Spanish and keep the question for retry. Preguntar a la IA in the verse menu opens this screen. The AI effort modes are added to the Argumentar screen of WI-024: Buscar en detalle, and Pensamiento profundo shown disabled until Release 4. Offline, Buscar still works and the AI modes show the error of US-005 SCENARIO 3. The Reader can select messages and use Crear prédica, which shows a plain text (S-25) with Copiar and Compartir and keeps the selection for a retry when the request fails.
+The chat shows the question and the answer, with verified citations as interactive elements and a preview that opens the chapter. Failures, including the 60-second timeout, show the reason in Spanish and keep the question for retry. Preguntar a la IA in the verse menu opens this screen. The AI effort modes are added to the Charlar screen of WI-024: Buscar en detalle, and Pensamiento profundo shown disabled until Release 4. Offline, Buscar still works and the AI modes show the error of US-005 SCENARIO 3. The Reader can select messages and use Crear prédica, which shows the plain text as a chat message with Copiar and Compartir and keeps the selection for a retry when the request fails.
 
 **Exit criteria:** US-005 SCENARIO 1 to SCENARIO 3, SCENARIO 5 (Buscar en detalle), and SCENARIO 7 (Crear prédica) pass on a phone with a real provider and offline, and the gate passes. US-005 SCENARIO 6 (Pensamiento profundo working mode) is Release 4 and is verified in WI-040.
 

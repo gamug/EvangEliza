@@ -231,12 +231,11 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <button class="btn-outline" id="plus" type="button" aria-label="Más resultados">+</button>
 </div>
 <p class="fcap">Entre 5 y 30. Predeterminado: 15.</p>
-<p class="fcap" data-ann="2" data-ac="AC-FR013-01">Se aplica a la sección «Por significado» de Buscar.</p>
+<p class="fcap" data-ann="2" data-ac="AC-FR013-01">Se aplica a los resultados de Buscar y de Buscar en detalle.</p>
 </div>
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
-<button class="tab" type="button" data-go="argumentar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Argumentar</button>
+<button class="tab" type="button" data-go="charlar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" aria-current="page" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
 <div class="snack" id="snackG" role="status" aria-live="polite"></div>
@@ -248,11 +247,11 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <h2 id="mk-legend-h">Anotaciones</h2>
 <ol>
 <li data-ann="1" data-ac="AC-FR013-01">Máximo de resultados de 5 a 30, 15 por defecto, en pasos de 5 (grupo E).</li>
-<li data-ann="2" data-ac="AC-FR013-01">Buscar muestra hasta ese número de resultados por significado; las coincidencias exactas no cambian (S-11).</li>
+<li data-ann="2" data-ac="AC-FR013-01">Buscar muestra hasta ese número de coincidencias; Buscar en detalle recupera hasta ese número de versículos por consulta (S-13).</li>
 </ol>
-<p class="mk-linkrow">Efecto en Buscar: <a href="#" id="lnkBuscar">abrir buscar.html en el estado results</a>.</p>
+<p class="mk-linkrow">Efecto en Charlar (modo Buscar): <a href="#" id="lnkBuscar">abrir charlar.html en el estado buscar-results</a>.</p>
 </section>
-<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-20 (TASK-041). Esta pantalla no reproduce texto bíblico. El máximo cambia en pasos de 5 y se aplica a los resultados por significado de Buscar. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
+<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-20 (TASK-041). Esta pantalla no reproduce texto bíblico. El máximo cambia en pasos de 5 y se aplica a los resultados de Buscar y de Buscar en detalle. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
 <script>
 // mk-shared-js:begin v1
 var MK = (function () {
@@ -547,8 +546,7 @@ function wireTabs(root) {
     b.addEventListener('click', function () {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
-      else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else if (go === 'charlar.html') MK.open('charlar.html');
       else MK.open('settings.html');
     });
   });
@@ -576,13 +574,13 @@ function step(d) {
 $('minus').addEventListener('click', function () { step(-5); });
 $('plus').addEventListener('click', function () { step(5); });
 $('retryBtn').addEventListener('click', function () { carry = 20; MK.go('default'); });
-$('lnkBuscar').addEventListener('click', function (e) { e.preventDefault(); MK.open('buscar.html', { state: 'results' }); });
+$('lnkBuscar').addEventListener('click', function (e) { e.preventDefault(); MK.open('charlar.html', { state: 'buscar-results' }); });
 $('backBtn').addEventListener('click', function () { MK.open('settings.html'); });
 wireTabs($('phone'));
 
 MK.init({
   states: [
-    ['default', 'Predeterminado', '15 resultados, el valor predeterminado (grupo E). Cada toque cambia el máximo en 5 y se guarda al instante; Buscar muestra hasta ese número de resultados por significado (AC-FR013-01).'],
+    ['default', 'Predeterminado', '15 resultados, el valor predeterminado (grupo E). Cada toque cambia el máximo en 5 y se guarda al instante; Buscar y Buscar en detalle usan hasta ese número (AC-FR013-01).'],
     ['min', 'Mínimo', '5 resultados: el botón de restar queda desactivado.'],
     ['max', 'Máximo', '30 resultados: el botón de sumar queda desactivado.'],
     ['write-error', 'Fallo de escritura (aprobada)', 'Se tocó sumar y no se pudo guardar: el valor vuelve a 15 y el aviso «No se pudo guardar» ofrece Reintentar (FR-012, AC-FR027-01).']

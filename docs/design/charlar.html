@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evangeliza · S-13 Argumentar (maqueta)</title>
+<title>Evangeliza · S-13 Charlar (maqueta)</title>
 <style>
 /* mk-shared-css:begin v1 */
 :root{--font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-read:Georgia,"Iowan Old Style","Palatino Linotype",serif;--font-black:"UnifrakturCook","Old English Text MT","Blackadder ITC",Georgia,serif;--fs:19px;--lh:1.5;--ui-scale:1;--frame-w:412px;
@@ -161,10 +161,10 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 .tabbar .tab{font:var(--type-label)}
 .bg{flex:1;min-height:0;display:flex;flex-direction:column}
 .chat{flex:1;min-height:0;overflow-y:auto;padding:var(--space-lg) 0;overflow-wrap:anywhere}
-.msg-user{max-width:85%;margin:0 var(--space-lg) var(--space-lg) auto;padding:var(--space-md) var(--space-lg);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);font:var(--type-body);color:var(--ink)}
-.answer{padding:0 var(--space-lg) var(--space-lg)}
+.msg-user{position:relative;max-width:85%;margin:0 var(--space-lg) var(--space-lg) auto;padding:var(--space-md) var(--space-lg);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);font:var(--type-body);color:var(--ink)}
+.answer{position:relative;padding:0 var(--space-lg) var(--space-lg)}
 .answer p{margin:var(--space-sm) 0;font:var(--type-body)}
-.answer .a-label{display:flex;align-items:center;gap:var(--space-xs);font:var(--type-label);letter-spacing:.04em;color:var(--muted)}
+.answer .a-label,.pred .a-label{display:flex;align-items:center;gap:var(--space-xs);font:var(--type-label);letter-spacing:.04em;color:var(--muted)}
 .quote{margin:var(--space-md) 0 var(--space-xs) var(--space-lg);padding-left:var(--space-md);border-left:2px solid var(--line);font:var(--type-read-quote);color:var(--ink)}
 .cites{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin:0 0 var(--space-sm)}
 .cite{min-height:var(--target);max-width:100%;display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--space-sm);padding:0 var(--space-md);border:1px solid var(--muted);border-radius:var(--radius-full);background:var(--surface);color:var(--accent);font:var(--type-body-sm);font-weight:600;text-align:left;cursor:pointer}
@@ -187,6 +187,49 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 .dropped{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-xs);padding:0 var(--space-lg) var(--space-lg);color:var(--muted);font:var(--type-caption)}
 .dropped-more{flex-basis:100%;margin:0;font:var(--type-body-sm);color:var(--muted)}
 .card>.ic{color:var(--accent)}
+.modebar{position:relative;flex:none;display:flex;padding:0 var(--space-xs) var(--space-sm) var(--space-lg);background:var(--bg)}
+.mbox{min-height:var(--target);min-width:var(--target);display:inline-flex;align-items:center;gap:var(--space-xs);padding:0 var(--space-md);border:1px solid var(--muted);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:var(--type-label);cursor:pointer}
+.mbox:hover{background:var(--line)}
+.mcatch{position:absolute;inset:0;z-index:33}
+.mpop{position:absolute;left:var(--space-lg);right:var(--space-lg);bottom:100%;z-index:34;padding:var(--space-xs) 0;background:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow)}
+.mopt{width:100%;min-height:56px;display:flex;align-items:center;gap:var(--space-md);padding:var(--space-sm) var(--space-lg);border:0;background:none;color:var(--ink);font:var(--type-body);text-align:left;cursor:pointer}
+.mopt:hover{background:var(--line)}
+.mopt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-2xs)}
+.mopt-name{font:var(--type-subtitle)}
+.mopt[aria-selected=true] .mopt-name{font-weight:700}
+.mopt-desc{font:var(--type-caption);color:var(--muted)}
+.mopt-off{min-height:var(--target)}
+.mreason{display:block;padding:0 var(--space-lg) var(--space-sm);font:var(--type-caption);color:var(--muted)}
+.res{min-height:72px;padding:var(--space-sm) var(--space-lg) 0}
+.rlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-md)}
+.l1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--space-md)}
+.rtitle{font:var(--type-subtitle);color:var(--ink)}
+.rtext{margin:var(--space-2xs) 0 0;font-family:var(--font-read);font-size:calc(14px*var(--ui-scale));line-height:1.4;color:var(--ink)}
+.em{font-weight:700}
+.l3{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--space-md)}
+.l3 .btn-text{margin-left:auto;margin-right:calc(-1*var(--space-md))}
+.chip{display:inline-flex;align-items:center;gap:var(--space-xs);padding:var(--space-2xs) var(--space-md) var(--space-2xs) var(--space-sm);border:1px solid var(--muted);border-radius:var(--radius-full);background:var(--surface);color:var(--accent);font:var(--type-caption)}
+.maxnote{padding:var(--space-lg) var(--space-lg) 0;color:var(--muted);font:var(--type-caption)}
+.maxnote p{margin:0}
+.maxnote .btn-text{margin-left:calc(-1*var(--space-md))}
+.cstat{display:flex;gap:var(--space-sm);align-items:flex-start;margin:var(--space-sm) 0 0;color:var(--muted);font:var(--type-body-sm)}
+.selbar{gap:var(--space-2xs)}
+.selcount{flex:1;min-width:0;padding:0 var(--space-sm);font:var(--type-title);overflow-wrap:anywhere}
+.selbar .btn-text{flex:0 1 auto;min-width:var(--target)}
+.is-selected{background:var(--selection);box-shadow:0 0 0 2px var(--accent)}
+.selck{position:absolute;top:var(--space-xs);right:var(--space-xs);color:var(--accent)}
+.pred{position:relative;margin:0 0 var(--space-lg);padding:var(--space-lg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pred h3{margin:var(--space-sm) 0 var(--space-xs);font:var(--type-title)}
+.pred h4{margin:var(--space-lg) 0 var(--space-xs);font:var(--type-subtitle)}
+.pred p{margin:var(--space-xs) 0;font:var(--type-body)}
+.pred ol{margin:0;padding-left:var(--space-xl)}
+.pred li{margin:0 0 var(--space-md);font:var(--type-body)}
+.pred .quote{margin-left:0}
+.pred .dropped{padding:0;margin-top:var(--space-md)}
+.pred-foot{display:flex;gap:var(--space-sm);margin-top:var(--space-lg)}
+.pred-foot .btn-outline{flex:1;min-width:0}
+.dlg-scrim{z-index:31}
+.mk-linkrow{margin:6px 0 0}
 </style>
 </head>
 <body data-theme="light">
@@ -231,25 +274,48 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <p class="mk-caption" id="mk-caption" aria-live="polite"></p>
 <main class="mk-stage" id="mk-stage">
 <div class="phone" id="phone">
-<div class="sysbar" data-states="offline">Modo avión activado</div>
-<div class="topbar"><button class="iconbtn" type="button" id="menu" aria-label="Abrir chats guardados"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button><div class="btitle"><h1 class="btt">Argumentar</h1><span class="btv">Reina Valera 1909</span></div></div>
+<div class="sysbar" data-states="buscar-results offline create-error">Modo avión activado</div>
+<div class="topbar" data-states="buscar-empty mode-menu buscar-from-selection buscar-searching buscar-results buscar-reference buscar-empty-results notice empty from-verse related ai-no-vectors sending answer dropped dropped-details no-verses unavailable offline auth rate-limit timeout predica"><button class="iconbtn" type="button" id="menu" aria-label="Abrir chats guardados"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button><div class="btitle"><h1 class="btt">Charlar</h1><span class="btv">Reina Valera 1909</span></div></div>
+<div class="topbar selbar" id="selbar" role="toolbar" aria-label="Mensajes seleccionados" data-states="select predica-notice creating create-error" data-ann="29" data-ac="AC-FR051-01"><button class="iconbtn" type="button" id="selclose" aria-label="Cancelar selección"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button><span class="selcount" id="selcount" role="status" aria-live="polite">2 seleccionados</span><button class="iconbtn" type="button" id="selcopy" aria-label="Copiar mensajes"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button><button class="iconbtn" type="button" id="selshare" aria-label="Compartir mensajes"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></button><button class="btn-text" type="button" id="mkpred"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-note"/></svg>Crear prédica</button></div>
 <div class="chat" id="chat" role="log" aria-label="Conversación">
-<div class="empty" data-states="notice empty from-verse"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="empty-title">Pregunta sobre la Biblia</span><span>La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada».</span></div>
-<div class="msg-user" data-states="sending answer dropped dropped-details offline auth rate-limit timeout" data-ann="1" data-ac="AC-FR019-01">¿Qué enseña la Biblia sobre la fe y las obras?</div>
-<div class="prep" role="status" aria-live="polite" data-states="sending" data-ann="14" data-ac="AC-FR021-02"><span class="spinner" aria-hidden="true"></span><span>Buscando versículos y esperando la respuesta…</span></div>
-<div class="banner is-error" role="alert" data-states="offline" data-ann="8" data-ac="AC-FR021-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><div class="bmain"><span class="banner-title">No se pudo obtener la respuesta</span><span class="reason">Motivo: no hay conexión a internet.</span><span class="bbody">Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo.</span><div class="banner-actions"><button class="btn retry" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-retry"/></svg>Reintentar</button></div></div></div>
+<div class="empty" data-states="buscar-empty mode-menu buscar-from-selection"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="empty-title">Busca en la Biblia</span><span>Escribe unas palabras, como «Jesús lloró», o una referencia, como «Juan 3:16». Funciona sin conexión.</span></div>
+<div class="empty" data-states="notice empty from-verse related ai-no-vectors"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="empty-title">Pregunta sobre la Biblia</span><span>La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada».</span></div>
+<div class="msg-user" data-states="buscar-searching buscar-results" data-ann="18" data-ac="AC-FR049-01 AC-FR014-01">luz</div>
+<div class="msg-user" data-states="buscar-reference">Juan 3:16</div>
+<div class="msg-user" data-states="buscar-empty-results">qwerty</div>
+<div id="results" data-states="buscar-searching buscar-results buscar-reference buscar-empty-results"></div>
+<div class="msg-user" id="qai" data-states="sending answer dropped dropped-details offline auth rate-limit timeout unavailable select predica-notice creating create-error predica" data-ann="1" data-ac="AC-FR019-01">¿Qué enseña la Biblia sobre la fe y las obras?</div>
+<div class="msg-user" data-states="no-verses">¿Qué dice la Biblia sobre los viajes espaciales?</div>
+<div class="empty" data-states="no-verses" data-ann="27" data-ac="AC-FR049-02"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="empty-title">No se encontraron versículos para tu pregunta</span><span>Prueba con otras palabras o usa el modo Buscar.</span></div>
+<div class="prep" role="status" aria-live="polite" data-states="sending" data-ann="14" data-ac="AC-FR021-02"><span class="spinner" aria-hidden="true"></span><span class="pphase" data-ann="26" data-ac="AC-FR049-02 AC-FR013-01">Ampliando tu pregunta…</span></div>
+<div class="banner is-error" role="alert" data-states="unavailable" data-ann="25" data-ac="AC-FR017-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><div class="bmain"><span class="banner-title">La búsqueda no está disponible</span><span class="bbody">Puedes seguir leyendo y usar el modo Buscar, que no la necesita.</span><div class="banner-actions"><button class="btn" id="usebus" type="button">Usar el modo Buscar</button><button class="btn-text retry" type="button">Reintentar</button></div></div></div>
+<div class="banner is-error" role="alert" data-states="offline" data-ann="8" data-ac="AC-FR021-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><div class="bmain"><span class="banner-title">No se pudo obtener la respuesta</span><span class="reason">Motivo: no hay conexión a internet.</span><span class="bbody">Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo.</span><div class="banner-actions"><button class="btn retry" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-retry"/></svg>Reintentar</button><button class="btn-text" id="offbus" type="button" data-ann="28" data-ac="AC-FR021-01">Buscar sin conexión</button></div></div></div>
 <div class="banner is-error" role="alert" data-states="auth" data-ann="10" data-ac="AC-FR021-03"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><div class="bmain"><span class="banner-title">No se pudo obtener la respuesta</span><span class="reason" data-ann="11" data-ac="AC-FR025-02">Motivo: el proveedor de IA rechazó la clave.</span><span class="bbody">Revisa la clave en Ajustes &gt; IA. Tu pregunta sigue aquí.</span><div class="banner-actions"><button class="btn" id="ajustes" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-key"/></svg>Abrir ajustes de IA</button><button class="btn-text retry" type="button">Reintentar</button></div></div></div>
 <div class="banner is-error" role="alert" data-states="rate-limit" data-ann="12" data-ac="AC-FR021-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><div class="bmain"><span class="banner-title">No se pudo obtener la respuesta</span><span class="reason">Motivo: se alcanzó el límite de uso del proveedor de IA.</span><span class="bbody">Espera unos minutos y vuelve a intentarlo. Tu pregunta sigue aquí.</span><div class="banner-actions"><button class="btn retry" type="button">Reintentar</button></div></div></div>
 <div class="banner is-error" role="alert" data-states="timeout" data-ann="9" data-ac="AC-FR021-02"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><div class="bmain"><span class="banner-title">No se pudo obtener la respuesta</span><span class="reason">Motivo: el proveedor de IA no respondió a tiempo.</span><span class="bbody">Tu pregunta sigue aquí. Puedes volver a intentarlo.</span><div class="banner-actions"><button class="btn retry" type="button">Reintentar</button></div></div></div>
-<div class="answer" id="answer" data-states="answer dropped dropped-details"></div>
+<div class="answer" id="answer" data-states="answer dropped dropped-details select predica-notice creating create-error predica"></div>
 <div class="dropped" data-states="dropped dropped-details" data-ann="6" data-ac="AC-FR020-01"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-info"/></svg><span>Se omitieron 2 citas que no pudieron verificarse</span><button class="btn-text" id="dbtn" type="button" aria-expanded="false">Detalles</button><p class="dropped-more" id="dmore" hidden>La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas.</p></div>
+<div class="prep" role="status" aria-live="polite" data-states="creating"><span class="spinner" aria-hidden="true"></span><span>Creando la prédica…</span></div>
+<div class="banner is-error" role="alert" data-states="create-error" data-ann="30" data-ac="AC-FR051-01 AC-FR021-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><div class="bmain"><span class="banner-title">No se pudo crear la prédica</span><span class="reason">Motivo: no hay conexión a internet.</span><span class="bbody">Tus mensajes siguen seleccionados. Conéctate y vuelve a intentarlo.</span><div class="banner-actions"><button class="btn" id="cretry" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-retry"/></svg>Reintentar</button></div></div></div>
+<div class="pred" id="pred" data-states="predica" data-ann="31" data-ac="AC-FR051-01 AC-FR051-02 AC-FR019-01"></div>
 </div>
+<section class="card" id="s12" aria-labelledby="s12t" data-states="ai-no-vectors" data-ann="24" data-ac="AC-FR045-01 AC-FR046-01"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><div class="bmain"><span class="card-title" id="s12t">Búsqueda por significado</span><span class="bbody">Buscar en detalle usa la búsqueda por significado. Para Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto, la IA solo encuentra versículos con las mismas palabras de tu pregunta.</span><p class="cstat"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-wifi"/></svg><span>Conectado a Wi-Fi</span></p><div class="banner-actions"><button class="btn" id="s12dl" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-download"/></svg>Descargar</button></div></div></section>
 <section class="card" id="notice" aria-labelledby="ntitle" data-states="notice" data-ann="13" data-ac="AC-FR027-01"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><div class="bmain"><span class="card-title" id="ntitle">Antes de preguntar</span><span class="bbody">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA. Este aviso también está en Ajustes &gt; IA.</span><div class="banner-actions"><button class="btn" id="entendido" type="button">Entendido</button></div></div></section>
-<div class="compose"><textarea class="cin" rows="1" aria-label="Pregunta" placeholder="Escribe tu pregunta sobre la Biblia"></textarea><button class="iconbtn send" type="button" aria-label="Enviar pregunta"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+<div class="mcatch" id="mcatch" data-states="mode-menu"></div>
+<div class="compose" id="compose" data-states="buscar-empty mode-menu buscar-from-selection buscar-searching buscar-results buscar-reference buscar-empty-results notice empty from-verse related ai-no-vectors sending answer dropped dropped-details no-verses unavailable offline auth rate-limit timeout predica"><textarea class="cin" id="cin" rows="1" aria-label="Búsqueda" placeholder="Busca unas palabras o una referencia"></textarea><button class="iconbtn send" id="send" type="button" aria-label="Buscar"><svg class="ic" aria-hidden="true"><use id="sendUse" href="#i-search"/></svg></button></div>
+<div class="modebar" data-states="buscar-empty mode-menu buscar-from-selection buscar-searching buscar-results buscar-reference buscar-empty-results notice empty from-verse related ai-no-vectors sending answer dropped dropped-details no-verses unavailable offline auth rate-limit timeout predica">
+<button class="mbox" id="mbox" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Modo: Buscar. Cambiar modo" data-ann="16" data-ac="AC-FR049-01"><span id="mname">Buscar</span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+<div class="mpop" id="mpop" role="listbox" aria-label="Modo" data-states="mode-menu" data-ann="17" data-ac="AC-FR049-01 AC-FR049-02 AC-FR049-03">
+<button class="mopt" id="opt-b" type="button" role="option" aria-selected="true"><span class="mopt-main"><span class="mopt-name">Buscar</span><span class="mopt-desc">Palabras exactas y referencias, en tu teléfono y sin conexión.</span></span><svg class="ic" id="ck-b" aria-hidden="true"><use href="#i-check"/></svg></button>
+<button class="mopt" id="opt-a" type="button" role="option" aria-selected="false"><span class="mopt-main"><span class="mopt-name">Buscar en detalle</span><span class="mopt-desc">La IA amplía tu pregunta y responde con versículos comprobados. Tu pregunta se envía al proveedor de IA.</span></span><svg class="ic" id="ck-a" aria-hidden="true" hidden><use href="#i-check"/></svg></button>
+<div class="mrow"><button class="mopt mopt-off" id="opt-d" type="button" role="option" aria-selected="false" aria-disabled="true" aria-label="Pensamiento profundo, no disponible, llega en una versión posterior"><span class="mopt-main"><span class="mopt-name">Pensamiento profundo</span></span></button><span class="mreason" aria-hidden="true">llega en una versión posterior</span></div>
+</div>
+</div>
+<div class="scrim on dlg-scrim" id="pscrim" data-states="predica-notice"></div>
+<div class="dialog" id="pdlg" role="alertdialog" aria-modal="true" aria-labelledby="pdT" aria-describedby="pdB" data-states="predica-notice"><h3 id="pdT">Antes de crear la prédica</h3><p id="pdB" style="margin:0;font:var(--type-body)">Los mensajes que elegiste y sus versículos se envían al proveedor de IA elegido en Ajustes &gt; IA. Este aviso también está en Ajustes &gt; IA.</p><div class="dialog-actions"><button class="btn-text" id="pdCancel" type="button">Cancelar</button><button class="btn" id="pdOk" type="button">Continuar</button></div></div>
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
-<button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Argumentar</button>
+<button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
 <div class="snack" role="status" aria-live="polite"></div>
@@ -272,12 +338,30 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <li data-ann="10" data-ac="AC-FR021-03">Error de autenticación: «Abrir ajustes de IA» lleva a Ajustes &gt; IA (S-21).</li>
 <li data-ann="11" data-ac="AC-FR025-02">Ni el chat ni ningún mensaje muestran la clave, ni parte de ella.</li>
 <li data-ann="12" data-ac="AC-FR021-01">Límite de uso: el motivo y Reintentar.</li>
-<li data-ann="13" data-ac="AC-FR027-01">Aviso único antes de la primera pregunta: la pregunta y los versículos se envían al proveedor (S-14, Q9).</li>
+<li data-ann="13" data-ac="AC-FR027-01">Aviso único antes del primer mensaje en un modo de IA: la pregunta y los versículos se envían al proveedor (S-14, Q9).</li>
 <li data-ann="14" data-ac="AC-FR021-02">Enviando: la espera dura como máximo 60 s; después sale el estado de tiempo agotado.</li>
 <li data-ann="15" data-ac="AC-FR027-03">Acciones de la respuesta: abre la hoja con Copiar, Compartir y Guardar (S-24, Q10).</li>
+<li data-ann="16" data-ac="AC-FR049-01">Lista de modo debajo del campo; Buscar es el modo predeterminado (aprobada).</li>
+<li data-ann="17" data-ac="AC-FR049-01 AC-FR049-02 AC-FR049-03">Menú de modos; Pensamiento profundo deshabilitado con «llega en una versión posterior» (aprobada).</li>
+<li data-ann="18" data-ac="AC-FR049-01 AC-FR014-01">Buscar: tarjetas en el chat, sin red, vectores, proveedor ni clave.</li>
+<li data-ann="19" data-ac="AC-FR015-01 AC-FR038-01">Tarjeta: referencia, texto con las palabras marcadas, «coincidencia exacta», orden bíblico.</li>
+<li data-ann="20" data-ac="AC-FR015-02">Abrir capítulo abre el lector en el versículo.</li>
+<li data-ann="21" data-ac="AC-FR016-01">Una referencia abre el pasaje y queda su tarjeta.</li>
+<li data-ann="22" data-ac="AC-FR015-01">Buscando, sin resultados y corte en el máximo (Ajustes &gt; Buscar).</li>
+<li data-ann="23" data-ac="AC-FR048-04">Llegada desde la selección del lector: texto en el campo, nada enviado.</li>
+<li data-ann="24" data-ac="AC-FR045-01 AC-FR046-01">Tarjeta S-12 en un modo de IA con una versión sin vectores.</li>
+<li data-ann="25" data-ac="AC-FR017-01">«La búsqueda no está disponible» en un modo de IA; Buscar sigue.</li>
+<li data-ann="26" data-ac="AC-FR049-02 AC-FR013-01">Tres fases de la espera; máximo 3 rondas y 60 s en total.</li>
+<li data-ann="27" data-ac="AC-FR049-02">Sin versículos: no se pide respuesta al proveedor.</li>
+<li data-ann="28" data-ac="AC-FR021-01">Sin conexión: «Buscar sin conexión» pasa a Buscar con el mismo texto.</li>
+<li data-ann="29" data-ac="AC-FR051-01">Barra de selección: Copiar, Compartir y Crear prédica.</li>
+<li data-ann="30" data-ac="AC-FR051-01 AC-FR021-01">Fallo al crear la prédica; la selección se mantiene.</li>
+<li data-ann="31" data-ac="AC-FR051-01 AC-FR051-02 AC-FR019-01">La prédica es un mensaje: secciones fijas, chips «Verificada», Copiar y Compartir.</li>
+<li data-ann="32" data-ac="AC-FR020-01 AC-FR051-02">Citas omitidas en la prédica: nota con Detalles.</li>
 </ol>
+<p class="mk-linkrow">Simulaciones de la maqueta: <a href="#" id="lp">Simular pulsación larga</a> (selecciona los mensajes) · <a href="#" id="simresp">Simular respuesta</a> (solo mientras se crea la prédica).</p>
 </section>
-<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-13 y S-14 (TASK-038). Texto bíblico: Reina Valera 1909 (dominio público). La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. La respuesta y sus citas son un ejemplo escrito para la maqueta, no la salida de un modelo. Las fuentes son marcadores del sistema hasta TASK-042. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
+<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-13 y S-14 (TASK-038; revisada en WI-039, TASK-130). Texto bíblico: Reina Valera 1909 (dominio público). La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. La respuesta, la prédica y sus citas son un ejemplo escrito para la maqueta, no la salida de un modelo. Las fuentes son marcadores del sistema hasta TASK-042. Los textos nuevos de WI-039 son (aprobada) desde TASK-131. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
 <script>
 // mk-shared-js:begin v1
 var MK = (function () {
@@ -552,7 +636,7 @@ var MK = (function () {
 </script>
 <script>
 // mk-bible:begin
-const BIBLE = [["rv_1909","Efesios",2,8,"Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios:"],["rv_1909","Santiago",2,17,"Así también la fe, si no tuviere obras, es muerta en sí misma."]];
+const BIBLE = [["rv_1909","Génesis",1,3,"Y dijo Dios: Sea la luz: y fué la luz."],["rv_1909","Génesis",1,4,"Y vió Dios que la luz era buena: y apartó Dios la luz de las tinieblas."],["rv_1909","Génesis",1,5,"Y llamó Dios á la luz Día, y á las tinieblas llamó Noche: y fué la tarde y la mañana un día."],["rv_1909","Juan",3,16,"Porque de tal manera amó Dios al mundo, que ha dado á su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna."],["rv_1909","Efesios",2,8,"Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios:"],["rv_1909","Santiago",2,17,"Así también la fe, si no tuviere obras, es muerta en sí misma."]];
 // mk-bible:end
 var VER = { rv_1909: 'Reina Valera 1909' };
 function h(tag, attrs, text) {
@@ -568,6 +652,33 @@ var $ = function (id) { return document.getElementById(id); };
 function verseText(stem, book, ch, v) {
   var r = BIBLE.filter(function (x) { return x[0] === stem && x[1] === book && x[2] === ch && x[3] === v; })[0];
   return r ? r[4] : '';
+}
+function norm(s) {
+  return s.split('').map(function (c) { return c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }).join('');
+}
+function spans(text, q) {
+  var t = norm(text);
+  var nq = norm(q.trim()).replace(/\s+/g, ' ');
+  var out = [];
+  function find(w) {
+    var from = 0;
+    var i;
+    while (w && (i = t.indexOf(w, from)) >= 0) { out.push([i, i + w.length]); from = i + w.length; }
+  }
+  find(nq);
+  if (!out.length) nq.split(' ').forEach(find);
+  out.sort(function (a, b) { return a[0] - b[0]; });
+  return out;
+}
+function emph(parent, text, q) {
+  var pos = 0;
+  spans(text, q).forEach(function (s) {
+    if (s[0] < pos) return;
+    if (s[0] > pos) parent.appendChild(document.createTextNode(text.slice(pos, s[0])));
+    parent.appendChild(h('b', { 'class': 'em' }, text.slice(s[0], s[1])));
+    pos = s[1];
+  });
+  if (pos < text.length) parent.appendChild(document.createTextNode(text.slice(pos)));
 }
 var ANS = {
   q: '¿Qué enseña la Biblia sobre la fe y las obras?',
@@ -646,30 +757,191 @@ function buildAnswer(host, o) {
   }
 }
 function chipHint(id) { MK.hint('se abre la vista previa de ' + CH[id] + ' (S-15).'); }
-function wireTabs(root) {
-  root.querySelectorAll('.tab[data-go]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var g = b.getAttribute('data-go');
-      if (g === 'reader.html' || g === 'buscar.html') MK.open(g);
-      else MK.open('settings.html');
-    });
-  });
-}
-var LIVE_ANS = 'Respuesta lista';
-var VAL = { 'from-verse': 'Juan 3:16 ' };
-var ta = document.querySelector('.cin');
-var sendBtn = document.querySelector('.send');
-var last = null;
-function submit() {
-  if (!ta.value.trim()) return;
-  MK.go('sending');
-}
 function onChip(id) {
   if (id === 'ef8') MK.open('citation-preview.html', { state: 'default' });
   else if (id === 'ef910') MK.open('citation-preview.html', { state: 'range' });
   else chipHint(id);
 }
+function wireTabs(root) {
+  root.querySelectorAll('.tab[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var g = b.getAttribute('data-go');
+      if (g === 'reader.html') MK.open(g);
+      else MK.open('settings.html');
+    });
+  });
+}
+
+/* Buscar: tarjetas en orden bíblico (U-5) */
+function openCh(book, ch, v) {
+  if (book === 'Génesis') MK.open('reader.html');
+  else if (book === 'Juan') MK.open('verse-menu.html', { state: 'juan-1909' });
+  else MK.hint('el lector abre ' + book + ' ' + ch + ':' + v + ' y resalta el versículo un momento.');
+}
+function card(o, A) {
+  var ref = o.book + ' ' + o.ch + ':' + o.v;
+  var li = h('li', { 'class': 'res' });
+  if (A.row) { li.setAttribute('data-ann', o.rowAnn || '19'); li.setAttribute('data-ac', o.rowAc || 'AC-FR015-01 AC-FR038-01'); }
+  var l1 = h('div', { 'class': 'l1' });
+  l1.appendChild(h('span', { 'class': 'rtitle' }, ref));
+  if (o.q) l1.appendChild(h('span', { 'class': 'sr' }, 'coincidencia exacta'));
+  li.appendChild(l1);
+  var p = h('p', { 'class': 'rtext' });
+  var text = verseText('rv_1909', o.book, o.ch, o.v);
+  if (o.q) emph(p, text, o.q); else p.textContent = text;
+  li.appendChild(p);
+  var l3 = h('div', { 'class': 'l3' });
+  if (o.q) {
+    var chip = h('span', { 'class': 'chip', 'aria-hidden': 'true' });
+    chip.innerHTML = icon('check', 'ic-sm') + 'coincidencia exacta';
+    l3.appendChild(chip);
+  }
+  var at = { 'class': 'btn-text', type: 'button', 'aria-label': 'Abrir capítulo, ' + ref };
+  if (A.row) { at['data-ann'] = '20'; at['data-ac'] = 'AC-FR015-02'; }
+  var b = h('button', at);
+  b.innerHTML = 'Abrir capítulo ' + icon('chev-right', 'ic-sm');
+  b.addEventListener('click', function () { openCh(o.book, o.ch, o.v); });
+  l3.appendChild(b);
+  li.appendChild(l3);
+  A.row = false;
+  return li;
+}
+function block(rows) {
+  var box = $('results');
+  var A = { row: true };
+  box.appendChild(h('h3', { 'class': 'list-h' }, 'Resultados · ' + VER.rv_1909));
+  var ul = h('ul', { 'class': 'rlist' });
+  rows.forEach(function (o) { ul.appendChild(card(o, A)); });
+  box.appendChild(ul);
+  return ul;
+}
+function renderResults(s) {
+  var box = $('results');
+  box.textContent = '';
+  var live = '';
+  if (s === 'buscar-searching') {
+    var ul = h('ul', { 'class': 'rlist', 'aria-busy': 'true', 'data-ann': '22', 'data-ac': 'AC-FR015-01' });
+    for (var i = 0; i < 3; i++) {
+      var li = h('li', { 'class': 'res' });
+      li.innerHTML = '<span class="skel" style="width:40%"></span><span class="skel" style="width:95%"></span><span class="skel" style="width:70%"></span>';
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    live = 'Buscando…';
+  } else if (s === 'buscar-results') {
+    block([3, 4, 5].map(function (v) { return { book: 'Génesis', ch: 1, v: v, q: 'luz' }; }));
+    var n = h('div', { 'class': 'maxnote', 'data-ann': '22', 'data-ac': 'AC-FR015-01' });
+    n.appendChild(h('p', {}, 'Se muestran las primeras 15 coincidencias. Puedes cambiarlo en Ajustes > Buscar.'));
+    var nb = h('button', { 'class': 'btn-text', type: 'button' }, 'Ajustes de búsqueda');
+    nb.addEventListener('click', function () { MK.open('settings-search.html'); });
+    n.appendChild(nb);
+    box.appendChild(n);
+    live = '3 coincidencias';
+  } else if (s === 'buscar-reference') {
+    block([{ book: 'Juan', ch: 3, v: 16, rowAnn: '21', rowAc: 'AC-FR016-01' }]);
+    live = '1 pasaje';
+  } else if (s === 'buscar-empty-results') {
+    var e = h('div', { 'class': 'empty', 'data-ann': '22', 'data-ac': 'AC-FR015-01' });
+    e.innerHTML = icon('search');
+    e.appendChild(h('span', { 'class': 'empty-title' }, 'No se encontraron pasajes'));
+    e.appendChild(h('span', {}, 'Prueba con otras palabras o con una referencia, como «Juan 3:16».'));
+    box.appendChild(e);
+    live = 'No se encontraron pasajes';
+  }
+  return live;
+}
+
+/* Prédica como mensaje del chat (U-20) */
+function buildPred(host) {
+  host.textContent = '';
+  var lab = h('p', { 'class': 'a-label' });
+  lab.innerHTML = icon('sparkle', 'ic-sm') + 'Borrador creado con IA a partir de 2 mensajes';
+  host.appendChild(lab);
+  host.appendChild(h('h3', {}, 'Salvos por gracia, para buenas obras'));
+  host.appendChild(h('h4', {}, 'Texto base'));
+  host.appendChild(quote('Efesios', 2, 8));
+  host.appendChild(cites('ef8', { onChip: onChip }));
+  host.appendChild(h('h4', {}, 'Introducción'));
+  host.appendChild(h('p', {}, 'Muchos creen que Dios acepta a quien se porta mejor. La Biblia dice otra cosa: la salvación llega como un regalo, y de ese regalo nace una vida nueva.'));
+  host.appendChild(h('h4', {}, 'Desarrollo'));
+  var ol = h('ol');
+  [['La salvación es un regalo.', 'ef8'], ['No por obras, sino para buenas obras.', 'ef910'], ['Una fe viva se ve en la vida.', 'sant']].forEach(function (x) {
+    var li = h('li', {}, x[0]);
+    li.appendChild(cites(x[1], { onChip: onChip }));
+    ol.appendChild(li);
+  });
+  host.appendChild(ol);
+  host.appendChild(h('h4', {}, 'Aplicación'));
+  host.appendChild(h('p', {}, 'Esta semana, da gracias por lo recibido y escoge una acción concreta de servicio que nazca de esa gratitud.'));
+  host.appendChild(h('h4', {}, 'Conclusión'));
+  host.appendChild(h('p', {}, 'Somos salvos por gracia, no por mérito, y llamados a vivir esa gracia en obras buenas.'));
+  host.appendChild(h('h4', {}, 'Interpretación'));
+  host.appendChild(h('p', {}, 'Muchos lectores entienden que Pablo y Santiago se complementan: uno explica cómo se recibe la salvación y el otro cómo se reconoce una fe viva.'));
+  var d = h('div', { 'class': 'dropped', 'data-ann': '32', 'data-ac': 'AC-FR020-01 AC-FR051-02' });
+  d.innerHTML = icon('info', 'ic-sm') + '<span>Se omitió 1 cita que no pudo verificarse</span>';
+  var db = h('button', { 'class': 'btn-text', type: 'button', 'aria-expanded': 'false' }, 'Detalles');
+  var dm = h('p', { 'class': 'dropped-more' }, 'La IA citó 1 versículo que no estaba entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas.');
+  dm.hidden = true;
+  db.addEventListener('click', function () {
+    dm.hidden = !dm.hidden;
+    db.setAttribute('aria-expanded', String(!dm.hidden));
+    db.textContent = dm.hidden ? 'Detalles' : 'Ocultar detalles';
+  });
+  d.appendChild(db);
+  d.appendChild(dm);
+  host.appendChild(d);
+  var f = h('div', { 'class': 'pred-foot' });
+  var c = h('button', { 'class': 'btn-outline', type: 'button', 'aria-label': 'Copiar prédica' });
+  c.innerHTML = icon('copy', 'ic-sm') + 'Copiar';
+  c.addEventListener('click', function () { MK.snack('Prédica copiada'); });
+  var s = h('button', { 'class': 'btn-outline', type: 'button', 'aria-label': 'Compartir prédica' });
+  s.innerHTML = icon('share', 'ic-sm') + 'Compartir';
+  s.addEventListener('click', function () { MK.hint('se abre el menú de compartir del sistema.'); });
+  f.appendChild(c);
+  f.appendChild(s);
+  host.appendChild(f);
+}
+
+var GB = ['buscar-empty', 'mode-menu', 'buscar-from-selection', 'buscar-searching', 'buscar-results', 'buscar-reference', 'buscar-empty-results'];
+var GS = ['select', 'predica-notice', 'creating', 'create-error'];
+var VAL = {
+  'buscar-from-selection': verseText('rv_1909', 'Génesis', 1, 3).split(/\s+/).slice(0, 6).join(' '),
+  'buscar-searching': 'luz',
+  'buscar-results': 'luz',
+  'buscar-reference': 'Juan 3:16',
+  'buscar-empty-results': 'qwerty',
+  'from-verse': 'Juan 3:16 ',
+  related: 'Pasajes relacionados con Génesis 1:3'
+};
+var LIVE_ANS = 'Respuesta lista';
+var ta = $('cin');
+var sendBtn = $('send');
+var mbox = $('mbox');
+var last = null;
+var acked = false;
+
+function submit() {
+  var v = ta.value.trim();
+  if (!v) return;
+  if (GB.indexOf(MK.state()) >= 0) {
+    var n = norm(v).replace(/\s+/g, ' ');
+    MK.go(n === 'juan 3:16' ? 'buscar-reference' : (n === 'qwerty' ? 'buscar-empty-results' : 'buscar-results'));
+  } else {
+    MK.go('sending');
+  }
+}
+function closeMenu() {
+  MK.go('buscar-empty');
+  mbox.focus({ preventScroll: true });
+}
+function holdSelect(el) {
+  var t = 0;
+  el.addEventListener('pointerdown', function () { clearTimeout(t); t = setTimeout(function () { MK.go('select'); }, 500); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { clearTimeout(t); }); });
+}
+
 buildAnswer($('answer'), { onChip: onChip, dropped: true, foot: true, ann: { cites: ['2', 'AC-FR019-01'], quote: ['3', 'AC-FR027-03'], interp: ['4', 'AC-FR027-03'], trad: ['5', 'AC-FR027-03'], foot: ['15', 'AC-FR027-03'] } });
+buildPred($('pred'));
 wireTabs($('phone'));
 $('menu').addEventListener('click', function () { MK.hint('se abre el cajón Chats guardados (S-16, saved-chats.html, TASK-039).'); });
 sendBtn.addEventListener('click', submit);
@@ -678,84 +950,116 @@ ta.addEventListener('keydown', function (e) {
   e.preventDefault();
   submit();
 });
+mbox.addEventListener('click', function () { MK.go('mode-menu'); });
+$('opt-b').addEventListener('click', closeMenu);
+$('opt-a').addEventListener('click', function () { MK.go('notice'); mbox.focus({ preventScroll: true }); });
+$('opt-d').addEventListener('click', function () { MK.hint('Pensamiento profundo llega en una versión posterior; el menú sigue abierto.'); });
+$('mcatch').addEventListener('click', closeMenu);
 $('entendido').addEventListener('click', function () { MK.go('empty'); });
 document.querySelectorAll('.retry').forEach(function (b) { b.addEventListener('click', function () { MK.go('sending'); }); });
+$('usebus').addEventListener('click', function () { MK.go('buscar-results'); });
+$('offbus').addEventListener('click', function () { MK.go('buscar-results'); });
+$('s12dl').addEventListener('click', function () { MK.open('vector-download.html', { state: 'downloading' }); });
 $('ajustes').addEventListener('click', function () { MK.open('settings-ai.html', { state: 'auth-error' }); });
 $('dbtn').addEventListener('click', function () { MK.go(MK.state() === 'dropped-details' ? 'dropped' : 'dropped-details'); });
+holdSelect($('qai'));
+holdSelect($('answer'));
+$('lp').addEventListener('click', function (e) { e.preventDefault(); MK.go('select'); });
+$('simresp').addEventListener('click', function (e) { e.preventDefault(); if (MK.state() === 'creating') MK.go('predica'); });
+$('selclose').addEventListener('click', function () { MK.go('answer'); });
+$('selcopy').addEventListener('click', function () { MK.snack('Mensajes copiados'); });
+$('selshare').addEventListener('click', function () { MK.hint('se abre el menú de compartir del sistema.'); });
+$('mkpred').addEventListener('click', function () { MK.go(acked ? 'creating' : 'predica-notice'); });
+$('pdCancel').addEventListener('click', function () { MK.go('select'); });
+$('pdOk').addEventListener('click', function () { acked = true; MK.go('creating'); });
+$('cretry').addEventListener('click', function () { MK.go('creating'); });
 
 MK.init({
   states: [
-  [
-    "notice",
-    "Aviso de privacidad (primera vez)",
-    "S-14 (Q9): antes de la primera pregunta, una tarjeta avisa que la pregunta y los versículos se envían al proveedor elegido. Se muestra una sola vez; enviar la primera pregunta también la cierra (C-12)."
+    ['buscar-empty', 'Buscar: vacío', 'Chat nuevo en modo Buscar, el modo predeterminado (aprobada). Sin red, sin vectores, sin proveedor.'],
+    ['mode-menu', 'Lista de modo abierta', 'Lista debajo del campo, abierta hacia arriba (aprobada). Pensamiento profundo está deshabilitado: llega en una versión posterior (AC-FR049-03).'],
+    ['buscar-from-selection', 'Buscar: desde la selección', 'Llegada desde la barra de selección del lector: texto en el campo, nada enviado (AC-FR048-04).'],
+    ['buscar-searching', 'Buscar: buscando', 'Tarjetas de carga si la búsqueda tarda más de 300 ms.'],
+    ['buscar-results', 'Buscar: resultados, modo avión', 'Modo avión: sin aviso de red ni peticiones (AC-FR014-01). Tarjetas en orden bíblico y nota de corte en el máximo. Consulta de ejemplo «luz».'],
+    ['buscar-reference', 'Buscar: referencia', 'La referencia «Juan 3:16» abrió primero el lector en el versículo (W-1); esta es la pantalla al volver (AC-FR016-01).'],
+    ['buscar-empty-results', 'Buscar: sin resultados', 'Consulta de ejemplo sin coincidencias.'],
+    ['notice', 'Aviso de privacidad (primera vez)', 'S-14 (Q9): antes del primer mensaje en un modo de IA, una tarjeta avisa que la pregunta y los versículos se envían al proveedor elegido. Se muestra una sola vez; enviar el primer mensaje también la cierra (C-12).'],
+    ['empty', 'Buscar en detalle: chat nuevo', 'Chat vacío en Buscar en detalle después del aviso. Versión activa: Reina Valera 1909.'],
+    ['from-verse', 'Desde un versículo', 'Llegada desde Preguntar a la IA en S-08: chat nuevo en Buscar en detalle con la referencia en el campo, sin enviar (Q1b).'],
+    ['related', 'Pasajes relacionados', 'Llegada desde Buscar pasajes relacionados: chat nuevo en Buscar en detalle con el texto en el campo, sin enviar (UQ-1).'],
+    ['ai-no-vectors', 'Versión sin vectores', 'La tarjeta S-12 vive entre el chat y el campo solo en los modos de IA mientras la versión no tiene vectores (AC-FR045-01). Se puede enviar: la recuperación usa solo el texto exacto.'],
+    ['sending', 'Enviando', 'Tres fases: ampliando la pregunta, buscando versículos y escribiendo la respuesta; hasta 60 s en total (FR-021). El botón Enviar está desactivado.'],
+    ['answer', 'Respuesta', 'Respuesta de ejemplo escrita para la maqueta, no generada por un modelo. Solo las citas que la app comprobó llevan «Verificada» (AC-FR019-01).'],
+    ['dropped', 'Citas omitidas', 'El proveedor citó dos etiquetas que la app no le envió: se quitan del texto y no son enlace (AC-FR020-01, adr-008). «Gálatas 2» se escribió sin etiqueta y queda como texto normal (C-11, pendiente del usuario).'],
+    ['dropped-details', 'Citas omitidas: detalles', 'Detalles explica por qué se omitieron las citas, sin nombrarlas (C-10).'],
+    ['no-verses', 'Sin versículos', 'La recuperación no encontró versículos: no se pide la respuesta al proveedor (AC-FR049-02).'],
+    ['unavailable', 'La búsqueda no está disponible', 'Falla el modelo o el índice en un modo de IA (AC-FR017-01): Usar el modo Buscar cambia de modo y ejecuta el mismo texto. Buscar nunca muestra este aviso.'],
+    ['offline', 'Sin conexión', 'Modo avión (AC-FR021-01). El motivo es (aprobada) hasta TASK-040; la pregunta se queda para Reintentar y Buscar sin conexión pasa a Buscar.'],
+    ['auth', 'Clave no válida', 'Error de autenticación (AC-FR021-03): «Abrir ajustes de IA» lleva a Ajustes > IA. Ningún mensaje muestra la clave (AC-FR025-02).'],
+    ['rate-limit', 'Límite de uso', 'El proveedor rechaza por límite de uso (UC-005-EX1).'],
+    ['timeout', 'Tiempo agotado', 'El proveedor no respondió en 60 segundos (AC-FR021-02). La cifra solo aparece en esta nota; el mensaje de la app no la muestra.'],
+    ['select', 'Selección de mensajes', 'Pulsación larga en un mensaje: la barra superior ofrece Copiar, Compartir y Crear prédica (AC-FR051-01). El campo y la lista de modo se ocultan (aprobada).'],
+    ['predica-notice', 'Aviso antes de crear la prédica', 'S-14, variante diálogo: una sola vez, si el aviso del proveedor nunca se aceptó. Cancelar vuelve a la selección; Continuar crea la prédica.'],
+    ['creating', 'Creando la prédica', 'Espera mientras el proveedor redacta (aprobada). Enlace de la maqueta «Simular respuesta» para pasar al resultado.'],
+    ['create-error', 'Fallo al crear la prédica', 'Sin conexión: los mensajes siguen seleccionados y Reintentar vuelve a crear (AC-FR021-01).'],
+    ['predica', 'Prédica en el chat', 'La prédica es un mensaje del chat: secciones fijas, chips «Verificada», nota de citas omitidas y Copiar y Compartir. Texto de ejemplo escrito para la maqueta (AC-FR051-02).']
   ],
-  [
-    "empty",
-    "Chat nuevo",
-    "Chat vacío después del aviso. Versión activa: Reina Valera 1909."
-  ],
-  [
-    "from-verse",
-    "Desde un versículo",
-    "Llegada desde Preguntar a la IA en S-08: chat nuevo con la referencia en el campo, sin enviar (Q1b)."
-  ],
-  [
-    "sending",
-    "Enviando",
-    "La app busca los versículos en la Biblia local y espera al proveedor, hasta 60 s (FR-021). El botón Enviar está desactivado."
-  ],
-  [
-    "answer",
-    "Respuesta",
-    "Respuesta de ejemplo escrita para la maqueta, no generada por un modelo. Solo las citas que la app comprobó llevan «Verificada» (AC-FR019-01)."
-  ],
-  [
-    "dropped",
-    "Citas omitidas",
-    "El proveedor citó dos etiquetas que la app no le envió: se quitan del texto y no son enlace (AC-FR020-01, adr-008). «Gálatas 2» se escribió sin etiqueta y queda como texto normal (C-11, pendiente del usuario)."
-  ],
-  [
-    "dropped-details",
-    "Citas omitidas: detalles",
-    "Detalles explica por qué se omitieron las citas, sin nombrarlas (C-10)."
-  ],
-  [
-    "offline",
-    "Sin conexión",
-    "Modo avión (AC-FR021-01). El motivo es (aprobada) hasta TASK-040; la pregunta se queda para Reintentar."
-  ],
-  [
-    "auth",
-    "Clave no válida",
-    "Error de autenticación (AC-FR021-03): «Abrir ajustes de IA» lleva a Ajustes > IA. Ningún mensaje muestra la clave (AC-FR025-02)."
-  ],
-  [
-    "rate-limit",
-    "Límite de uso",
-    "El proveedor rechaza por límite de uso (UC-005-EX1)."
-  ],
-  [
-    "timeout",
-    "Tiempo agotado",
-    "El proveedor no respondió en 60 segundos (AC-FR021-02). La cifra solo aparece en esta nota; el mensaje de la app no la muestra."
-  ]
-],
   onState: function (s) {
+    var isB = GB.indexOf(s) >= 0;
+    var isS = GS.indexOf(s) >= 0;
     if (s !== last) {
       var v = VAL[s] || '';
       ta.value = v;
       ta.defaultValue = v;
       last = s;
     }
+    var mode = isB ? 'Buscar' : 'Buscar en detalle';
+    $('mname').textContent = mode;
+    mbox.setAttribute('aria-label', 'Modo: ' + mode + '. Cambiar modo');
+    mbox.setAttribute('aria-expanded', String(s === 'mode-menu'));
+    $('opt-b').setAttribute('aria-selected', String(isB));
+    $('opt-a').setAttribute('aria-selected', String(!isB));
+    $('ck-b').hidden = !isB;
+    $('ck-a').hidden = isB;
+    ta.setAttribute('aria-label', isB ? 'Búsqueda' : 'Pregunta');
+    ta.setAttribute('placeholder', isB ? 'Busca unas palabras o una referencia' : 'Escribe tu pregunta sobre la Biblia');
+    sendBtn.setAttribute('aria-label', isB ? 'Buscar' : 'Enviar pregunta');
+    $('sendUse').setAttribute('href', isB ? '#i-search' : '#i-send');
     sendBtn.disabled = s === 'sending';
+    var comp = $('compose');
+    var old = comp.querySelector(':scope > .mk-ann');
+    if (s === 'buscar-from-selection') {
+      comp.setAttribute('data-ann', '23');
+      comp.setAttribute('data-ac', 'AC-FR048-04');
+    } else {
+      comp.removeAttribute('data-ann');
+      comp.removeAttribute('data-ac');
+      if (old) old.remove();
+    }
+    document.querySelectorAll('.selck').forEach(function (n) { n.remove(); });
+    ['qai', 'answer'].forEach(function (id) {
+      var n = $(id);
+      n.classList.toggle('is-selected', isS);
+      if (isS) n.insertAdjacentHTML('beforeend', icon('check', 'selck'));
+    });
+    $('selcount').textContent = '2 seleccionados';
     var open = s === 'dropped-details';
     $('dbtn').textContent = open ? 'Ocultar detalles' : 'Detalles';
     $('dbtn').setAttribute('aria-expanded', String(open));
     $('dmore').hidden = !open;
-    $('live').textContent = s === 'answer' ? LIVE_ANS : '';
+    var live = renderResults(s);
+    if (s === 'answer') live = LIVE_ANS;
+    else if (s === 'creating') live = 'Creando la prédica…';
+    else if (s === 'predica') live = 'Prédica lista';
+    $('live').textContent = live;
+    MK.annotate();
   },
-  onBack: function () { MK.open('reader.html'); }
+  onBack: function () {
+    var s = MK.state();
+    if (GS.indexOf(s) >= 0) MK.go('answer');
+    else if (s === 'mode-menu') closeMenu();
+    else MK.open('reader.html');
+  }
 });
 </script>
 </body>

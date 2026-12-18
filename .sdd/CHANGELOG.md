@@ -460,3 +460,27 @@ Record completed Work Items and their associated tasks here after verification. 
 - Added WI-038 to WI-040 and TASK-128 to TASK-139 to PLAN.md and TASKS.md; WI-039 (design) must finish before any UI or backend task of WI-024, WI-029, and WI-031; WI-024, WI-025, WI-029, WI-030, WI-031, and WI-032 were re-scoped; WI-040 (graph, TASK-134 to TASK-137) is in Release 4
 - Amended docs/PRODUCT.md with the user's approval (requirements, US-005 scenarios 4 to 7, the Argumentar descriptions, the roadmap). docs/DESIGN.md and docs/design are changed in WI-039
 - Verification: `validate_config.py check` and `render --verify` pass with the new PRODUCT.md content hash recorded; `python -m unittest discover -s tests` passes; the gate and gitleaks pass.
+
+### WI-039 — Amendments decided by the user before the design (TASK-129 to TASK-131)
+
+- Renamed the chat screen and tab from Argumentar to Charlar in SPEC.md, PLAN.md, TASKS.md, `docs/PRODUCT.md`, `docs/DESIGN.md`, `config.yaml` (and the rendered constitution), the README, and the mockups (`argumentar.html` is now `charlar.html`). Earlier CHANGELOG entries keep the old name. The Kotlin code and strings still say Argumentar until TASK-139.
+- Buscar is now exact words and references only, with no vectors. Meaning search (the on-device embedding and vector index) serves Buscar en detalle and Pensamiento profundo, so the vector download card belongs to those modes. Amended FR-013 to FR-017, FR-018, FR-049, AC-FR013-01, AC-FR015-01, AC-FR017-01, AC-FR049-01, UC-004, US-004 SCENARIO 1 (now "Exact words offline"), US-005 SCENARIO 4, the success metric, and WI-023 to WI-026 and their tasks. Buscar results have no relevance indicator.
+- Crear prédica sits with Copiar and Compartir in the selection actions and its result is a message in the chat, so there is no S-25 screen and no `predica.html`. FR-051, AC-FR051-01, US-005 SCENARIO 7, TASK-138, and TASK-129/130 were amended. The effort mode is chosen from a list below the chat box. `buscar.html` is deleted in TASK-130.
+- Re-recorded the content hash of `docs/PRODUCT.md` with the user's agreement to amend it inside this PR; the user's review of the PR is the approval.
+- Open for TASK-131: what Buscar pasajes relacionados does now that Buscar has no meaning search.
+- Verification: `validate_config.py check` and `render --verify` pass.
+
+### WI-039 — Update DESIGN.md for the single Charlar screen (TASK-129)
+
+- DESIGN.md: three-tab bar, Buscar as exact words and references only, effort list below the chat box, Buscar en detalle, Pensamiento profundo disabled, selection bar with Copiar, Compartir and Crear prédica (the prédica is a chat message), new appended section, Correcciones table and a pending approval block.
+- Verification: validate_config.py check and render --verify pass.
+
+### WI-039 — Update the HTML mockups for the single Charlar screen (TASK-130)
+
+- charlar.html (27 states) and vector-download.html rebuilt; three-tab bar and routes swept in 15 mockups; saved-chats shows each chat mode; index.html has 19 cards; buscar.html deleted.
+- Verification: shared blocks identical to reader.html, #audit=strict PASS on the edited files, no external resources, no buscar.html references.
+
+### WI-039 — Approve the single-screen design (TASK-131)
+
+- The user approved the single-screen design on 2026-12-18; the approval block in docs/DESIGN.md records approver, date and commit, and every "(propuesta)" became "(aprobada)". WI-024, WI-025 (card parts) and WI-029 to WI-032 can now start.
+- Verification: validate_config.py check and render --verify pass.

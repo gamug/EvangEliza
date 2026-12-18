@@ -155,7 +155,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <style>
 /* por archivo: solo tokens, sin colores hex */
 .bsbar{padding:0 var(--space-lg)}
-.btitle{display:flex;flex-direction:column;justify-content:center;min-height:var(--topbar-h);padding:var(--space-xs) 0}
+.btitle{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:var(--topbar-h);padding:var(--space-xs) var(--space-sm)}
 .btt{margin:0;font:var(--type-title)}
 .btv{font:var(--type-label);color:var(--muted)}
 .sysbar{flex:none;padding:var(--space-2xs) var(--space-lg);background:var(--bg);color:var(--muted);font:var(--type-caption);text-align:right}
@@ -193,6 +193,15 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 .cstat.warn{color:var(--warning)}
 .card .banner-actions .btn,.card .banner-actions .btn-outline{max-width:100%}
 .mk-linkrow{margin:6px 0 0}
+.chat{flex:1;min-height:0;overflow-y:auto;padding:var(--space-lg) 0;overflow-wrap:anywhere}
+.slot{flex:none;max-height:60%;overflow-y:auto;padding-top:var(--space-sm)}
+.bmain{flex:1;min-width:0}
+.compose{flex:none;display:flex;align-items:flex-end;gap:var(--space-xs);padding:var(--space-sm) var(--space-xs) var(--space-sm) var(--space-lg);border-top:1px solid var(--line);background:var(--bg)}
+.cin{flex:1;min-width:0;min-height:var(--target);max-height:calc(5*20px*var(--ui-scale) + 24px);field-sizing:content;resize:none;padding:var(--space-md);border:1px solid var(--muted);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:var(--type-body)}
+.cin::placeholder{color:var(--muted);opacity:1}
+.send{color:var(--accent)}
+.modebar{flex:none;display:flex;padding:0 var(--space-xs) var(--space-sm) var(--space-lg);background:var(--bg)}
+.mbox{min-height:var(--target);min-width:var(--target);display:inline-flex;align-items:center;gap:var(--space-xs);padding:0 var(--space-md);border:1px solid var(--muted);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:var(--type-label);cursor:pointer}
 .pbar{height:4px;margin:var(--space-sm) 0;border-radius:var(--radius-full);background:var(--line);overflow:hidden}
 .pbar>i{display:block;width:40%;height:100%;border-radius:var(--radius-full);background:var(--accent)}
 .pbar.ind>i{width:35%;animation:mk-ind 1.4s ease-in-out infinite}
@@ -249,20 +258,15 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <p class="mk-caption" id="mk-caption" aria-live="polite"></p>
 <main class="mk-stage" id="mk-stage">
 <div class="phone" id="phone">
-<div class="topbar bsbar"><div class="btitle"><h1 class="btt">Buscar</h1><span class="btv" id="ver">Reina Valera 1909</span></div></div>
-<div class="bsc" id="bsc">
-<div class="qbox">
-<svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-<input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar" placeholder="Busca una idea, una referencia o unas palabras">
-<button class="iconbtn" id="qclr" type="button" aria-label="Borrar búsqueda" hidden><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
-</div>
-<div id="blocks"></div>
-</div>
+<div class="topbar"><button class="iconbtn" type="button" id="menu" aria-label="Abrir chats guardados"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button><div class="btitle"><h1 class="btt">Charlar</h1><span class="btv" id="ver">Reina Valera 1909</span></div></div>
+<div class="chat" id="chat" role="log" aria-label="Conversación"><div class="empty"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="empty-title">Pregunta sobre la Biblia</span><span>La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada».</span></div></div>
+<div class="slot" id="blocks"></div>
+<div class="compose"><textarea class="cin" id="cin" rows="1" aria-label="Pregunta" placeholder="Escribe tu pregunta sobre la Biblia"></textarea><button class="iconbtn send" id="send" type="button" aria-label="Enviar pregunta"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+<div class="modebar"><button class="mbox" id="mbox" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Modo: Buscar en detalle. Cambiar modo"><span>Buscar en detalle</span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chev-down"/></svg></button></div>
 <div class="sr" id="live" role="status" aria-live="polite"></div>
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
-<button class="tab" type="button" data-go="argumentar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Argumentar</button>
+<button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
 </div>
@@ -275,13 +279,13 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <li data-ann="2" data-ac="AC-FR045-01">Descargar confirma; con datos móviles la confirmación es explícita.</li>
 <li data-ann="3" data-ac="AC-FR045-01">Progreso con Pausar y Cancelar.</li>
 <li data-ann="4" data-ac="AC-FR045-01">"Comprobando el archivo…": la búsqueda por significado sigue apagada hasta pasar la comprobación.</li>
-<li data-ann="5" data-ac="AC-FR046-01">Interrumpida: motivo y Reanudar; lectura y coincidencias exactas disponibles.</li>
+<li data-ann="5" data-ac="AC-FR046-01">Interrumpida: motivo y Reanudar; la lectura y el modo Buscar siguen disponibles.</li>
 <li data-ann="6" data-ac="AC-FR046-01">Fallida: motivo y Reintentar.</li>
 <li data-ann="7" data-ac="AC-FR045-02">Archivo no válido: se descarta y la búsqueda por significado sigue apagada.</li>
-<li data-ann="8" data-ac="AC-FR045-01">Lista: aparecen los resultados por significado.</li>
+<li data-ann="8" data-ac="AC-FR045-01">Lista: la tarjeta se cierra y no se vuelve a ejecutar nada.</li>
 </ol>
 </section>
-<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-12 (TASK-037). Texto bíblico: Reina Valera 1909 y 1858 (dominio público). La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. Las fuentes de lectura son marcadores del sistema hasta TASK-042. Los tamaños son aproximados: la app muestra el tamaño real del archivo remoto. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
+<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-12 (TASK-037; revisada en WI-039, TASK-130). La tarjeta vive dentro de S-13 en los modos de IA (WI-039). Texto bíblico: Reina Valera 1909 y 1858 (dominio público). La versión predeterminada de la app es Reina Valera Gómez 2004; su texto no se reproduce en las maquetas. Las fuentes de lectura son marcadores del sistema hasta TASK-042. Los tamaños son aproximados: la app muestra el tamaño real del archivo remoto. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
 <script>
 // mk-shared-js:begin v1
 var MK = (function () {
@@ -559,7 +563,6 @@ var MK = (function () {
 const BIBLE = [["rv_1909","Génesis",1,1,"EN el principio crió Dios los cielos y la tierra."],["rv_1909","Génesis",1,2,"Y la tierra estaba desordenada y vacía, y las tinieblas estaban sobre la haz del abismo, y el Espíritu de Dios se movía sobre la haz de las aguas."],["rv_1909","Génesis",1,3,"Y dijo Dios: Sea la luz: y fué la luz."],["rv_1909","Génesis",1,4,"Y vió Dios que la luz era buena: y apartó Dios la luz de las tinieblas."],["rv_1909","Génesis",1,5,"Y llamó Dios á la luz Día, y á las tinieblas llamó Noche: y fué la tarde y la mañana un día."],["rv_1858","Mateo",1,2,"Abraham engendró á Isaac: é Isaac engendró á Jacob: y Jacob engendró á Júdas y á sus hermanos:"],["rv_1858","Mateo",1,3,"Y Júdas engendró de Thamar á Pháres y á Zara: y Pháres engendró á Esrom: y Esrom engendró á Aram:"]];
 // mk-bible:end
 var VER = { rv_1909: 'Reina Valera 1909', rv_1858: 'Reina Valera 1858' };
-var REL = { muy: ['Muy relevante', 's3'], rel: ['Relevante', 's2'], pos: ['Posible', 's1'] };
 function h(tag, attrs, text) {
   var e = document.createElement(tag);
   Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
@@ -574,82 +577,6 @@ function verseText(stem, book, ch, v) {
   var r = BIBLE.filter(function (x) { return x[0] === stem && x[1] === book && x[2] === ch && x[3] === v; })[0];
   return r ? r[4] : '';
 }
-function norm(s) {
-  return s.split('').map(function (c) { return c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }).join('');
-}
-function spans(text, q) {
-  var t = norm(text);
-  var nq = norm(q.trim()).replace(/\s+/g, ' ');
-  var out = [];
-  function find(w) {
-    var from = 0;
-    var i;
-    while (w && (i = t.indexOf(w, from)) >= 0) { out.push([i, i + w.length]); from = i + w.length; }
-  }
-  find(nq);
-  if (!out.length) nq.split(' ').forEach(find);
-  out.sort(function (a, b) { return a[0] - b[0]; });
-  return out;
-}
-function emph(parent, text, q) {
-  var pos = 0;
-  spans(text, q).forEach(function (s) {
-    if (s[0] < pos) return;
-    if (s[0] > pos) parent.appendChild(document.createTextNode(text.slice(pos, s[0])));
-    parent.appendChild(h('b', { 'class': 'em' }, text.slice(s[0], s[1])));
-    pos = s[1];
-  });
-  if (pos < text.length) parent.appendChild(document.createTextNode(text.slice(pos)));
-}
-function openCh(stem, book, ch, v) {
-  var ref = book + ' ' + ch + ':' + v;
-  if (stem === 'rv_1909' && book === 'Génesis') MK.open('reader.html');
-  else if (stem === 'rv_1909' && book === 'Salmos') MK.open('reader.html', { state: 'resume' });
-  else if (stem === 'rv_1909' && book === 'Juan') MK.open('verse-menu.html', { state: 'juan-1909' });
-  else MK.hint('el lector abre ' + ref + ' en ' + VER[stem] + ' y resalta el versículo un momento.');
-}
-function res(o, A) {
-  var ref = o.book + ' ' + o.ch + ':' + o.v;
-  var text = verseText(o.stem, o.book, o.ch, o.v);
-  var first = A && A.row;
-  var li = h('li', { 'class': 'res' });
-  if (first) { li.setAttribute('data-ann', '2'); li.setAttribute('data-ac', 'AC-FR015-01'); }
-  var l1 = h('div', { 'class': 'l1' });
-  l1.appendChild(h('span', { 'class': 'rtitle' }, ref));
-  if (o.rel) {
-    var w = h('span', { 'class': 'rel' });
-    if (first) { w.setAttribute('data-ann', '3'); w.setAttribute('data-ac', 'AC-FR015-01'); }
-    var bar = h('span', { 'class': 'bar ' + REL[o.rel][1], 'aria-hidden': 'true' });
-    bar.appendChild(h('i'));
-    w.appendChild(bar);
-    w.appendChild(h('span', { 'class': 'rlab' }, REL[o.rel][0]));
-    l1.appendChild(w);
-  }
-  li.appendChild(l1);
-  var p = h('p', { 'class': 'rtext' });
-  if (o.exact) emph(p, text, o.q); else p.textContent = text;
-  li.appendChild(p);
-  var l3 = h('div', { 'class': 'l3' });
-  if (o.exact) {
-    var chip = h('span', { 'class': 'chip' });
-    chip.innerHTML = icon('check', 'ic-sm') + 'coincidencia exacta';
-    l3.appendChild(chip);
-  }
-  var attrs = { 'class': 'btn-text', type: 'button', 'aria-label': 'Abrir capítulo, ' + ref };
-  if (first) { attrs['data-ann'] = '4'; attrs['data-ac'] = 'AC-FR015-02'; }
-  var b = h('button', attrs);
-  b.innerHTML = 'Abrir capítulo ' + icon('chev-right', 'ic-sm');
-  b.addEventListener('click', function () { openCh(o.stem, o.book, o.ch, o.v); });
-  l3.appendChild(b);
-  li.appendChild(l3);
-  if (A) A.row = false;
-  return li;
-}
-function resList(rows, A) {
-  var ul = h('ul', { 'class': 'rlist' });
-  rows.forEach(function (o) { ul.appendChild(res(o, A)); });
-  return ul;
-}
 function wireTabs(root) {
   root.querySelectorAll('.tab[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -662,9 +589,6 @@ function setScale(phone) {
   phone.setAttribute('data-sc', getComputedStyle(document.documentElement).getPropertyValue('--ui-scale').trim());
 }
 var SIZE = { rv_1909: '12', rv_1858: '3' };
-var EXQ = 'fue la luz';
-var qin = $('q');
-var qclr = $('qclr');
 var last = null;
 var LIVE = {
   downloading: 'Descarga de la búsqueda por significado, 40 %', paused: 'Descarga en pausa', verifying: 'Comprobando el archivo…',
@@ -672,7 +596,7 @@ var LIVE = {
   failed: 'No se pudo descargar. Motivo: no hay espacio suficiente en el dispositivo.',
   'check-failed': 'El archivo no es válido. Motivo: el archivo no corresponde a esta versión de la app y se descartó.'
 };
-var KEEP = 'Puedes seguir leyendo y buscar coincidencias exactas.';
+var KEEP = 'Puedes seguir leyendo; el modo Buscar sigue disponible.';
 
 function btn(cls, iconId, label, go, extra) {
   var b = h('button', Object.assign({ 'class': cls, type: 'button' }, extra || {}));
@@ -699,7 +623,7 @@ function card(s) {
   var tail = null;
   if (s.indexOf('offer') === 0) {
     var info = h('div', { 'class': 'cinfo', 'data-ann': '1', 'data-ac': 'AC-FR045-01' });
-    info.appendChild(h('span', { 'class': 'cbody' }, 'Para buscar por significado en ' + VER[stem] + ' hace falta descargar un archivo de unos ' + mb + ' MB, una sola vez. Mientras tanto puedes leer y buscar coincidencias exactas.'));
+    info.appendChild(h('span', { 'class': 'cbody' }, 'Buscar en detalle usa la búsqueda por significado. Para ' + VER[stem] + ' hace falta descargar un archivo de unos ' + mb + ' MB, una sola vez. Mientras tanto, la IA solo encuentra versículos con las mismas palabras de tu pregunta.'));
     if (s === 'offer-mobile') info.appendChild(stat('wifi', 'Estás usando datos móviles. La descarga usa unos ' + mb + ' MB de tu plan.', 'warn'));
     else if (s === 'offer-offline') info.appendChild(stat('alert', 'Sin conexión. Conéctate a internet para descargar.'));
     else info.appendChild(stat('wifi', 'Conectado a Wi-Fi'));
@@ -727,7 +651,7 @@ function card(s) {
     iconId = 'check';
     cls = 'cicon ok';
     title = 'Búsqueda por significado lista';
-    tail = h('span', { 'class': 'cbody' }, 'Ya puedes buscar por significado en ' + VER[stem] + '.');
+    tail = h('span', { 'class': 'cbody', 'data-ann': '8', 'data-ac': 'AC-FR045-01' }, 'Buscar en detalle ya usa la búsqueda por significado en ' + VER[stem] + '.');
   } else {
     iconId = 'error';
     cls = 'cicon bad';
@@ -755,59 +679,38 @@ function card(s) {
   if (s === 'done') {
     var x = h('button', { 'class': 'iconbtn', type: 'button', 'aria-label': 'Cerrar aviso' });
     x.innerHTML = icon('close');
-    x.addEventListener('click', function () { MK.open('buscar.html', { state: 'exact' }); });
+    x.addEventListener('click', function () { MK.open('charlar.html', { state: 'empty' }); });
     c.appendChild(x);
   }
   return c;
 }
-function rows(stem, list, rel, q) {
-  return list.map(function (r) { return { stem: stem, book: r[0], ch: r[1], v: r[2], exact: !!q, q: q, rel: rel || r[3] }; });
-}
 function render(s) {
   var box = $('blocks');
-  var stem = s === 'offer-1858' ? 'rv_1858' : 'rv_1909';
-  var A = {};
   box.textContent = '';
   box.appendChild(card(s));
-  box.appendChild(h('h3', { 'class': 'list-h' }, 'Coincidencias exactas'));
-  if (stem === 'rv_1858') box.appendChild(resList(rows(stem, [['Mateo', 1, 2], ['Mateo', 1, 3]], null, 'engendró'), A));
-  else box.appendChild(resList(rows(stem, [['Génesis', 1, 3]], s === 'done' ? 'muy' : null, EXQ), A));
-  if (s === 'done') {
-    box.appendChild(h('h3', { 'class': 'list-h', 'data-ann': '8', 'data-ac': 'AC-FR045-01' }, 'Por significado'));
-    box.appendChild(resList(rows(stem, [['Génesis', 1, 4, 'rel'], ['Génesis', 1, 5, 'rel'], ['Génesis', 1, 2, 'pos'], ['Génesis', 1, 1, 'pos']]), A));
-  }
   $('live').textContent = LIVE[s] || '';
 }
 
-qin.addEventListener('input', function () { qclr.hidden = !qin.value; });
-qin.addEventListener('keydown', function (e) {
-  if (e.key === 'Enter') { e.preventDefault(); MK.hint('la búsqueda corre otra vez; con vectores instalados aparece "Por significado".'); }
-});
-qclr.addEventListener('click', function () { qin.value = ''; qclr.hidden = true; MK.hint('se vacía el campo y se muestra el contenido inicial de Buscar.'); });
+$('menu').addEventListener('click', function () { MK.hint('se abre el cajón Chats guardados (S-16).'); });
+$('mbox').addEventListener('click', function () { MK.hint('se abre la lista de modo; este es Buscar en detalle.'); });
 wireTabs($('phone'));
 
 MK.init({
   states: [
-    ['offer', 'Oferta en Wi-Fi', 'La tarjeta aparece bajo la caja de búsqueda mientras la versión no tiene vectores; las coincidencias exactas siguen disponibles (FR-046). El tamaño es aproximado; la app muestra el real (W-17).'],
+    ['offer', 'Oferta en Wi-Fi', 'La tarjeta aparece entre el chat y el campo, solo en Buscar en detalle, mientras la versión no tiene vectores; el modo Buscar sigue disponible (FR-046). El tamaño es aproximado; la app muestra el real (W-17).'],
     ['offer-mobile', 'Oferta con datos móviles', 'Con datos móviles la tarjeta avisa y el botón pide la confirmación explícita (W-12).'],
-    ['offer-offline', 'Oferta sin conexión', 'Sin conexión: Descargar está desactivado; la lectura y las coincidencias exactas siguen disponibles (AC-FR046-01).'],
-    ['offer-1858', 'Oferta de Reina Valera 1858', 'Reina Valera 1858 con la consulta «engendró» (Mateo 1:2 y 1:3); el archivo pesa unos 3 MB.'],
+    ['offer-offline', 'Oferta sin conexión', 'Sin conexión: Descargar está desactivado; la lectura y el modo Buscar siguen disponibles (AC-FR046-01).'],
+    ['offer-1858', 'Oferta de Reina Valera 1858', 'Reina Valera 1858, sin consulta en pantalla; el archivo pesa unos 3 MB.'],
     ['downloading', 'Descargando', 'Barra determinada al 40 %; la búsqueda por significado sigue apagada. Los estados son estáticos y no hay temporizador.'],
     ['paused', 'En pausa', 'Pausar conserva el archivo parcial; Cancelar lo borra y vuelve a la oferta (W-14).'],
     ['verifying', 'Comprobando el archivo', 'Barra indeterminada y sin acciones; la búsqueda por significado sigue apagada hasta pasar la comprobación (AC-FR045-01, AC-FR045-02).'],
-    ['done', 'Lista', 'La tarjeta se queda hasta la siguiente consulta o hasta cerrarla; con una consulta en pantalla, "Por significado" aparece. Las etiquetas de relevancia son ejemplos, no salen de ningún cálculo.'],
-    ['interrupted', 'Interrumpida', 'Reanudar sigue desde el archivo parcial; la lectura y las coincidencias exactas siguen disponibles (FR-046).'],
+    ['done', 'Lista', 'La tarjeta muestra «lista» hasta cerrarla con Cerrar aviso; no se vuelve a ejecutar nada (W-18).'],
+    ['interrupted', 'Interrumpida', 'Reanudar sigue desde el archivo parcial; la lectura y el modo Buscar siguen disponibles (FR-046).'],
     ['failed', 'Fallida', 'Reintentar empieza de nuevo desde cero.'],
     ['check-failed', 'Archivo no válido', 'El archivo se descarta y la búsqueda por significado de esa versión sigue apagada (AC-FR045-02, W-16).']
   ],
   onState: function (s, phone) {
     setScale(phone);
-    if (s !== last) {
-      qin.value = s === 'offer-1858' ? 'engendró' : EXQ;
-      last = s;
-    }
-    qin.setAttribute('value', qin.value);
-    qclr.hidden = !qin.value;
     $('ver').textContent = s === 'offer-1858' ? 'Reina Valera 1858' : 'Reina Valera 1909';
     render(s);
   },
