@@ -604,7 +604,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-050` | Ubiquitous | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside verse identifiers in `Pensamiento profundo` mode (Release 4). | Should Have | `UC-005` |
 | `FR-051` | Event-Driven | WHEN the Reader selects one or more messages in Argumentar and chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified citations, and offer Copiar and Compartir for it, without creating a sermon project. | Should Have | `UC-005` |
 
-Two later requirements, `FR-047` and `FR-048`, are recorded in `.sdd/SPEC.md` only. `FR-049` to `FR-051` were added by the user on 2026-12-18 (WI-038), and the user approved amending this document for them. `FR-050` is a Should Have requirement that ships in Release 4.
+Two later requirements (numbered before the ones below) are recorded in `.sdd/SPEC.md` only. `FR-049` to `FR-051` were added by the user on 2026-12-18 (WI-038), and the user approved amending this document for them. `FR-050` is a Should Have requirement that ships in Release 4.
 
 - **MVP Won't Have**: Won't Have: character life summaries and AI-generated lessons, passage comparison, AI sermon review, accounts and cloud sync, a proxy server that hides the API key, an English user interface, and Reina Valera 1960 (until permission is obtained).
 
@@ -1313,7 +1313,7 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
 - **Approved on**: 2026-12-18
-- **Approved content**: sha256:2f2394d4489e7f578afc30e9cf804ace8f4e6eff030408a5011f37430675bde0
+- **Approved content**: sha256:ffd27028b0b45fd7eb278479b1a8a47bfa3abc5b02d01f34dc8fcfbd49d4e209
 
 ## Configuration Decisions
 
