@@ -260,7 +260,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-026 — Build the embedding wrapper and the vector scan
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-010
 - **Depends on:** TASK-021, TASK-025
 - **Acceptance criteria:** AC-FR013-05

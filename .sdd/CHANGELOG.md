@@ -426,3 +426,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - The Leer drawer has a Marcadores y notas tab next to Historial, newest first, with book, chapter, verse and the start of each note. It opens on the last tab used.
 - Tapping an entry opens that verse in the reader and flashes it; a verse missing from the active version offers the version picker.
 - Checks: Gradle gate and gitleaks passed; 618 app JVM tests; 167 instrumented tests, 0 failures, 1 skipped. The flash is left for the phone checklist.
+
+### WI-010 — Embedding wrapper and int8 cosine scan (TASK-026)
+
+- core: input building, masked mean pooling with unit length, int8 quantizer, heap and memory-mapped vector stores, top-k selection and the cosine scan, tested against a float reference.
+- app: an ONNX embedder behind a small session interface, loaded off the UI thread; only the thin ONNX adapter has no unit test (the benchmark in TASK-027 runs it on a device).
+- Checks: Gradle gate and gitleaks passed; 244 core and 628 app unit tests; app coverage 0.965.
