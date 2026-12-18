@@ -489,3 +489,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - adr-019 (index file format v1) accepted by the user on 2026-12-18: little-endian 4096-byte header, packed verse-ID table, float32 scales, 16 KB-aligned int8 block, payload SHA-256, typed rejection reasons; clarifies adr-004. Added AC-FR013-07 to SPEC.md.
 - Verification: validate_config.py check and render --verify pass; unittest 172 OK.
+
+### WI-021 — Index reader, writer and header check in core (TASK-073)
+
+- core.index: IndexWriter (deterministic), IndexReader (header and structure checks, optional payload SHA-256, memory-mappable read-only vector view), 12 typed rejection reasons, VerseIdTable, PinnedIndexIdentity (adr-012 values), core.hash.Sha256.
+- Verification: 47 new tests (every rejection reason, golden bytes, round trip against HeapInt8Vectors for heap, direct, offset and mapped buffers); ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug pass.
