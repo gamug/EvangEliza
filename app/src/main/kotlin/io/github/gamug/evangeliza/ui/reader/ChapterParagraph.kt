@@ -9,6 +9,9 @@ import io.github.gamug.evangeliza.domain.reading.Verse
 // A narrow no-break space separates a verse number from its word and keeps them on one line.
 internal const val NUMBER_GAP = '\u202F'
 
+// A bookmarked verse holds this mark after its number; a placeholder in its place draws the ribbon.
+internal const val RIBBON_MARK = '\uFFFC'
+
 // Opening marks stay with the first letter, as CSS ::first-letter does.
 private const val OPENING_MARKS = "¡¿«“‘\"'("
 
@@ -22,7 +25,9 @@ data class ChapterParagraph(
     /** Where each verse sits in [text], in verse order. */
     val verseSpans: List<VerseSpan>,
     /** What TalkBack reads: every verse with its number and its whole first word. */
-    val accessibleText: String
+    val accessibleText: String,
+    /** The offsets in [text] of the ribbon marks, one per bookmarked verse, in verse order. */
+    val ribbons: List<Int> = emptyList()
 )
 
 /**
@@ -31,21 +36,31 @@ data class ChapterParagraph(
  */
 data class VerseSpan(val verse: Int, val numberStart: Int, val textStart: Int, val end: Int)
 
-/** Joins [verses] into one paragraph; with [dropCap] the first letter is cut out of verse 1. */
+/**
+ * Joins [verses] into one paragraph; with [dropCap] the first letter is cut out of verse 1. A verse
+ * in [bookmarked] gets a ribbon mark after its number; every other offset stays relative to the
+ * [VerseSpan] of its verse.
+ */
 fun buildChapterParagraph(
     verses: List<Verse>,
     dropCap: Boolean,
     numberStyle: SpanStyle,
+    bookmarked: Set<Int> = emptySet(),
     verseLabel: (Int) -> String
 ): ChapterParagraph {
     val initial = if (dropCap) verses.firstOrNull()?.let { dropCapOf(it.text) } else null
     val starts = mutableMapOf<Int, Int>()
     val spans = mutableListOf<VerseSpan>()
+    val ribbons = mutableListOf<Int>()
     val text = buildAnnotatedString {
         verses.forEachIndexed { index, verse ->
             val numberStart = length
             starts[verse.id.verse] = numberStart
             withStyle(numberStyle) { append(verse.id.verse.toString()) }
+            if (verse.id.verse in bookmarked) {
+                ribbons += length
+                append(RIBBON_MARK)
+            }
             append(NUMBER_GAP)
             val textStart = length
             val cut = if (index == 0) initial?.length ?: 0 else 0
@@ -55,7 +70,7 @@ fun buildChapterParagraph(
         }
     }
     val accessibleText = verses.joinToString(" ") { "${verseLabel(it.id.verse)} ${it.text}" }
-    return ChapterParagraph(initial, text, starts, spans, accessibleText)
+    return ChapterParagraph(initial, text, starts, spans, accessibleText, ribbons)
 }
 
 // Null when the verse does not open with a word, such as a title marked with "<".

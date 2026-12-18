@@ -36,11 +36,15 @@ class FakeAnnotationRepositories {
     var listedNotes = emptyList<NoteListing>()
     var storedNote: StoredNote? = null
 
+    /** The bookmarks and the note headers that a read of a chapter answers. */
+    var chapterBookmarks = emptySet<VerseId>()
+    var chapterNotes = emptyList<NoteHeader>()
+
     /** What an edit of a note answers: whether the note exists. */
     var noteExists = true
 
     val bookmarks: BookmarkRepository = object : BookmarkRepository {
-        override suspend fun inChapter(ref: ChapterRef): Set<VerseId> = answer { emptySet() }
+        override suspend fun inChapter(ref: ChapterRef): Set<VerseId> = answer { chapterBookmarks }
 
         override suspend fun add(ids: Collection<VerseId>, at: Long) {
             answer { addedBookmarks.add(ids.toList() to at) }
@@ -63,7 +67,7 @@ class FakeAnnotationRepositories {
     }
 
     val notes: NoteRepository = object : NoteRepository {
-        override suspend fun inChapter(ref: ChapterRef): List<NoteHeader> = answer { emptyList() }
+        override suspend fun inChapter(ref: ChapterRef): List<NoteHeader> = answer { chapterNotes }
 
         override suspend fun add(draft: NoteDraft, at: Long): Long = answer {
             addedNotes.add(draft to at)

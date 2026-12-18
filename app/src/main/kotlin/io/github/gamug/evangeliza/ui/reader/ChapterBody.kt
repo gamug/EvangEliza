@@ -37,7 +37,6 @@ import io.github.gamug.evangeliza.domain.reading.Chapter
 import io.github.gamug.evangeliza.ui.reader.menu.MenuTarget
 import io.github.gamug.evangeliza.ui.reader.menu.VerseMenuHost
 import io.github.gamug.evangeliza.ui.reader.menu.VerseMenuState
-import io.github.gamug.evangeliza.ui.reader.menu.rememberVerseMenuState
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -51,20 +50,20 @@ private val SHEET_GAP = Dp(value = 8f)
 /**
  * The reading area of a loaded chapter: the text, the free selection and the verse menu (S-08).
  * [selectionReset] changes when the drawer opens, which drops the selection and the menu. The
- * text follows the finger only while nothing is selected and the menu is closed.
+ * [menu] is the state of the verse menu of this chapter. The text follows the finger only while
+ * nothing is selected and the menu is closed.
  */
 @Composable
 internal fun ChapterBody(
     state: ReaderUiState.Loaded,
     actions: ReaderActions,
     snackbar: SnackbarHostState,
-    selectionReset: Int
+    selectionReset: Int,
+    menu: VerseMenuState
 ) {
     val chapter = state.chapter
     val scroll = rememberScrollState()
     val textState = remember(state.requestId, selectionReset) { ChapterTextState() }
-    val menu =
-        rememberVerseMenuState(Triple(chapter.version.code, chapter.book.number, chapter.number))
     var content by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var text by remember { mutableStateOf<LayoutCoordinates?>(null) }
     ScrollToSelection(state, actions, scroll, textState) { textTop(content, text) }
@@ -100,7 +99,7 @@ internal fun ChapterBody(
                 .onGloballyPositioned { content = it }
                 .padding(start = PAD_X, top = PAD_TOP, end = PAD_X, bottom = PAD_BOTTOM)
         ) {
-            ReadingContent(chapter, bodyActions, textState, menu) { text = it }
+            ReadingContent(state, bodyActions, textState, menu) { text = it }
             if (!menu.isOpen) {
                 SelectionOverlay(
                     state = textState,
@@ -178,12 +177,13 @@ private fun openMenuOnWords(textState: ChapterTextState, chapter: Chapter, menu:
 
 @Composable
 private fun ReadingContent(
-    chapter: Chapter,
+    state: ReaderUiState.Loaded,
     actions: ReaderActions,
     textState: ChapterTextState,
     menu: VerseMenuState,
     onTextPlaced: (LayoutCoordinates) -> Unit
 ) {
+    val chapter = state.chapter
     val tapped = (menu.target as? MenuTarget.Verses)?.numbers.orEmpty()
     Column {
         BookHeading(chapter)
@@ -195,7 +195,8 @@ private fun ReadingContent(
             extras = ChapterTextExtras(
                 longPress = !menu.isOpen,
                 selectedVerses = tapped,
-                onTapVerse = menu::tapVerse
+                onTapVerse = menu::tapVerse,
+                marks = state.marks
             )
         )
         ChapterPills(chapter, actions)

@@ -21,6 +21,12 @@ internal class VerseMenuState(
         private set
     var stripOpen by mutableStateOf(false)
 
+    /** The removal waiting for a confirmation (S-10); null when no dialog shows. */
+    var removal: Removal? by mutableStateOf(null)
+
+    /** The note being written or edited (S-09); null when no editor shows. */
+    var editor: NoteEditorTarget? by mutableStateOf(null)
+
     /** The top of the sheet in the window, in pixels; null while it is not shown. */
     var sheetTopOnScreen: Float? by mutableStateOf(null)
     var sheetHeightPx by mutableIntStateOf(0)
@@ -50,9 +56,17 @@ internal class VerseMenuState(
         open(MenuTarget.Words(span, picked))
     }
 
+    /** Closes the menu and opens the note editor on [target]. */
+    fun startEditor(target: NoteEditorTarget) {
+        close()
+        editor = target
+    }
+
+    /** Closes the menu: its target, its strip and any removal dialog. The editor stays. */
     fun close() {
         target = null
         stripOpen = false
+        removal = null
         sheetTopOnScreen = null
         sheetHeightPx = 0
     }
@@ -65,4 +79,4 @@ internal class VerseMenuState(
 
 /** The menu state of one chapter; a new [key] starts closed. */
 @Composable
-internal fun rememberVerseMenuState(key: Any): VerseMenuState = remember(key) { VerseMenuState() }
+internal fun rememberVerseMenuState(key: Any?): VerseMenuState = remember(key) { VerseMenuState() }
