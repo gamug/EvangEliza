@@ -388,3 +388,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - Database version 2 with Migration 1 to 2 (adr-017): a note belongs to a verse range and a highlight stores the exact words of one version with a fingerprint, never the text; bookmarks unchanged
 - Highlights show the exact words in their version and the whole verses elsewhere or when the text changed (AC-FR011-03)
 - Tests: migration, repository, fingerprint, planner and resolver; 495 JVM tests; instrumented run 128 tests, 0 failures, 1 skipped by design
+
+### WI-019 — Atomic saves and failure mapping (TASK-066)
+
+- Each bookmark, highlight and note save is one transaction; a failure, including a full disk, returns SaveFailed and leaves no partial row (AC-FR012-01)
+- Failures are logged with operation, error code and counts only, never note or verse text
+- A new note highlights its words in yellow in the same transaction (AC-FR011-04); a note body is at most 200,000 characters
