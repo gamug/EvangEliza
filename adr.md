@@ -736,3 +736,108 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 - Other versions, and changed texts, show whole verses.
 - Verse numbering differences between versions can move a whole-verse mark.
 - Traceability: FR-011, FR-012, adr-009, adr-016.
+
+### `adr-019`: Index file format v1 for the int8 verse vectors
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-18
+- **Approved by**: gamug
+- **Approved on**: 2026-12-18
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**:
+  - adr-004 requires one int8 index per Bible version, in memory-mapped files, with a metadata header (model ID, dimension, preprocessing version) that the app checks. Its title says "in-memory vector scan". This ADR reads that as "scanned in the app process with no vector database", which is what its decision says. It is a clarification of adr-004, not a change, and adr-004 is not edited.
+  - The RSK-001 spike (`docs/spikes/rsk-001-search-latency.md`) recommends memory-mapped access. Its benchmark used a throwaway layout with no header, no verse list and no stored scales.
+  - Reina Valera Gómez 2004 and Reina Valera 1909 have 31102 verses each. Reina Valera 1858 has 7957 verses, all in the New Testament (adr-016). Each index therefore carries its own verse list in row order.
+  - The model is pinned by adr-012 (repository, revision, file SHA-256). The tokenizer is the Kotlin tokenizer in `core` (adr-005, adr-013). The e5 prefixes are `passage: ` and `query: `.
+  - Gómez 2004 ships in the base module. The 1909 and 1858 vectors are downloaded (adr-006, FR-045). AC-FR045-02 requires an index with a mismatched header to be rejected.
+  - The reference phone uses 4096-byte pages. Android 15 and later devices may use 16 KB pages (RSK-014).
+  - Buscar uses no vectors (FR-049, amended 2026-12-18). Only Buscar en detalle and Pensamiento profundo read these indexes.
+- **Decision Drivers**:
+  - **Business goal**: Semantic search never runs on vectors from another model or preprocessing, and a damaged download is never used.
+  - **Technical constraint**: `core` is pure Kotlin/JVM with no dependencies. The vector block must be usable as a read-only `ByteBuffer` view for `BufferInt8Vectors` with no copy. Every multi-byte value has a fixed byte order. The format must work from a mapped file whose start is not page-aligned (an uncompressed APK asset).
+  - **Quality attribute**: The build is deterministic. Load-time checks are cheap and complete. The format can evolve with explicit versions.
+- **Considered Options**:
+  1. One self-describing file: a fixed 4096-byte little-endian header, a packed int32 verse-ID table, float32 scales, and a 16384-byte-aligned int8 vector block, memory-mapped, with a SHA-256 of the payload in the header.
+  2. A raw vector file plus a separate JSON metadata file.
+  3. A container format (FlatBuffers, Protocol Buffers, or an SQLite blob).
+  4. The same as option 1, but with verse IDs as three int32 values or as `b-c-v` strings.
+- **Decision**: Adopt option 1, index format 1.0. Raw CSV text is embedded without normalization (user decision, 2026-12-18).
+  - Byte order: little-endian for every multi-byte field. Readers set `ByteOrder.LITTLE_ENDIAN` explicitly. Int8 data has no byte order.
+  - Header: exactly 4096 bytes at offset 0. Fields, as offset, type and meaning:
+    - `0`, 8 bytes, magic: ASCII `EVZIDX` followed by CR LF (`45 56 5A 49 44 58 0D 0A`). The CR LF detects text-mode transfer damage.
+    - `8`, uint16, format major: `1`.
+    - `10`, uint16, format minor: `0`.
+    - `12`, uint32, header size: `4096`.
+    - `16`, uint32, flags: `0`.
+    - `20`, uint32, dimension: `384` for the pinned model (allowed range 1 to 4096).
+    - `24`, uint32, vector count: 1 to 100000.
+    - `28`, uint16, quantization: `1` = symmetric int8, one float32 scale per vector, scale = max abs / 127, values clamped to -127..127 (`Int8Quantizer`).
+    - `30`, uint16, preprocessing version: `1` (defined below).
+    - `32`, uint16, normalization version: `0` = verse text as read from the CSV.
+    - `34`, uint16, verse-ID encoding: `1` = packed int32.
+    - `36`, 4 bytes, reserved, zero.
+    - `40`, uint64, verse-ID table offset: `4096`.
+    - `48`, uint64, scales offset: `4096 + 4 x count`.
+    - `56`, uint64, vectors offset: `scalesOffset + 4 x count`, rounded up to a multiple of 16384.
+    - `64`, uint64, file size: `vectorsOffset + count x dimension`. Nothing follows the vectors.
+    - `72`, 32 bytes, payload SHA-256: the SHA-256 of bytes `[4096, file size)`, which includes the padding.
+    - `104`, 32 bytes, model file SHA-256: the raw bytes of the adr-012 model file hash.
+    - `136`, 128 bytes, model ID: UTF-8, zero-padded, `hotchpotch/vespa-onnx-intfloat-multilingual-e5-small@fae64dd042f95db0eaafb81a7ee69b23357a9095`.
+    - `264`, 32 bytes, Bible version code: UTF-8, zero-padded, one of `rvg_2004`, `rv_1909`, `rv_1858`.
+    - `296`, 32 bytes, passage prefix: UTF-8, zero-padded, `passage: `.
+    - `328`, 32 bytes, query prefix: UTF-8, zero-padded, `query: `.
+    - `360` to `4095`, reserved, zero.
+  - String fields: the value is the bytes before the first zero byte, and every byte after it must be zero. A value may fill the whole field.
+  - Verse-ID table: `count` int32 values, one per row in row order, packed as `book x 1000000 + chapter x 1000 + verse`. Book is 1 to 66 (adr-009), chapter and verse are 1 to 999. Values must be strictly increasing, which is the canonical book, chapter, verse order. Row `i` names the verse of vector `i`, so a search hit's row index maps to its verse ID.
+  - Scales: `count` float32 values, finite and at least 0.
+  - Vectors: `count x dimension` int8 values, row-major, starting at a 16384-byte boundary of the file. Padding bytes are zero. All offsets are relative to the file start, so a reader never assumes that the file itself starts on a page boundary.
+  - Preprocessing version 1 means:
+    - The text is the CSV verse text exactly as `BibleCsvReader` returns it, with no normalization.
+    - The input is `passage: ` followed by the text.
+    - It is tokenized by the `core` E5 tokenizer with the adr-012 tokenizer files, including its special tokens and truncation.
+    - One sequence per run, with no padding. The int64 inputs are `input_ids`, `attention_mask` (all 1) and `token_type_ids` (all 0). The output is `last_hidden_state`.
+    - The output is mean-pooled over the attention mask and L2-normalized (`MeanPooling`), then quantized as described above.
+    - Queries use `query: ` and the same pipeline.
+    - Any change to any of these steps, including a fix that changes the tokenizer's output, increments the preprocessing version and requires a rebuild.
+  - Model identity: the repository and revision identify the model and tokenizer files, and the file SHA-256 identifies the exact ONNX file. The builder hashes the model file and refuses to build if the hash differs from adr-012. The app compares both fields with its pinned constants and does not hash the model at run time.
+  - Integrity checks, and who checks what and when:
+    - Build: the builder writes the payload SHA-256, reads the file back with full checks, and records the full-file SHA-256 and size in a `.vec.sha256` sidecar and in the CHANGELOG.
+    - Download (WI-025): the downloader checks the full-file SHA-256 against the manifest, then runs the full reader check with payload verification, before the atomic move.
+    - Load (WI-023): every load checks the header and the structure, not the payload hash. The payload is verified at download and after any copy. The bundled index is protected by the APK signature (user decision, 2026-12-18).
+    - The payload hash does not cover the header. A damaged identity field fails the identity checks. Reserved bytes are not interpreted.
+  - Rejection: the reader raises `IndexRejectedException` with exactly one reason. Every rejection keeps semantic search for that version off (AC-FR045-02). The checks run in this order:
+    - `TRUNCATED`: fewer than 4096 bytes, or fewer bytes than the file size.
+    - `BAD_MAGIC`.
+    - `UNSUPPORTED_VERSION`: format major other than 1.
+    - `BAD_HEADER`: header size other than 4096, flags not zero, unknown quantization or verse-ID encoding, count or dimension out of range, offsets or file size other than the canonical values, or a malformed string field.
+    - `SIZE_MISMATCH`: bytes after the file size.
+    - `PAYLOAD_HASH_MISMATCH`: only when verification is requested.
+    - `MODEL_MISMATCH`: model ID or model SHA-256 differs.
+    - `PREPROCESSING_MISMATCH`: preprocessing version, normalization version, or either prefix differs.
+    - `DIMENSION_MISMATCH`.
+    - `BIBLE_VERSION_MISMATCH`.
+    - `BAD_VERSE_IDS`: an invalid packed value, or values not strictly increasing.
+    - `BAD_SCALES`: a scale that is not finite or is negative.
+  - Evolution: a reader rejects any unknown major version. A minor version may only give meaning to reserved bytes, never changes a 1.0 field and never sets flags. A reader of major 1 accepts any minor version and ignores fields it does not know. Anything else needs major 2 and a new ADR.
+  - Access mode: memory-mapped read-only (RSK-001). The verse-ID table and the scales (4 x count bytes each) are copied to the heap. The vector block stays a mapped `ByteBuffer` view.
+  - Sizes: 31102 verses give 12205312 bytes (the vector block starts at 262144). 7957 verses give 3137408 bytes (the vector block starts at 81920).
+- **Consequences (Positive)**: One file per version that describes itself, so it cannot drift from separate metadata. A cheap load check. No copy of the vectors. No new dependency in `core`. A deterministic writer. Reina Valera 1858's partial canon is handled by its own verse table.
+- **Consequences (Trade-offs)**:
+  - Up to 16 KB of padding and 4 KB of header per file. A full version is 9232 bytes larger than the RSK-018 stand-in (12196080 bytes).
+  - The header is not hashed inside the file.
+  - A model or preprocessing change requires rebuilding and re-hosting every index.
+  - Raw text means spelling variants of old versions are not folded; WI-026 measures the quality and a later preprocessing version can change it (RSK-003).
+- **Mitigation**: The full-file SHA-256 is checked at download. The writer has golden-byte tests. Each rejection has its own test. A determinism test rebuilds a fixture (RSK-004).
+- **Rejected Options**:
+  - Separate JSON metadata: two files that must stay in step, and a non-atomic download.
+  - Container formats: they add a dependency or a parser, or they lose the direct mapped view.
+  - Three-int or string verse IDs: three times larger or more, with parsing cost and no benefit.
+- **Traceability**: `FR-013`, `FR-045`, `AC-FR045-02`, `AC-FR013-07`, `TASK-072`, `TASK-073`, `TASK-074`, `TASK-075`
+- **External Docs**: adr-004 (clarified), adr-005, adr-006, adr-009, adr-012, adr-013; `docs/spikes/rsk-001-search-latency.md`, `docs/spikes/rsk-018-play-size.md`; risks `RSK-001`, `RSK-003`, `RSK-004`, `RSK-014`, `RSK-018`

@@ -817,7 +817,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-072 — Propose index file format v1
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-031
 - **Acceptance criteria:** AC-FR045-02
@@ -836,7 +836,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-072
-- **Acceptance criteria:** AC-FR045-02, AC-FR013-01
+- **Acceptance criteria:** AC-FR045-02, AC-FR013-01, AC-FR013-07
 - **Action:** Implement the approved format in `core`. A header mismatch raises a typed error. Tests use a tiny fixture index. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-074 — Create the index-builder module
@@ -844,7 +844,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-073, TASK-049
-- **Acceptance criteria:** AC-FR013-01
+- **Acceptance criteria:** AC-FR013-01, AC-FR013-07
 - **Action:** Include `index-builder` in `settings.gradle.kts` with the approved ONNX Runtime JVM version and locks. Add a local task that reads a CSV from `bible/` with the `core` parser, embeds each verse with the "passage: " prefix through the shared tokenizer, and writes the index file and its SHA-256 to a git-ignored output folder. Wire its tests into the gate as in TASK-022. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-075 — Build the three indexes and test determinism
@@ -852,7 +852,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-074
-- **Acceptance criteria:** AC-FR013-01, AC-FR045-02
+- **Acceptance criteria:** AC-FR013-01, AC-FR045-02, AC-FR013-07
 - **Action:** Build the RVG 2004, 1909, and 1858 indexes locally and record their sizes and SHA-256 values in the CHANGELOG entry. Add a test that rebuilds a fixture excerpt and compares it with a stored expectation (`RSK-004`). Verify: the index-builder task's output is recorded; the gate passes.
 
 ## WI-022 — Exact-text search
