@@ -1,6 +1,5 @@
 package io.github.gamug.evangeliza.data.bible
 
-import androidx.room.useWriterConnection
 import io.github.gamug.evangeliza.core.bible.Testament
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
@@ -16,6 +15,7 @@ import io.github.gamug.evangeliza.domain.bible.VersionRecord
 import io.github.gamug.evangeliza.testing.FakeBibleSource
 import io.github.gamug.evangeliza.testing.RecordingLogSink
 import io.github.gamug.evangeliza.testing.bibleCsv
+import io.github.gamug.evangeliza.testing.capAtCurrentSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -126,7 +126,8 @@ class RoomBibleStoreTest {
         val error = assertThrows(DomainException::class.java) {
             runBlocking {
                 store.replaceVersion("b") {
-                    capDatabaseAtItsCurrentSize()
+                    // Inside the transaction, on the connection that writes.
+                    database.capAtCurrentSize()
                     addVerses((1..5_000).map { verse(it) })
                     record("b", verses = 5_000)
                 }
@@ -183,17 +184,6 @@ class RoomBibleStoreTest {
         assertEquals(ImportProgress.Done(emptyList(), versions, missing), second)
         assertEquals(66, database.bibleDao().countVerses("rvg_2004"))
         assertEquals(27, database.bibleDao().books("rv_1858").size)
-    }
-
-    // Run inside the transaction, so that the limit applies to the connection that writes.
-    private suspend fun capDatabaseAtItsCurrentSize() {
-        database.useWriterConnection { connection ->
-            val pages = connection.usePrepared("PRAGMA page_count") {
-                it.step()
-                it.getLong(0)
-            }
-            connection.usePrepared("PRAGMA max_page_count = $pages") { it.step() }
-        }
     }
 
     private suspend fun write(code: String, verses: Int) {

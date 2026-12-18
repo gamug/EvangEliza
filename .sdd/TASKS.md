@@ -721,7 +721,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-066 — Make writes atomic and map failures
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-019
 - **Depends on:** TASK-065
 - **Acceptance criteria:** AC-FR012-01, AC-FR011-04
