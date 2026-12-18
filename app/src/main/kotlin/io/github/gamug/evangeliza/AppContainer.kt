@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza
 
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
+import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
@@ -21,6 +22,7 @@ interface AppContainer {
     val readingPreferences: ReadingPreferences
     val activeVersion: ActiveVersion
     val versionRepository: VersionRepository
+    val annotations: Annotations
 
     /** True in debug builds, which may log timings. */
     val debugDiagnostics: Boolean

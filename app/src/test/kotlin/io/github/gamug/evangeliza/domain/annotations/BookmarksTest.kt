@@ -46,4 +46,24 @@ class BookmarksTest {
         assertTrue(text.contains("ids=1"))
         assertFalse(text.contains(verseId(1).toString()))
     }
+
+    @Test
+    fun removeDeletesTheGivenVerses() = runTest {
+        val result = bookmarks.remove(listOf(verseId(1), verseId(2)))
+
+        assertEquals(SaveResult.Saved(Unit), result)
+        assertEquals(listOf(listOf(verseId(1), verseId(2))), fake.removedBookmarks)
+    }
+
+    @Test
+    fun removingNothingIsRejectedAndAFailureIsReturned() = runTest {
+        assertEquals(SaveResult.SaveFailed(ErrorCode.VALIDATION), bookmarks.remove(emptyList()))
+        assertEquals(0, fake.calls)
+        fake.failWith = DomainException(ErrorCode.STORAGE, "injected")
+
+        assertEquals(
+            SaveResult.SaveFailed(ErrorCode.STORAGE),
+            bookmarks.remove(listOf(verseId(1)))
+        )
+    }
 }

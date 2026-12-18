@@ -709,7 +709,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-019 — Bookmarks, highlights, and notes storage
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-065 — Store annotations by verse ID
 
@@ -729,7 +729,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-067 — Add removal and list queries
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-019
 - **Depends on:** TASK-066
 - **Acceptance criteria:** AC-FR011-02, AC-FR011-04

@@ -57,6 +57,11 @@ class DefaultAppContainerTest {
     }
 
     @Test
+    fun wiresTheAnnotations() {
+        assertSame(container.annotations, container.annotations)
+    }
+
+    @Test
     fun returnsSameInstancesOnEachRead() {
         assertSame(container.dispatchers, container.dispatchers)
         assertSame(container.logger, container.logger)

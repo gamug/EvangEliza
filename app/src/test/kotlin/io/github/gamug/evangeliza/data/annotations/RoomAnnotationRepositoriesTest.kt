@@ -3,18 +3,27 @@ package io.github.gamug.evangeliza.data.annotations
 import androidx.room.useWriterConnection
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
+import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.annotations.AnnotationWrites
 import io.github.gamug.evangeliza.domain.annotations.ExactWords
 import io.github.gamug.evangeliza.domain.annotations.GetChapterAnnotations
 import io.github.gamug.evangeliza.domain.annotations.HighlightChanges
 import io.github.gamug.evangeliza.domain.annotations.HighlightColor
 import io.github.gamug.evangeliza.domain.annotations.HighlightDraft
+import io.github.gamug.evangeliza.domain.annotations.Highlights
 import io.github.gamug.evangeliza.domain.annotations.NoteDraft
 import io.github.gamug.evangeliza.domain.annotations.Stamps
+import io.github.gamug.evangeliza.domain.annotations.StoredBookmark
 import io.github.gamug.evangeliza.domain.annotations.StoredHighlight
+import io.github.gamug.evangeliza.domain.annotations.StoredNote
 import io.github.gamug.evangeliza.domain.annotations.TextPoint
 import io.github.gamug.evangeliza.domain.annotations.VerseRange
 import io.github.gamug.evangeliza.domain.annotations.chapter
+import io.github.gamug.evangeliza.domain.annotations.point
+import io.github.gamug.evangeliza.domain.annotations.span
 import io.github.gamug.evangeliza.domain.reading.ChapterRef
+import io.github.gamug.evangeliza.testing.FakeReadingRepository
+import io.github.gamug.evangeliza.testing.RecordingLogSink
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -176,6 +185,76 @@ class RoomAnnotationRepositoriesTest {
         assertEquals(listOf(3L), highlights.inChapter(ref).map { it.id })
         assertEquals(emptySet<VerseId>(), bookmarks.inChapter(ref))
         assertEquals(0, notes.inChapter(ref).size)
+    }
+
+    @Test
+    fun removingANoteKeepsAFreeHighlightOnTheSameWords() = runBlocking {
+        val id = addNote()
+        insert(highlight())
+
+        assertEquals(true, notes.remove(id))
+        assertEquals(false, notes.remove(id))
+
+        assertEquals(0L, count("note"))
+        assertEquals(listOf<Long?>(null), highlights.inChapter(ref).map { it.draft.noteId })
+    }
+
+    @Test
+    fun removingBookmarksLeavesTheOthers() = runBlocking {
+        bookmarks.add(listOf(VerseId(1, 1, 1), VerseId(1, 1, 2)), at = 1)
+        bookmarks.add(listOf(VerseId(1, 1, 3)), at = 2)
+
+        bookmarks.remove(listOf(VerseId(1, 1, 2)))
+
+        assertEquals(
+            listOf(StoredBookmark(VerseId(1, 1, 3), 2), StoredBookmark(VerseId(1, 1, 1), 1)),
+            bookmarks.all()
+        )
+    }
+
+    @Test
+    fun editChangesTheBodyAndTimeOnly() = runBlocking {
+        val id = addNote()
+
+        assertEquals(true, notes.edit(id, "Otra nota inventada", at = 9))
+        assertEquals(false, notes.edit(id + 1, "Otra nota inventada", at = 9))
+
+        assertEquals(
+            StoredNote(id, range(1, 1, 1), "Otra nota inventada", Stamps(7, 9)),
+            notes.note(id)
+        )
+        assertEquals(null, notes.note(id + 1))
+        assertEquals(1L, count("highlight"))
+    }
+
+    @Test
+    fun theNoteListIsNewestFirstWithShortSnippets() = runBlocking {
+        val first = addNote()
+        val second = addNote(verse = 2)
+        notes.edit(first, "a".repeat(500), at = 20)
+
+        val listed = notes.listed()
+
+        assertEquals(listOf(first, second), listed.map { it.id })
+        assertEquals("a".repeat(280), listed.first().snippet)
+        assertEquals(20L, listed.first().updatedAt)
+    }
+
+    @Test
+    fun aWholeVerseRemainderCanBeRemovedLater() = runBlocking {
+        val verses = VerseRange(VerseId(1, 1, 1), VerseId(1, 1, 3))
+        val whole = HighlightDraft(verses, null, HighlightColor.BLUE, null)
+        insert(StoredHighlight(0, whole, Stamps(1, 1)))
+        val writes = AnnotationWrites(RedactingLogger(RecordingLogSink()))
+        val useCase = Highlights(highlights, FakeReadingRepository(), writes)
+
+        useCase.remove(chapter(), listOf(span(point(2, 0), point(2, 4))))
+        useCase.remove(chapter(), listOf(span(point(3, 0), point(3, 4))))
+
+        assertEquals(
+            listOf(whole.copy(verses = range(1, 1, 1))),
+            highlights.inChapter(ref).map { it.draft }
+        )
     }
 
     @Test
