@@ -401,3 +401,9 @@ Record completed Work Items and their associated tasks here after verification. 
 - A list of bookmarks and notes, newest first; a bookmark and a note share a row only when the note is exactly that verse.
 - An `Annotations` facade wired into the app container. No screen yet (WI-020), so no new phone check.
 - Checks: Gradle gate and gitleaks passed; 547 app JVM tests; 128 instrumented tests, 0 failures, 1 skipped; database schema unchanged.
+
+### WI-020 — Release 1 scope decisions (TASK-068)
+
+- Approved by the user: Añadir a sermón is shown and disabled ("Llegará en una próxima versión"); a simple bookmarks and notes list is built.
+- A plain tap on a verse opens the menu; a long press on a verse number still selects the whole verse.
+- AC-FR010-01 now says seven actions and Compartir; US-003 SCENARIO 1 is read with the per-version highlight rule of FR-011 (recorded in SPEC; PRODUCT.md unchanged).
