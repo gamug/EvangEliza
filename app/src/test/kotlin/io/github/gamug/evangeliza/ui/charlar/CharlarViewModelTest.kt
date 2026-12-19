@@ -3,6 +3,8 @@ package io.github.gamug.evangeliza.ui.charlar
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.core.text.WordSpan
 import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.download.DownloadState
+import io.github.gamug.evangeliza.domain.download.FailureReason
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.search.BuscarItem
@@ -14,6 +16,7 @@ import io.github.gamug.evangeliza.domain.search.PassageTarget
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
 import io.github.gamug.evangeliza.testing.FakeSettingsRepository
+import io.github.gamug.evangeliza.testing.FakeVectorDownloads
 import io.github.gamug.evangeliza.testing.MainDispatcherRule
 import io.github.gamug.evangeliza.testing.RecordingLogSink
 import io.github.gamug.evangeliza.testing.bookInfo
@@ -32,6 +35,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -39,6 +43,7 @@ import org.junit.Test
 private const val RVG = "rvg_2004"
 private const val RV1909 = "rv_1909"
 private const val SKELETON_MILLIS = 300L
+private const val SIZE_1909 = 12_205_312L
 
 /** Test helper: records the calls and answers what [answer] says, after [gate] opens. */
 private class RecordingRouter : EffortRouting {
@@ -90,12 +95,14 @@ class CharlarViewModelTest {
     private val active =
         ActiveVersion(FakeSettingsRepository(), RedactingLogger(RecordingLogSink()))
     private val router = RecordingRouter()
+    private val downloads = FakeVectorDownloads()
 
     private fun TestScope.viewModel(): CharlarViewModel {
         val viewModel = CharlarViewModel(
             router = router,
             resolveVersion = ResolveReadingVersion(reading, active),
             activeVersion = active,
+            vectorDownloads = downloads,
             skeletonDelay = SKELETON_MILLIS.milliseconds
         )
         advanceUntilIdle()
@@ -442,5 +449,166 @@ class CharlarViewModelTest {
 
         assertEquals(1, router.calls.size)
         assertEquals(2, viewModel.state.value.messages.size)
+    }
+
+    private fun TestScope.emit(code: String, state: DownloadState) {
+        downloads.emit(code, state)
+        advanceUntilIdle()
+    }
+
+    private fun TestScope.viewing1909(): CharlarViewModel {
+        val viewModel = viewModel()
+        downloads.emit(RV1909, DownloadState.Idle(SIZE_1909))
+        launch { active.select(RV1909) }
+        advanceUntilIdle()
+        return viewModel
+    }
+
+    @Test
+    fun theCardFollowsTheActiveVersion() = runTest {
+        val viewModel = viewing1909()
+
+        assertEquals(
+            DownloadCard.Offer("Reina Valera 1909", SIZE_1909),
+            viewModel.state.value.download
+        )
+    }
+
+    @Test
+    fun theCardShowsOnlyOutsideBuscar() = runTest {
+        val viewModel = viewing1909()
+
+        assertNull(viewModel.state.value.visibleDownloadCard())
+
+        viewModel.selectMode(EffortMode.BUSCAR_EN_DETALLE)
+
+        assertEquals(
+            DownloadCard.Offer("Reina Valera 1909", SIZE_1909),
+            viewModel.state.value.visibleDownloadCard()
+        )
+    }
+
+    @Test
+    fun aBundledVersionAndAnInstalledOneOnOpenGiveNoCard() = runTest {
+        val viewModel = viewModel()
+        assertNull(viewModel.state.value.download)
+
+        downloads.emit(RV1909, DownloadState.Installed)
+        launch { active.select(RV1909) }
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.download)
+    }
+
+    @Test
+    fun aVersionChangeResetsTheCardAndFollowsTheNewCode() = runTest {
+        val viewModel = viewing1909()
+
+        launch { active.select(RVG) }
+        advanceUntilIdle()
+        assertNull(viewModel.state.value.download)
+
+        launch { active.select(RV1909) }
+        advanceUntilIdle()
+        assertEquals(
+            DownloadCard.Offer("Reina Valera 1909", SIZE_1909),
+            viewModel.state.value.download
+        )
+    }
+
+    @Test
+    fun theTapsReachTheDownloadsWithTheCurrentCode() = runTest {
+        val viewModel = viewing1909()
+
+        viewModel.download.download()
+        viewModel.download.pause()
+        viewModel.download.cancel()
+
+        assertEquals(listOf(RV1909), downloads.started)
+        assertEquals(listOf(RV1909), downloads.paused)
+        assertEquals(listOf(RV1909), downloads.cancelled)
+    }
+
+    @Test
+    fun aStartThatIsRefusedChangesNothing() = runTest {
+        val viewModel = viewing1909()
+        downloads.startResult = false
+
+        viewModel.download.download()
+        advanceUntilIdle()
+
+        assertEquals(listOf(RV1909), downloads.started)
+        assertEquals(
+            DownloadCard.Offer("Reina Valera 1909", SIZE_1909),
+            viewModel.state.value.download
+        )
+    }
+
+    @Test
+    fun verifyingThenInstalledGivesTheDoneCardAndDismissClearsIt() = runTest {
+        val viewModel = viewing1909()
+
+        emit(RV1909, DownloadState.Verifying)
+        assertEquals(DownloadCard.Verifying("Reina Valera 1909"), viewModel.state.value.download)
+        emit(RV1909, DownloadState.Installed)
+        assertEquals(DownloadCard.Done("Reina Valera 1909"), viewModel.state.value.download)
+
+        viewModel.download.dismiss()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.download)
+    }
+
+    @Test
+    fun dismissDoesNothingOnAnotherCard() = runTest {
+        val viewModel = viewing1909()
+
+        viewModel.download.dismiss()
+        advanceUntilIdle()
+
+        assertEquals(
+            DownloadCard.Offer("Reina Valera 1909", SIZE_1909),
+            viewModel.state.value.download
+        )
+    }
+
+    @Test
+    fun sendingAMessageClearsTheDoneCard() = runTest {
+        val viewModel = viewing1909()
+        emit(RV1909, DownloadState.Verifying)
+        emit(RV1909, DownloadState.Installed)
+
+        send(viewModel, "luz")
+
+        assertNull(viewModel.state.value.download)
+    }
+
+    @Test
+    fun aFailedCheckGivesTheInvalidFileCard() = runTest {
+        val viewModel = viewing1909()
+
+        emit(RV1909, DownloadState.Failed(FailureReason.CHECK_FAILED))
+
+        assertEquals(
+            DownloadCard.Problem("Reina Valera 1909", DownloadProblem.CHECK_FAILED),
+            viewModel.state.value.download
+        )
+    }
+
+    @Test
+    fun theAnnouncementsArriveInAnAiModeAndNeverInBuscar() = runTest {
+        val viewModel = viewing1909()
+        val seen = events(viewModel)
+
+        emit(RV1909, DownloadState.Downloading(0, SIZE_1909))
+        assertTrue(seen.none { it is CharlarEvent.DownloadAnnounced })
+
+        viewModel.selectMode(EffortMode.BUSCAR_EN_DETALLE)
+        emit(RV1909, DownloadState.Paused(1, SIZE_1909))
+
+        assertEquals(
+            listOf(CharlarEvent.DownloadAnnounced(DownloadAnnouncement.Paused)),
+            seen.filterIsInstance<CharlarEvent.DownloadAnnounced>()
+        )
     }
 }
