@@ -46,6 +46,13 @@ tasks.test {
     filter {
         excludeTestsMatching("*.RealModelDeterminismTest")
     }
+    // SearchQuerySetTest checks that every approved query is in the tokenizer parity queries file.
+    val parityQueries =
+        rootProject.layout.projectDirectory.file(
+            "core/src/test/resources/tokenizer/parity-queries.txt"
+        )
+    inputs.file(parityQueries)
+    systemProperty("evangeliza.parityQueries", parityQueries.asFile.absolutePath)
 }
 
 // The gate command (constitution, Executable commands) runs testDebugUnitTest in every project.

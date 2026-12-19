@@ -1,0 +1,50 @@
+# Spanish search evaluation query set (FR-013, AC-FR013-02, WI-026, TASK-089), approved by the user on 2026-12-19.
+# Format: one query per line, then a TAB, then the expected verse ids separated by ';'. UTF-8, LF line ends.
+# Lines that start with '#' are comments.
+# A verse id is book-chapter-verse in canonical form (adr-009, core VerseId); books are numbered 1 to 66.
+# Pass threshold (Q19, decided on 2026-12-15): 100% of the set; each query needs an expected id in the top 5.
+# rv_1858 holds the New Testament only. In TASK-090, an expected id that a version lacks is skipped, and a query
+# with no expected id in a version is not scored for that version (13 Old Testament ids; 8 queries are not
+# scored for rv_1858).
+# This file holds queries and verse ids only, never Bible text.
+# Every query also appears in core/src/test/resources/tokenizer/parity-queries.txt (checked by SearchQuerySetTest).
+El perdón de los enemigos	40-5-44;42-6-27;42-6-28
+Jesús lloró	43-11-35
+El amor de Dios por el mundo	43-3-16
+Dios es amor	62-4-8
+El Señor es mi pastor	19-23-1
+El principio de la creación	1-1-1
+Los diez mandamientos	2-20-3;2-20-13
+La fe es la certeza de lo que se espera	58-11-1
+El fruto del Espíritu	48-5-22;48-5-23
+La armadura de Dios	49-6-11;49-6-13
+Amar al prójimo como a ti mismo	3-19-18;40-22-39
+La resurrección de Jesús	40-28-6;42-24-6
+Nacer de nuevo	43-3-3
+El buen samaritano	42-10-33
+El hijo pródigo	42-15-20
+No te preocupes por el mañana	40-6-34
+Pedid y se os dará	40-7-7
+Las bienaventuranzas	40-5-3;40-5-4
+El Padre Nuestro	40-6-9
+Salvos por gracia mediante la fe	49-2-8
+Todo lo puedo en Cristo	50-4-13
+El Señor es mi luz y mi salvación	19-27-1
+Vida eterna para el que cree en el Hijo	43-3-36
+Jesús es el camino, la verdad y la vida	43-14-6
+La paz que sobrepasa todo entendimiento	50-4-7
+El amor es paciente	46-13-4
+Confía en el Señor con todo tu corazón	20-3-5
+Todos han pecado	45-3-23
+La paga del pecado es muerte	45-6-23
+Jesús calma la tormenta	41-4-39
+Jesús camina sobre el agua	40-14-25
+Dar con alegría	47-9-7
+Esperar en el Señor renueva las fuerzas	23-40-31
+Hay un tiempo para cada cosa	21-3-1
+Cómo perdonar a quien me hizo daño	49-4-32;51-3-13;40-6-14
+Qué hacer cuando tengo miedo	23-41-10;55-1-7
+Dios cuida de las personas que sufren	19-34-18;19-147-3
+Cómo ser humilde con los demás	50-2-3;59-4-10
+El dinero y el amor a las riquezas	54-6-10;40-6-24;58-13-5
+Ayudar a los pobres y necesitados	20-19-17;40-25-40

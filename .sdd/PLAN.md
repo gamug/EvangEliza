@@ -149,7 +149,7 @@ The design left some decisions open. Each row below records the designer's recom
 | Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Default, pending user approval in WI-027/TASK-092 |
 | Q17 | Charlar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
 | Q18 | Normalization of ñ | ñ stays distinct from n | Approved by the user on 2026-12-16 (WI-015/TASK-047, adr-016) |
-| Q19 | Test query set and top-5 threshold | The assistant drafts about 30 queries with expected verse IDs, the user approves the set in WI-026/TASK-089, and the threshold is 100% of the set with the expected reference in the top 5 | Approved by the user on 2026-12-15 (WI-007/TASK-019); the set itself is approved in WI-026/TASK-089 |
+| Q19 | Test query set and top-5 threshold | The assistant drafts about 30 queries with expected verse IDs, the user approves the set in WI-026/TASK-089, and the threshold is 100% of the set with the expected reference in the top 5 | Approved by the user on 2026-12-15 (WI-007/TASK-019); the set itself was approved on 2026-12-19 (WI-026/TASK-089) |
 | Q20 | Instrumented and UI tests in CI | Local only for Release 1, CI unchanged | Approved by the user on 2026-12-16 (WI-014/TASK-043, adr-015) |
 | Q21 | WI-013 during Phase 0 | Design only, with no code, starting once WI-007 is done | Decided by the user |
 | Q22 | Vector upload | The user uploads by hand and names the dataset repository, with no token handling code | Default, pending user approval in WI-025/TASK-086 |
