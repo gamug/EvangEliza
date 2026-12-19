@@ -537,3 +537,8 @@ Record completed Work Items and their associated tasks here after verification. 
 - Reference parser (FR-016): core parses Spanish references such as Juan 3:16, Jn 3:16, 1 Corintios 13, Primera de Juan 4:8, Gén 1:1-3, Juan 3:16-4:2 and Juan 3-4, case and accent insensitive, using a 66-book alias table (book-aliases.tsv, 197 names and abbreviations, approved by the user: Jn=Juan, Jon=Jonás, Jud=Judas, Jue=Jueces, Fil=Filipenses, Flm=Filemón; Es, Na, Ag, Jdt and Mar left out) plus each version book names. A book name alone and a reference followed by other words are not references.
 - ResolveReference checks the result against the version books, chapter counts and verse counts: Passage, BookNotInVersion (for example Génesis in the New Testament-only RV 1858), OutOfRange or NotAReference; in a one-chapter book a single number is a verse (Judas 5). The opening of the passage from Buscar is WI-024.
 - Verification: 36 new unit tests; the full gate passes; core coverage passes.
+
+### WI-023 — Add hybrid ranking (TASK-082)
+
+- Hybrid ranking in core: reciprocal rank fusion of the meaning list and the exact-text list (starting constant k=60, tuned in WI-026), one entry per verse, ordered by score then best rank then Bible order, keeping the exact-match flag. Decision by the user: all exact matches count as tied (exact search returns Bible order, not relevance). It feeds only the retrieval of Buscar en detalle and Pensamiento profundo; Buscar uses exact text and references only.
+- Verification: 10 new unit tests (hand-computed example, tie-breaks, determinism, seeded property loop); the source scan now requires core/ranking; the full gate passes.
