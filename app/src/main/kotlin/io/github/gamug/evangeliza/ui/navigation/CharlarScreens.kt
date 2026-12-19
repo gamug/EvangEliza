@@ -1,16 +1,8 @@
 package io.github.gamug.evangeliza.ui.navigation
 
 import androidx.compose.runtime.Composable
-import io.github.gamug.evangeliza.domain.search.EffortMode
-import io.github.gamug.evangeliza.domain.search.PassageTarget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-
-/** A passage the Leer tab should open; [flash] is true when the verse should fade in the selection color. */
-data class PassageLink(val target: PassageTarget, val flash: Boolean)
-
-/** A new chat that opens in [mode] with [text] in the compose field, without running it. */
-data class CharlarArrival(val mode: EffortMode, val text: String)
 
 private val NoArrivals: StateFlow<CharlarArrival?> = MutableStateFlow(null)
 

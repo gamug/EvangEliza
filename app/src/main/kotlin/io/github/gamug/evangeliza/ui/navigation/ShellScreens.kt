@@ -7,6 +7,6 @@ class ShellScreens(
     /** Opens the drawer of the Leer tab. */
     val openLeerDrawer: () -> Unit = {},
     val charlar: CharlarScreens? = null,
-    /** What the Charlar screen can ask of the shell. */
-    val charlarNavigation: CharlarNavigation = CharlarNavigation()
+    /** What the tabs ask of each other. */
+    val links: ShellLinks = ShellLinks()
 )
