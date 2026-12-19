@@ -1013,7 +1013,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-089 — Define the Spanish test query set
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-026
 - **Depends on:** TASK-082
 - **Acceptance criteria:** AC-FR013-02
