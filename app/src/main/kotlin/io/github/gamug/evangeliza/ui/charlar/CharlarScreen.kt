@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,6 +58,9 @@ fun CharlarScreen(
     ) {
         TopBar(state.versionName)
         ChatLog(state, actions, Modifier.weight(1f))
+        state.visibleDownloadCard()?.let {
+            DownloadCardView(it, actions.banner.download, Modifier.padding(vertical = SPACE_SM))
+        }
         ComposeField(state, actions, fieldFocus)
         ModeListBox(state.mode, actions.onSelectMode)
         if (announcement.isNotEmpty()) Announcement(announcement)

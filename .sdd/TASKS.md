@@ -973,7 +973,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-025 — Vector downloads for Reina Valera 1909 and 1858
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-086 — Host the vectors and commit the download manifest
 
@@ -1001,11 +1001,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-088 — Build the download offer, progress, and failure states
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
 - **Depends on:** TASK-087, TASK-085
 - **Acceptance criteria:** AC-FR045-01, AC-FR046-01
-- **Action:** Selecting a version without vectors offers the download as a card in Charlar in the AI modes that use vectors (S-13), replacing the S-11 card. Semantic search for that version stays off until the file is verified. Progress, failure reasons, resume, and retry follow the design, and reading and exact search stay available. On a phone, check a real download and an interrupted one. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Selecting a version without vectors offers the download as the S-12 card pinned in S-13, between the chat and the compose field (U-6), in the AI modes that use vectors (the S-11 screen was retired on 2026-12-18; no S-11 card exists). Semantic search for that version stays off until the file is verified. Progress, failure reasons, resume, and retry follow the design, and reading and exact search stay available. On a phone, check a real download and an interrupted one. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ## WI-026 — Search quality evaluation and relevance calibration
 

@@ -12,7 +12,9 @@ data class CharlarUiState(
     val messages: List<ChatMessage> = emptyList(),
     val busy: Boolean = false,
     /** Counts the drafts that came from another tab; the field takes [draft] again each time it grows. */
-    val arrivals: Int = 0
+    val arrivals: Int = 0,
+    /** The download card of the version being read; see [visibleDownloadCard]. */
+    val download: DownloadCard? = null
 )
 
 /** One entry of the chat log. */
@@ -56,6 +58,14 @@ sealed interface CharlarEvent {
     data object FocusField : CharlarEvent
 
     data class ModeAnnounced(val mode: EffortMode) : CharlarEvent
+
+    data class DownloadAnnounced(val announcement: DownloadAnnouncement) : CharlarEvent
+}
+
+/** The download card only shows in the AI modes: Buscar needs no download. */
+internal fun CharlarUiState.visibleDownloadCard(): DownloadCard? = download?.takeIf {
+    mode !=
+        EffortMode.BUSCAR
 }
 
 internal fun CharlarUiState.withBody(blockId: Int, body: BlockBody): CharlarUiState = copy(

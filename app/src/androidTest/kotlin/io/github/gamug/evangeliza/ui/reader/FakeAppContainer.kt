@@ -54,7 +54,7 @@ class FakeAppContainer(
         val resolve = ResolveReference(readingRepository, logger)
         EffortRouter(SearchBuscar(resolve, exact, readingRepository, searchPreferences, logger))
     }
-    override val vectorDownloads: VectorDownloads = NoVectorDownloads
+    override var vectorDownloads: VectorDownloads = NoVectorDownloads
     override val debugDiagnostics: Boolean = false
 }
 

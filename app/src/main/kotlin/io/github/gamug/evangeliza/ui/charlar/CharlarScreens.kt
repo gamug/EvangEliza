@@ -39,6 +39,7 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
                 container.activeVersion
             ),
             activeVersion = container.activeVersion,
+            vectorDownloads = container.vectorDownloads,
             timing = BuscarTiming(container.debugDiagnostics, container.logger)
         )
     }
@@ -63,6 +64,10 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
                     R.string.charlar_mode_announce,
                     resources.getString(event.mode.labelRes)
                 )
+
+                is CharlarEvent.DownloadAnnounced ->
+                    announcement =
+                        event.announcement.text(resources)
             }
         }
     }
@@ -72,15 +77,30 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
             shell.onArrivalHandled()
         }
     }
-    val actions = remember(viewModel, navigation.openSearchSettings) {
-        CharlarActions(
-            onDraftChange = viewModel::onDraftChange,
-            onSubmit = viewModel::submit,
-            onSelectMode = viewModel::selectMode,
-            onOpenPassage = viewModel::openPassage,
-            banner = BannerActions(viewModel::useBuscar, viewModel::retry),
-            onOpenSearchSettings = navigation.openSearchSettings
-        )
-    }
+    val actions = rememberActions(viewModel, navigation.openSearchSettings)
     CharlarScreen(state, actions, announcement = announcement, fieldFocus = focus)
+}
+
+@Composable
+private fun rememberActions(
+    viewModel: CharlarViewModel,
+    openSearchSettings: (() -> Unit)?
+): CharlarActions = remember(viewModel, openSearchSettings) {
+    CharlarActions(
+        onDraftChange = viewModel::onDraftChange,
+        onSubmit = viewModel::submit,
+        onSelectMode = viewModel::selectMode,
+        onOpenPassage = viewModel::openPassage,
+        banner = BannerActions(
+            viewModel::useBuscar,
+            viewModel::retry,
+            DownloadActions(
+                viewModel.download::download,
+                viewModel.download::pause,
+                viewModel.download::cancel,
+                viewModel.download::dismiss
+            )
+        ),
+        onOpenSearchSettings = openSearchSettings
+    )
 }

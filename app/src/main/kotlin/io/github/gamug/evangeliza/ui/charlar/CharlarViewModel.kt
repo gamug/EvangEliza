@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.ui.charlar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.search.BuscarItem
@@ -37,6 +38,7 @@ class CharlarViewModel(
     private val router: EffortRouting,
     private val resolveVersion: ResolveReadingVersion,
     activeVersion: ActiveVersion,
+    vectorDownloads: VectorDownloads,
     private val skeletonDelay: Duration = SKELETON_DELAY,
     private val timing: BuscarTiming? = null
 ) : ViewModel() {
@@ -50,12 +52,26 @@ class CharlarViewModel(
     private var currentCode: String? = null
     private var running: Job? = null
 
+    /** The download card of the version being read (FR-045, FR-046). */
+    internal val download = DownloadCardModel(vectorDownloads, viewModelScope)
+
     init {
         viewModelScope.launch {
             activeVersion.selected.collect {
                 versionOrNull()?.let { version ->
                     currentCode = version.code
+                    download.follow(version.code, version.name)
                     _state.update { it.copy(versionName = version.name) }
+                }
+            }
+        }
+        viewModelScope.launch {
+            download.card.collect { card -> _state.update { it.copy(download = card) } }
+        }
+        viewModelScope.launch {
+            download.announcements.collect { announcement ->
+                if (_state.value.mode != EffortMode.BUSCAR) {
+                    _events.trySend(CharlarEvent.DownloadAnnounced(announcement))
                 }
             }
         }
@@ -75,6 +91,7 @@ class CharlarViewModel(
         val current = _state.value
         val text = current.draft.trim()
         if (text.isEmpty() || current.busy) return
+        download.dismiss()
         val query = ChatMessage.Query(nextId++, text, current.mode)
         val block = ChatMessage.Block(
             id = nextId++,
