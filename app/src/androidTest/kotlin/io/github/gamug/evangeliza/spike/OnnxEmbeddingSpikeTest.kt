@@ -7,6 +7,7 @@ import android.system.Os
 import android.system.OsConstants
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.gamug.evangeliza.data.embedding.OrtEnvironments
 import java.io.File
 import java.nio.LongBuffer
 import kotlin.math.abs
@@ -52,7 +53,7 @@ class OnnxEmbeddingSpikeTest {
         assertTrue("Cosine with the Python reference is $cosine", cosine >= COSINE_MINIMUM)
     }
 
-    private fun embed(model: File): List<Float> = OrtEnvironment.getEnvironment().use { env ->
+    private fun embed(model: File): List<Float> = OrtEnvironments.shared().use { env ->
         env.createSession(model.absolutePath, OrtSession.SessionOptions()).use { session ->
             assertEquals("Model input names", INPUT_NAMES.toSet(), session.inputNames)
             runSession(env, session)

@@ -68,6 +68,7 @@ The meaning-search files are copied into generated assets under `app/build/` by 
 - `models/` and `indexes/` are git-ignored: the files are never committed and never go into `app/src/`. `special_tokens_map.json`, `rv_1909.vec` and `rv_1858.vec` are not bundled (WI-025 downloads the other versions).
 - Assets stay compressed in the APK. With both folders present the debug APK is about 255 MB, so do not share it.
 - To check the missing-file behaviour without touching the real folders: `./gradlew :app:copyReleaseSearchModelAssets -Pevangeliza.modelDir=<folder>` and `./gradlew :app:copyReleaseSearchIndexAssets -Pevangeliza.indexDir=<folder>`.
+- The unit tests read the merged debug and release manifests (`MergedManifestPrivacyTest`): they allow no ONNX Runtime component and only the listed permissions (TASK-140, FR-014).
 
 ## Embedding model
 
@@ -332,6 +333,16 @@ Until the Play internal testing channel works (TASK-119 is paused while the Play
 2. Copy route: connect the phone by USB, choose file transfer on the phone, copy the APK to the Downloads folder, open it with the Files app and allow that app to install unknown apps.
 3. adb route (faster for repeated builds): enable Developer options and USB debugging on the phone, accept the prompt, and run `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 4. The pull request lists what to check, and the CHANGELOG records the device and the build. A debug build is signed with the debug key, so it must be uninstalled before installing a build from Play.
+
+### Confirming ONNX Runtime telemetry is off (TASK-140)
+
+ONNX Runtime's Android library declares the INTERNET permission, the ACCESS_NETWORK_STATE permission and a telemetry provider. The app removes all three in its manifest and also calls `setTelemetry(false)` on the environment. To confirm on a device or emulator:
+
+1. Install the debug APK: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+2. Clear the log: `adb logcat -c`.
+3. Start the app and run one meaning search, or just start it (the environment is created when the model loads).
+4. `adb logcat -d -s ORTTelemetry:*` must print no log lines, only the `beginning of` headers. A native line such as `telemetry_1ds.cc ... HttpClient was not initialized` is acceptable.
+5. `adb shell "dumpsys package io.github.gamug.evangeliza | grep -i -e permission -e onnxruntime"` must show neither `android.permission.INTERNET`, nor `android.permission.ACCESS_NETWORK_STATE`, nor anything named onnxruntime.
 
 ## Play size measurement (bundletool)
 
