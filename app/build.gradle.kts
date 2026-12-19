@@ -1,5 +1,7 @@
+import com.android.build.api.artifact.SingleArtifact
 import io.gitlab.arturbosch.detekt.Detekt
 import java.security.MessageDigest
+import org.gradle.process.CommandLineArgumentProvider
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 
 plugins {
@@ -11,6 +13,24 @@ plugins {
     alias(libs.plugins.androidx.room)
     jacoco
 }
+
+// Passes the merged debug and release manifests to the unit tests (TASK-140); Gradle builds them first.
+abstract class MergedManifestPaths : CommandLineArgumentProvider {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val debug: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val release: RegularFileProperty
+
+    override fun asArguments() = listOf(
+        "-Devangeliza.mergedManifest.debug=${debug.get().asFile.absolutePath}",
+        "-Devangeliza.mergedManifest.release=${release.get().asFile.absolutePath}"
+    )
+}
+
+val mergedManifestPaths = objects.newInstance<MergedManifestPaths>()
 
 // Copies bundled files into generated assets with a manifest of their sizes and SHA-256 values (adr-016).
 // The Bible text is licensed and the model and indexes are large, so they only ever exist in their git-ignored
@@ -178,6 +198,12 @@ androidComponents {
     onVariants { variant ->
         val suffix = variant.name.replaceFirstChar { it.uppercase() }
         val release = variant.buildType == "release"
+        val merged = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        if (release) {
+            mergedManifestPaths.release.set(merged)
+        } else if (variant.buildType == "debug") {
+            mergedManifestPaths.debug.set(merged)
+        }
 
         fun register(
             taskName: String,
@@ -229,6 +255,7 @@ val copyRobolectricSdk =
 
 tasks.withType<Test>().configureEach {
     dependsOn(copyRobolectricSdk)
+    jvmArgumentProviders.add(mergedManifestPaths)
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricSdkDir.get().asFile.absolutePath)
     // Classes loaded by Robolectric have no source location, so JaCoCo skips them by default.

@@ -985,11 +985,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-140 — Disable ONNX Runtime telemetry before any network permission
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
 - **Depends on:** TASK-075
 - **Acceptance criteria:** AC-FR014-02
-- **Action:** Added on 2026-12-19. ONNX Runtime for Android ships a telemetry component (a `TelemetryInitializer` content provider and a `HttpClient`, logged as `ORTTelemetry` at startup). It cannot send anything today because the app has no INTERNET permission, but TASK-087 adds that permission, and search must never send data (FR-014). Verify in the merged manifest and the ORT sources what the component is and does, then disable it for good (default, pending user approval: remove the provider from the merged manifest with `tools:node="remove"`, and call the ORT telemetry-disable API when the environment is created, whichever the verification shows works). Add a test that fails if the merged debug and release manifests still declare the provider. Record in `docs/ENVIRONMENT.md` how to confirm it on a device (no `ORTTelemetry` line at startup). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`, the gate passes, and the startup log on the emulator shows no telemetry initialization.
+- **Action:** Added on 2026-12-19. ONNX Runtime for Android ships a telemetry component (a `TelemetryInitializer` content provider and a `HttpClient`, logged as `ORTTelemetry` at startup). The ORT AAR also merges the INTERNET and ACCESS_NETWORK_STATE permissions into the app (found on 2026-12-19; the earlier statement that the app had no INTERNET permission was wrong), so the component could send from the moment the app was installed, and search must never send data (FR-014). TASK-140 removes the component and both permissions; TASK-087 then declares INTERNET itself. Verify in the merged manifest and the ORT sources what the component is and does, then disable it for good (default, pending user approval: remove the provider from the merged manifest with `tools:node="remove"`, and call the ORT telemetry-disable API when the environment is created, whichever the verification shows works). Add a test that fails if the merged debug and release manifests still declare the provider. Record in `docs/ENVIRONMENT.md` how to confirm it on a device (no `ORTTelemetry` line at startup). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`, the gate passes, and the startup log on the emulator shows no telemetry initialization.
 
 ### TASK-087 — Write the resumable downloader
 
@@ -997,7 +997,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-025
 - **Depends on:** TASK-086, TASK-140
 - **Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01
-- **Action:** With the approved OkHttp and MockWebServer versions, download over Range requests with explicit connect and read timeouts and bounded retries with exponential backoff. Check the SHA-256 and the header, move the file atomically, and run off the UI thread. Test interruption, resume, a checksum mismatch, and a header mismatch. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Declare INTERNET in the app manifest, delete its `tools:node="remove"` line there, and add it to `ALLOWED_PERMISSIONS` in `MergedManifestPrivacyTest` (TASK-140). With the approved OkHttp and MockWebServer versions, download over Range requests with explicit connect and read timeouts and bounded retries with exponential backoff. Check the SHA-256 and the header, move the file atomically, and run off the UI thread. Test interruption, resume, a checksum mismatch, and a header mismatch. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-088 — Build the download offer, progress, and failure states
 
