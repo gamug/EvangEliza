@@ -905,7 +905,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-081 — Write the Spanish Bible reference parser
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-080
 - **Acceptance criteria:** AC-FR016-01
