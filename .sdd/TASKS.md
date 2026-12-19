@@ -885,7 +885,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-023 — On-device semantic search and reference parsing
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-079 — Load the model and index with the unavailable state
 
@@ -913,7 +913,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-082 — Add hybrid ranking
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-081
 - **Acceptance criteria:** AC-FR013-01, AC-FR038-01

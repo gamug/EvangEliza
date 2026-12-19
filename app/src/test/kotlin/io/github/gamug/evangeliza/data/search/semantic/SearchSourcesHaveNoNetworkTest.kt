@@ -19,11 +19,9 @@ private val REQUIRED = listOf(
     "$CORE_PACKAGE/embedding",
     "$CORE_PACKAGE/tokenizer",
     "$CORE_PACKAGE/text",
-    "$CORE_PACKAGE/reference"
+    "$CORE_PACKAGE/reference",
+    "$CORE_PACKAGE/ranking"
 )
-
-/** Directories planned for later work items; scanned as soon as they exist. */
-private val OPTIONAL = listOf("$CORE_PACKAGE/ranking")
 
 private val FORBIDDEN = listOf(
     "java.net.",
@@ -64,9 +62,8 @@ class SearchSourcesHaveNoNetworkTest {
     @Test
     fun noSearchSourceNamesANetworkApi() {
         val root = repositoryRoot()
-        val directories = REQUIRED + OPTIONAL.filter { File(root, it).isDirectory }
 
-        val offenders = directories.flatMap { sources(root, it) }.flatMap { file ->
+        val offenders = REQUIRED.flatMap { sources(root, it) }.flatMap { file ->
             val text = file.readText()
             FORBIDDEN.filter { it in text }.map { "${file.relativeTo(root).path}: $it" }
         }
