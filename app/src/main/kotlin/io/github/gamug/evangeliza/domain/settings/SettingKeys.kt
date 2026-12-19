@@ -1,6 +1,7 @@
 package io.github.gamug.evangeliza.domain.settings
 
 import io.github.gamug.evangeliza.domain.bible.BundledVersions
+import io.github.gamug.evangeliza.domain.search.SearchLimits
 
 /** Where the one-time "Cuatro pestañas" card (S-03) stands. */
 enum class TabsCardState(val code: String) {
@@ -32,6 +33,13 @@ object SettingKeys {
         name = "reading.line_spacing",
         encode = ReadingLineSpacing::code,
         decode = { stored -> ReadingLineSpacing.entries.firstOrNull { it.code == stored } }
+    )
+
+    /** The most results a search returns; a value outside [SearchLimits.RANGE] reads as absent. */
+    val SearchMaxResultsKey = SettingKey<Int>(
+        name = "search.max_results",
+        encode = { it.toString() },
+        decode = { stored -> stored.toIntOrNull()?.takeIf { it in SearchLimits.RANGE } }
     )
 
     /** The code of the version the reader shows; a code the catalog does not know reads as absent. */

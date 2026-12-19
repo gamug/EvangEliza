@@ -37,9 +37,11 @@ import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
 import io.github.gamug.evangeliza.domain.search.semantic.SearchLoaders
+import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
+import io.github.gamug.evangeliza.domain.settings.SearchPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
@@ -108,6 +110,14 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
             index = FileSearchIndexLoader(installer, InstalledIndexFiles(installer), dispatchers.io)
         )
         DefaultSemanticSearch(loaders, activeVersion, applicationScope, logger)
+    }
+
+    override val searchPreferences: SearchPreferences by lazy {
+        SearchPreferences(settings, logger)
+    }
+
+    override val searchSemantic: SearchSemantic by lazy {
+        SearchSemantic(semanticSearch, readingRepository, searchPreferences, logger)
     }
 
     override val debugDiagnostics: Boolean =
