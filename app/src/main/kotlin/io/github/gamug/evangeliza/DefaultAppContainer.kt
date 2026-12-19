@@ -11,6 +11,11 @@ import io.github.gamug.evangeliza.data.bible.ApplicationAssets
 import io.github.gamug.evangeliza.data.bible.AssetBibleSource
 import io.github.gamug.evangeliza.data.bible.RoomBibleStore
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
+import io.github.gamug.evangeliza.data.download.DefaultVectorDownloads
+import io.github.gamug.evangeliza.data.download.OkHttpRangeSource
+import io.github.gamug.evangeliza.data.download.VectorDownloader
+import io.github.gamug.evangeliza.data.download.VectorFileLayout
+import io.github.gamug.evangeliza.data.download.VectorManifest
 import io.github.gamug.evangeliza.data.reading.RoomReadingProgressRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.data.search.RoomExactTextRepository
@@ -34,6 +39,7 @@ import io.github.gamug.evangeliza.domain.annotations.Notes
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.search.EffortRouter
@@ -63,6 +69,9 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
 
     // Lives as long as the process, so leaving a screen does not stop an import.
     private val applicationScope by lazy { CoroutineScope(SupervisorJob() + dispatchers.io) }
+
+    // Downloaded indexes live here, outside the folder that the bundled-asset installer cleans.
+    private val vectorFiles by lazy { VectorFileLayout(application.filesDir) }
 
     override val bibleImport: BibleImport by lazy {
         val source = AssetBibleSource(ApplicationAssets(application))
@@ -113,7 +122,11 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
         )
         val loaders = SearchLoaders(
             model = FileSearchModelLoader(installer, dispatchers.io, dispatchers.default),
-            index = FileSearchIndexLoader(installer, InstalledIndexFiles(installer), dispatchers.io)
+            index = FileSearchIndexLoader(
+                installer,
+                InstalledIndexFiles(installer, vectorFiles::finalFile),
+                dispatchers.io
+            )
         )
         DefaultSemanticSearch(loaders, activeVersion, applicationScope, logger)
     }
@@ -136,6 +149,21 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
             logger
         )
         EffortRouter(buscar)
+    }
+
+    override val vectorDownloads: VectorDownloads by lazy {
+        val downloader = VectorDownloader(
+            OkHttpRangeSource.create(dispatchers.io),
+            vectorFiles,
+            ::availableBytes
+        )
+        DefaultVectorDownloads(
+            VectorManifest.read(ApplicationAssets(application)),
+            downloader,
+            vectorFiles,
+            applicationScope,
+            logger
+        )
     }
 
     override val debugDiagnostics: Boolean =

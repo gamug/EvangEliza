@@ -7,6 +7,8 @@ import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
+import io.github.gamug.evangeliza.domain.download.DownloadState
+import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.search.EffortRouter
@@ -52,7 +54,23 @@ class FakeAppContainer(
         val resolve = ResolveReference(readingRepository, logger)
         EffortRouter(SearchBuscar(resolve, exact, readingRepository, searchPreferences, logger))
     }
+    override val vectorDownloads: VectorDownloads = NoVectorDownloads
     override val debugDiagnostics: Boolean = false
+}
+
+/** Test helper: nothing is downloadable. */
+private object NoVectorDownloads : VectorDownloads {
+    private val notDownloadable = MutableStateFlow<DownloadState>(DownloadState.NotDownloadable)
+
+    override fun state(versionCode: String): StateFlow<DownloadState> = notDownloadable
+
+    override fun start(versionCode: String): Boolean = false
+
+    override fun pause(versionCode: String) = Unit
+
+    override fun cancel(versionCode: String) = Unit
+
+    override fun discard(versionCode: String) = Unit
 }
 
 /** Test helper: meaning search that never loads. */

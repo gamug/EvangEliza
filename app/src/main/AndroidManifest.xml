@@ -2,7 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Declared only for the vector download (TASK-087); the download code is the only code that uses the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- TASK-088 decides whether the app needs to know about the network state. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application

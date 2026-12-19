@@ -70,6 +70,24 @@ class FileSearchIndexLoaderTest {
     }
 
     @Test
+    fun aDownloadedIndexIsFoundThroughTheInstalledFiles() = runBlocking {
+        val downloads = folder.newFolder("vectors")
+        File(downloads, "rv_1909.vec").writeBytes(TestIndexes.bytes(bibleVersion = "rv_1909"))
+        val store = FakeSearchAssetStore(folder.root, Installation(fresh = false))
+        val loader = FileSearchIndexLoader(
+            store,
+            InstalledIndexFiles(store) { File(downloads, "$it.vec") },
+            Dispatchers.Unconfined
+        )
+
+        val loaded = loader.load("rv_1909", repair = false)
+        val missing = loader.load("rv_1858", repair = false)
+
+        assertEquals(TestIndexes.verseIds.size, (loaded as LoadOutcome.Loaded).value.count)
+        assertEquals(LoadOutcome.Failed(UnavailableReason.INDEX_NOT_INSTALLED), missing)
+    }
+
+    @Test
     fun aFailureOfTheBundledIndexInstallIsPassedOn() {
         val failure = LoadOutcome.Failed(
             UnavailableReason.INDEX_REJECTED,
