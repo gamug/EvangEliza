@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.gamug.evangeliza.EvangelizaApp
+import io.github.gamug.evangeliza.ui.charlar.rememberCharlarScreens
+import io.github.gamug.evangeliza.ui.navigation.OtherTabScreens
 import io.github.gamug.evangeliza.ui.reader.rememberReaderScreens
 import io.github.gamug.evangeliza.ui.settings.rememberAjustesScreens
 import io.github.gamug.evangeliza.ui.theme.AppTheme
@@ -36,7 +38,10 @@ class MainActivity : ComponentActivity() {
                         shell = { fromFirstRun ->
                             AppShell(
                                 leerScreens = rememberReaderScreens(container, fromFirstRun),
-                                ajustesScreens = rememberAjustesScreens(container)
+                                otherScreens = OtherTabScreens(
+                                    charlar = rememberCharlarScreens(container),
+                                    ajustes = rememberAjustesScreens(container)
+                                )
                             )
                         }
                     )

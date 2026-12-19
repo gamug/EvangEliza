@@ -19,10 +19,10 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.github.gamug.evangeliza.ui.navigation.AjustesScreens
 import io.github.gamug.evangeliza.ui.navigation.AppNavHost
 import io.github.gamug.evangeliza.ui.navigation.EvangelizaTabBar
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
+import io.github.gamug.evangeliza.ui.navigation.OtherTabScreens
 import io.github.gamug.evangeliza.ui.navigation.Routes
 import io.github.gamug.evangeliza.ui.navigation.ShellScreens
 import io.github.gamug.evangeliza.ui.navigation.TabPlaceholder
@@ -38,14 +38,19 @@ fun AppShell(
     navController: NavHostController = rememberNavController(),
     tabContent: @Composable (TopLevelTab) -> Unit = { TabPlaceholder(tab = it) },
     leerScreens: LeerScreens? = null,
-    ajustesScreens: AjustesScreens? = null
+    otherScreens: OtherTabScreens = OtherTabScreens()
 ) {
     val entry by navController.currentBackStackEntryAsState()
     val selected = entry?.destination.topLevelTab()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    val shell = remember(leerScreens, ajustesScreens, drawerState, scope) {
-        ShellScreens(leerScreens, ajustesScreens) { scope.launch { drawerState.open() } }
+    val shell = remember(leerScreens, otherScreens, drawerState, scope) {
+        ShellScreens(
+            leer = leerScreens,
+            ajustes = otherScreens.ajustes,
+            openLeerDrawer = { scope.launch { drawerState.open() } },
+            charlar = otherScreens.charlar
+        )
     }
     // The drawer belongs to the Leer tab: another tab closes it at once.
     LaunchedEffect(selected) {

@@ -36,7 +36,14 @@ fun AppNavHost(
         TopLevelTab.entries.forEach { tab ->
             when (tab) {
                 TopLevelTab.Leer -> leerGraph(navController, tabContent, screens)
+
                 TopLevelTab.Ajustes -> ajustesGraph(navController, tabContent, screens.ajustes)
+
+                TopLevelTab.Argumentar -> composable(route = tab.route) {
+                    val chat = screens.charlar
+                    if (chat == null) tabContent(tab) else chat.Chat(screens.charlarNavigation)
+                }
+
                 else -> composable(route = tab.route) { tabContent(tab) }
             }
         }
