@@ -983,11 +983,19 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Acceptance criteria:** AC-FR045-02
 - **Action:** The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand (default, pending user approval in this task: through the web UI or CLI with no token handling code, and the user names the dataset repository, Q22). HF_TOKEN is never written to the repository, a script, or a build. Commit the approved manifest format (URL, size, SHA-256, format version per version). Verify: an anonymous `curl -I` on each URL returns the recorded size; `gitleaks detect` and the gate pass.
 
+### TASK-140 — Disable ONNX Runtime telemetry before any network permission
+
+- [ ] **Done**
+- **Work Item:** WI-025
+- **Depends on:** TASK-075
+- **Acceptance criteria:** AC-FR014-02
+- **Action:** Added on 2026-12-19. ONNX Runtime for Android ships a telemetry component (a `TelemetryInitializer` content provider and a `HttpClient`, logged as `ORTTelemetry` at startup). It cannot send anything today because the app has no INTERNET permission, but TASK-087 adds that permission, and search must never send data (FR-014). Verify in the merged manifest and the ORT sources what the component is and does, then disable it for good (default, pending user approval: remove the provider from the merged manifest with `tools:node="remove"`, and call the ORT telemetry-disable API when the environment is created, whichever the verification shows works). Add a test that fails if the merged debug and release manifests still declare the provider. Record in `docs/ENVIRONMENT.md` how to confirm it on a device (no `ORTTelemetry` line at startup). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`, the gate passes, and the startup log on the emulator shows no telemetry initialization.
+
 ### TASK-087 — Write the resumable downloader
 
 - [ ] **Done**
 - **Work Item:** WI-025
-- **Depends on:** TASK-086
+- **Depends on:** TASK-086, TASK-140
 - **Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01
 - **Action:** With the approved OkHttp and MockWebServer versions, download over Range requests with explicit connect and read timeouts and bounded retries with exponential backoff. Check the SHA-256 and the header, move the file atomically, and run off the UI thread. Test interruption, resume, a checksum mismatch, and a header mismatch. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
