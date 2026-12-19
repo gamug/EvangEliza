@@ -977,7 +977,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-086 — Host the vectors and commit the download manifest
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
 - **Depends on:** TASK-075
 - **Acceptance criteria:** AC-FR045-02
