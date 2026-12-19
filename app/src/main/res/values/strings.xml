@@ -2,8 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">Evangeliza</string>
     <string name="tab_leer">Leer</string>
-    <string name="tab_buscar">Buscar</string>
-    <string name="tab_argumentar">Argumentar</string>
+    <string name="tab_charlar">Charlar</string>
     <string name="tab_ajustes">Ajustes</string>
     <string name="first_run_title">Preparando tu Biblia</string>
     <string name="first_run_title_done">Tu Biblia está lista</string>
@@ -18,8 +17,8 @@
     <string name="first_run_error_safe">No quedó nada a medias.</string>
     <string name="first_run_retry">Reintentar</string>
     <string name="reader_chapter_heading">Capítulo %1$d</string>
-    <string name="tabs_card_title">Cuatro pestañas</string>
-    <string name="tabs_card_body">Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA.</string>
+    <string name="tabs_card_title">Tres pestañas</string>
+    <string name="tabs_card_body">Leer, Charlar y Ajustes. En Charlar buscas pasajes sin conexión o preguntas a la IA. Toca un versículo para guardarlo o resaltarlo.</string>
     <string name="tabs_card_ok">Entendido</string>
     <string name="reader_previous">Anterior</string>
     <string name="reader_next">Siguiente</string>
