@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
                     AppRoot(
                         bibleImport = container.bibleImport,
                         tabsCard = container.tabsCard,
+                        onShellShown = container.semanticSearch::start,
                         shell = { fromFirstRun ->
                             AppShell(
                                 leerScreens = rememberReaderScreens(container, fromFirstRun),

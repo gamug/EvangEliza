@@ -7,12 +7,17 @@ import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.annotations.RoomBookmarkRepository
 import io.github.gamug.evangeliza.data.annotations.RoomHighlightRepository
 import io.github.gamug.evangeliza.data.annotations.RoomNoteRepository
+import io.github.gamug.evangeliza.data.bible.ApplicationAssets
 import io.github.gamug.evangeliza.data.bible.AssetBibleSource
-import io.github.gamug.evangeliza.data.bible.AssetOpener
 import io.github.gamug.evangeliza.data.bible.RoomBibleStore
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
 import io.github.gamug.evangeliza.data.reading.RoomReadingProgressRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
+import io.github.gamug.evangeliza.data.search.semantic.FileSearchIndexLoader
+import io.github.gamug.evangeliza.data.search.semantic.FileSearchModelLoader
+import io.github.gamug.evangeliza.data.search.semantic.InstalledIndexFiles
+import io.github.gamug.evangeliza.data.search.semantic.SearchAssetInstaller
+import io.github.gamug.evangeliza.data.search.semantic.availableBytes
 import io.github.gamug.evangeliza.data.settings.RoomSettingsRepository
 import io.github.gamug.evangeliza.data.versions.RoomVersionRepository
 import io.github.gamug.evangeliza.domain.AppLogger
@@ -30,12 +35,14 @@ import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
+import io.github.gamug.evangeliza.domain.search.semantic.SearchLoaders
+import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
-import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
@@ -89,13 +96,20 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
         )
     }
 
+    override val semanticSearch: SemanticSearch by lazy {
+        val installer = SearchAssetInstaller(
+            assets = ApplicationAssets(application),
+            root = application.filesDir,
+            freeSpace = ::availableBytes,
+            logger = logger
+        )
+        val loaders = SearchLoaders(
+            model = FileSearchModelLoader(installer, dispatchers.io, dispatchers.default),
+            index = FileSearchIndexLoader(installer, InstalledIndexFiles(installer), dispatchers.io)
+        )
+        DefaultSemanticSearch(loaders, activeVersion, applicationScope, logger)
+    }
+
     override val debugDiagnostics: Boolean =
         application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-}
-
-private class ApplicationAssets(private val application: Application) : AssetOpener {
-    override fun open(path: String): InputStream = application.assets.open(path)
-
-    override fun list(directory: String): List<String> =
-        application.assets.list(directory).orEmpty().toList()
 }
