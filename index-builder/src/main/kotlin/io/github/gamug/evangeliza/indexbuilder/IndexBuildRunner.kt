@@ -54,20 +54,12 @@ class IndexBuildRunner(
      */
     fun run(): List<BuiltIndex> {
         val modelFile = File(options.modelDir, MODEL_FILE_NAME)
-        checkModel(modelFile)
+        checkPinnedModel(modelFile, identity)
         options.outDir.mkdirs()
         val tokenizer = tokenizers.load(options.modelDir)
         return encoders.open(modelFile).use { session ->
             val builder = PassageIndexBuilder(tokenizer, SequenceEmbedder(session), identity)
             options.versions.map { buildVersion(builder, it) }
-        }
-    }
-
-    private fun checkModel(modelFile: File) {
-        check(modelFile.isFile) { "Model file not found: ${modelFile.path}" }
-        val actual = Sha256.hex(Sha256.ofFile(modelFile))
-        check(actual == identity.modelSha256) {
-            "Model file SHA-256 is $actual, expected ${identity.modelSha256} (adr-012)"
         }
     }
 
