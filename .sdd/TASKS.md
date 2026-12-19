@@ -1021,7 +1021,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-090 — Write the evaluation harness
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-026
 - **Depends on:** TASK-089
 - **Acceptance criteria:** AC-FR013-02

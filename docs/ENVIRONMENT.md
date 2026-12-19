@@ -245,6 +245,35 @@ Determinism check (RSK-004):
 
 It builds a small invented excerpt (`index-builder/src/test/resources/determinism/excerpt.csv`) twice with the real model and fails if the two builds differ. It then compares the result with `excerpt-real-model.sha256` in the same folder: the hash must match, or the file must be within tolerance of the stored reference file `excerpt-real-model.vec` (int8 values differ by at most 1, scales by at most 0.1%), because floating-point kernels can differ between CPU types. If no hash is stored yet, it prints the hash and skips the comparison. The gate runs a hermetic version of this test with a fake encoder and the stored `excerpt-fake.sha256`.
 
+## Evaluating search quality (TASK-090)
+
+This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder:evaluateSearch` runs the approved Spanish query set (`index-builder/src/test/resources/eval/search-queries-es.tsv`, TASK-089) against the real indexes with the real model and prints the top-5 hit rate of each version (AC-FR013-02).
+
+Prerequisites: the `models/multilingual-e5-small/` folder (checked against adr-012), the CSV files in `bible/` and the index files in `indexes/` built by `buildIndexes`.
+
+```bash
+./gradlew :index-builder:evaluateSearch
+```
+
+Options, each as `-Pname=value`:
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `evangeliza.evalQueries` | the approved query set | Tab separated query file |
+| `evangeliza.bibleDir` | `bible/` | Folder with the CSV files |
+| `evangeliza.modelDir` | `models/multilingual-e5-small/` | Folder with the model and tokenizer files |
+| `evangeliza.indexDir` | `indexes/` | Folder with the index files |
+| `evangeliza.evalVersions` | `rvg_2004,rv_1909,rv_1858` | Versions to evaluate, comma-separated |
+| `evangeliza.rrfK` | `60` | Reciprocal rank fusion constant |
+| `evangeliza.exactRanks` | `TIED` | `TIED` or `IN_ORDER` |
+| `evangeliza.semanticTopN` | `15` | Semantic list length fed to the fusion |
+| `evangeliza.exactLimit` | `15` | Exact-text list length fed to the fusion |
+| `evangeliza.evalFailOnMiss` | `false` | Exit nonzero when the hybrid mode has a miss |
+
+Three modes are scored: hybrid (semantic and exact text fused, the AC-FR013-02 headline), semantic only and exact text only. Semantic and exact text are informational. Scoring: an expected id that a version lacks (for example an Old Testament id in `rv_1858`) is skipped, and a query with no expected id left is not scored for that version. A query is a hit when any remaining expected id is in the top 5.
+
+The report is written to `index-builder/build/reports/search-eval/search-eval.md` and printed. It holds counts, verse ids and the approved query strings only, never verse text. The task exits 0 when there are misses (TASK-091 tunes them); it exits nonzero on setup errors (missing file, wrong model hash, index that does not fit the CSV file) or with `-Pevangeliza.evalFailOnMiss=true` when the hybrid mode has a miss. To try another setting, for example: `./gradlew :index-builder:evaluateSearch -Pevangeliza.rrfK=30`.
+
 ## Old-spelling candidates
 
 This section is local only. It is not part of CI, the gate or the Git hooks. `:core:spellingCandidates` reads the real CSV files in `bible/` and lists the word forms of `rv_1858` and `rv_1909` that `rvg_2004` does not have, with a proposed modern form for each. The output goes to the git-ignored `spelling-candidates/` folder at the repository root. It holds word forms and counts only, never verse text, and is never committed because the forms come from licensed text.
