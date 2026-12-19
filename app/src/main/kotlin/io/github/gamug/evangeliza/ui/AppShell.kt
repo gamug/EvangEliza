@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -24,6 +25,7 @@ import io.github.gamug.evangeliza.ui.navigation.EvangelizaTabBar
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
 import io.github.gamug.evangeliza.ui.navigation.OtherTabScreens
 import io.github.gamug.evangeliza.ui.navigation.Routes
+import io.github.gamug.evangeliza.ui.navigation.ShellLinks
 import io.github.gamug.evangeliza.ui.navigation.ShellScreens
 import io.github.gamug.evangeliza.ui.navigation.TabPlaceholder
 import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
@@ -44,12 +46,14 @@ fun AppShell(
     val selected = entry?.destination.topLevelTab()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    val shell = remember(leerScreens, otherScreens, drawerState, scope) {
+    val links = rememberSaveable(saver = ShellLinks.Saver) { ShellLinks() }
+    val shell = remember(leerScreens, otherScreens, drawerState, scope, links) {
         ShellScreens(
             leer = leerScreens,
             ajustes = otherScreens.ajustes,
             openLeerDrawer = { scope.launch { drawerState.open() } },
-            charlar = otherScreens.charlar
+            charlar = otherScreens.charlar,
+            links = links
         )
     }
     // The drawer belongs to the Leer tab: another tab closes it at once.
@@ -126,7 +130,14 @@ private fun ShellScaffold(
         bottomBar = {
             // The picker is full screen (docs/design/picker.html).
             if (entry?.destination?.route != Routes.LEER_PICKER) {
-                EvangelizaTabBar(selected, onSelect = navController::navigateToTab)
+                EvangelizaTabBar(
+                    selected,
+                    onSelect = { tab ->
+                        // A tap on the bar is the user's own way: back no longer returns to a sender.
+                        shell.links.origin = null
+                        navController.navigateToTab(tab)
+                    }
+                )
             }
         }
     ) { padding ->

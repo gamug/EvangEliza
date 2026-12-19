@@ -14,6 +14,7 @@ import io.github.gamug.evangeliza.ui.navigation.CharlarArrival
 import io.github.gamug.evangeliza.ui.navigation.PassageLink
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -36,7 +37,8 @@ class CharlarViewModel(
     private val router: EffortRouting,
     private val resolveVersion: ResolveReadingVersion,
     activeVersion: ActiveVersion,
-    private val skeletonDelay: Duration = SKELETON_DELAY
+    private val skeletonDelay: Duration = SKELETON_DELAY,
+    private val timing: BuscarTiming? = null
 ) : ViewModel() {
     private val _state = MutableStateFlow(CharlarUiState())
     val state: StateFlow<CharlarUiState> = _state.asStateFlow()
@@ -127,6 +129,7 @@ class CharlarViewModel(
         _state.update {
             it.withBody(blockId, BlockBody.Searching(skeleton = false)).copy(busy = true)
         }
+        val started = TimeSource.Monotonic.markNow()
         running = viewModelScope.launch {
             val skeleton = launch {
                 delay(skeletonDelay)
@@ -136,6 +139,7 @@ class CharlarViewModel(
             skeleton.cancel()
             answer?.passageLink()?.let { _events.trySend(CharlarEvent.OpenPassage(it)) }
             _state.update { it.answered(blockId, answer) }
+            timing?.report(started.elapsedNow())
         }
     }
 

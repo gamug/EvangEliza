@@ -941,7 +941,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-084 — Open direct references and results
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-083
 - **Acceptance criteria:** AC-FR016-01, AC-FR015-02

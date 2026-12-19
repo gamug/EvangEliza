@@ -38,7 +38,8 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
                 container.readingRepository,
                 container.activeVersion
             ),
-            activeVersion = container.activeVersion
+            activeVersion = container.activeVersion,
+            timing = BuscarTiming(container.debugDiagnostics, container.logger)
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()

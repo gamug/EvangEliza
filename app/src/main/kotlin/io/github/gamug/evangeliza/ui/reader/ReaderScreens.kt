@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.reader
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,12 +14,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.AppContainer
+import io.github.gamug.evangeliza.domain.reading.ChapterRef
 import io.github.gamug.evangeliza.ui.drawer.DrawerLinks
 import io.github.gamug.evangeliza.ui.drawer.LeerDrawerRoute
 import io.github.gamug.evangeliza.ui.navigation.LeerActions
+import io.github.gamug.evangeliza.ui.navigation.LeerLinks
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
 import io.github.gamug.evangeliza.ui.picker.PickerRoute
 import io.github.gamug.evangeliza.ui.reader.menu.ChapterMarksViewModel
+import io.github.gamug.evangeliza.ui.reader.menu.ListRequest
 import io.github.gamug.evangeliza.ui.reader.menu.VerseMenuTiming
 
 /** The Leer screens over [container]; [focusTitle] is true right after the first import. */
@@ -75,6 +79,30 @@ private fun marksViewModel(
     container: AppContainer
 ): ChapterMarksViewModel = viewModel(owner) { ChapterMarksViewModel(container.annotations) }
 
+// Opens what another tab asked for; a verse that came from a search fades in the selection color.
+@Composable
+private fun PassageLinks(
+    viewModel: ReaderViewModel,
+    marks: ChapterMarksViewModel,
+    links: LeerLinks
+) {
+    val current by rememberUpdatedState(links)
+    LaunchedEffect(viewModel, marks) {
+        current.passages.collect { link ->
+            if (link != null) {
+                current.onPassageHandled()
+                val target = link.target
+                viewModel.request(target.book, target.chapter, target.verse)
+                if (link.flash && target.verse != null) {
+                    marks.requestFromList(
+                        ListRequest.Flash(ChapterRef(target.book, target.chapter), target.verse)
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ReaderRoute(
     viewModel: ReaderViewModel,
@@ -95,6 +123,9 @@ private fun ReaderRoute(
     LaunchedEffect(viewModel) {
         viewModel.openPicker.collect { navigation.openPicker() }
     }
+    PassageLinks(viewModel, marks, navigation.links)
+    // Before ReaderScreen: the selection, the verse menu and the drawer register later and take back first.
+    BackHandler(enabled = navigation.links.hasOrigin()) { navigation.links.backToOrigin() }
     val actions = remember(viewModel, marks, context, container) {
         ReaderActions(
             onPrevious = viewModel::previous,
