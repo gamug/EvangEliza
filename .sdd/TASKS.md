@@ -993,7 +993,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-087 — Write the resumable downloader
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
 - **Depends on:** TASK-086, TASK-140
 - **Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01

@@ -325,6 +325,19 @@ adb shell am instrument -w -r -e class io.github.gamug.evangeliza.data.search.Ex
 adb logcat -d -s ExactScanBench
 ```
 
+## Vector downloads (WI-025)
+
+The indexes of the versions that are not bundled (`rv_1909`, `rv_1858`) are downloaded by the app (FR-045).
+
+- The only source of addresses is `app/src/main/assets/vectors/manifest.properties` (TASK-086). A manifest entry is used only if its URL starts with `https://huggingface.co/datasets/`, its size is above zero, its SHA-256 is 64 lower-case hex digits and its index format has major version 1.
+- The files live in the app's private storage: `files/vectors/<code>.vec` (verified) and `files/vectors/<code>.vec.part` (partial). To start over on a phone, run `adb shell run-as io.github.gamug.evangeliza rm -r files/vectors` (a debug build).
+- A download resumes from the partial file with a `Range` request. A file is installed only after the size, the SHA-256 and the adr-019 header and payload checks pass; it is then moved into place in one step.
+- `android.permission.INTERNET` is declared only for this download. `ACCESS_NETWORK_STATE` stays removed (TASK-088 decides). The code that names network APIs lives in `data/download` only (`NetworkCodeStaysInDownloadTest`).
+- The app sends no token and no authorization header: the dataset is public. `HF_TOKEN` is for uploads only and never ships in the app.
+- Timeouts and retries: 15 s to connect, 30 s without data, 4 attempts, with 1, 2 and 4 s between them. When the attempts run out because of the connection, the download is "interrupted" and the partial file is kept; after server errors the partial file is deleted.
+- Downloads run only while the app process lives; there is no background service.
+- The phone check (airplane mode, pause, resume, interrupted connection) is on the WI-025 end-of-WI checklist.
+
 ## Testing on the phone over USB
 
 Until the Play internal testing channel works (TASK-119 is paused while the Play Console verifies the account), UI tasks are checked with the debug APK.

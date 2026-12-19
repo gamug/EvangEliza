@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
 import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
 import org.junit.Assert.assertEquals
@@ -69,6 +70,16 @@ class DefaultAppContainerTest {
         assertTrue(container.semanticSearch is DefaultSemanticSearch)
         assertSame(container.semanticSearch, container.semanticSearch)
         assertEquals(SearchEngineState.Idle, container.semanticSearch.state.value)
+    }
+
+    @Test
+    fun wiresTheVectorDownloadsWithoutStartingAnything() {
+        assertSame(container.vectorDownloads, container.vectorDownloads)
+        // Unit tests have no merged assets, so the manifest is empty here; VectorManifestTest reads the real one.
+        assertEquals(
+            DownloadState.NotDownloadable,
+            container.vectorDownloads.state("rvg_2004").value
+        )
     }
 
     @Test

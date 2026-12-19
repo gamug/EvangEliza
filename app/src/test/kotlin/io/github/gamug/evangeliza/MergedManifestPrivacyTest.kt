@@ -12,9 +12,9 @@ import org.w3c.dom.Element
 
 /**
  * Reads the merged debug and release manifests, so a library cannot add a permission or a telemetry component
- * unseen (FR-014, TASK-140). Changing [ALLOWED_PERMISSIONS] is a privacy decision: TASK-087 adds
- * android.permission.INTERNET here, and FR-014 still holds because the component test and the ORT switch keep
- * telemetry off.
+ * unseen (FR-014, TASK-140). Changing [ALLOWED_PERMISSIONS] is a privacy decision: INTERNET is declared only for
+ * the vector download (TASK-087). FR-014 still holds because no telemetry component is present and the search code
+ * names no network API.
  */
 class MergedManifestPrivacyTest {
     private val properties = listOf(DEBUG_PROPERTY, RELEASE_PROPERTY)
@@ -83,6 +83,9 @@ class MergedManifestPrivacyTest {
         val COMPONENT_TAGS = listOf("provider", "service", "receiver", "activity")
         val PERMISSION_TAGS = listOf("uses-permission", "uses-permission-sdk-23")
         val ALLOWED_PERMISSIONS =
-            setOf("io.github.gamug.evangeliza.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
+            setOf(
+                "android.permission.INTERNET",
+                "io.github.gamug.evangeliza.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+            )
     }
 }

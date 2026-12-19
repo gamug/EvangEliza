@@ -212,4 +212,17 @@ class DefaultSemanticSearchTest {
         assertEquals(SearchEngineState.Unavailable(UnavailableReason.MODEL_MISSING), result)
         assertEquals(result, search.state.value)
     }
+
+    @Test
+    fun aVersionDownloadedAfterwardsIsFoundByTheNextAwaitEngine() = runTest {
+        index.failure = LoadOutcome.Failed(UnavailableReason.INDEX_NOT_INSTALLED)
+        val search = search()
+
+        val before = search.awaitEngine("rv_1909")
+        index.failure = null
+        val after = search.awaitEngine("rv_1909")
+
+        assertEquals(SearchEngineState.Unavailable(UnavailableReason.INDEX_NOT_INSTALLED), before)
+        assertEquals("rv_1909", (after as SearchEngineState.Ready).engine.versionCode)
+    }
 }

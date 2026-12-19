@@ -26,6 +26,7 @@ import io.github.gamug.evangeliza.testing.TestIndexes
 import io.github.gamug.evangeliza.testing.bookInfo
 import io.github.gamug.evangeliza.testing.fakeVersion
 import io.github.gamug.evangeliza.testing.versionInfo
+import java.io.File
 import java.io.IOException
 import java.net.ProxySelector
 import java.net.SocketAddress
@@ -106,8 +107,13 @@ class SearchOfflineGuardTest {
             logger,
             ONNX_SHA256
         )
+        val downloaded = { code: String -> File(folder.root, "$code.vec") }
         val index =
-            FileSearchIndexLoader(installer, InstalledIndexFiles(installer), Dispatchers.Unconfined)
+            FileSearchIndexLoader(
+                installer,
+                InstalledIndexFiles(installer, downloaded),
+                Dispatchers.Unconfined
+            )
         val engine = DefaultSemanticSearch(
             SearchLoaders(FakeModelLoader(), index),
             ActiveVersion(FakeSettingsRepository(), logger),
