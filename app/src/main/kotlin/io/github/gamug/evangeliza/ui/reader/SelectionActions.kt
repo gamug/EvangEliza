@@ -15,9 +15,9 @@ import kotlinx.coroutines.launch
 
 /**
  * The toolbar buttons of a free selection, in order: Copiar, Compartir, Buscar only when
- * [searchAvailable], and Más only when [handlers] has an `onMore`. Copiar and Compartir pass the
- * selected words to [handlers] and then clear the selection; without handlers they only clear
- * it. Más opens the verse menu and keeps the selection. Buscar comes with TASK-127.
+ * [searchAvailable], and Más only when [handlers] has an `onMore`. Copiar, Compartir and Buscar
+ * pass the selected words to [handlers] and then clear the selection; without handlers they only
+ * clear it. Más opens the verse menu and keeps the selection.
  */
 @Composable
 internal fun toolbarActions(
@@ -30,11 +30,10 @@ internal fun toolbarActions(
     val search = stringResource(R.string.reader_selection_search)
     val more = stringResource(R.string.reader_selection_more)
     return remember(state, searchAvailable, handlers, copy, share, search, more) {
-        val clear = { state.selection = null }
         listOfNotNull(
             ToolbarAction(copy) { state.finish(handlers?.onCopy) },
             ToolbarAction(share) { state.finish(handlers?.onShare) },
-            ToolbarAction(search, clear).takeIf { searchAvailable },
+            ToolbarAction(search) { state.finish(handlers?.onSearch) }.takeIf { searchAvailable },
             handlers?.onMore?.let { onMore -> ToolbarAction(more, onMore) }
         )
     }
@@ -55,6 +54,7 @@ internal fun rememberSelectionHandlers(
     chapter: Chapter,
     snackbar: SnackbarHostState,
     onMore: (() -> Unit)? = null,
+    onSearchText: ((String) -> Unit)? = null,
     onShareText: (String) -> Unit
 ): SelectionHandlers {
     val clipboard = LocalClipboard.current
@@ -63,7 +63,17 @@ internal fun rememberSelectionHandlers(
     val many = stringResource(R.string.reader_copied_many)
     val share by rememberUpdatedState(onShareText)
     val more by rememberUpdatedState(onMore)
-    return remember(chapter, clipboard, scope, snackbar, one, many, onMore != null) {
+    val search by rememberUpdatedState(onSearchText)
+    return remember(
+        chapter,
+        clipboard,
+        scope,
+        snackbar,
+        one,
+        many,
+        onMore != null,
+        onSearchText != null
+    ) {
         SelectionHandlers(
             onCopy = { picked ->
                 val text = passageText(chapter, picked)
@@ -76,7 +86,8 @@ internal fun rememberSelectionHandlers(
                 }
             },
             onShare = { share(passageText(chapter, it)) },
-            onMore = if (onMore != null) ({ more?.invoke() }) else null
+            onMore = if (onMore != null) ({ more?.invoke() }) else null,
+            onSearch = if (onSearchText != null) ({ search?.invoke(it.text) }) else null
         )
     }
 }
