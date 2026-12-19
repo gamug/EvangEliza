@@ -18,11 +18,12 @@ private val REQUIRED = listOf(
     "$CORE_PACKAGE/index",
     "$CORE_PACKAGE/embedding",
     "$CORE_PACKAGE/tokenizer",
-    "$CORE_PACKAGE/text"
+    "$CORE_PACKAGE/text",
+    "$CORE_PACKAGE/reference"
 )
 
 /** Directories planned for later work items; scanned as soon as they exist. */
-private val OPTIONAL = listOf("$CORE_PACKAGE/reference", "$CORE_PACKAGE/ranking")
+private val OPTIONAL = listOf("$CORE_PACKAGE/ranking")
 
 private val FORBIDDEN = listOf(
     "java.net.",

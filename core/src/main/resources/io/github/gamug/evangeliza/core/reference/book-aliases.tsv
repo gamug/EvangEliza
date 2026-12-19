@@ -1,0 +1,199 @@
+# Spanish names and abbreviations of the 66 books (WI-023, FR-016). Lines are `book TAB alias`; the first alias of a book is its canonical name.
+# Numbered books are written with the digit. Case, accents, dots and spaces do not matter (BookKey). A key may name only one book.
+1	Génesis
+1	Gn
+1	Gen
+1	Ge
+2	Éxodo
+2	Ex
+2	Exo
+3	Levítico
+3	Lv
+3	Lev
+4	Números
+4	Nm
+4	Num
+5	Deuteronomio
+5	Dt
+5	Deut
+5	Deu
+6	Josué
+6	Jos
+7	Jueces
+7	Jue
+7	Jc
+8	Rut
+8	Rt
+9	1 Samuel
+9	1S
+9	1Sa
+9	1Sam
+10	2 Samuel
+10	2S
+10	2Sa
+10	2Sam
+11	1 Reyes
+11	1R
+11	1Re
+11	1Rey
+12	2 Reyes
+12	2R
+12	2Re
+12	2Rey
+13	1 Crónicas
+13	1Cr
+13	1Cro
+13	1Crón
+14	2 Crónicas
+14	2Cr
+14	2Cro
+14	2Crón
+15	Esdras
+15	Esd
+16	Nehemías
+16	Neh
+17	Ester
+17	Est
+18	Job
+19	Salmos
+19	Salmo
+19	Sal
+19	Sl
+20	Proverbios
+20	Pr
+20	Prov
+20	Pro
+21	Eclesiastés
+21	Ec
+21	Ecl
+21	Ecles
+22	Cantares
+22	Cantar de los Cantares
+22	Cantar
+22	Cnt
+22	Cant
+23	Isaías
+23	Is
+23	Isa
+24	Jeremías
+24	Jer
+25	Lamentaciones
+25	Lm
+25	Lam
+26	Ezequiel
+26	Ez
+26	Ezeq
+27	Daniel
+27	Dn
+27	Dan
+28	Oseas
+28	Os
+29	Joel
+29	Jl
+30	Amós
+30	Am
+31	Abdías
+31	Abd
+32	Jonás
+32	Jon
+33	Miqueas
+33	Miq
+33	Mi
+34	Nahúm
+34	Nah
+35	Habacuc
+35	Hab
+36	Sofonías
+36	Sof
+37	Hageo
+37	Hag
+38	Zacarías
+38	Zac
+39	Malaquías
+39	Mal
+40	Mateo
+40	San Mateo
+40	S. Mateo
+40	Mt
+40	Mat
+41	Marcos
+41	San Marcos
+41	S. Marcos
+41	Mr
+41	Mc
+42	Lucas
+42	San Lucas
+42	S. Lucas
+42	Lc
+42	Luc
+43	Juan
+43	San Juan
+43	S. Juan
+43	Jn
+44	Hechos
+44	Hechos de los Apóstoles
+44	Los Hechos
+44	Hch
+44	Hech
+45	Romanos
+45	Ro
+45	Rom
+46	1 Corintios
+46	1Co
+46	1Cor
+47	2 Corintios
+47	2Co
+47	2Cor
+48	Gálatas
+48	Gá
+48	Gal
+49	Efesios
+49	Ef
+49	Efe
+50	Filipenses
+50	Fil
+50	Flp
+51	Colosenses
+51	Col
+52	1 Tesalonicenses
+52	1Ts
+52	1Tes
+53	2 Tesalonicenses
+53	2Ts
+53	2Tes
+54	1 Timoteo
+54	1Ti
+54	1Tim
+55	2 Timoteo
+55	2Ti
+55	2Tim
+56	Tito
+56	Tit
+57	Filemón
+57	Flm
+57	Filem
+58	Hebreos
+58	He
+58	Heb
+59	Santiago
+59	Stg
+59	Sant
+60	1 Pedro
+60	1P
+60	1Pe
+60	1Ped
+61	2 Pedro
+61	2P
+61	2Pe
+61	2Ped
+62	1 Juan
+62	1Jn
+63	2 Juan
+63	2Jn
+64	3 Juan
+64	3Jn
+65	Judas
+65	Jud
+66	Apocalipsis
+66	Ap
+66	Apoc
