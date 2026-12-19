@@ -10,9 +10,11 @@ import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
+import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
+import io.github.gamug.evangeliza.domain.settings.SearchPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.domain.versions.InstalledVersion
 import io.github.gamug.evangeliza.domain.versions.VersionIntegrity
@@ -36,6 +38,10 @@ class FakeAppContainer(
     override val activeVersion: ActiveVersion = quietActiveVersion()
     override val bibleImport: BibleImport = FakeBibleImport(FirstRunState.NotNeeded)
     override val semanticSearch: SemanticSearch = IdleSemanticSearch
+    override val searchPreferences: SearchPreferences =
+        SearchPreferences(FakeSettingsRepository(), logger)
+    override val searchSemantic: SearchSemantic =
+        SearchSemantic(semanticSearch, readingRepository, searchPreferences, logger)
     override val debugDiagnostics: Boolean = false
 }
 

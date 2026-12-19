@@ -897,7 +897,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-080 — Write the search use case and the offline test
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-079
 - **Acceptance criteria:** AC-FR013-01, AC-FR014-01, AC-FR014-02

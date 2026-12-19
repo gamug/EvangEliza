@@ -6,9 +6,11 @@ import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
+import io.github.gamug.evangeliza.domain.settings.SearchPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
 
@@ -25,6 +27,8 @@ interface AppContainer {
     val versionRepository: VersionRepository
     val annotations: Annotations
     val semanticSearch: SemanticSearch
+    val searchPreferences: SearchPreferences
+    val searchSemantic: SearchSemantic
 
     /** True in debug builds, which may log timings. */
     val debugDiagnostics: Boolean
