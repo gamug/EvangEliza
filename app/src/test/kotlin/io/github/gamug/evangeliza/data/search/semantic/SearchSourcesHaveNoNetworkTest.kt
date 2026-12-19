@@ -14,6 +14,7 @@ private val REQUIRED = listOf(
     "$APP_PACKAGE/domain/search",
     "$APP_PACKAGE/data/search",
     "$APP_PACKAGE/data/embedding",
+    "$APP_PACKAGE/ui/charlar",
     "$CORE_PACKAGE/search",
     "$CORE_PACKAGE/index",
     "$CORE_PACKAGE/embedding",

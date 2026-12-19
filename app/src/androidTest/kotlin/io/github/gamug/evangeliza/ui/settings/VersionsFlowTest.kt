@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import io.github.gamug.evangeliza.domain.reading.ChapterRef
 import io.github.gamug.evangeliza.domain.reading.ReadingPlace
 import io.github.gamug.evangeliza.ui.AppShell
+import io.github.gamug.evangeliza.ui.navigation.OtherTabScreens
 import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
 import io.github.gamug.evangeliza.ui.reader.FakeAppContainer
 import io.github.gamug.evangeliza.ui.reader.FakeReadingProgressRepository
@@ -69,7 +70,7 @@ class VersionsFlowTest {
             EvangelizaTheme {
                 AppShell(
                     leerScreens = rememberReaderScreens(container, focusTitle = false),
-                    ajustesScreens = rememberAjustesScreens(container)
+                    otherScreens = OtherTabScreens(ajustes = rememberAjustesScreens(container))
                 )
             }
         }
