@@ -141,9 +141,9 @@ private fun ReaderRoute(
                 onChapterDrawn = viewModel::onChapterDrawn,
                 onMenuShown = VerseMenuTiming(container.debugDiagnostics, container.logger)::report
             ),
-            // The Buscar button stays hidden until WI-024.
             text = ReaderTextActions(
                 onShareText = { context.sharePassage(it, container.logger) },
+                onSearchText = navigation.links.searchInCharlar,
                 onRelated = navigation.links.relatedInCharlar,
                 marks = MarkActions(
                     onWrite = marks::write,

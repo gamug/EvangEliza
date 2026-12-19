@@ -28,7 +28,9 @@ internal class SelectionHandlers(
     val onCopy: (SelectedText) -> Unit,
     val onShare: (SelectedText) -> Unit,
     /** Opens the verse menu on the selected words; null where the toolbar has no Más button. */
-    val onMore: (() -> Unit)? = null
+    val onMore: (() -> Unit)? = null,
+    /** Sends the selected words to Buscar; null where the toolbar has no Buscar button. */
+    val onSearch: ((SelectedText) -> Unit)? = null
 )
 
 /** Puts [text] on the clipboard as plain text. */

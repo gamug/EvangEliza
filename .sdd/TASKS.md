@@ -957,7 +957,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-127 — Open Buscar from the selection toolbar
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-083, TASK-125
 - **Acceptance criteria:** AC-FR048-04

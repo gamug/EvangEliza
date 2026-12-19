@@ -262,6 +262,28 @@ class FreeSelectionTest {
     }
 
     @Test
+    fun buscarHandsTheSelectedWordsToTheHookAndClearsTheSelection() {
+        val searched = mutableListOf<String>()
+        showReader(onSearchText = { searched += it })
+        longPressFirstVerseNumber()
+
+        composeRule.onNodeWithText("Buscar").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("Frase inventada bastante larga para ocupar varias líneas."), searched)
+        composeRule.onNodeWithText("Copiar").assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutTheSearchHookBuscarIsAbsentInTheReader() {
+        showReader()
+        longPressFirstVerseNumber()
+
+        composeRule.onNodeWithText("Copiar").assertIsDisplayed()
+        composeRule.onNodeWithText("Buscar").assertDoesNotExist()
+    }
+
+    @Test
     fun changingTheChapterClearsTheSelection() {
         val container = FakeAppContainer(twoChapterRepository(), quietTabsCard())
         composeRule.setContent {

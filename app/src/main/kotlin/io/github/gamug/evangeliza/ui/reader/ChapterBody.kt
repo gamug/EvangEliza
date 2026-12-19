@@ -82,6 +82,7 @@ internal fun ChapterBody(
         chapter,
         snackbar,
         onMore = { openMenuOnWords(textState, chapter, menu) },
+        onSearchText = actions.text.onSearchText,
         onShareText = actions.text.onShareText
     )
     var viewport by remember { mutableStateOf<Rect?>(null) }

@@ -562,3 +562,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - The verse-menu row Buscar pasajes relacionados is enabled and opens Charlar in Buscar en detalle with the field filled with Pasajes relacionados con <referencia>, nothing sent and the chat cleared (the mode decided in TASK-131, U-17). The row stays disabled where no hook exists. Preguntar a la IA stays disabled. Fixed a race in the Charlar field that could erase a draft arriving from another tab (the field reported its empty first value after the arrival).
 - Open point for the user: Buscar en detalle answers with the unavailable banner until WI-029, so the row leads to a mode that cannot answer yet; the task text still calls the mode an open question (stale, left unchanged). Verification: 55 UI tests passed on the emulator (verse menu, Charlar flow, reader); full gate passes.
+
+### WI-024 — Open Buscar from the selection toolbar (TASK-127)
+
+- Buscar now appears in the reader selection toolbar: it clears the selection and opens Charlar in Buscar mode with the selected words in the field, nothing run and no network (FR-048, AC-FR048-04). The button stays hidden where there is no Charlar to open.
+- Verification: 46 UI tests passed on the emulator (selection toolbar, Charlar flow, reader). The flow test only checks that the field is not blank because the selected words depend on where the long press lands; the exact text is on the phone checklist.
