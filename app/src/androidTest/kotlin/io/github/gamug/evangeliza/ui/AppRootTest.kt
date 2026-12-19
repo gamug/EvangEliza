@@ -131,6 +131,25 @@ class AppRootTest {
         }
     }
 
+    @Test
+    fun theShellShownCallbackRunsOnceTheShellIsOnScreen() {
+        var shown = 0
+        composeRule.setContent {
+            EvangelizaTheme {
+                AppRoot(
+                    FakeBibleImport(FirstRunState.NotNeeded),
+                    quietTabsCard(),
+                    onShellShown = { shown++ },
+                    shell = { Text(SHELL) }
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(SHELL).assertIsDisplayed()
+        assertEquals(1, shown)
+    }
+
     private fun announcer() =
         composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
 

@@ -4,6 +4,9 @@ import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
+import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -59,6 +62,13 @@ class DefaultAppContainerTest {
     @Test
     fun wiresTheAnnotations() {
         assertSame(container.annotations, container.annotations)
+    }
+
+    @Test
+    fun wiresTheSemanticSearchWithoutLoadingIt() {
+        assertTrue(container.semanticSearch is DefaultSemanticSearch)
+        assertSame(container.semanticSearch, container.semanticSearch)
+        assertEquals(SearchEngineState.Idle, container.semanticSearch.state.value)
     }
 
     @Test

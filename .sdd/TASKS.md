@@ -889,7 +889,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-079 — Load the model and index with the unavailable state
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-075, TASK-078
 - **Acceptance criteria:** AC-FR017-01, AC-FR045-02

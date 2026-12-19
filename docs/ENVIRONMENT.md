@@ -57,6 +57,18 @@ The three CSV files in `bible/` (git-ignored) are copied into generated assets u
 - A debug APK built on a machine that has `bible/` contains the licensed text; do not share it.
 - To check the missing-file behaviour without touching `bible/`, point the build at another folder: `./gradlew :app:copyReleaseBibleAssets -Pevangeliza.bibleDir=<folder>`.
 
+## Search model and index in the build
+
+The meaning-search files are copied into generated assets under `app/build/` by two tasks per variant, next to the Bible files (adr-016, adr-019):
+
+- `copy<Variant>SearchModelAssets` copies `intfloat-multilingual-e5-small_quantized.onnx`, `tokenizer.json`, `tokenizer_config.json` and `config.json` from `models/multilingual-e5-small/` to `assets/search/model/`.
+- `copy<Variant>SearchIndexAssets` copies `rvg_2004.vec` from `indexes/` to `assets/search/index/`. When `indexes/rvg_2004.vec.sha256` exists, the file must match it, in every build type; a mismatch fails the build.
+- Each folder gets a `manifest.properties` with the size and SHA-256 of each file. The app copies the files once to its private storage on first use and checks them against that manifest.
+- Debug builds and CI pass without these folders; meaning search is then unavailable in the app. The release variant fails when any of the five files is missing.
+- `models/` and `indexes/` are git-ignored: the files are never committed and never go into `app/src/`. `special_tokens_map.json`, `rv_1909.vec` and `rv_1858.vec` are not bundled (WI-025 downloads the other versions).
+- Assets stay compressed in the APK. With both folders present the debug APK is about 255 MB, so do not share it.
+- To check the missing-file behaviour without touching the real folders: `./gradlew :app:copyReleaseSearchModelAssets -Pevangeliza.modelDir=<folder>` and `./gradlew :app:copyReleaseSearchIndexAssets -Pevangeliza.indexDir=<folder>`.
+
 ## Embedding model
 
 The embedding model is never committed. It is downloaded into the git-ignored `models/` folder, the app builds and every gate passes without it, and the files are pinned by revision and SHA-256 in adr-012.

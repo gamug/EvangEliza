@@ -24,13 +24,14 @@ internal const val DONE_PAUSE_MILLIS = 800L
 
 /**
  * Shows S-01 until the bundled Bibles are stored, then the app. [shell] is told whether it comes
- * right after the first import.
+ * right after the first import. [onShellShown] runs once the shell is on screen (it starts the search engine).
  */
 @Composable
 fun AppRoot(
     bibleImport: BibleImport,
     tabsCard: TabsCardNotice,
     modifier: Modifier = Modifier,
+    onShellShown: () -> Unit = {},
     shell: @Composable (fromFirstRun: Boolean) -> Unit = { AppShell() }
 ) {
     val viewModel = viewModel {
@@ -47,10 +48,14 @@ fun AppRoot(
                     .background(EvangelizaTheme.colors.bg)
             )
 
-            FirstRunUiState.NotNeeded -> shell(false)
+            FirstRunUiState.NotNeeded -> {
+                LaunchedEffect(Unit) { onShellShown() }
+                shell(false)
+            }
 
             // One call site for every state, so the screen and its live region stay when the import ends.
             is FirstRunUiState.Screen -> if (current == FirstRunUiState.Done && donePauseOver) {
+                LaunchedEffect(Unit) { onShellShown() }
                 shell(true)
             } else {
                 if (current == FirstRunUiState.Done) {

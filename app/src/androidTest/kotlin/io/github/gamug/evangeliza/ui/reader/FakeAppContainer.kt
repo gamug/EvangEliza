@@ -9,6 +9,8 @@ import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
+import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
@@ -16,6 +18,8 @@ import io.github.gamug.evangeliza.domain.versions.InstalledVersion
 import io.github.gamug.evangeliza.domain.versions.VersionIntegrity
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
 import io.github.gamug.evangeliza.ui.firstrun.FakeBibleImport
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** Test helper: a container over a fake repository that logs nothing. */
 class FakeAppContainer(
@@ -31,7 +35,19 @@ class FakeAppContainer(
     override val logger: AppLogger = quietLogger()
     override val activeVersion: ActiveVersion = quietActiveVersion()
     override val bibleImport: BibleImport = FakeBibleImport(FirstRunState.NotNeeded)
+    override val semanticSearch: SemanticSearch = IdleSemanticSearch
     override val debugDiagnostics: Boolean = false
+}
+
+/** Test helper: meaning search that never loads. */
+private object IdleSemanticSearch : SemanticSearch {
+    override val state: StateFlow<SearchEngineState> = MutableStateFlow(SearchEngineState.Idle)
+
+    override fun start() = Unit
+
+    override fun retry() = Unit
+
+    override suspend fun awaitEngine(versionCode: String): SearchEngineState = state.value
 }
 
 /** Test helper: a version repository that holds nothing. */
