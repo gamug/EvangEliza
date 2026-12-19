@@ -50,6 +50,14 @@ class MenuRowsTest {
     }
 
     @Test
+    fun relatedAloneEnablesOnlyItsRowAndAskStaysDisabled() {
+        val wired = menuRowSpecs(one, AppliedMarks.NONE, relatedWired = true).associateBy { it.id }
+
+        assertTrue(wired.getValue(MenuRowId.RELATED).enabled)
+        assertFalse(wired.getValue(MenuRowId.ASK).enabled)
+    }
+
+    @Test
     fun noteIsDisabledForANonContiguousSelection() {
         val note = rows(MenuTarget.Verses(setOf(1, 3))).getValue(MenuRowId.NOTE)
 
