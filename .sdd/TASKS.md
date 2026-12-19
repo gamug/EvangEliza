@@ -925,7 +925,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-132 — Write the effort-mode router and the Buscar mode
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-082, TASK-131
 - **Acceptance criteria:** AC-FR049-01, AC-FR014-01

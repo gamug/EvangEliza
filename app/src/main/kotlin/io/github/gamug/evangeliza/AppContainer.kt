@@ -6,6 +6,7 @@ import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.search.EffortRouting
 import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
@@ -29,6 +30,7 @@ interface AppContainer {
     val semanticSearch: SemanticSearch
     val searchPreferences: SearchPreferences
     val searchSemantic: SearchSemantic
+    val effortRouting: EffortRouting
 
     /** True in debug builds, which may log timings. */
     val debugDiagnostics: Boolean

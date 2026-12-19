@@ -5,7 +5,12 @@ import io.github.gamug.evangeliza.data.search.semantic.FakeSearchAssets.Companio
 import io.github.gamug.evangeliza.data.search.semantic.FakeSearchAssets.Companion.INDEX_FILE
 import io.github.gamug.evangeliza.data.search.semantic.FakeSearchAssets.Companion.ONNX_SHA256
 import io.github.gamug.evangeliza.domain.reading.Verse
+import io.github.gamug.evangeliza.domain.search.EffortAnswer
+import io.github.gamug.evangeliza.domain.search.EffortMode
+import io.github.gamug.evangeliza.domain.search.EffortRouter
 import io.github.gamug.evangeliza.domain.search.ExactTextRepository
+import io.github.gamug.evangeliza.domain.search.ResolveReference
+import io.github.gamug.evangeliza.domain.search.SearchBuscar
 import io.github.gamug.evangeliza.domain.search.SearchExactText
 import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
 import io.github.gamug.evangeliza.domain.search.semantic.FakeModelLoader
@@ -20,6 +25,7 @@ import io.github.gamug.evangeliza.testing.RecordingAppLogger
 import io.github.gamug.evangeliza.testing.TestIndexes
 import io.github.gamug.evangeliza.testing.bookInfo
 import io.github.gamug.evangeliza.testing.fakeVersion
+import io.github.gamug.evangeliza.testing.versionInfo
 import java.io.IOException
 import java.net.ProxySelector
 import java.net.SocketAddress
@@ -135,6 +141,48 @@ class SearchOfflineGuardTest {
         val result = SearchExactText(repository)(VERSION, "texto")
 
         assertEquals(1, result.matches.size)
+        assertEquals(emptyList<URI>(), guard.selected)
+    }
+
+    private fun router(): EffortRouter {
+        val logger = RecordingAppLogger()
+        val reading =
+            FakeReadingRepository(fakeVersion(VERSION, listOf(bookInfo(43, 3, "Juan")), 16))
+        val repository = object : ExactTextRepository {
+            override suspend fun findVerses(versionCode: String, words: List<String>, limit: Int) =
+                listOf(Verse(VerseId(43, 1, 1), "texto inventado"))
+        }
+        val buscar = SearchBuscar(
+            ResolveReference(reading, logger),
+            SearchExactText(repository),
+            reading,
+            SearchPreferences(FakeSettingsRepository(), logger),
+            logger
+        )
+        return EffortRouter(buscar)
+    }
+
+    @Test
+    fun aBuscarWordQueryOpensNoConnection() = runTest {
+        val answer = router().route(EffortMode.BUSCAR, "texto", versionInfo(VERSION))
+
+        assertTrue(answer is EffortAnswer.Buscar)
+        assertEquals(emptyList<URI>(), guard.selected)
+    }
+
+    @Test
+    fun aBuscarReferenceOpensNoConnection() = runTest {
+        val answer = router().route(EffortMode.BUSCAR, "Juan 3:16", versionInfo(VERSION))
+
+        assertTrue(answer is EffortAnswer.Buscar)
+        assertEquals(emptyList<URI>(), guard.selected)
+    }
+
+    @Test
+    fun anAiModeRouteOpensNoConnection() = runTest {
+        val answer = router().route(EffortMode.BUSCAR_EN_DETALLE, "texto", versionInfo(VERSION))
+
+        assertEquals(EffortAnswer.Unavailable(EffortMode.BUSCAR_EN_DETALLE), answer)
         assertEquals(emptyList<URI>(), guard.selected)
     }
 }

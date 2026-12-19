@@ -542,3 +542,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - Hybrid ranking in core: reciprocal rank fusion of the meaning list and the exact-text list (starting constant k=60, tuned in WI-026), one entry per verse, ordered by score then best rank then Bible order, keeping the exact-match flag. Decision by the user: all exact matches count as tied (exact search returns Bible order, not relevance). It feeds only the retrieval of Buscar en detalle and Pensamiento profundo; Buscar uses exact text and references only.
 - Verification: 10 new unit tests (hand-computed example, tie-breaks, determinism, seeded property loop); the source scan now requires core/ranking; the full gate passes.
+
+### WI-024 — Write the effort-mode router and the Buscar mode (TASK-132)
+
+- Domain effort modes (Buscar, Buscar en detalle, Pensamiento profundo) and a router. Buscar (SearchBuscar) tries the Bible reference first (a verse, a range, a whole chapter, a chapter range) and otherwise runs the exact-word search (accents, case and old spellings ignored; more than 32 words is reported, not run), with verses in Bible order, the matched words marked and the exact-match flag; no network, provider, key or vectors. The two AI modes answer unavailable and call nothing until WI-029 and WI-040. A missing passage (book not in the version, chapter or verse out of range) is reported so the reader can open the picker.
+- Verification: 19 new unit tests (search, router, modes) plus three offline-guard tests that route Buscar word queries, Buscar references and an AI mode and see no connection attempt (AC-FR014-02); the full gate passes.
