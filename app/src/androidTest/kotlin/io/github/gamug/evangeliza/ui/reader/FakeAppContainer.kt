@@ -9,6 +9,11 @@ import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.search.EffortRouter
+import io.github.gamug.evangeliza.domain.search.EffortRouting
+import io.github.gamug.evangeliza.domain.search.ResolveReference
+import io.github.gamug.evangeliza.domain.search.SearchBuscar
+import io.github.gamug.evangeliza.domain.search.SearchExactText
 import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
 import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
@@ -42,6 +47,11 @@ class FakeAppContainer(
         SearchPreferences(FakeSettingsRepository(), logger)
     override val searchSemantic: SearchSemantic =
         SearchSemantic(semanticSearch, readingRepository, searchPreferences, logger)
+    override val effortRouting: EffortRouting by lazy {
+        val exact = SearchExactText(ScanningExactText(readingRepository))
+        val resolve = ResolveReference(readingRepository, logger)
+        EffortRouter(SearchBuscar(resolve, exact, readingRepository, searchPreferences, logger))
+    }
     override val debugDiagnostics: Boolean = false
 }
 

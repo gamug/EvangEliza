@@ -13,6 +13,7 @@ import io.github.gamug.evangeliza.data.bible.RoomBibleStore
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
 import io.github.gamug.evangeliza.data.reading.RoomReadingProgressRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
+import io.github.gamug.evangeliza.data.search.RoomExactTextRepository
 import io.github.gamug.evangeliza.data.search.semantic.FileSearchIndexLoader
 import io.github.gamug.evangeliza.data.search.semantic.FileSearchModelLoader
 import io.github.gamug.evangeliza.data.search.semantic.InstalledIndexFiles
@@ -35,6 +36,11 @@ import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.search.EffortRouter
+import io.github.gamug.evangeliza.domain.search.EffortRouting
+import io.github.gamug.evangeliza.domain.search.ResolveReference
+import io.github.gamug.evangeliza.domain.search.SearchBuscar
+import io.github.gamug.evangeliza.domain.search.SearchExactText
 import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
 import io.github.gamug.evangeliza.domain.search.semantic.SearchLoaders
 import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
@@ -118,6 +124,18 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
 
     override val searchSemantic: SearchSemantic by lazy {
         SearchSemantic(semanticSearch, readingRepository, searchPreferences, logger)
+    }
+
+    override val effortRouting: EffortRouting by lazy {
+        val exact = SearchExactText(RoomExactTextRepository(database))
+        val buscar = SearchBuscar(
+            ResolveReference(readingRepository, logger),
+            exact,
+            readingRepository,
+            searchPreferences,
+            logger
+        )
+        EffortRouter(buscar)
     }
 
     override val debugDiagnostics: Boolean =
