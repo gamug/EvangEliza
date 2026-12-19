@@ -41,12 +41,12 @@ class ShellLinksTest {
 
     @Test
     fun theOriginRoundTripsThroughTheSaver() {
-        links.origin = TopLevelTab.Argumentar
+        links.origin = TopLevelTab.Charlar
 
         val saved = with(ShellLinks.Saver) { AllowAll.save(links) }
         val restored = ShellLinks.Saver.restore(checkNotNull(saved))
 
-        assertEquals(TopLevelTab.Argumentar, restored?.origin)
+        assertEquals(TopLevelTab.Charlar, restored?.origin)
     }
 
     @Test
@@ -61,7 +61,7 @@ class ShellLinksTest {
     fun aRestoredShellHasNoWaitingRequests() {
         links.openPassage(Link)
         links.arrive(Arrival)
-        links.origin = TopLevelTab.Argumentar
+        links.origin = TopLevelTab.Charlar
 
         val saved = with(ShellLinks.Saver) { AllowAll.save(links) }
         val restored = checkNotNull(ShellLinks.Saver.restore(checkNotNull(saved)))

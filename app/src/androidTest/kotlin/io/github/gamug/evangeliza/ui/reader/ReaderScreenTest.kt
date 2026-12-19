@@ -215,16 +215,16 @@ class ReaderScreenTest {
         runBlocking { tabsCard.markPending() }
         showApp(twoChapterRepository(), tabsCard)
 
-        composeRule.onNodeWithText("Cuatro pestañas").assertIsDisplayed()
+        composeRule.onNodeWithText("Tres pestañas").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, " +
-                "resaltarlo o preguntar a la IA."
+            "Leer, Charlar y Ajustes. En Charlar buscas pasajes sin conexión o " +
+                "preguntas a la IA. Toca un versículo para guardarlo o resaltarlo."
         ).assertIsDisplayed()
         composeRule.onNodeWithTag(TopLevelTab.Leer.tabTag).assertIsDisplayed()
 
         composeRule.onNodeWithText("Entendido").performClick()
 
-        composeRule.onNodeWithText("Cuatro pestañas").assertDoesNotExist()
+        composeRule.onNodeWithText("Tres pestañas").assertDoesNotExist()
     }
 
     @Test
@@ -238,7 +238,7 @@ class ReaderScreenTest {
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("Cuatro pestañas").assertIsDisplayed()
+        composeRule.onNodeWithText("Tres pestañas").assertIsDisplayed()
     }
 
     @Test

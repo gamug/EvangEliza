@@ -3,7 +3,7 @@ package io.github.gamug.evangeliza.domain.settings
 import io.github.gamug.evangeliza.domain.bible.BundledVersions
 import io.github.gamug.evangeliza.domain.search.SearchLimits
 
-/** Where the one-time "Cuatro pestañas" card (S-03) stands. */
+/** Where the one-time "Tres pestañas" card (S-03) stands. */
 enum class TabsCardState(val code: String) {
     PENDING("pending"),
     DISMISSED("dismissed")

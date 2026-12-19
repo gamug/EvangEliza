@@ -921,7 +921,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-024 — Charlar screen: Buscar mode
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-132 — Write the effort-mode router and the Buscar mode
 
@@ -965,7 +965,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-139 — Show three tabs and update the S-03 card
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-083, TASK-121, TASK-131
 - **Acceptance criteria:** AC-FR027-01

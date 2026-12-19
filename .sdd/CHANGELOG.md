@@ -567,3 +567,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - Buscar now appears in the reader selection toolbar: it clears the selection and opens Charlar in Buscar mode with the selected words in the field, nothing run and no network (FR-048, AC-FR048-04). The button stays hidden where there is no Charlar to open.
 - Verification: 46 UI tests passed on the emulator (selection toolbar, Charlar flow, reader). The flow test only checks that the field is not blank because the selected words depend on where the long press lands; the exact text is on the phone checklist.
+
+### WI-024 — Show three tabs and update the S-03 card (TASK-139)
+
+- The bottom bar now shows Leer, Charlar and Ajustes (the Buscar tab is gone and Argumentar is renamed Charlar, route and label). The S-03 card says Tres pestañas with the approved text; readers who closed the card do not see it again (same setting).
+- Verification: 107 UI tests passed on the emulator (shell, root, Ajustes, reader, Charlar, selection and verse menu); full gate passes. The optional Navegación principal description was not added.

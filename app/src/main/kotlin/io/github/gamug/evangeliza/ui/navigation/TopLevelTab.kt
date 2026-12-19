@@ -13,8 +13,7 @@ enum class TopLevelTab(
     @DrawableRes val iconRes: Int
 ) {
     Leer(Routes.LEER, R.string.tab_leer, R.drawable.ic_tab_book),
-    Buscar(Routes.BUSCAR, R.string.tab_buscar, R.drawable.ic_tab_search),
-    Argumentar(Routes.ARGUMENTAR, R.string.tab_argumentar, R.drawable.ic_tab_chat),
+    Charlar(Routes.CHARLAR, R.string.tab_charlar, R.drawable.ic_tab_chat),
     Ajustes(Routes.AJUSTES, R.string.tab_ajustes, R.drawable.ic_tab_settings);
 
     val tabTag: String get() = "tab_$route"

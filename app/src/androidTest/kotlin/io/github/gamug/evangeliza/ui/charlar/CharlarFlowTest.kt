@@ -8,8 +8,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -84,7 +82,7 @@ class CharlarFlowTest {
     }
 
     private fun search(text: String) {
-        composeRule.onNodeWithTag(TopLevelTab.Argumentar.tabTag).performClick()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).performClick()
         composeRule.onNodeWithTag(CharlarTags.FIELD).performTextInput(text)
         composeRule.onNodeWithTag(CharlarTags.SEND).performClick()
         composeRule.waitUntil(WAIT_MILLIS) {
@@ -106,7 +104,7 @@ class CharlarFlowTest {
         search("inventada")
 
         composeRule.onNodeWithTag(TopLevelTab.Ajustes.tabTag).performClick()
-        composeRule.onNodeWithTag(TopLevelTab.Argumentar.tabTag).performClick()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertExists()
@@ -114,7 +112,7 @@ class CharlarFlowTest {
     }
 
     private fun typeAndSend(text: String) {
-        composeRule.onNodeWithTag(TopLevelTab.Argumentar.tabTag).performClick()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).performClick()
         composeRule.onNodeWithTag(CharlarTags.FIELD).performTextInput(text)
         composeRule.onNodeWithTag(CharlarTags.SEND).performClick()
     }
@@ -141,7 +139,7 @@ class CharlarFlowTest {
 
         pressBack()
 
-        composeRule.onNodeWithTag(TopLevelTab.Argumentar.tabTag).assertIsSelected()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).assertIsSelected()
         composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertExists()
         composeRule.onNodeWithTag(CharlarTags.card(VerseId(JOHN, 3, VERSE_SIXTEEN))).assertExists()
     }
@@ -156,7 +154,7 @@ class CharlarFlowTest {
 
         pressBack()
 
-        composeRule.onNodeWithTag(TopLevelTab.Argumentar.tabTag).assertIsSelected()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).assertIsSelected()
         composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertExists()
         composeRule.onNodeWithTag(CharlarTags.card(john)).assertExists()
     }
@@ -181,7 +179,7 @@ class CharlarFlowTest {
         composeRule.onNodeWithTag(VERSE_MENU_ROW_TAG + MenuRowId.RELATED.tag).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(TopLevelTab.Argumentar.tabTag).assertIsSelected()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).assertIsSelected()
         composeRule.onNodeWithTag(CharlarTags.MODE_BUTTON)
             .assertContentDescriptionEquals("Modo: Buscar en detalle. Cambiar modo")
         composeRule.onNodeWithTag(CharlarTags.FIELD)
@@ -196,13 +194,10 @@ class CharlarFlowTest {
             .performTouchInput { longClick(Offset(SELECT_X, FIRST_LINE_Y)) }
         composeRule.waitForIdle()
 
-        // The tab bar has its own Buscar: only the one outside it is the toolbar button.
-        val tabTag = hasTestTag(TopLevelTab.Buscar.tabTag)
-        val inTab = tabTag or hasAnyAncestor(tabTag)
-        composeRule.onNode(hasText("Buscar") and !inTab).performClick()
+        composeRule.onNode(hasText("Buscar")).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(TopLevelTab.Argumentar.tabTag).assertIsSelected()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).assertIsSelected()
         composeRule.onNodeWithTag(CharlarTags.MODE_BUTTON)
             .assertContentDescriptionEquals("Modo: Buscar. Cambiar modo")
         val typed = composeRule.onNodeWithTag(CharlarTags.FIELD)

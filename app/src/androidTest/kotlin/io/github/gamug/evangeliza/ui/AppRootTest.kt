@@ -105,7 +105,7 @@ class AppRootTest {
         composeRule.mainClock.advanceTimeBy(DONE_PAUSE_MILLIS * 2)
         composeRule.mainClock.autoAdvance = true
 
-        composeRule.onNodeWithText("Cuatro pestañas").assertIsDisplayed()
+        composeRule.onNodeWithText("Tres pestañas").assertIsDisplayed()
         composeRule.onNodeWithText("Entendido").assertIsDisplayed()
     }
 
@@ -113,7 +113,7 @@ class AppRootTest {
     fun noTabsCardWithoutAnImport() {
         showReader(FakeBibleImport(FirstRunState.NotNeeded))
 
-        composeRule.onNodeWithText("Cuatro pestañas").assertDoesNotExist()
+        composeRule.onNodeWithText("Tres pestañas").assertDoesNotExist()
     }
 
     private fun showReader(bibleImport: FakeBibleImport) {

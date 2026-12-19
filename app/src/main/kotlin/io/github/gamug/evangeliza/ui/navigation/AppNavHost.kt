@@ -40,7 +40,7 @@ fun AppNavHost(
 
                 TopLevelTab.Ajustes -> ajustesGraph(navController, tabContent, screens.ajustes)
 
-                TopLevelTab.Argumentar -> composable(route = tab.route) {
+                TopLevelTab.Charlar -> composable(route = tab.route) {
                     val chat = screens.charlar
                     if (chat == null) {
                         tabContent(tab)
@@ -138,7 +138,7 @@ private fun charlarNavigation(navController: NavHostController, links: ShellLink
     CharlarNavigation(
         openPassage = { link ->
             links.openPassage(link)
-            links.origin = TopLevelTab.Argumentar
+            links.origin = TopLevelTab.Charlar
             navController.navigateToTab(TopLevelTab.Leer)
         },
         arrivals = links.arrival,
@@ -157,12 +157,12 @@ private fun leerLinks(navController: NavHostController, links: ShellLinks) = Lee
     searchInCharlar = { text ->
         links.arrive(CharlarArrival(EffortMode.BUSCAR, text))
         links.origin = null
-        navController.navigateToTab(TopLevelTab.Argumentar)
+        navController.navigateToTab(TopLevelTab.Charlar)
     },
     relatedInCharlar = { text ->
         links.arrive(CharlarArrival(EffortMode.BUSCAR_EN_DETALLE, text))
         links.origin = null
-        navController.navigateToTab(TopLevelTab.Argumentar)
+        navController.navigateToTab(TopLevelTab.Charlar)
     }
 )
 
