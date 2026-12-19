@@ -557,3 +557,8 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - A valid reference typed in Charlar opens the passage in the reader at once (FR-016) and the verses are also listed in the chat; a result card Abrir capítulo opens the reader at that verse with the brief highlight (FR-015). A missing chapter or book opens the picker with the banner. Back from the reader returns to Charlar with the chat kept; a tab-bar tap clears that return path. A debug-only timer logs the milliseconds from search to the results block (no text) for the US-004 timings.
 - Verification: new unit tests (ShellLinks, BuscarTiming); 48 UI tests passed on the emulator (reference, Abrir capítulo, missing chapter, tab-bar origin, plus the Charlar and shell regression classes). The airplane-mode timing on the phone (US-004 scenarios 1 and 2) goes on the end-of-WI checklist.
+
+### WI-024 — Wire Buscar pasajes relacionados (TASK-085)
+
+- The verse-menu row Buscar pasajes relacionados is enabled and opens Charlar in Buscar en detalle with the field filled with Pasajes relacionados con <referencia>, nothing sent and the chat cleared (the mode decided in TASK-131, U-17). The row stays disabled where no hook exists. Preguntar a la IA stays disabled. Fixed a race in the Charlar field that could erase a draft arriving from another tab (the field reported its empty first value after the arrival).
+- Open point for the user: Buscar en detalle answers with the unavailable banner until WI-029, so the row leads to a mode that cannot answer yet; the task text still calls the mode an open question (stale, left unchanged). Verification: 55 UI tests passed on the emulator (verse menu, Charlar flow, reader); full gate passes.

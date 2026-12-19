@@ -50,6 +50,7 @@ internal class MenuHarness(private val rule: AndroidComposeTestRule<*, Component
     val textState = ChapterTextState()
     val menu = VerseMenuState()
     val shared = mutableListOf<String>()
+    val related = mutableListOf<String>()
     private val paragraph = buildChapterParagraph(chapter.verses, false, SpanStyle()) { "V$it" }
 
     fun show() {
@@ -100,6 +101,6 @@ internal class MenuHarness(private val rule: AndroidComposeTestRule<*, Component
         onRetry = {},
         navigation = ReaderNavigation(onOpenPicker = {}, onOpenReadingSettings = {}),
         progress = ReaderProgress(onScrolledToVerse = {}, onChapterDrawn = {}),
-        text = ReaderTextActions(onShareText = { shared += it })
+        text = ReaderTextActions(onShareText = { shared += it }, onRelated = { related += it })
     )
 }

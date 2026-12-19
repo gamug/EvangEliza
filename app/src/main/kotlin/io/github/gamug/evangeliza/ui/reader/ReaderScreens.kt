@@ -144,6 +144,7 @@ private fun ReaderRoute(
             // The Buscar button stays hidden until WI-024.
             text = ReaderTextActions(
                 onShareText = { context.sharePassage(it, container.logger) },
+                onRelated = navigation.links.relatedInCharlar,
                 marks = MarkActions(
                     onWrite = marks::write,
                     onRetry = marks::retry,

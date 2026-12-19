@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.reader.menu
 
+import android.content.res.Resources
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -14,6 +15,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.reading.Chapter
@@ -87,10 +89,13 @@ private fun rowActions(
     val copiedMany = stringResource(R.string.reader_copied_many)
     val noteFailed = stringResource(R.string.note_open_failed)
     val share by rememberUpdatedState(actions.text.onShareText)
+    val resources = LocalResources.current
+    val related by rememberUpdatedState(actions.text.onRelated)
     val shown by rememberUpdatedState(actions.progress.onMenuShown)
     val current by rememberUpdatedState(applied)
     val latest by rememberUpdatedState(context)
-    return remember(chapter, clipboard, scope, copiedOne, copiedMany, noteFailed) {
+    val relatedWired = actions.text.onRelated != null
+    return remember(chapter, clipboard, scope, copiedOne, copiedMany, noteFailed, relatedWired) {
         VerseMenuActions(
             onRow = { id ->
                 val menu = latest.menu
@@ -117,16 +122,27 @@ private fun rowActions(
                             if (!latest.note(current)) latest.hosts.menu.showSnackbar(noteFailed)
                         }
 
+                        MenuRowId.RELATED -> {
+                            val field = relatedField(resources, target.reference(chapter))
+                            related?.invoke(field)
+                            latest.dismiss()
+                        }
+
                         else -> Unit
                     }
                 }
             },
             onDismiss = { latest.dismiss() },
             onShown = { shown(it) },
-            onColor = { latest.highlight(it, current) }
+            onColor = { latest.highlight(it, current) },
+            relatedWired = relatedWired
         )
     }
 }
+
+// What Buscar pasajes relacionados puts in the field of Charlar: "Pasajes relacionados con Juan 3:16".
+internal fun relatedField(resources: Resources, reference: String): String =
+    resources.getString(R.string.charlar_related_field, reference)
 
 // Copiar: the text goes to the clipboard; before Android 13 the reader is told.
 private suspend fun copy(

@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.ui.reader.menu
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -101,7 +102,20 @@ class VerseMenuTest {
         row(MenuRowId.SERMON).assertIsNotEnabled()
         composeRule.onNodeWithText("Llegará en una próxima versión").assertIsDisplayed()
         row(MenuRowId.ASK).assertIsNotEnabled()
-        row(MenuRowId.RELATED).assertIsNotEnabled()
+    }
+
+    @Test
+    fun buscarPasajesRelacionadosSendsTheFieldTextAndClosesTheMenu() {
+        harness.show()
+        harness.tapVerse(2)
+
+        row(MenuRowId.RELATED).assertIsEnabled()
+        row(MenuRowId.RELATED).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("Pasajes relacionados con Libro inventado 2:2"), harness.related)
+        assertFalse(harness.menu.isOpen)
+        composeRule.onNodeWithTag(VERSE_MENU_TAG).assertDoesNotExist()
     }
 
     @Test

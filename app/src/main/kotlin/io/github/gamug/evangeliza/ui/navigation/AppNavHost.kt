@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.domain.search.EffortMode
 
 // --motion-medium and the standard easing of docs/DESIGN.md.
 private const val FADE_MILLIS = 200
@@ -152,6 +153,11 @@ private fun leerLinks(navController: NavHostController, links: ShellLinks) = Lee
         val origin = links.origin
         links.origin = null
         if (origin != null) navController.navigateToTab(origin)
+    },
+    relatedInCharlar = { text ->
+        links.arrive(CharlarArrival(EffortMode.BUSCAR_EN_DETALLE, text))
+        links.origin = null
+        navController.navigateToTab(TopLevelTab.Argumentar)
     }
 )
 

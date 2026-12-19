@@ -1,8 +1,12 @@
 package io.github.gamug.evangeliza.ui.charlar
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -11,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.ui.AppShell
 import io.github.gamug.evangeliza.ui.navigation.OtherTabScreens
@@ -20,6 +25,8 @@ import io.github.gamug.evangeliza.ui.reader.FakeReadingRepository
 import io.github.gamug.evangeliza.ui.reader.READER_TITLE_TAG
 import io.github.gamug.evangeliza.ui.reader.bookInfo
 import io.github.gamug.evangeliza.ui.reader.fakeVersion
+import io.github.gamug.evangeliza.ui.reader.menu.MenuRowId
+import io.github.gamug.evangeliza.ui.reader.menu.VERSE_MENU_ROW_TAG
 import io.github.gamug.evangeliza.ui.reader.rememberReaderScreens
 import io.github.gamug.evangeliza.ui.settings.rememberAjustesScreens
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
@@ -34,6 +41,8 @@ private const val GENESIS = 1
 private const val JOHN = 43
 private const val JOHN_CHAPTERS = 3
 private const val VERSE_SIXTEEN = 16
+private const val TAP_X = 300f
+private const val FIRST_LINE_Y = 20f
 
 private fun bibleWithJohn() = FakeReadingRepository(
     fakeVersion(
@@ -154,6 +163,24 @@ class CharlarFlowTest {
                 "Juan no tiene capítulo 22"
             ).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun buscarPasajesRelacionadosOpensCharlarInDetalleWithTheFieldFilledAndNothingSent() {
+        composeRule.onNodeWithText("Versículo 1.", substring = true)
+            .performTouchInput { click(Offset(TAP_X, FIRST_LINE_Y)) }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(VERSE_MENU_ROW_TAG + MenuRowId.RELATED.tag).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(TopLevelTab.Argumentar.tabTag).assertIsSelected()
+        composeRule.onNodeWithTag(CharlarTags.MODE_BUTTON)
+            .assertContentDescriptionEquals("Modo: Buscar en detalle. Cambiar modo")
+        composeRule.onNodeWithTag(CharlarTags.FIELD)
+            .assertTextContains("Pasajes relacionados con ", substring = true)
+        composeRule.onAllNodesWithTag(CharlarTags.BUBBLE).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(CharlarTags.UNAVAILABLE).assertCountEquals(0)
     }
 
     @Test

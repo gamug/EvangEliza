@@ -949,7 +949,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-085 — Wire Buscar pasajes relacionados
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-084
 - **Acceptance criteria:** AC-FR013-01

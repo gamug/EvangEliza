@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.search.EffortMode
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
+import kotlinx.coroutines.flow.drop
 
 private const val MAX_LINES = 5
 private val FIELD_RADIUS = RADIUS_MD
@@ -68,7 +69,10 @@ internal fun ComposeField(
     LaunchedEffect(state.arrivals) {
         if (text.text.toString() != state.draft) text.setTextAndPlaceCursorAtEnd(state.draft)
     }
-    LaunchedEffect(text) { snapshotFlow { text.text.toString() }.collect { onDraftChange(it) } }
+    // The first value is what the field started with: reporting it could overwrite a draft that arrived meanwhile.
+    LaunchedEffect(text) {
+        snapshotFlow { text.text.toString() }.drop(1).collect { onDraftChange(it) }
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
