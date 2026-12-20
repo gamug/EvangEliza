@@ -368,6 +368,91 @@ The log carries one `key=value` line per result and one `raw,...` line per sampl
 
 If SELinux on a production device blocks reads of `/data/local/tmp`, push the same files to `/sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models` and add `-e modelDir /sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models`. The emulator allowed the first folder in RSK-014; a physical device is not verified.
 
+### Model profiles
+
+The search benchmark can load a larger embedding model to compare it with the shipped small one (WI-026). `-e model small` (the default) keeps the RSK-001 path, so its numbers stay comparable. `-e model base` loads `multilingual-e5-base` (768 dimensions, `model_quantized.onnx`, 278647662 bytes) through a test-only embedder; the synthetic vectors use the 768 dimension. The app itself is not changed.
+
+Limit: the app tokenizer rejects the `tokenizer.json` of the base model and of the reranker. Every profile and the reranker therefore tokenize with the tokenizer of the small model, taken from `tokenizerDir` (default: the small model folder). The vocabulary is the same XLM-R one, so token counts and tensor shapes are realistic and only latency is measured; the ids are not the ones the base model would see. The run fails when that tokenizer has more than 250002 pieces.
+
+Push the base model files (Git Bash needs `MSYS_NO_PATHCONV=1` before `adb push`, or it rewrites the device paths):
+
+```bash
+adb shell mkdir -p /data/local/tmp/evangeliza-models-base
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/model_quantized.onnx /data/local/tmp/evangeliza-models-base/
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/tokenizer.json /data/local/tmp/evangeliza-models-base/
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/config.json /data/local/tmp/evangeliza-models-base/
+adb shell chmod 755 /data/local/tmp/evangeliza-models-base
+adb shell chmod 644 /data/local/tmp/evangeliza-models-base/*
+adb shell sha256sum /data/local/tmp/evangeliza-models-base/*
+```
+
+### Rerank benchmark
+
+`RerankLatencyBenchmarkTest` times a cross-encoder (`reranker-mmarco-mminilm-l12`, `model_quint8_avx2.onnx`, 118620016 bytes) over the first N passages for each query, with an optional query embedding in the same process. It is skipped unless `-e rerank true` is given. It fails on a missing precondition or a wrong model output (shape, non-finite score), never on latency. The pairs are built as `<s> query </s></s> passage </s>` from the token ids and cut to `rerankMaxLength`; the query has no `query: ` prefix.
+
+```bash
+adb shell mkdir -p /data/local/tmp/evangeliza-rerank
+MSYS_NO_PATHCONV=1 adb push models/reranker-mmarco-mminilm-l12/model_quint8_avx2.onnx /data/local/tmp/evangeliza-rerank/
+MSYS_NO_PATHCONV=1 adb push models/reranker-mmarco-mminilm-l12/tokenizer.json /data/local/tmp/evangeliza-rerank/
+MSYS_NO_PATHCONV=1 adb push models/reranker-mmarco-mminilm-l12/config.json /data/local/tmp/evangeliza-rerank/
+adb shell chmod 755 /data/local/tmp/evangeliza-rerank
+adb shell chmod 644 /data/local/tmp/evangeliza-rerank/*
+adb shell sha256sum /data/local/tmp/evangeliza-rerank/*
+```
+
+Arguments added by WI-026 (the existing ones are unchanged; `ortThreads` applies to both ONNX sessions):
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `model` | `small` | `small` or `base`; the embedding model of the search benchmark and of `alsoLoadEmbedder` |
+| `modelDir` | the folder of the chosen model | `/data/local/tmp/evangeliza-models` or `/data/local/tmp/evangeliza-models-base` |
+| `tokenizerDir` | the small model folder | where `tokenizer.json`, `tokenizer_config.json`, `config.json` and `parity-queries.txt` are read |
+| `sustained` | 0 (off) | number of queries of the sustained run; at least twice `sustainedWindow` |
+| `sustainedWindow` | 50 | queries in the first and the last window that are compared |
+| `sustainedRerank` | 0 (off) | candidates reranked after every sustained query; needs `sustained` |
+| `rerank` | off | `true` runs `RerankLatencyBenchmarkTest` |
+| `rerankDir` | `/data/local/tmp/evangeliza-rerank` | folder of the reranker files |
+| `candidates` | `20,50` | candidate counts to measure, comma separated |
+| `rerankBatch` | 0 | pairs per ONNX run; 0 puts all candidates in one batch |
+| `rerankMaxLength` | 256 | maximum ids of a pair |
+| `passageStride` | 1 | every n-th verse is a passage; 1 takes the first verses, a larger value spreads them |
+| `alsoLoadEmbedder` | `false` | `true` also loads the embedding model and times one query embedding before each rerank |
+
+### Sustained run
+
+`-e sustained 300` makes `SearchLatencyBenchmarkTest` run 300 queries back to back after the cold query, instead of the 5 warm rounds, with `mode=sustained` in the log. It reports whole-run summaries and the p95 of the first and last `sustainedWindow` queries (`sustained.first.*`, `sustained.last.*`) with their ratio (`sustained.<name>.p95DriftRatio`), for the search (`search` = e2e mmap plus rerank), `embed`, `e2eMmap` and, with `-e sustainedRerank 50`, `rerank`. A ratio above 1 means the phone slowed down. The thermal status is read every 10 queries, outside the timings, and the battery level, thermal status and thermal headroom at the start and the end. Battery drain is not meaningful while the phone charges over USB.
+
+### Trade-off matrix (A-H)
+
+Run on the phone through the path that does not uninstall (`:app:installDebug :app:installDebugAndroidTest`). Start with a larger log buffer, because logcat can drop lines; the helper waits 180 seconds after each run so the phone cools down.
+
+```bash
+export ANDROID_SERIAL=R5CY3216GCT
+R=io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner
+S=io.github.gamug.evangeliza.spike.SearchLatencyBenchmarkTest
+K=io.github.gamug.evangeliza.spike.RerankLatencyBenchmarkTest
+mkdir -p app/build/bench; adb logcat -G 16M
+bench() { label=$1; shift; adb logcat -c; adb shell am instrument -w -r "$@" -e runLabel "$label" $R; adb logcat -d -s Rsk001Spike > "app/build/bench/$label.log"; sleep 180; }
+```
+
+- A (small embedder, the baseline): `bench A-t$t -e class $S -e rsk001 true -e rounds 5 -e ortThreads $t` for `t` in 0, 2, 1.
+- B (base embedder): the same with `-e model base`, labelled `B-t$t`.
+- C (reranker alone): `bench C-t$t -e class $K -e rerank true -e rounds 5 -e candidates 20,50 -e passageStride 600 -e ortThreads $t`.
+- D (embedder and reranker in one process): C plus `-e alsoLoadEmbedder true`, labelled `Ds-t$t` (small) and `Db-t$t` (with `-e model base`).
+- F (memory pressure): `F-B`, `F-Ds` and `F-Db` repeat B and the two D runs with `-e ballastTargetAvailMb 1500`.
+- G (cold start): before each run force-stop `io.github.gamug.evangeliza` and `io.github.gamug.evangeliza.test` with `adb shell am force-stop`. `G-small` and `G-base` are the search benchmark with `-e rounds 1`; `G-rr` is `-e class $K -e rerank true -e candidates 50`.
+- H (sustained): `H-small` and `H-base` use `-e sustained 300`; `H-base-r50` adds `-e model base -e sustainedRerank 50 -e passageStride 600`.
+
+Limits to keep in mind when reading the results:
+
+- Tokenization is a stand-in: the small model tokenizer, pairs joined by concatenation and cut to 256. Lengths are realistic, the ids are not exact, so only latency is valid.
+- The passages are the first N verses unless `passageStride` spreads them.
+- The model files are in the file cache in run G, so it is a warm-cache cold start, not a first read from storage.
+- Battery drain is not meaningful while the phone charges over USB.
+- `model_quint8_avx2.onnx` is tuned for x86 and runs on ARM here, so the rerank numbers may be pessimistic.
+- Two ONNX sessions in one process each keep their own thread pool.
+- The log keys are the same for every profile; compare `model.profile`, `modelBytes` and the SHA-256 keys (`modelSha256`, `rerank.modelSha256`, computed after the measurement) before comparing numbers.
+
 ## Exact-text scan benchmark (TASK-078)
 
 This section is not part of the quality gates, the Git hooks or CI. It measures the exact-text search (FR-038) on invented text: a scan of `verse.normalized_text` (the shipped design) and, for comparison, an FTS4 index created only in a throwaway database. `ExactScanBenchmarkTest` is skipped unless `-e exactScan true` is given. It builds the database `exact-scan-benchmark.db` (never the app database) with three invented versions of 31102, 31102 and 7957 verses, and deletes it before and after the run. It fails on a wrong precondition or a wrong result, never on latency. The log tag is `ExactScanBench`; it holds `key=value` numbers only, never text.

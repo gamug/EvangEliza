@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.spike
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -28,5 +29,21 @@ class LatencyStatsTest {
         assertEquals(7.0, s.max, 1e-9)
         assertEquals(7.0, s.mean, 1e-9)
         assertEquals(1, s.n)
+    }
+
+    @Test
+    fun windowSummaryReadsOnlyItsWindow() {
+        val ns = LongArray(300) { (it + 1) * 1_000_000L }
+        assertEquals(48.0, windowSummary(ns, 0, 50).p95, 1e-9)
+        assertEquals(298.0, windowSummary(ns, 250, 50).p95, 1e-9)
+        assertThrows(IllegalArgumentException::class.java) { windowSummary(ns, 251, 50) }
+        assertThrows(IllegalArgumentException::class.java) { windowSummary(ns, -1, 50) }
+        assertThrows(IllegalArgumentException::class.java) { windowSummary(ns, 0, 0) }
+    }
+
+    @Test
+    fun driftRatioIsLastOverFirst() {
+        assertEquals(1.5, driftRatio(10.0, 15.0), 1e-9)
+        assertThrows(IllegalArgumentException::class.java) { driftRatio(0.0, 1.0) }
     }
 }

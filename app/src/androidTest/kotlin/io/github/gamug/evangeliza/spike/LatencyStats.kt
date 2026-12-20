@@ -39,5 +39,19 @@ fun summary(ns: LongArray): Summary {
     )
 }
 
+/** Summary of the [count] samples of [ns] that start at [from]. */
+fun windowSummary(ns: LongArray, from: Int, count: Int): Summary {
+    require(from >= 0 && count >= 1 && from + count <= ns.size) {
+        "window $from+$count is outside ${ns.size} samples"
+    }
+    return summary(ns.copyOfRange(from, from + count))
+}
+
+/** How much slower the last window is than the first: [lastMs] / [firstMs]. */
+fun driftRatio(firstMs: Double, lastMs: Double): Double {
+    require(firstMs > 0.0) { "firstMs must be positive" }
+    return lastMs / firstMs
+}
+
 /** Milliseconds with three decimals, independent of the device locale. */
 fun formatMs(ms: Double): String = String.format(Locale.ROOT, "%.3f", ms)
