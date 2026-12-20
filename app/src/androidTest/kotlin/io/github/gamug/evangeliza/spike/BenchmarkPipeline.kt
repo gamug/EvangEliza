@@ -7,8 +7,6 @@ import io.github.gamug.evangeliza.core.search.SearchHit
 import io.github.gamug.evangeliza.core.search.TopK
 import io.github.gamug.evangeliza.core.tokenizer.E5Tokenizer
 import io.github.gamug.evangeliza.core.tokenizer.queryInput
-import io.github.gamug.evangeliza.data.embedding.OnnxEmbedder
-import kotlinx.coroutines.runBlocking
 
 /** Timings in nanoseconds of one query through both access modes. */
 class Sample {
@@ -29,7 +27,7 @@ class Sample {
 /** The search pipeline of one query: tokenize, embed, quantize, then scan and top-k in each access mode. */
 class BenchmarkPipeline(
     private val tokenizer: E5Tokenizer,
-    private val embedder: OnnxEmbedder,
+    private val embedder: BenchEmbedder,
     private val heap: Int8Vectors,
     private val mmap: Int8Vectors
 ) {
@@ -42,7 +40,7 @@ class BenchmarkPipeline(
         val ids = timed { tokenizer.encode(queryInput(query)) }
         sample.tokenizeNs = ids.ns
         sample.tokens = ids.value.size
-        val vector = timed { runBlocking { embedder.embed(ids.value) } }
+        val vector = timed { embedder.embed(ids.value) }
         sample.embedNs = vector.ns
         val quantized = timed { Int8Quantizer.quantize(vector.value) }
         sample.quantizeNs = quantized.ns
