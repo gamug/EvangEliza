@@ -63,9 +63,42 @@ Findings:
   1 of them does the top 5 hold a verse within 3 verses of an expected one.
 - No variant comes close to 100%. Preprocessing alone cannot meet the threshold with this model.
 
+## Candidate recall and cross-encoder rerank (local measurement, nothing shipped)
+
+A throwaway Python script (outside the repo) reused the cached `raw` float embeddings of `rv_1858` and
+`rv_1909` and the same 40-query set. Its recall at 5 equals the harness exactly (53.1% and 47.5%), which
+confirms the script. A larger embedding model was deliberately not tried, to keep the app light.
+
+Recall of the current model (`multilingual-e5-small`): a query counts when any expected verse is among the
+top K semantic results.
+
+| Version | @5 | @10 | @20 | @50 | @100 |
+| --- | --- | --- | --- | --- | --- |
+| rv_1858 (32 scored) | 53.1% | 62.5% | 68.8% | 78.1% | 84.4% |
+| rv_1909 (40 scored) | 47.5% | 50.0% | 60.0% | 72.5% | 75.0% |
+
+Cross-encoder rerank: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (multilingual, int8 ONNX, 118 MB, files in
+the git-ignored `models/reranker-mmarco-mminilm-l12/`) re-orders the top N semantic candidates.
+
+| Version | N = 10 | N = 20 | N = 50 |
+| --- | --- | --- | --- |
+| rv_1858 top-5 | 59.4% | 62.5% | 62.5% |
+| rv_1909 top-5 | 50.0% | 57.5% | 65.0% |
+
+Findings:
+
+- A reranker helps (+10 to +17 points at top-5 with 50 candidates) but reaches only about 65%.
+- The candidate pool is the ceiling: even the top 100 holds an expected verse for only 75% (rv_1909) to 84%
+  (rv_1858) of the queries, so about a fifth of the queries cannot be fixed by reranking.
+- Most remaining misses are story or topic titles ("El hijo pródigo", "Nacer de nuevo", "Las
+  bienaventuranzas", "El Padre Nuestro", "Jesús calma la tormenta") with one expected verse. The verse text
+  often does not contain the title words, and the passage has several verses that answer it equally well, so
+  a single expected verse is a narrow target.
+- A 118 MB reranker would double the model download and add a second on-device model for about +15 points.
+
 ## Not measured yet
 
-- `rvg_2004` for the variants (only the baseline was run).
+- `rvg_2004` for the variants and the rerank (only the baseline was run).
 - `reference` and `context-2` variants (not run: `context-1` lost, and no approved query uses a reference).
 - The relevance indicator calibration (AC-FR015-01, DESIGN W-7) and a final verdict: they depend on the
   decision below.
