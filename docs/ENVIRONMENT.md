@@ -274,6 +274,40 @@ Three modes are scored: hybrid (semantic and exact text fused, the AC-FR013-02 h
 
 The report is written to `index-builder/build/reports/search-eval/search-eval.md` and printed. It holds counts, verse ids and the approved query strings only, never verse text. The task exits 0 when there are misses (TASK-091 tunes them); it exits nonzero on setup errors (missing file, wrong model hash, index that does not fit the CSV file) or with `-Pevangeliza.evalFailOnMiss=true` when the hybrid mode has a miss. To try another setting, for example: `./gradlew :index-builder:evaluateSearch -Pevangeliza.rrfK=30`.
 
+## Preprocessing experiments (TASK-091)
+
+This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder:evaluatePreprocessing` compares experimental ways of preparing the verse text and the query before embedding, using the approved Spanish query set and the same evaluator as `evaluateSearch`. Nothing it builds is an index: float embeddings are cached under `index-builder/build/experiments/` in a private `.f32` and `.key` format that the app cannot load. The cache is never committed, uploaded or shipped, and production stays on preprocessing version 1 (adr-019).
+
+Prerequisites: the `models/multilingual-e5-small/` folder (checked against adr-012) and the CSV files in `bible/`. The `indexes/` folder is not needed.
+
+```bash
+./gradlew :index-builder:evaluatePreprocessing
+```
+
+Options, each as `-Pname=value`:
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `evangeliza.experimentVariants` | `v1,v1-float,query-as-passage,both-query,normalized,context-1` | Variants to compare, comma-separated |
+| `evangeliza.experimentVersions` | `rv_1858,rv_1909` | Versions to evaluate, comma-separated |
+
+The other properties are the ones of `evaluateSearch`: `evangeliza.evalQueries`, `evangeliza.bibleDir`, `evangeliza.modelDir`, `evangeliza.rrfK`, `evangeliza.exactRanks`, `evangeliza.semanticTopN` and `evangeliza.exactLimit`.
+
+Variants:
+
+- `v1`: the production recipe. `passage: ` plus the verse text, `query: ` plus the trimmed query, int8 scan.
+- `v1-float`: as `v1`, with a float scan instead of the int8 scan (shows what the int8 rounding costs).
+- `query-as-passage`: as `v1`, but the query gets the `passage: ` prefix.
+- `both-query`: the verses and the query both get the `query: ` prefix.
+- `normalized`: verse and query text go through the text normalizer before embedding.
+- `context-1`: each verse input holds the previous verse, the verse and the next verse of the same chapter.
+- `reference` (not in the default list): each verse input starts with its book name, chapter and verse.
+- `context-2` (not in the default list): as `context-1`, with two verses on each side.
+
+Outputs, in `index-builder/build/reports/search-eval/`: `preprocessing-experiments.md` (ids, counts and percentages only, with the change against `v1` for each version) and `preprocessing/<variant>.md` (the full report of one variant, with its misses, in the format of `search-eval.md`). The task exits 0 whatever the scores; it exits nonzero on setup errors (missing file, wrong model hash).
+
+The cache key is the passage format plus the SHA-256 of the CSV file and of the model, so a changed file is embedded again. After a change to the tokenizer code, delete `index-builder/build/experiments/` by hand. Durations: a new passage format takes about 1 minute for `rv_1858` and about 4 minutes for `rv_1909` (`context-1` about three times longer); a run that finds everything cached takes under 1 minute.
+
 ## Old-spelling candidates
 
 This section is local only. It is not part of CI, the gate or the Git hooks. `:core:spellingCandidates` reads the real CSV files in `bible/` and lists the word forms of `rv_1858` and `rv_1909` that `rvg_2004` does not have, with a proposed modern form for each. The output goes to the git-ignored `spelling-candidates/` folder at the repository root. It holds word forms and counts only, never verse text, and is never committed because the forms come from licensed text.
