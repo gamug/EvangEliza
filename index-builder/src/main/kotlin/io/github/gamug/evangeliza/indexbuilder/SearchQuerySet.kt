@@ -6,6 +6,8 @@ private const val FIELD_COUNT = 2
 private const val COMMENT_PREFIX = "#"
 private const val FIELD_SEPARATOR = '\t'
 private const val ID_SEPARATOR = ';'
+private const val RANGE_SEPARATOR = ".."
+private const val RANGE_PARTS = 2
 
 /** Why a search evaluation query set was rejected. */
 enum class QuerySetError {
@@ -14,6 +16,7 @@ enum class QuerySetError {
     PADDED_QUERY,
     NO_IDS,
     BAD_ID,
+    BAD_RANGE,
     DUPLICATE_ID,
     DUPLICATE_QUERY,
     EMPTY_SET
@@ -26,7 +29,14 @@ class QuerySetException(val reason: QuerySetError, val line: Int, cause: Throwab
 /** One evaluation query with the verse ids that count as a right answer. */
 data class EvalQuery(val query: String, val expected: List<VerseId>, val line: Int)
 
-/** Parses the tab separated query set of the search evaluation (FR-013, AC-FR013-02). */
+/**
+ * Parses the tab separated query set of the search evaluation (FR-013, AC-FR013-02).
+ *
+ * The second field lists the expected verses separated by `;`. Each entry is a verse id
+ * `book-chapter-verse` or a range inside one chapter `book-chapter-first..last` (both ends
+ * included, for example `43-11-33..38`). A passage across chapters uses one range per chapter.
+ * A verse listed twice, also through overlapping ranges, is rejected.
+ */
 object SearchQuerySetParser {
     fun parse(text: String): List<EvalQuery> {
         val parts = text.replace("\r\n", "\n").split('\n')
@@ -56,9 +66,19 @@ object SearchQuerySetParser {
 
     private fun parseIds(field: String, number: Int): List<VerseId> {
         if (field.isEmpty()) fail(QuerySetError.NO_IDS, number)
-        val ids = field.split(ID_SEPARATOR).map { parseId(it, number) }
+        val ids = field.split(ID_SEPARATOR).flatMap { parseToken(it, number) }
         if (ids.toSet().size != ids.size) fail(QuerySetError.DUPLICATE_ID, number)
         return ids
+    }
+
+    private fun parseToken(token: String, number: Int): List<VerseId> {
+        if (!token.contains(RANGE_SEPARATOR)) return listOf(parseId(token, number))
+        val parts = token.split(RANGE_SEPARATOR)
+        if (parts.size != RANGE_PARTS) fail(QuerySetError.BAD_RANGE, number)
+        val first = parseId(parts[0], number)
+        val last = parts[1].toIntOrNull()
+        if (last == null || last < first.verse) fail(QuerySetError.BAD_RANGE, number)
+        return (first.verse..last).map { VerseId(first.book, first.chapter, it) }
     }
 
     private fun parseId(raw: String, number: Int): VerseId = try {
