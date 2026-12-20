@@ -139,6 +139,55 @@ tasks.register<JavaExec>("evaluateSearch") {
     outputs.upToDateWhen { false }
 }
 
+// Local only (docs/ENVIRONMENT.md, Preprocessing experiments): compares experimental preprocessing variants on the
+// approved query set with the real model. It caches float embeddings under build/experiments in a private format that
+// the app cannot load, and it needs bible/ and models/, so it is not part of CI or the gate.
+tasks.register<JavaExec>("evaluatePreprocessing") {
+    group = "application"
+    description =
+        "Local only: compares experimental preprocessing variants on the Spanish query set (TASK-091)."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("io.github.gamug.evangeliza.indexbuilder.PreprocessingExperimentMainKt")
+    maxHeapSize = "1g"
+    fun property(name: String, default: String) =
+        providers.gradleProperty(name).orElse(default).get()
+    args(
+        "--queries",
+        property(
+            "evangeliza.evalQueries",
+            layout.projectDirectory.file("src/test/resources/eval/search-queries-es.tsv")
+                .asFile.absolutePath
+        ),
+        "--bible-dir",
+        property("evangeliza.bibleDir", root.dir("bible").asFile.absolutePath),
+        "--model-dir",
+        property(
+            "evangeliza.modelDir",
+            root.dir("models/multilingual-e5-small").asFile.absolutePath
+        ),
+        "--cache-dir",
+        layout.buildDirectory.dir("experiments").get().asFile.absolutePath,
+        "--report-dir",
+        layout.buildDirectory.dir("reports/search-eval").get().asFile.absolutePath,
+        "--versions",
+        property("evangeliza.experimentVersions", "rv_1858,rv_1909"),
+        "--variants",
+        property(
+            "evangeliza.experimentVariants",
+            "v1,v1-float,query-as-passage,both-query,normalized,context-1"
+        ),
+        "--rrf-k",
+        property("evangeliza.rrfK", "60"),
+        "--exact-ranks",
+        property("evangeliza.exactRanks", "TIED"),
+        "--semantic-top-n",
+        property("evangeliza.semanticTopN", "15"),
+        "--exact-limit",
+        property("evangeliza.exactLimit", "15")
+    )
+    outputs.upToDateWhen { false }
+}
+
 // Local only (docs/ENVIRONMENT.md, Building the vector indexes): builds a small invented excerpt twice with the real
 // model and compares it with the stored hash (adr-019, RSK-004). It needs the model files, so it is not part of CI or
 // the gate and fails loudly when they are missing.
@@ -179,7 +228,9 @@ val needsRealModel =
         "io/github/gamug/evangeliza/indexbuilder/OrtJvmEncoderSession*",
         "io/github/gamug/evangeliza/indexbuilder/IndexBuilderMainKt*",
         // The search evaluation main (TASK-090) needs the real model too; its logic is in tested classes.
-        "io/github/gamug/evangeliza/indexbuilder/SearchEvalMainKt*"
+        "io/github/gamug/evangeliza/indexbuilder/SearchEvalMainKt*",
+        // The preprocessing experiment main (TASK-091) needs the real model too; its logic is in tested classes.
+        "io/github/gamug/evangeliza/indexbuilder/PreprocessingExperimentMainKt*"
     )
 
 tasks.register<JacocoCoverageVerification>("jacocoCoverageVerification") {
