@@ -249,6 +249,8 @@ It builds a small invented excerpt (`index-builder/src/test/resources/determinis
 
 This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder:evaluateSearch` runs the approved Spanish query set (`index-builder/src/test/resources/eval/search-queries-es.tsv`, TASK-089) against the real indexes with the real model and prints the top-5 hit rate of each version (AC-FR013-02).
 
+Expected verses in the query file may be ranges inside one chapter, `book-chapter-first..last` (for example `43-11-33..38`), separated by `;` like single ids; see the file header.
+
 Prerequisites: the `models/multilingual-e5-small/` folder (checked against adr-012), the CSV files in `bible/` and the index files in `indexes/` built by `buildIndexes`.
 
 ```bash

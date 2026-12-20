@@ -621,3 +621,7 @@ Record completed Work Items and their associated tasks here after verification. 
 ### WI-026 — Candidate recall and rerank measurement (TASK-091, part 2; task stays open)
 
 - Local measurement with the current embedding model: recall of an expected verse at 100 candidates is 84.4% (rv_1858) and 75.0% (rv_1909). A multilingual cross-encoder (`mmarco-mMiniLMv2-L12`, int8, 118 MB, downloaded to the git-ignored `models/` with the user's approval) lifts top-5 to 62.5% and 65.0% with 50 candidates. A larger embedding model was excluded by the user to keep the app light. Results in `docs/evaluation/search-quality.md`. TASK-091 stays open for the threshold or query-set decision.
+
+### WI-026 — Expected verses broadened to whole passages (TASK-091, part 3; task stays open)
+
+- On the user's request the 40 approved queries now expect whole passages (506 verse IDs; the query file accepts ranges `book-chapter-first..last`). The assistant chose the passages; the user can review them in PR. rv_1858 scores 33 of 40. Hybrid top-5: rvg_2004 57.5%, rv_1909 55.0%, rv_1858 66.7%. With the local cross-encoder over 20 to 50 candidates: 65-70%. The threshold stays unmet; see `docs/evaluation/search-quality.md`.

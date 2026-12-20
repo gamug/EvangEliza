@@ -19,16 +19,21 @@ class SearchQuerySetTest {
 
         assertEquals(40, queries.size)
         assertEquals("El perdón de los enemigos", queries[0].query)
-        assertEquals(
-            listOf(VerseId(40, 5, 44), VerseId(42, 6, 27), VerseId(42, 6, 28)),
-            queries[0].expected
-        )
+        val expectedFirst =
+            (43..48).map { VerseId(40, 5, it) } +
+                (27..36).map { VerseId(42, 6, it) } +
+                (14..21).map { VerseId(45, 12, it) }
+        assertEquals(24, queries[0].expected.size)
+        assertEquals(expectedFirst, queries[0].expected)
         val tears = queries.single { it.query == "Jesús lloró" }
-        assertEquals(listOf(VerseId(43, 11, 35)), tears.expected)
+        assertEquals(6, tears.expected.size)
+        assertEquals(VerseId(43, 11, 33), tears.expected.first())
+        assertEquals(VerseId(43, 11, 38), tears.expected.last())
+        assertTrue(VerseId(43, 11, 35) in tears.expected)
         assertEquals(queries.size, queries.map { it.query }.toSet().size)
         assertTrue(queries.none { it.query.isBlank() })
         assertTrue(queries.all { it.expected.isNotEmpty() })
-        assertEquals(56, queries.sumOf { it.expected.size })
+        assertEquals(506, queries.sumOf { it.expected.size })
     }
 
     @Test
