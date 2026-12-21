@@ -99,14 +99,14 @@ The owner asked that AI interpretation of the presented facts be an explicit, se
 - A new switch in Ajustes called **"Interpretación IA"**.
 - When it is **on**, the two AI modes, **Pensamiento profundo and Buscar en detalle**, add a **summarising text at the end** of their answer. Buscar (exact words) never does.
 - That text is **clearly flagged as AI-generated** (a visible label, not only a footnote), and is kept apart from the facts above it (verses, topics, links, people), which keep their source labels.
-- When it is **off**, Buscar en detalle presents the results of the on-device vector search, and Pensamiento profundo is unavailable: tapping it explains, step by step, how to turn the switch on (owner, 2026-12-21).
+- When it is **off**, Buscar en detalle keeps its retrieval (the AI expands the query, the search runs on the device) and lists the verses found, with no written answer, and Pensamiento profundo is unavailable: tapping it explains, step by step, how to turn the switch on (owner, 2026-12-21).
 
 Decisions taken (2026-12-18):
 
 | Point | Decision |
 |---|---|
 | Default | **Off.** By default Buscar en detalle answers with verses only and Pensamiento profundo is unavailable. |
-| Off: Buscar en detalle (2026-12-21) | It lists the **n verses returned by the on-device vector search**. n is the existing setting in Ajustes > Buscar (5 to 30, default 15). Read here as: no AI query expansion and no written answer, so no provider call and no key needed (to be confirmed). |
+| Off: Buscar en detalle (2026-12-21) | It still works as retrieval-augmented search (FR-049): the provider expands the query and each expanded query runs on the local Bible indexes, so **a provider and key are still needed**. It lists the **n verses retrieved** and writes no answer (no synthesis request). n is the existing setting in Ajustes > Buscar (5 to 30, default 15). |
 | Off: Pensamiento profundo (2026-12-21) | **Unavailable.** Tapping it sends nothing and shows how to turn the switch on, step by step. |
 | Scope | **One global setting** in **Ajustes > IA**, next to the other AI settings. It is not stored per chat, so no chat schema change is needed. |
 | Modes | **Pensamiento profundo and Buscar en detalle.** Buscar (exact words) never shows it. |
@@ -124,7 +124,7 @@ Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the ne
 
 | ID | Requirement | Priority | UC | Release | Acceptance |
 |---|---|---|---|---|---|
-| `FR-052` | WHERE the Reader has turned on "Interpretación IA" in Ajustes > IA, the system shall end an AI answer in `Pensamiento profundo` or `Buscar en detalle` with a short summary text that is visibly flagged as AI-generated, kept apart from the sourced material, citing only verses sent in the request, and sized by how interconnected the retrieved graph material is. WHILE the switch is off, `Buscar en detalle` shall list only the verses returned by the on-device vector search, and `Pensamiento profundo` shall be unavailable and, when tapped, show the steps to turn the switch on. | Should Have | `UC-005` | Release 4 | `AC-FR052-01`, `AC-FR052-02`, `AC-FR052-03` |
+| `FR-052` | WHERE the Reader has turned on "Interpretación IA" in Ajustes > IA, the system shall end an AI answer in `Pensamiento profundo` or `Buscar en detalle` with a short summary text that is visibly flagged as AI-generated, kept apart from the sourced material, citing only verses sent in the request, and sized by how interconnected the retrieved graph material is. WHILE the switch is off, `Buscar en detalle` shall list only the verses retrieved by its expanded queries, without a written answer, and `Pensamiento profundo` shall be unavailable and, when tapped, show the steps to turn the switch on. | Should Have | `UC-005` | Release 4 | `AC-FR052-01`, `AC-FR052-02`, `AC-FR052-03` |
 
 ```gherkin
 - AC-FR052-01:
@@ -137,8 +137,9 @@ Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the ne
   SCENARIO: Buscar en detalle with the setting off
     GIVEN "Interpretación IA" is off
     WHEN the Reader submits a query in Buscar en detalle
-    THEN the app lists the verses returned by the on-device vector search, at most the configured maximum (default 15)
-    AND nothing is sent to an AI provider
+    THEN the provider is asked to expand the query and each expanded query runs on the local Bible indexes (AC-FR049-02)
+    AND the app lists the retrieved verses, at most the configured maximum (default 15)
+    AND no synthesis request is made and no written answer is shown
 
   SCENARIO: Pensamiento profundo with the setting off
     GIVEN "Interpretación IA" is off and the knowledge graph has shipped
@@ -245,6 +246,6 @@ STEP Bible (www.STEPBible.org) and Tyndale House, Cambridge; Orville J. Nave (18
 5. The **size** of the final database (not measured).
 6. **Interpretación IA design**: the Ajustes > IA mockup and how the flagged block looks in the chat.
 7. **Approval of the draft FR for Interpretación IA** (section 3): its number, acceptance criteria, the connection measure and length bands, and the exact prompt wording.
-8. **SPEC amendment for the off state** (needs approval): the switch is off by default, so Buscar en detalle, shipped in Release 1 with AI query expansion and a written answer (FR-049, AC-FR049-02), would by default list verses only. `.sdd/SPEC.md` and the Charlar design must change before any code.
+8. **SPEC amendment for the off state** (needs approval): the switch is off by default, so Buscar en detalle, shipped in Release 1 with a written answer (FR-049, AC-FR049-02), would by default list the retrieved verses only. `.sdd/SPEC.md` and the Charlar design must change before any code.
 9. **Wording of the Pensamiento profundo steps** (proposal): "1. Abre Ajustes. 2. Entra en IA. 3. Elige un proveedor y guarda tu clave, si aún no lo hiciste. 4. Activa «Interpretación IA». 5. Vuelve a Charlar y elige Pensamiento profundo." Before Release 4 the mode keeps the text of AC-FR049-03.
 10. **Off state without a vector index**: only the index of RVG 2004 ships in the app; the others are downloaded (adr-019). Decide what Buscar en detalle shows when the active version has none.
