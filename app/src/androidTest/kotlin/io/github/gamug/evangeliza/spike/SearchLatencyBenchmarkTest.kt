@@ -69,6 +69,7 @@ class SearchLatencyBenchmarkTest {
             if (args.sustainedRerank > 0) {
                 BenchmarkSteps.reportHash("rerank.modelSha256", rerankFile, report)
             }
+            report.complete()
         } finally {
             sampler.stop()
             loaded?.rerankSession?.close()
