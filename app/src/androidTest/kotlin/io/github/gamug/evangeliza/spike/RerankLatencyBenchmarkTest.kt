@@ -62,6 +62,7 @@ class RerankLatencyBenchmarkTest {
             if (rerankArgs.alsoLoadEmbedder) {
                 BenchmarkSteps.reportHash("modelSha256", embedderFile, report)
             }
+            report.complete()
         } finally {
             sampler.stop()
             loaded?.session?.close()

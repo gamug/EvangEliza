@@ -368,6 +368,19 @@ The log carries one `key=value` line per result and one `raw,...` line per sampl
 
 If SELinux on a production device blocks reads of `/data/local/tmp`, push the same files to `/sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models` and add `-e modelDir /sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models`. The emulator allowed the first folder in RSK-014; a physical device is not verified.
 
+### Result files on the phone
+
+Each run also writes its results to `/sdcard/Android/data/io.github.gamug.evangeliza/files/bench/<runLabel>.txt` (characters outside letters, digits, `.`, `_` and `-` in the label become `_`). The file holds the same `key=value` and `raw,...` lines as the log (numbers and query indices only, never query or verse text), and ends with `complete=true` only when the run finished; a failed or aborted run has no `complete=` line. A new run with the same label replaces the file.
+
+List and pull the files:
+
+```bash
+adb shell ls /sdcard/Android/data/io.github.gamug.evangeliza/files/bench/
+adb pull /sdcard/Android/data/io.github.gamug.evangeliza/files/bench/ app/build/bench/phone
+```
+
+After a USB drop (for example Samsung Auto Blocker under an organization policy), a run that finished while the phone was disconnected can be recovered from this file instead of being rerun. An uninstall or `pm clear` deletes the files.
+
 ### Model profiles
 
 The search benchmark can load a larger embedding model to compare it with the shipped small one (WI-026). `-e model small` (the default) keeps the RSK-001 path, so its numbers stay comparable. `-e model base` loads `multilingual-e5-base` (768 dimensions, `model_quantized.onnx`, 278647662 bytes) through a test-only embedder; the synthetic vectors use the 768 dimension. The app itself is not changed.
