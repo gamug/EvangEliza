@@ -109,7 +109,7 @@ Decisions taken (2026-12-18):
 | Scope | **One global setting** in **Ajustes > IA**, next to the other AI settings. It is not stored per chat, so no chat schema change is needed. |
 | Modes | **Pensamiento profundo and Buscar en detalle.** Buscar (exact words) never shows it. |
 | Label | A visible tag **"Interpretación generada por IA"** above the text, plus a short line: **"No es un hecho confirmado; contrasta con los versículos."** |
-| Rules for the summary | **Cite only verses sent in the request** (AC-FR050-02, checked by the TASK-103 extraction); **keep it proportionate to the connections found** (see the Length row), with a maximum set in the design; **keep it separate** from the facts above it. |
+| Rules for the summary | **Cite only verses sent in the request** (AC-FR049-02, checked by the TASK-103 extraction); **keep it proportionate to the connections found** (see the Length row), with a maximum set in the design; **keep it separate** from the facts above it. |
 | Other AI-written text | The **TIPNR person descriptions** (Claude 3 Opus, 2024) appear **only behind the same switch**, with the same AI label. One switch controls all AI-written text. |
 | Length | **It depends on the connections found.** If the graph shows little interconnectivity for the question, the summary is short; if it shows many connections, it is longer. The measure of interconnectivity and the limits are set in the design (section 3, proposed FR). |
 | Disagreements | Not listed as a rule of this feature by the owner, but **FR-022 still applies** (acknowledge significant disagreements), so the summary prompt must keep it. |
@@ -231,3 +231,4 @@ STEP Bible (www.STEPBible.org) and Tyndale House, Cambridge; Orville J. Nave (18
 5. The **size** of the final database (not measured).
 6. **Interpretación IA design**: the Ajustes > IA mockup and how the flagged block looks in the chat.
 7. **Approval of the draft FR for Interpretación IA** (section 3): its number, acceptance criteria, the connection measure and length bands, and the exact prompt wording.
+8. **Buscar en detalle when the switch is off**: it already returns a written answer with an "Interpretación" heading (FR-022, FR-049). Decide whether that answer stays as it is and the switch adds only the new summary, or the switch also hides it (a change to shipped behaviour that needs a SPEC amendment).
