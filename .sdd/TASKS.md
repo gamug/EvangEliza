@@ -1317,7 +1317,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 ### TASK-119 — Set up the Play internal testing channel (manual upload)
 
 - [ ] **Done**
-- **Status:** paused since 2026-12-16 until the Play Console identity verification finishes. Resume on branch `feat/wi-036-task-119` (PR #34).
+- **Status:** paused since 2026-12-16 until the Play Console identity verification finishes. The signing configuration and the procedure were merged through PR #34 on 2026-12-21; resume from a new branch off `master`.
 - **Work Item:** WI-036
 - **Depends on:** TASK-044
 - **Acceptance criteria:** AC-FR027-02

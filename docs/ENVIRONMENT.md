@@ -602,8 +602,9 @@ keytool -genkeypair -v -keystore C:\Users\User\keys\evangeliza-upload.jks -alias
 
 1. Raise `versionCode` in `app/build.gradle.kts` by one. Play rejects a repeated version code. `versionName` stays `0.1.0` until a release. Commit the change with the task that needs the build.
 2. Build the signed bundle: `./gradlew :app:bundleRelease`. The release build also needs the Bible files in `bible/`, the model files and the index (see "Bible text in the build" and "Search model and index in the build"); it fails when one is missing. Without the four variables the task stops with "Keystore file not set", so an unsigned bundle cannot be produced by mistake. The output is `app/build/outputs/bundle/release/app-release.aab`. It is never committed.
-3. In the Play Console, open Internal testing, create a release, upload the bundle, and roll it out to the testers. The first install uses the opt-in link of the internal testing page; later builds update through the Play Store.
-4. Before uploading a bundle that contains licensed Bible text (from WI-015), the user confirms that the license allows the testers' copies.
+3. Check the download size before the upload. The bundle now holds the Bible text, the embedding model and the index, and Play limits the size of the base module. If Play rejects it, moving files to an install-time asset pack is an architecture change that needs an ADR (see adr-020, "Mitigation").
+4. In the Play Console, open Internal testing, create a release, upload the bundle, and roll it out to the testers. The first install uses the opt-in link of the internal testing page; later builds update through the Play Store.
+5. Before uploading a bundle that contains licensed Bible text (from WI-015), the user confirms that the license allows the testers' copies.
 
 ### Device checklist
 
