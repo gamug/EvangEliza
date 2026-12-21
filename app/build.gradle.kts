@@ -133,9 +133,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The upload key stays outside the repository (TASK-119). The values come from the
+    // environment, so debug builds and CI never need them; bundleRelease fails if they are absent.
+    signingConfigs {
+        create("release") {
+            val storePath = System.getenv("EVANGELIZA_UPLOAD_STORE_FILE")
+            if (storePath != null) {
+                storeFile = file(storePath)
+                storePassword = System.getenv("EVANGELIZA_UPLOAD_STORE_PASSWORD")
+                keyAlias = System.getenv("EVANGELIZA_UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("EVANGELIZA_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             enableUnitTestCoverage = true
+        }
+        release {
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

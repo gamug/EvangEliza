@@ -573,6 +573,43 @@ Notes:
 - `build-apks` without `--ks` uses the debug keystore if it exists, and prints a warning that the APKs are not signed otherwise. No release key is created.
 - The bundle holds the licensed Bible text. Never commit it, never upload it, and delete it and the APK sets after the measurement.
 
+## Play internal testing (manual upload)
+
+Development builds reach the reference phone through Google Play internal testing (TASK-119). The upload key stays outside the repository and the build reads it from the environment. No password is ever typed into a file, a command that is kept in history, or a chat.
+
+### One-time setup
+
+1. Create the upload keystore in a folder outside the repository, and back it up outside this machine too. The tool asks for the passwords; choose them yourself and keep them in a password manager. Losing the upload key is recoverable through Play support, but it takes days.
+
+```powershell
+New-Item -ItemType Directory -Force C:\Users\User\keys
+keytool -genkeypair -v -keystore C:\Users\User\keys\evangeliza-upload.jks -alias evangeliza-upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+2. Set four user-level environment variables, by Windows Settings (Environment Variables) or by PowerShell with a prompt so the password never enters the command line. Restart every terminal and Claude Code session afterwards.
+
+| Variable | Value |
+| :--- | :--- |
+| `EVANGELIZA_UPLOAD_STORE_FILE` | `C:\Users\User\keys\evangeliza-upload.jks` |
+| `EVANGELIZA_UPLOAD_STORE_PASSWORD` | the keystore password |
+| `EVANGELIZA_UPLOAD_KEY_ALIAS` | `evangeliza-upload` |
+| `EVANGELIZA_UPLOAD_KEY_PASSWORD` | the same password as the keystore (a PKCS12 keystore, the `keytool` default, has one password) |
+
+3. In the Play Console, create the app with the application ID `io.github.gamug.evangeliza`. The ID cannot change after the first upload. Keep Play App Signing on, which is the default for new apps: Google keeps the app signing key and the keystore above is only the upload key.
+4. In the Play Console, open Testing, then Internal testing, create the testers list, and add the Google account used on the phone.
+
+### Each upload
+
+1. Raise `versionCode` in `app/build.gradle.kts` by one. Play rejects a repeated version code. `versionName` stays `0.1.0` until a release. Commit the change with the task that needs the build.
+2. Build the signed bundle: `./gradlew :app:bundleRelease`. The release build also needs the Bible files in `bible/`, the model files and the index (see "Bible text in the build" and "Search model and index in the build"); it fails when one is missing. Without the four variables the task stops with "Keystore file not set", so an unsigned bundle cannot be produced by mistake. The output is `app/build/outputs/bundle/release/app-release.aab`. It is never committed.
+3. Check the download size before the upload. The bundle now holds the Bible text, the embedding model and the index, and Play limits the size of the base module. If Play rejects it, moving files to an install-time asset pack is an architecture change that needs an ADR (see adr-020, "Mitigation").
+4. In the Play Console, open Internal testing, create a release, upload the bundle, and roll it out to the testers. The first install uses the opt-in link of the internal testing page; later builds update through the Play Store.
+5. Before uploading a bundle that contains licensed Bible text (from WI-015), the user confirms that the license allows the testers' copies.
+
+### Device checklist
+
+Each UI pull request lists what to check on the phone, for example each theme at the smallest and largest font step. The user installs the build, ticks the list, and the CHANGELOG entry records the device and the version code. Until the first internal testing build exists, install the debug APK with `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+
 ## Git hooks
 
 The hooks live in `.githooks/` and `scripts/init.sh` enables them.
