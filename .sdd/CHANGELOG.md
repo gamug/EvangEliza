@@ -629,3 +629,8 @@ Record completed Work Items and their associated tasks here after verification. 
 ### WI-026 — Model comparison on the phone and adr-020 (TASK-091, part 4; task stays open)
 
 - Small, base and cross-encoder rerank were compared for quality on the developer machine and for time and memory on the S24 FE. The user approved adr-020 on 2026-12-21: `multilingual-e5-base` int8 without rerank, superseding adr-004 and adr-012. Implementation waits for a constitution amendment and planned tasks. Results in `docs/evaluation/search-quality.md`. TASK-091 stays open for the threshold and the relevance indicator.
+
+### Constitution amendment 2.0.0 — embedding model (adr-020)
+
+- Section: Technological foundation, Search and Embeddings. Change: semantic search uses `multilingual-e5-base` (int8) instead of `multilingual-e5-small` (int8),; the decision is adr-020, which the rule does not cite because `docs/PRODUCT.md` may only reference the ADRs of its own snapshot. Rationale: a correct passage reaches the top 5 for about 12 points more of the approved queries (`docs/evaluation/search-quality.md`). Version: 2.0.0 (MAJOR, a stated guarantee is redefined).
+- Migration: the indexes of every version are rebuilt with 768-dimension vectors and uploaded again; the app rejects indexes of the old model; the model and the index in the install grow. Tokenizer parity, search latency (including a 4 GB device), Play size and search quality are checked again with the new model before release. Nothing is implemented by this amendment.
