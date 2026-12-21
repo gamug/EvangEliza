@@ -124,7 +124,7 @@ Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the ne
 
 | ID | Requirement | Priority | UC | Release | Acceptance |
 |---|---|---|---|---|---|
-| `FR-052` | WHERE the Reader has turned on "Interpretación IA" in Ajustes > IA, the system shall end an AI answer in `Pensamiento profundo` or `Buscar en detalle` with a short summary text that is visibly flagged as AI-generated, kept apart from the sourced material, citing only verses sent in the request, and sized by how interconnected the retrieved graph material is. | Should Have | `UC-005` | Release 4 | `AC-FR052-01`, `AC-FR052-02`, `AC-FR052-03` |
+| `FR-052` | WHERE the Reader has turned on "Interpretación IA" in Ajustes > IA, the system shall end an AI answer in `Pensamiento profundo` or `Buscar en detalle` with a short summary text that is visibly flagged as AI-generated, kept apart from the sourced material, citing only verses sent in the request, and sized by how interconnected the retrieved graph material is. WHILE the switch is off, `Buscar en detalle` shall list only the verses returned by the on-device vector search, and `Pensamiento profundo` shall be unavailable and, when tapped, show the steps to turn the switch on. | Should Have | `UC-005` | Release 4 | `AC-FR052-01`, `AC-FR052-02`, `AC-FR052-03` |
 
 ```gherkin
 - AC-FR052-01:
