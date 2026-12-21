@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.domain.search.EffortMode
 
 // --motion-medium and the standard easing of docs/DESIGN.md.
 private const val FADE_MILLIS = 200
@@ -36,7 +37,23 @@ fun AppNavHost(
         TopLevelTab.entries.forEach { tab ->
             when (tab) {
                 TopLevelTab.Leer -> leerGraph(navController, tabContent, screens)
+
                 TopLevelTab.Ajustes -> ajustesGraph(navController, tabContent, screens.ajustes)
+
+                TopLevelTab.Charlar -> composable(route = tab.route) {
+                    val chat = screens.charlar
+                    if (chat == null) {
+                        tabContent(tab)
+                    } else {
+                        val links = screens.links
+                        chat.Chat(
+                            remember(navController, links) {
+                                charlarNavigation(navController, links)
+                            }
+                        )
+                    }
+                }
+
                 else -> composable(route = tab.route) { tabContent(tab) }
             }
         }
@@ -58,7 +75,8 @@ private fun NavGraphBuilder.leerGraph(
         openReadingSettings = {
             navController.navigate(Routes.LEER_READING) { launchSingleTop = true }
         },
-        openHistory = shell.openLeerDrawer
+        openHistory = shell.openLeerDrawer,
+        links = leerLinks(navController, shell.links)
     )
     navigation(route = Routes.LEER, startDestination = Routes.LEER_READER) {
         composable(route = Routes.LEER_READER) { entry ->
@@ -114,6 +132,39 @@ private fun NavGraphBuilder.ajustesGraph(
         }
     }
 }
+
+// A passage asked of Charlar opens in Leer, and back from there returns to Charlar.
+private fun charlarNavigation(navController: NavHostController, links: ShellLinks) =
+    CharlarNavigation(
+        openPassage = { link ->
+            links.openPassage(link)
+            links.origin = TopLevelTab.Charlar
+            navController.navigateToTab(TopLevelTab.Leer)
+        },
+        arrivals = links.arrival,
+        onArrivalHandled = links::consumeArrival
+    )
+
+private fun leerLinks(navController: NavHostController, links: ShellLinks) = LeerLinks(
+    passages = links.passage,
+    onPassageHandled = links::consumePassage,
+    hasOrigin = { links.origin != null },
+    backToOrigin = {
+        val origin = links.origin
+        links.origin = null
+        if (origin != null) navController.navigateToTab(origin)
+    },
+    searchInCharlar = { text ->
+        links.arrive(CharlarArrival(EffortMode.BUSCAR, text))
+        links.origin = null
+        navController.navigateToTab(TopLevelTab.Charlar)
+    },
+    relatedInCharlar = { text ->
+        links.arrive(CharlarArrival(EffortMode.BUSCAR_EN_DETALLE, text))
+        links.origin = null
+        navController.navigateToTab(TopLevelTab.Charlar)
+    }
+)
 
 // A second tap during the fade must not pop the screen below too.
 private fun NavHostController.popIfCurrent(route: String) {

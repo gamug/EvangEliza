@@ -9,7 +9,7 @@ import io.github.gamug.evangeliza.core.embedding.PinnedEncoder
 import java.io.File
 import java.nio.LongBuffer
 
-/** The only class that touches ONNX Runtime. Exercised on a device by the instrumented tests. */
+/** With [OrtEnvironments], the only code that touches ONNX Runtime. Exercised on a device by the instrumented tests. */
 class OrtEncoderSession private constructor(
     private val env: OrtEnvironment,
     private val session: OrtSession
@@ -43,7 +43,7 @@ class OrtEncoderSession private constructor(
     companion object {
         /** Opens [modelFile]. [intraOpThreads] > 0 sets ORT's intra-op thread count; 0 keeps its default. */
         fun open(modelFile: File, intraOpThreads: Int = 0): OrtEncoderSession {
-            val env = OrtEnvironment.getEnvironment()
+            val env = OrtEnvironments.shared()
             OrtSession.SessionOptions().use { options ->
                 if (intraOpThreads > 0) options.setIntraOpNumThreads(intraOpThreads)
                 return OrtEncoderSession(env, env.createSession(modelFile.absolutePath, options))

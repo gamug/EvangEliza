@@ -7,12 +7,23 @@ import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.annotations.RoomBookmarkRepository
 import io.github.gamug.evangeliza.data.annotations.RoomHighlightRepository
 import io.github.gamug.evangeliza.data.annotations.RoomNoteRepository
+import io.github.gamug.evangeliza.data.bible.ApplicationAssets
 import io.github.gamug.evangeliza.data.bible.AssetBibleSource
-import io.github.gamug.evangeliza.data.bible.AssetOpener
 import io.github.gamug.evangeliza.data.bible.RoomBibleStore
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
+import io.github.gamug.evangeliza.data.download.DefaultVectorDownloads
+import io.github.gamug.evangeliza.data.download.OkHttpRangeSource
+import io.github.gamug.evangeliza.data.download.VectorDownloader
+import io.github.gamug.evangeliza.data.download.VectorFileLayout
+import io.github.gamug.evangeliza.data.download.VectorManifest
 import io.github.gamug.evangeliza.data.reading.RoomReadingProgressRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
+import io.github.gamug.evangeliza.data.search.RoomExactTextRepository
+import io.github.gamug.evangeliza.data.search.semantic.FileSearchIndexLoader
+import io.github.gamug.evangeliza.data.search.semantic.FileSearchModelLoader
+import io.github.gamug.evangeliza.data.search.semantic.InstalledIndexFiles
+import io.github.gamug.evangeliza.data.search.semantic.SearchAssetInstaller
+import io.github.gamug.evangeliza.data.search.semantic.availableBytes
 import io.github.gamug.evangeliza.data.settings.RoomSettingsRepository
 import io.github.gamug.evangeliza.data.versions.RoomVersionRepository
 import io.github.gamug.evangeliza.domain.AppLogger
@@ -28,14 +39,24 @@ import io.github.gamug.evangeliza.domain.annotations.Notes
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
+import io.github.gamug.evangeliza.domain.search.EffortRouter
+import io.github.gamug.evangeliza.domain.search.EffortRouting
+import io.github.gamug.evangeliza.domain.search.ResolveReference
+import io.github.gamug.evangeliza.domain.search.SearchBuscar
+import io.github.gamug.evangeliza.domain.search.SearchExactText
+import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
+import io.github.gamug.evangeliza.domain.search.semantic.SearchLoaders
+import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
+import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
+import io.github.gamug.evangeliza.domain.settings.SearchPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.domain.versions.VersionRepository
-import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
@@ -48,6 +69,9 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
 
     // Lives as long as the process, so leaving a screen does not stop an import.
     private val applicationScope by lazy { CoroutineScope(SupervisorJob() + dispatchers.io) }
+
+    // Downloaded indexes live here, outside the folder that the bundled-asset installer cleans.
+    private val vectorFiles by lazy { VectorFileLayout(application.filesDir) }
 
     override val bibleImport: BibleImport by lazy {
         val source = AssetBibleSource(ApplicationAssets(application))
@@ -89,13 +113,59 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
         )
     }
 
+    override val semanticSearch: SemanticSearch by lazy {
+        val installer = SearchAssetInstaller(
+            assets = ApplicationAssets(application),
+            root = application.filesDir,
+            freeSpace = ::availableBytes,
+            logger = logger
+        )
+        val loaders = SearchLoaders(
+            model = FileSearchModelLoader(installer, dispatchers.io, dispatchers.default),
+            index = FileSearchIndexLoader(
+                installer,
+                InstalledIndexFiles(installer, vectorFiles::finalFile),
+                dispatchers.io
+            )
+        )
+        DefaultSemanticSearch(loaders, activeVersion, applicationScope, logger)
+    }
+
+    override val searchPreferences: SearchPreferences by lazy {
+        SearchPreferences(settings, logger)
+    }
+
+    override val searchSemantic: SearchSemantic by lazy {
+        SearchSemantic(semanticSearch, readingRepository, searchPreferences, logger)
+    }
+
+    override val effortRouting: EffortRouting by lazy {
+        val exact = SearchExactText(RoomExactTextRepository(database))
+        val buscar = SearchBuscar(
+            ResolveReference(readingRepository, logger),
+            exact,
+            readingRepository,
+            searchPreferences,
+            logger
+        )
+        EffortRouter(buscar)
+    }
+
+    override val vectorDownloads: VectorDownloads by lazy {
+        val downloader = VectorDownloader(
+            OkHttpRangeSource.create(dispatchers.io),
+            vectorFiles,
+            ::availableBytes
+        )
+        DefaultVectorDownloads(
+            VectorManifest.read(ApplicationAssets(application)),
+            downloader,
+            vectorFiles,
+            applicationScope,
+            logger
+        )
+    }
+
     override val debugDiagnostics: Boolean =
         application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-}
-
-private class ApplicationAssets(private val application: Application) : AssetOpener {
-    override fun open(path: String): InputStream = application.assets.open(path)
-
-    override fun list(directory: String): List<String> =
-        application.assets.list(directory).orEmpty().toList()
 }

@@ -1,0 +1,53 @@
+# Spanish search evaluation query set (FR-013, AC-FR013-02, WI-026, TASK-089, TASK-091), approved by the user on 2026-12-19.
+# The queries and a first set of single expected verses were approved on 2026-12-19. TASK-091 (same day, on the
+# user's request) broadened the expected verses to whole passages, because many queries are story or topic titles.
+# Format: one query per line, then a TAB, then the expected verse ids separated by ';'. UTF-8, LF line ends.
+# Lines that start with '#' are comments.
+# A verse id is book-chapter-verse in canonical form (adr-009, core VerseId); books are numbered 1 to 66.
+# A range inside one chapter is written book-chapter-first..last, for example 43-11-33..38 (verses 33 to 38).
+# A passage that spans chapters uses one range per chapter.
+# Pass threshold (Q19, decided on 2026-12-15): 100% of the set; each query needs an expected id in the top 5.
+# rv_1858 holds the New Testament only. In TASK-090, an expected id that a version lacks is skipped, and a query
+# with no expected id in a version is not scored for that version (7 queries are not scored for rv_1858).
+# This file holds queries and verse ids only, never Bible text.
+# Every query also appears in core/src/test/resources/tokenizer/parity-queries.txt (checked by SearchQuerySetTest).
+El perdón de los enemigos	40-5-43..48;42-6-27..36;45-12-14..21
+Jesús lloró	43-11-33..38
+El amor de Dios por el mundo	43-3-14..21;62-4-9..10;45-5-8
+Dios es amor	62-4-7..21
+El Señor es mi pastor	19-23-1..6
+El principio de la creación	1-1-1..31;1-2-1..4
+Los diez mandamientos	2-20-1..17;5-5-6..21
+La fe es la certeza de lo que se espera	58-11-1..6
+El fruto del Espíritu	48-5-22..25
+La armadura de Dios	49-6-10..18
+Amar al prójimo como a ti mismo	3-19-17..18;40-22-36..40;42-10-25..28;45-13-8..10
+La resurrección de Jesús	40-28-1..10;42-24-1..12;41-16-1..8;43-20-1..18
+Nacer de nuevo	43-3-1..8
+El buen samaritano	42-10-25..37
+El hijo pródigo	42-15-11..32
+No te preocupes por el mañana	40-6-25..34
+Pedid y se os dará	40-7-7..11;42-11-9..13
+Las bienaventuranzas	40-5-3..12;42-6-20..23
+El Padre Nuestro	40-6-9..13;42-11-2..4
+Salvos por gracia mediante la fe	49-2-4..10
+Todo lo puedo en Cristo	50-4-10..13
+El Señor es mi luz y mi salvación	19-27-1..6
+Vida eterna para el que cree en el Hijo	43-3-14..18;43-3-36;62-5-11..13
+Jesús es el camino, la verdad y la vida	43-14-1..7
+La paz que sobrepasa todo entendimiento	50-4-4..9
+El amor es paciente	46-13-1..13
+Confía en el Señor con todo tu corazón	20-3-5..8
+Todos han pecado	45-3-10..12;45-3-21..26;45-5-12
+La paga del pecado es muerte	45-6-20..23
+Jesús calma la tormenta	41-4-35..41;40-8-23..27;42-8-22..25
+Jesús camina sobre el agua	40-14-22..33;41-6-45..52;43-6-16..21
+Dar con alegría	47-9-6..8
+Esperar en el Señor renueva las fuerzas	23-40-28..31
+Hay un tiempo para cada cosa	21-3-1..8
+Cómo perdonar a quien me hizo daño	49-4-31..32;51-3-12..13;40-6-14..15;40-18-21..35
+Qué hacer cuando tengo miedo	23-41-10..13;55-1-7;19-56-3..4;6-1-9
+Dios cuida de las personas que sufren	19-34-17..19;19-147-3;60-5-7;40-11-28..30
+Cómo ser humilde con los demás	50-2-3..8;59-4-6..10;60-5-5..6
+El dinero y el amor a las riquezas	54-6-6..10;40-6-19..24;58-13-5
+Ayudar a los pobres y necesitados	20-19-17;40-25-31..46;59-2-14..17

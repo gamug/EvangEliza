@@ -14,16 +14,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import io.github.gamug.evangeliza.ui.navigation.AjustesScreens
 import io.github.gamug.evangeliza.ui.navigation.AppNavHost
 import io.github.gamug.evangeliza.ui.navigation.EvangelizaTabBar
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
+import io.github.gamug.evangeliza.ui.navigation.OtherTabScreens
 import io.github.gamug.evangeliza.ui.navigation.Routes
+import io.github.gamug.evangeliza.ui.navigation.ShellLinks
 import io.github.gamug.evangeliza.ui.navigation.ShellScreens
 import io.github.gamug.evangeliza.ui.navigation.TabPlaceholder
 import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
@@ -38,14 +40,21 @@ fun AppShell(
     navController: NavHostController = rememberNavController(),
     tabContent: @Composable (TopLevelTab) -> Unit = { TabPlaceholder(tab = it) },
     leerScreens: LeerScreens? = null,
-    ajustesScreens: AjustesScreens? = null
+    otherScreens: OtherTabScreens = OtherTabScreens()
 ) {
     val entry by navController.currentBackStackEntryAsState()
     val selected = entry?.destination.topLevelTab()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    val shell = remember(leerScreens, ajustesScreens, drawerState, scope) {
-        ShellScreens(leerScreens, ajustesScreens) { scope.launch { drawerState.open() } }
+    val links = rememberSaveable(saver = ShellLinks.Saver) { ShellLinks() }
+    val shell = remember(leerScreens, otherScreens, drawerState, scope, links) {
+        ShellScreens(
+            leer = leerScreens,
+            ajustes = otherScreens.ajustes,
+            openLeerDrawer = { scope.launch { drawerState.open() } },
+            charlar = otherScreens.charlar,
+            links = links
+        )
     }
     // The drawer belongs to the Leer tab: another tab closes it at once.
     LaunchedEffect(selected) {
@@ -121,7 +130,14 @@ private fun ShellScaffold(
         bottomBar = {
             // The picker is full screen (docs/design/picker.html).
             if (entry?.destination?.route != Routes.LEER_PICKER) {
-                EvangelizaTabBar(selected, onSelect = navController::navigateToTab)
+                EvangelizaTabBar(
+                    selected,
+                    onSelect = { tab ->
+                        // A tap on the bar is the user's own way: back no longer returns to a sender.
+                        shell.links.origin = null
+                        navController.navigateToTab(tab)
+                    }
+                )
             }
         }
     ) { padding ->

@@ -813,7 +813,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-021 — Search core: index file format, index builder, and Release 1 indexes
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-072 — Propose index file format v1
 
@@ -849,7 +849,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-075 — Build the three indexes and test determinism
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-074
 - **Acceptance criteria:** AC-FR013-01, AC-FR045-02, AC-FR013-07
@@ -857,11 +857,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-022 — Exact-text search
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-076 — Build the old-spelling map with the user
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-052
 - **Acceptance criteria:** AC-FR038-02
@@ -869,7 +869,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-077 — Write normalizer v2 and re-normalize at launch
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-076
 - **Acceptance criteria:** AC-FR038-02
@@ -877,7 +877,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-078 — Add the exact-text query
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-077
 - **Acceptance criteria:** AC-FR038-01
@@ -885,11 +885,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-023 — On-device semantic search and reference parsing
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-079 — Load the model and index with the unavailable state
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-075, TASK-078
 - **Acceptance criteria:** AC-FR017-01, AC-FR045-02
@@ -897,7 +897,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-080 — Write the search use case and the offline test
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-079
 - **Acceptance criteria:** AC-FR013-01, AC-FR014-01, AC-FR014-02
@@ -905,7 +905,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-081 — Write the Spanish Bible reference parser
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-080
 - **Acceptance criteria:** AC-FR016-01
@@ -913,7 +913,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-082 — Add hybrid ranking
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-081
 - **Acceptance criteria:** AC-FR013-01, AC-FR038-01
@@ -921,11 +921,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-024 — Charlar screen: Buscar mode
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-132 — Write the effort-mode router and the Buscar mode
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-082, TASK-131
 - **Acceptance criteria:** AC-FR049-01, AC-FR014-01
@@ -933,7 +933,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-083 — Build the Charlar screen with the Buscar mode
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-132, TASK-071
 - **Acceptance criteria:** AC-FR015-01, AC-FR038-01, AC-FR017-01, AC-FR013-01, AC-FR049-01
@@ -941,7 +941,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-084 — Open direct references and results
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-083
 - **Acceptance criteria:** AC-FR016-01, AC-FR015-02
@@ -949,7 +949,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-085 — Wire Buscar pasajes relacionados
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-084
 - **Acceptance criteria:** AC-FR013-01
@@ -957,7 +957,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-127 — Open Buscar from the selection toolbar
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-083, TASK-125
 - **Acceptance criteria:** AC-FR048-04
@@ -965,7 +965,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-139 — Show three tabs and update the S-03 card
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-083, TASK-121, TASK-131
 - **Acceptance criteria:** AC-FR027-01
@@ -973,31 +973,39 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-025 — Vector downloads for Reina Valera 1909 and 1858
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-086 — Host the vectors and commit the download manifest
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
 - **Depends on:** TASK-075
 - **Acceptance criteria:** AC-FR045-02
 - **Action:** The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand (default, pending user approval in this task: through the web UI or CLI with no token handling code, and the user names the dataset repository, Q22). HF_TOKEN is never written to the repository, a script, or a build. Commit the approved manifest format (URL, size, SHA-256, format version per version). Verify: an anonymous `curl -I` on each URL returns the recorded size; `gitleaks detect` and the gate pass.
 
+### TASK-140 — Disable ONNX Runtime telemetry before any network permission
+
+- [x] **Done**
+- **Work Item:** WI-025
+- **Depends on:** TASK-075
+- **Acceptance criteria:** AC-FR014-02
+- **Action:** Added on 2026-12-19. ONNX Runtime for Android ships a telemetry component (a `TelemetryInitializer` content provider and a `HttpClient`, logged as `ORTTelemetry` at startup). The ORT AAR also merges the INTERNET and ACCESS_NETWORK_STATE permissions into the app (found on 2026-12-19; the earlier statement that the app had no INTERNET permission was wrong), so the component could send from the moment the app was installed, and search must never send data (FR-014). TASK-140 removes the component and both permissions; TASK-087 then declares INTERNET itself. Verify in the merged manifest and the ORT sources what the component is and does, then disable it for good (default, pending user approval: remove the provider from the merged manifest with `tools:node="remove"`, and call the ORT telemetry-disable API when the environment is created, whichever the verification shows works). Add a test that fails if the merged debug and release manifests still declare the provider. Record in `docs/ENVIRONMENT.md` how to confirm it on a device (no `ORTTelemetry` line at startup). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`, the gate passes, and the startup log on the emulator shows no telemetry initialization.
+
 ### TASK-087 — Write the resumable downloader
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
-- **Depends on:** TASK-086
+- **Depends on:** TASK-086, TASK-140
 - **Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01
-- **Action:** With the approved OkHttp and MockWebServer versions, download over Range requests with explicit connect and read timeouts and bounded retries with exponential backoff. Check the SHA-256 and the header, move the file atomically, and run off the UI thread. Test interruption, resume, a checksum mismatch, and a header mismatch. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Declare INTERNET in the app manifest, delete its `tools:node="remove"` line there, and add it to `ALLOWED_PERMISSIONS` in `MergedManifestPrivacyTest` (TASK-140). With the approved OkHttp and MockWebServer versions, download over Range requests with explicit connect and read timeouts and bounded retries with exponential backoff. Check the SHA-256 and the header, move the file atomically, and run off the UI thread. Test interruption, resume, a checksum mismatch, and a header mismatch. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-088 — Build the download offer, progress, and failure states
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
 - **Depends on:** TASK-087, TASK-085
 - **Acceptance criteria:** AC-FR045-01, AC-FR046-01
-- **Action:** Selecting a version without vectors offers the download as a card in Charlar in the AI modes that use vectors (S-13), replacing the S-11 card. Semantic search for that version stays off until the file is verified. Progress, failure reasons, resume, and retry follow the design, and reading and exact search stay available. On a phone, check a real download and an interrupted one. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Selecting a version without vectors offers the download as the S-12 card pinned in S-13, between the chat and the compose field (U-6), in the AI modes that use vectors (the S-11 screen was retired on 2026-12-18; no S-11 card exists). Semantic search for that version stays off until the file is verified. Progress, failure reasons, resume, and retry follow the design, and reading and exact search stay available. On a phone, check a real download and an interrupted one. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ## WI-026 — Search quality evaluation and relevance calibration
 
@@ -1005,7 +1013,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-089 — Define the Spanish test query set
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-026
 - **Depends on:** TASK-082
 - **Acceptance criteria:** AC-FR013-02
@@ -1013,7 +1021,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-090 — Write the evaluation harness
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-026
 - **Depends on:** TASK-089
 - **Acceptance criteria:** AC-FR013-02

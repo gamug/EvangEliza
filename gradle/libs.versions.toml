@@ -20,6 +20,7 @@ coroutines = "1.11.0"
 room = "2.8.5"
 ksp = "2.3.16"
 robolectric = "4.18.1"
+okhttp = "5.5.1"
 # android-all-instrumented for SDK 35, the SDK pinned in app/src/test/resources/robolectric.properties (adr-016).
 robolectricSdk = "15-robolectric-14663667-2-i7"
 
@@ -44,6 +45,8 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 robolectric-android-all-instrumented = { group = "org.robolectric", name = "android-all-instrumented", version.ref = "robolectricSdk" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 
 [plugins]

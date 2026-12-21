@@ -54,7 +54,7 @@ class AppShellTest {
 
     @Test
     fun backAtTabRootGoesToLeer() {
-        listOf(TopLevelTab.Buscar, TopLevelTab.Argumentar, TopLevelTab.Ajustes).forEach { tab ->
+        listOf(TopLevelTab.Charlar, TopLevelTab.Ajustes).forEach { tab ->
             select(tab)
 
             pressBack()
@@ -65,8 +65,8 @@ class AppShellTest {
 
     @Test
     fun backAfterTwoTabsGoesToLeerNotPreviousTab() {
-        select(TopLevelTab.Buscar)
-        select(TopLevelTab.Argumentar)
+        select(TopLevelTab.Charlar)
+        select(TopLevelTab.Ajustes)
 
         pressBack()
 
@@ -77,7 +77,7 @@ class AppShellTest {
     fun atLeerRootBackLeavesTheApp() {
         assertBackNotHandled()
 
-        select(TopLevelTab.Buscar)
+        select(TopLevelTab.Charlar)
         pressBack()
 
         assertShown(TopLevelTab.Leer)
@@ -86,35 +86,35 @@ class AppShellTest {
 
     @Test
     fun switchingTabsKeepsTabState() {
-        select(TopLevelTab.Buscar)
-        clickCounterTwice(TopLevelTab.Buscar)
+        select(TopLevelTab.Charlar)
+        clickCounterTwice(TopLevelTab.Charlar)
 
         select(TopLevelTab.Leer)
-        select(TopLevelTab.Buscar)
+        select(TopLevelTab.Charlar)
 
-        assertCount(TopLevelTab.Buscar, expected = 2)
+        assertCount(TopLevelTab.Charlar, expected = 2)
     }
 
     @Test
     fun backFromTabThenReturn() {
-        select(TopLevelTab.Buscar)
-        clickCounterTwice(TopLevelTab.Buscar)
+        select(TopLevelTab.Charlar)
+        clickCounterTwice(TopLevelTab.Charlar)
 
         pressBack()
         assertShown(TopLevelTab.Leer)
-        select(TopLevelTab.Buscar)
+        select(TopLevelTab.Charlar)
 
-        assertCount(TopLevelTab.Buscar, expected = 2)
+        assertCount(TopLevelTab.Charlar, expected = 2)
     }
 
     @Test
     fun reselectingCurrentTabDoesNothing() {
-        select(TopLevelTab.Buscar)
-        clickCounterTwice(TopLevelTab.Buscar)
+        select(TopLevelTab.Charlar)
+        clickCounterTwice(TopLevelTab.Charlar)
 
-        select(TopLevelTab.Buscar)
+        select(TopLevelTab.Charlar)
 
-        assertCount(TopLevelTab.Buscar, expected = 2)
+        assertCount(TopLevelTab.Charlar, expected = 2)
         pressBack()
         assertShown(TopLevelTab.Leer)
     }

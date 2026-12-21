@@ -43,10 +43,12 @@ tasks.test {
     // CI and the gate run this task. The fixture test needs the real model files, so it runs only in :core:tokenizerFixture.
     // The parity test also needs the licensed bible/ folder, so it runs only in :core:tokenizerParity.
     // The real-file CSV check needs that folder too, so it runs only in :core:bibleCsvCheck.
+    // The old-spelling candidate report needs it as well, so it runs only in :core:spellingCandidates.
     filter {
         excludeTestsMatching("*.TokenizerFixtureTest")
         excludeTestsMatching("*.TokenizerParityTest")
         excludeTestsMatching("*.BibleCsvRealFilesTest")
+        excludeTestsMatching("*.SpellingCandidatesRealFilesTest")
     }
 }
 
@@ -65,6 +67,41 @@ tasks.register<Test>("bibleCsvCheck") {
         "evangeliza.bibleDir",
         providers.gradleProperty("evangeliza.bibleDir")
             .orElse(rootProject.layout.projectDirectory.dir("bible").asFile.absolutePath)
+            .get()
+    )
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+        exceptionFormat = TestExceptionFormat.FULL
+    }
+}
+
+// Local only (docs/ENVIRONMENT.md, Old-spelling candidates): lists the word forms of rv_1858 and rv_1909 that rvg_2004
+// does not have, with proposed modern forms, into the git-ignored spelling-candidates/ folder (TASK-076). It is not
+// part of CI or the gate and fails loudly when a file is missing. The reports hold word forms and counts only.
+tasks.register<Test>("spellingCandidates") {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    description =
+        "Local only: lists old-spelling candidates from rv_1858 and rv_1909 into spelling-candidates/ (TASK-076)."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnit()
+    filter {
+        includeTestsMatching("*.SpellingCandidatesRealFilesTest")
+    }
+    maxHeapSize = "1g"
+    systemProperty(
+        "evangeliza.bibleDir",
+        providers.gradleProperty("evangeliza.bibleDir")
+            .orElse(rootProject.layout.projectDirectory.dir("bible").asFile.absolutePath)
+            .get()
+    )
+    systemProperty(
+        "evangeliza.spellingOutDir",
+        providers.gradleProperty("evangeliza.spellingOutDir")
+            .orElse(
+                rootProject.layout.projectDirectory.dir("spelling-candidates").asFile.absolutePath
+            )
             .get()
     )
     outputs.upToDateWhen { false }

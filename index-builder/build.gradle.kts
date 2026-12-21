@@ -46,6 +46,13 @@ tasks.test {
     filter {
         excludeTestsMatching("*.RealModelDeterminismTest")
     }
+    // SearchQuerySetTest checks that every approved query is in the tokenizer parity queries file.
+    val parityQueries =
+        rootProject.layout.projectDirectory.file(
+            "core/src/test/resources/tokenizer/parity-queries.txt"
+        )
+    inputs.file(parityQueries)
+    systemProperty("evangeliza.parityQueries", parityQueries.asFile.absolutePath)
 }
 
 // The gate command (constitution, Executable commands) runs testDebugUnitTest in every project.
@@ -82,6 +89,101 @@ tasks.register<JavaExec>("buildIndexes") {
         property("evangeliza.indexOutDir", root.dir("indexes").asFile.absolutePath),
         "--versions",
         property("evangeliza.indexVersions", "rvg_2004,rv_1909,rv_1858")
+    )
+    outputs.upToDateWhen { false }
+}
+
+// Local only (docs/ENVIRONMENT.md, Evaluating search quality): runs the approved Spanish query set against the real
+// indexes with the real model and prints the top-5 hit rate per version (AC-FR013-02). It needs bible/, models/ and
+// indexes/, so it is not part of CI or the gate.
+tasks.register<JavaExec>("evaluateSearch") {
+    group = "application"
+    description =
+        "Local only: prints the top-5 hit rate of the Spanish query set per version (TASK-090)."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("io.github.gamug.evangeliza.indexbuilder.SearchEvalMainKt")
+    maxHeapSize = "1g"
+    fun property(name: String, default: String) =
+        providers.gradleProperty(name).orElse(default).get()
+    args(
+        "--queries",
+        property(
+            "evangeliza.evalQueries",
+            layout.projectDirectory.file("src/test/resources/eval/search-queries-es.tsv")
+                .asFile.absolutePath
+        ),
+        "--bible-dir",
+        property("evangeliza.bibleDir", root.dir("bible").asFile.absolutePath),
+        "--model-dir",
+        property(
+            "evangeliza.modelDir",
+            root.dir("models/multilingual-e5-small").asFile.absolutePath
+        ),
+        "--index-dir",
+        property("evangeliza.indexDir", root.dir("indexes").asFile.absolutePath),
+        "--versions",
+        property("evangeliza.evalVersions", "rvg_2004,rv_1909,rv_1858"),
+        "--report-file",
+        layout.buildDirectory.file("reports/search-eval/search-eval.md").get().asFile.absolutePath,
+        "--rrf-k",
+        property("evangeliza.rrfK", "60"),
+        "--exact-ranks",
+        property("evangeliza.exactRanks", "TIED"),
+        "--semantic-top-n",
+        property("evangeliza.semanticTopN", "15"),
+        "--exact-limit",
+        property("evangeliza.exactLimit", "15"),
+        "--fail-on-miss",
+        property("evangeliza.evalFailOnMiss", "false")
+    )
+    outputs.upToDateWhen { false }
+}
+
+// Local only (docs/ENVIRONMENT.md, Preprocessing experiments): compares experimental preprocessing variants on the
+// approved query set with the real model. It caches float embeddings under build/experiments in a private format that
+// the app cannot load, and it needs bible/ and models/, so it is not part of CI or the gate.
+tasks.register<JavaExec>("evaluatePreprocessing") {
+    group = "application"
+    description =
+        "Local only: compares experimental preprocessing variants on the Spanish query set (TASK-091)."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("io.github.gamug.evangeliza.indexbuilder.PreprocessingExperimentMainKt")
+    maxHeapSize = "1g"
+    fun property(name: String, default: String) =
+        providers.gradleProperty(name).orElse(default).get()
+    args(
+        "--queries",
+        property(
+            "evangeliza.evalQueries",
+            layout.projectDirectory.file("src/test/resources/eval/search-queries-es.tsv")
+                .asFile.absolutePath
+        ),
+        "--bible-dir",
+        property("evangeliza.bibleDir", root.dir("bible").asFile.absolutePath),
+        "--model-dir",
+        property(
+            "evangeliza.modelDir",
+            root.dir("models/multilingual-e5-small").asFile.absolutePath
+        ),
+        "--cache-dir",
+        layout.buildDirectory.dir("experiments").get().asFile.absolutePath,
+        "--report-dir",
+        layout.buildDirectory.dir("reports/search-eval").get().asFile.absolutePath,
+        "--versions",
+        property("evangeliza.experimentVersions", "rv_1858,rv_1909"),
+        "--variants",
+        property(
+            "evangeliza.experimentVariants",
+            "v1,v1-float,query-as-passage,both-query,normalized,context-1"
+        ),
+        "--rrf-k",
+        property("evangeliza.rrfK", "60"),
+        "--exact-ranks",
+        property("evangeliza.exactRanks", "TIED"),
+        "--semantic-top-n",
+        property("evangeliza.semanticTopN", "15"),
+        "--exact-limit",
+        property("evangeliza.exactLimit", "15")
     )
     outputs.upToDateWhen { false }
 }
@@ -124,7 +226,11 @@ val coveredPackages = listOf("io/github/gamug/evangeliza/indexbuilder/**")
 val needsRealModel =
     listOf(
         "io/github/gamug/evangeliza/indexbuilder/OrtJvmEncoderSession*",
-        "io/github/gamug/evangeliza/indexbuilder/IndexBuilderMainKt*"
+        "io/github/gamug/evangeliza/indexbuilder/IndexBuilderMainKt*",
+        // The search evaluation main (TASK-090) needs the real model too; its logic is in tested classes.
+        "io/github/gamug/evangeliza/indexbuilder/SearchEvalMainKt*",
+        // The preprocessing experiment main (TASK-091) needs the real model too; its logic is in tested classes.
+        "io/github/gamug/evangeliza/indexbuilder/PreprocessingExperimentMainKt*"
     )
 
 tasks.register<JacocoCoverageVerification>("jacocoCoverageVerification") {

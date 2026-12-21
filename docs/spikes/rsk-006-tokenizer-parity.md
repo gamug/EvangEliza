@@ -160,6 +160,8 @@ The committed report of a PASS run has no mismatch lines. A mismatch in Reina Va
 ## Limits
 
 - The 43 queries of `core/src/test/resources/tokenizer/parity-queries.txt` are provisional: 7 come from the TASK-023 fixture and the rest were drafted by the assistant. The user approves the final query set in TASK-089, which re-runs `./gradlew :core:tokenizerParity` on it.
+
+  Update 2026-12-19: TASK-089 approved a 40-query set. The 38 queries not already present were appended (81 lines) and `./gradlew :core:tokenizerParity` reported 0 mismatches on all four sources.
 - The Python oracle (`tokenizers` 0.23.3) is the reference, not ground truth: parity shows the Kotlin tokenizer agrees with it, not that either one equals the original training tokenizer.
 - Truncation at 512 tokens is not exercised by the corpus (no line reaches it); the fixture covers it.
 - The Kotlin CSV reader is stricter than the Python one on purpose (a quote inside an unquoted field, text after a closing quote, or the end of the file inside quotes fails); the `texts_sha256` of the manifest proves both readers extracted the same texts from the three CSV files.

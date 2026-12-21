@@ -19,8 +19,7 @@ class TopLevelTabTest {
         assertEquals(
             listOf(
                 TopLevelTab.Leer,
-                TopLevelTab.Buscar,
-                TopLevelTab.Argumentar,
+                TopLevelTab.Charlar,
                 TopLevelTab.Ajustes
             ),
             TopLevelTab.entries.toList()

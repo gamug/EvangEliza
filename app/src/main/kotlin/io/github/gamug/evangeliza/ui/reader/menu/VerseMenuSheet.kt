@@ -87,7 +87,8 @@ internal class VerseMenuActions(
     val onRow: (MenuRowId) -> Unit,
     val onDismiss: () -> Unit,
     val onShown: (Duration) -> Unit,
-    val onColor: (HighlightColor?) -> Unit
+    val onColor: (HighlightColor?) -> Unit,
+    val relatedWired: Boolean = false
 )
 
 private object BottomPositioner : PopupPositionProvider {
@@ -182,7 +183,7 @@ private fun Sheet(
             Column(
                 modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
             ) {
-                menuRowSpecs(target, applied).forEach { spec ->
+                menuRowSpecs(target, applied, relatedWired = actions.relatedWired).forEach { spec ->
                     MenuRow(
                         spec = spec,
                         label = stringResource(labelOf(spec.id)),

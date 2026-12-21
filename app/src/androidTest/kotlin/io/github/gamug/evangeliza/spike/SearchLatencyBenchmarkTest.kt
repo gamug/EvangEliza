@@ -2,22 +2,13 @@ package io.github.gamug.evangeliza.spike
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import io.github.gamug.evangeliza.core.bible.BibleCsvReader
-import io.github.gamug.evangeliza.core.embedding.PinnedEncoder
 import io.github.gamug.evangeliza.core.search.BufferInt8Vectors
 import io.github.gamug.evangeliza.core.search.HeapInt8Vectors
 import io.github.gamug.evangeliza.core.search.Int8Vectors
 import io.github.gamug.evangeliza.core.tokenizer.E5Tokenizer
-import io.github.gamug.evangeliza.core.tokenizer.E5TokenizerLoader
-import io.github.gamug.evangeliza.data.embedding.OnnxEmbedder
-import io.github.gamug.evangeliza.data.embedding.OrtEncoderSession
-import io.github.gamug.evangeliza.data.embedding.loadOnnxEmbedder
 import java.io.File
-import java.io.FileNotFoundException
 import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -26,9 +17,11 @@ import org.junit.runner.RunWith
 /** Everything loaded in the cold phase. */
 private class Loaded(
     val tokenizer: E5Tokenizer,
-    val embedder: OnnxEmbedder,
+    val embedder: BenchEmbedder,
     val heap: Int8Vectors,
-    val mmap: Int8Vectors
+    val mmap: Int8Vectors,
+    val reranker: Reranker?,
+    val rerankSession: CrossEncoderSession?
 )
 
 /**
@@ -38,90 +31,62 @@ private class Loaded(
  */
 @RunWith(AndroidJUnit4::class)
 class SearchLatencyBenchmarkTest {
-    private val args = BenchmarkArguments(InstrumentationRegistry.getArguments())
+    private val arguments = InstrumentationRegistry.getArguments()
+    private val args = BenchmarkArguments(arguments)
+    private val rerankArgs = RerankArguments(arguments)
     private val report = BenchmarkReport()
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
     fun measuresSearchLatencyAndMemory() {
         assumeTrue("rsk001 is not true; benchmark skipped", args.enabled)
-        val modelDir = File(args.modelDir)
-        val inputs = BenchmarkSetup.check(modelDir)
+        val model = args.model
+        val modelFile = File(args.modelDir, model.modelFile)
+        val rerankFile = File(rerankArgs.rerankDir, RerankArguments.MODEL_FILE)
+        val inputs = BenchmarkSetup.check(modelFile, model.modelBytes, File(args.tokenizerDir))
+        if (args.sustainedRerank > 0) {
+            BenchmarkSetup.requireModel(rerankFile, RerankArguments.MODEL_BYTES)
+        }
         BenchmarkSetup.describe(context, args, inputs.sha256, report)
-        val verses = countVerses()
+        val verses = BibleAsset.countVerses(context)
         report.put("verseCount", verses)
-        report.put("dimension", PinnedEncoder.DIMENSION)
+        report.put("dimension", model.dimension)
         report.put("seed", args.seed)
         val vectorsFile = File(context.cacheDir, "rsk001/synthetic-vectors.i8")
         val ballast = MemoryBallast(context)
         val sampler = MemorySampler()
-        var embedder: OnnxEmbedder? = null
+        var loaded: Loaded? = null
         try {
-            val scales = SyntheticVectors.write(
-                vectorsFile,
-                verses,
-                PinnedEncoder.DIMENSION,
-                args.seed
-            )
-            applyBallast(ballast)
+            val scales = SyntheticVectors.write(vectorsFile, verses, model.dimension, args.seed)
+            BenchmarkSteps.applyBallast(ballast, args, report)
             sampler.start()
-            val loaded = load(modelDir, vectorsFile, scales)
-            embedder = loaded.embedder
-            val pipeline =
-                BenchmarkPipeline(loaded.tokenizer, loaded.embedder, loaded.heap, loaded.mmap)
-            runCold(pipeline, inputs.queries)
-            val samples = runWarm(pipeline, inputs.queries)
+            val ready = load(modelFile, vectorsFile, scales)
+            loaded = ready
+            measure(ready, inputs.queries)
             sampler.stop()
-            reportMemory(sampler)
-            reportSummaries(samples)
+            BenchmarkSteps.reportMemory(context, sampler, report)
+            BenchmarkSteps.reportHash("modelSha256", modelFile, report)
+            if (args.sustainedRerank > 0) {
+                BenchmarkSteps.reportHash("rerank.modelSha256", rerankFile, report)
+            }
+            report.complete()
         } finally {
             sampler.stop()
-            embedder?.close()
+            loaded?.rerankSession?.close()
+            loaded?.embedder?.close()
             ballast.release()
             vectorsFile.delete()
             report.send()
         }
     }
 
-    private fun countVerses(): Int {
-        val input =
-            try {
-                context.assets.open("bible/rvg_2004.csv")
-            } catch (e: FileNotFoundException) {
-                throw AssertionError(
-                    "MISSING: bible/rvg_2004.csv in the debug APK; see docs/ENVIRONMENT.md, Bible text in the build",
-                    e
-                )
-            }
-        return BibleCsvReader(input, "rvg_2004").use { it.rows().count() }
-    }
-
-    private fun applyBallast(ballast: MemoryBallast) {
-        if (args.ballastTargetAvailMb <= 0) return
-        val result = ballast.apply(args.ballastTargetAvailMb, args.ballastMaxMb)
-        report.put("ballastTargetAvailMb", args.ballastTargetAvailMb)
-        report.put("ballastMb", result.ballastMb)
-        report.put("availMemAfterBallastMb", result.availMemAfterMb)
-        report.put("ballastStopReason", result.stopReason)
-    }
-
-    private fun load(modelDir: File, vectorsFile: File, scales: FloatArray): Loaded {
-        val tokenizer = timed { E5TokenizerLoader.fromModelDir(modelDir) }
-        report.put("tokenizerLoadMs", formatMs(tokenizer.ns / NS_PER_MS))
-        val model = File(modelDir, BenchmarkSetup.MODEL_FILE)
-        val embedder =
-            timed {
-                runBlocking {
-                    loadOnnxEmbedder(model, Dispatchers.Default) {
-                        OrtEncoderSession.open(it, args.ortThreads)
-                    }
-                }
-            }
+    private fun load(modelFile: File, vectorsFile: File, scales: FloatArray): Loaded {
+        val dimension = args.model.dimension
+        val tokenizer = BenchmarkSteps.loadTokenizer(File(args.tokenizerDir), report)
+        val embedder = timed { BenchEmbedders.load(args.model, modelFile, args.ortThreads) }
         report.put("modelLoadMs", formatMs(embedder.ns / NS_PER_MS))
-        val heap =
-            timed {
-                HeapInt8Vectors(vectorsFile.readBytes(), scales, PinnedEncoder.DIMENSION)
-            }
+        report.put("model.inputs", embedder.value.inputNames.sorted().joinToString("|"))
+        val heap = timed { HeapInt8Vectors(vectorsFile.readBytes(), scales, dimension) }
         report.put("heapVectorsLoadMs", formatMs(heap.ns / NS_PER_MS))
         val mmap =
             timed {
@@ -129,10 +94,44 @@ class SearchLatencyBenchmarkTest {
                     FileChannel.open(vectorsFile.toPath(), StandardOpenOption.READ).use {
                         it.map(FileChannel.MapMode.READ_ONLY, 0, it.size())
                     }
-                BufferInt8Vectors(buffer, scales, PinnedEncoder.DIMENSION)
+                BufferInt8Vectors(buffer, scales, dimension)
             }
         report.put("mmapVectorsLoadMs", formatMs(mmap.ns / NS_PER_MS))
-        return Loaded(tokenizer.value, embedder.value, heap.value, mmap.value)
+        val session = if (args.sustainedRerank > 0) openRerankSession() else null
+        val reranker =
+            session?.let {
+                val passages =
+                    BibleAsset.passages(context, args.sustainedRerank, rerankArgs.passageStride)
+                Reranker(
+                    tokenizer,
+                    it,
+                    passages,
+                    rerankArgs.rerankBatch,
+                    rerankArgs.rerankMaxLength
+                )
+            }
+        return Loaded(tokenizer, embedder.value, heap.value, mmap.value, reranker, session)
+    }
+
+    private fun openRerankSession(): CrossEncoderSession {
+        val file = File(rerankArgs.rerankDir, RerankArguments.MODEL_FILE)
+        val session = timed { CrossEncoderSession.open(file, args.ortThreads) }
+        report.put("rerank.modelLoadMs", formatMs(session.ns / NS_PER_MS))
+        report.put("rerank.inputs", session.value.inputNames.sorted().joinToString("|"))
+        return session.value
+    }
+
+    private fun measure(loaded: Loaded, queries: List<String>) {
+        val pipeline =
+            BenchmarkPipeline(loaded.tokenizer, loaded.embedder, loaded.heap, loaded.mmap)
+        runCold(pipeline, queries)
+        if (args.sustained > 0) {
+            report.put("mode", "sustained")
+            SustainedRun(context, args, report).run(pipeline, loaded.reranker, queries)
+        } else {
+            report.put("mode", "warm")
+            reportSummaries(runWarm(pipeline, queries))
+        }
     }
 
     private fun runCold(pipeline: BenchmarkPipeline, queries: List<String>) {
@@ -174,13 +173,6 @@ class SearchLatencyBenchmarkTest {
             "quantizeUs=${us(s.quantizeNs)},heapScanUs=${us(s.heapScanNs)}," +
             "heapTopKUs=${us(s.heapTopKNs)},mmapScanUs=${us(s.mmapScanNs)}," +
             "mmapTopKUs=${us(s.mmapTopKNs)}"
-    }
-
-    private fun reportMemory(sampler: MemorySampler) {
-        BenchmarkSetup.describeEnd(context, report)
-        report.put("peakRssMb", sampler.peakRssMb)
-        report.put("peakJavaHeapMb", sampler.peakJavaHeapMb)
-        report.put("peakNativeHeapMb", sampler.peakNativeHeapMb)
     }
 
     private fun reportSummaries(samples: List<Sample>) {

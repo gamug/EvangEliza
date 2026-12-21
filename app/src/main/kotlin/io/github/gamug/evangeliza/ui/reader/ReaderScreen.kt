@@ -116,12 +116,15 @@ class ReaderProgress(
 /**
  * What the toolbar of a free selection asks of its owner. [onSearchText] is null while there is
  * nothing to search with: the Buscar button is then not shown. Without [marks] the Guardar,
- * Resaltar and Añadir nota rows of the verse menu do nothing.
+ * Resaltar and Añadir nota rows of the verse menu do nothing. [onRelated] is null while nothing
+ * can search related passages: the row Buscar pasajes relacionados stays disabled. It takes the
+ * reference of the menu target, such as "Juan 3:16".
  */
 class ReaderTextActions(
     val onShareText: (String) -> Unit,
     val onSearchText: ((String) -> Unit)? = null,
-    val marks: MarkActions? = null
+    val marks: MarkActions? = null,
+    val onRelated: ((String) -> Unit)? = null
 )
 
 /**

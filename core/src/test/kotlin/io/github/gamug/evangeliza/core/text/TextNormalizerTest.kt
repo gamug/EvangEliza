@@ -1,9 +1,11 @@
 package io.github.gamug.evangeliza.core.text
 
 import io.github.gamug.evangeliza.core.text.TextNormalizer.normalize
+import io.github.gamug.evangeliza.core.text.spelling.OldSpellingMap
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TextNormalizerTest {
@@ -99,7 +101,39 @@ class TextNormalizerTest {
     }
 
     @Test
-    fun versionIsOne() {
-        assertEquals(1, TextNormalizer.NORMALIZATION_VERSION)
+    fun versionIsTwo() {
+        assertEquals(2, TextNormalizer.NORMALIZATION_VERSION)
+    }
+
+    @Test
+    fun reviewedOldSpellingsNormalizeToTheModernForm() {
+        assertEquals(normalize("Celo"), normalize("ZELÓ"))
+        assertEquals("celo", normalize("Zelo"))
+        assertEquals(normalize("Zacarías"), normalize("ZACHARÍAS"))
+        assertEquals("zacarias", normalize("Zacharias"))
+    }
+
+    @Test
+    fun anOldSpellingInsideASentenceIsReplacedAndTheRestStays() {
+        assertEquals(
+            "el zafnat de la frase inventada",
+            normalize("El Zaphnath, de la FRASE inventada.")
+        )
+        assertEquals("frase 12 celo ñandu", normalize("Frase 12: zelo ñandú"))
+    }
+
+    @Test
+    fun aWordThatIsNotInTheMapIsUnchanged() {
+        assertEquals("palabra inventada", normalize("Palabra inventada"))
+        assertEquals("celo", normalize("celo"))
+    }
+
+    @Test
+    fun everyMapEntryNormalizesToItsModernForm() {
+        assertTrue(OldSpellingMap.entries.isNotEmpty())
+        OldSpellingMap.entries.forEach { (variant, modern) ->
+            assertEquals(variant, modern, normalize(variant))
+            assertEquals(variant, modern, normalize(modern))
+        }
     }
 }

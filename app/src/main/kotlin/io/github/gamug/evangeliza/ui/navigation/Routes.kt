@@ -6,8 +6,7 @@ object Routes {
     const val LEER_READER = "leer/reader"
     const val LEER_PICKER = "leer/picker"
     const val LEER_READING = "leer/lectura"
-    const val BUSCAR = "buscar"
-    const val ARGUMENTAR = "argumentar"
+    const val CHARLAR = "charlar"
 
     /** A graph: the root list of Ajustes and its sub-screens. */
     const val AJUSTES = "ajustes"

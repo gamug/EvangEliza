@@ -36,7 +36,7 @@ class AppShellLeerTest {
     @Test
     fun backFromAnotherTabReturnsToTheSameChapter() {
         composeRule.onNodeWithText("Siguiente").performClick()
-        composeRule.onNodeWithTag(TopLevelTab.Buscar.tabTag).performClick()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).performClick()
         composeRule.waitForIdle()
 
         pressBack()
