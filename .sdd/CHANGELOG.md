@@ -625,3 +625,7 @@ Record completed Work Items and their associated tasks here after verification. 
 ### WI-026 — Expected verses broadened to whole passages (TASK-091, part 3; task stays open)
 
 - On the user's request the 40 approved queries now expect whole passages (506 verse IDs; the query file accepts ranges `book-chapter-first..last`). The assistant chose the passages; the user can review them in PR. rv_1858 scores 33 of 40. Hybrid top-5: rvg_2004 57.5%, rv_1909 55.0%, rv_1858 66.7%. With the local cross-encoder over 20 to 50 candidates: 65-70%. The threshold stays unmet; see `docs/evaluation/search-quality.md`.
+
+### WI-026 — Model comparison on the phone and adr-020 (TASK-091, part 4; task stays open)
+
+- Small, base and cross-encoder rerank were compared for quality on the developer machine and for time and memory on the S24 FE. The user approved adr-020 on 2026-12-21: `multilingual-e5-base` int8 without rerank, superseding adr-004 and adr-012. Implementation waits for a constitution amendment and planned tasks. Results in `docs/evaluation/search-quality.md`. TASK-091 stays open for the threshold and the relevance indicator.

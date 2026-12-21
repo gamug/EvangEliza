@@ -1,6 +1,6 @@
 # Search quality evaluation (WI-026)
 
-Status: **measurement in progress. The tables up to "Candidate recall and cross-encoder rerank" use the first query set, with one expected verse per query; the section "Broadened expected passages" has the final numbers. The AC-FR013-02 threshold is not met.** This report holds counts, verse IDs and the approved query strings only, never Bible text. It is the base of the TASK-091 report; the verdict and the calibration of the relevance indicator wait for the decision at the end.
+Status: **model decided (adr-020), not yet implemented. The tables up to "Candidate recall and cross-encoder rerank" use the first query set, with one expected verse per query; the section "Broadened expected passages" and the ones after it have the final numbers. The AC-FR013-02 threshold is not met.** This report holds counts, verse IDs and the approved query strings only, never Bible text. It is the TASK-091 report; the calibration of the relevance indicator is still open.
 
 ## Method
 
@@ -50,7 +50,7 @@ Findings:
 
 ## Candidate recall and cross-encoder rerank (local measurement, nothing shipped)
 
-A throwaway Python script (outside the repo) reused the cached `raw` float embeddings of `rv_1858` and `rv_1909` and the same 40-query set. Its recall at 5 equals the harness exactly (53.1% and 47.5%), which confirms the script. A larger embedding model was deliberately not tried, to keep the app light.
+A throwaway Python script (outside the repo) reused the cached `raw` float embeddings of `rv_1858` and `rv_1909` and the same 40-query set. Its recall at 5 equals the harness exactly (53.1% and 47.5%), which confirms the script. A larger embedding model was not tried at this stage, to keep the app light; see "Larger model and int8 vectors".
 
 Recall of the current model (`multilingual-e5-small`): a query counts when any expected verse is among the top K semantic results.
 
@@ -92,12 +92,57 @@ Candidate recall and cross-encoder rerank on the broadened set (same local scrip
 
 Findings: broadening lifts the hybrid rate by about 10 points (to 55-67%) and a reranker by about 10 more, but no setting gets near 100%. Even 100 candidates miss 12-15% of the queries, so the embedding model does not find the passage at all for those. The remaining misses are mostly abstract topic queries ("Dar con alegría", "Ayudar a los pobres y necesitados", "Cómo ser humilde con los demás") where the vectors of a small model do not connect the wording to the verses. The 100% threshold (Q19) is not reachable without a stronger model.
 
-## Not measured yet
+## Larger model and int8 vectors (developer machine)
 
-- `rvg_2004` for the variants and the rerank (only the baseline was run).
-- `reference` and `context-2` variants (not run: `context-1` lost, and no approved query uses a reference).
-- The relevance indicator calibration (AC-FR015-01, DESIGN W-7) and a final verdict: they depend on the decision below.
+Semantic search only, broadened set, float32 vectors, the same local script for both models. Recall @5 is the share of queries with an expected verse in the top 5. Rerank means the cross-encoder above over the first 20 or 50 candidates.
 
-## Decision needed (user)
+| Setup | rv_1858 (33) | rv_1909 (40) | rvg_2004 (40) | Mean |
+| --- | --- | --- | --- | --- |
+| small | 60.6% | 55.0% | 55.0% | 56.9% |
+| small + rerank 20 | 69.7% | 65.0% | 52.5% | 62.4% |
+| small + rerank 50 | 66.7% | 70.0% | 60.0% | 65.6% |
+| base | 72.7% | 65.0% | 70.0% | 69.2% |
+| base + rerank 20 | 75.8% | 72.5% | 72.5% | 73.6% |
+| base + rerank 50 | 75.8% | 75.0% | 72.5% | 74.4% |
 
-The 100% threshold (Q19, decided on 2026-12-15) is not reachable with `multilingual-e5-small` and verse-level vectors. Options: keep the threshold and change the model or the retrieval design (ADR, dependency, larger files), or revise the threshold and the set with a documented verdict. TASK-091 stays open until this is decided.
+The `evaluateSearch` harness, which uses int8 vectors, gives 52.5% for the small model on rvg_2004 (21 of 40, against 22 of 40 with float32). Quantizing the vectors to int8 as the app does changes the top-5 count by at most one query for either model, and the top 5 overlaps the float32 top 5 by 94% to 98%. Both ONNX models have int8 weights; a float32-weight model was not tested.
+
+## On-phone time and memory
+
+Device: Samsung SM-S721B (S24 FE), debug instrumented benchmarks, USB powered (docs/ENVIRONMENT.md, "Search latency benchmark"). 81 queries; 5 rounds, except the cool reranker reruns (1 round). Search time is tokenize, embed, quantize and scan. Rerank time is embed, tokenize and inference of each call plus the median scan time of the matching search run, so it is an estimate. Peak memory is the process high-water mark of the benchmark, not of the app.
+
+| Setup | p95, 2 threads | p95, 1 thread | p95, default threads | Peak memory |
+| --- | --- | --- | --- | --- |
+| small | 61 ms | 47 ms | 43 ms | 377-457 MB |
+| base | 70 ms | 75 ms | 68 ms | 591-697 MB |
+| small + rerank 20 | 800 ms | 1213 ms | 396 ms | 292-648 MB |
+| base + rerank 20 | 845 ms | 1061 ms | 425 ms | 730-826 MB |
+| small + rerank 50 | 1941 ms | 2985 ms | 1296 ms | 292-648 MB |
+| base + rerank 50 | 1963 ms | 2991 ms | 1309 ms | 730-826 MB |
+
+Default-thread rerank values are the cool reruns; the first runs reached thermal status 2 or 3. Memory readings varied between runs of the same setup, so read them as ranges.
+
+Other measurements:
+
+- First search after a cold start: about 64 ms (small) and 103 ms (base), after a model load of 0.5 s and 0.7 s and a tokenizer load of about 1.5 s.
+- Sustained run (300 searches): p95 44 ms (small), 71 ms (base) and 1.32 s (base with rerank 50).
+- With free memory reduced to about 1500 MB, base search p95 rose to about 247 ms. Base with the reranker passed one such run, and in a second one Android's low-memory killer killed the app.
+- The proposed limits for this comparison (approved by the user for the test design) were, at 2 threads: warm p95 up to 500 ms, first search up to 3 s, peak memory up to 800 MB above the baseline and no thermal throttling. The rerank setups miss the time limit. Product requirement AC-FR013-05 is 2000 ms.
+
+Findings:
+
+- **The base model alone is the best trade**: about 12 points more than small for under 10 ms more at 2 threads.
+- **Reranking adds about 4 to 5 points over base** and costs 0.8 s to 2 s at 2 threads.
+- **50 candidates are not worth it over 20** for base: about twice the time for under 1 point.
+- **Small plus rerank loses to base alone**: slower and on average less accurate.
+
+## Decision (2026-12-21)
+
+The user approved adr-020: `multilingual-e5-base` (int8) without a rerank step. Nothing has changed in the app yet; the change waits for the constitution amendment and planned tasks.
+
+## Still open
+
+- The 100% threshold (Q19, decided on 2026-12-15) is not met by any measured setup. The user has not revised it, so AC-FR013-02 stays unmet.
+- The relevance indicator calibration (AC-FR015-01, DESIGN W-7).
+- Not measured with the base model: hybrid ranking, Kotlin tokenizer parity, the Play download size and a 4 GB device.
+- The broadened expected passages still wait for the user's review, so the quality numbers can move.

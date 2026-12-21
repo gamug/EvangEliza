@@ -97,7 +97,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 
 ### `adr-004`: Run semantic search on the device with e5-small, ONNX Runtime, and an in-memory vector scan
 
-- **Status**: Accepted
+- **Status**: Superseded
 - **Proposed on**: 2026-12-15
 - **Approved by**: gamug
 - **Approved on**: 2026-12-15
@@ -108,7 +108,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Deprecated on**: N/A
 - **Deprecation reason**: N/A
 - **Supersedes**: N/A
-- **Superseded By**: N/A
+- **Superseded By**: adr-020
 - **Context**: Semantic search is a Must Have and must work offline and send no queries to any service. Each version has about 31,000 verses (the 1858 version about 8,000). The product owner prefers no extra dependencies.
 - **Decision Drivers**:
   - **Business goal**: Find a passage from an idea with no network and no extra dependency.
@@ -345,7 +345,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 
 ### `adr-012`: Pin the multilingual-e5-small int8 export, ONNX Runtime Android 1.32.0, and AndroidX Test for the Phase 0 spike
 
-- **Status**: Accepted
+- **Status**: Superseded
 - **Proposed on**: 2026-12-15
 - **Approved by**: gamug
 - **Approved on**: 2026-12-15
@@ -356,7 +356,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Deprecated on**: N/A
 - **Deprecation reason**: N/A
 - **Supersedes**: N/A
-- **Superseded By**: N/A
+- **Superseded By**: adr-020
 - **Context**: adr-004 chose multilingual-e5-small int8 with ONNX Runtime Mobile but did not pin an export, a runtime version, or the instrumented-test tooling. WI-008 (RSK-014) needs fixed artifacts to check 16 KB page support.
 - **Decision Drivers**:
   - **Business goal**: Reproducible spike results before Release 1 depends on the stack.
@@ -841,3 +841,47 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
   - Three-int or string verse IDs: three times larger or more, with parsing cost and no benefit.
 - **Traceability**: `FR-013`, `FR-045`, `AC-FR045-02`, `AC-FR013-07`, `TASK-072`, `TASK-073`, `TASK-074`, `TASK-075`
 - **External Docs**: adr-004 (clarified), adr-005, adr-006, adr-009, adr-012, adr-013; `docs/spikes/rsk-001-search-latency.md`, `docs/spikes/rsk-018-play-size.md`; risks `RSK-001`, `RSK-003`, `RSK-004`, `RSK-014`, `RSK-018`
+
+### `adr-020`: Replace multilingual-e5-small with multilingual-e5-base (int8) for on-device semantic search, without a rerank step
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-21
+- **Approved by**: gamug
+- **Approved on**: 2026-12-21
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: adr-004, adr-012
+- **Superseded By**: N/A
+- **Context**: With `multilingual-e5-small` the search-quality threshold of AC-FR013-02 is not met: semantic search puts a correct passage in the top 5 for 52.5% to 60.6% of the approved queries (WI-026). A larger model and a cross-encoder rerank step were measured for quality on the developer machine and for time and memory on the reference phone (`docs/evaluation/search-quality.md`).
+- **Decision Drivers**:
+  - **Business goal**: Find the right passage from an idea more often, with no network.
+  - **Technical constraint**: On device with ONNX Runtime; the Kotlin tokenizer; the Google Play base module limit.
+  - **Quality attribute**: Better top-5 relevance while search stays within 2 seconds.
+- **Considered Options**:
+  1. `multilingual-e5-base` int8, semantic search with no rerank step
+  2. `multilingual-e5-small` plus a cross-encoder rerank of 20 or 50 candidates
+  3. `multilingual-e5-base` plus the rerank step
+  4. Keep `multilingual-e5-small` and lower the quality threshold
+- **Decision**: Adopt option 1.
+  - Embed the query on the device with `multilingual-e5-base` (int8, 768 dimensions) through ONNX Runtime and the Kotlin tokenizer. Keep one int8 index per Bible version in memory-mapped files and scan it with cosine similarity. Each index file carries a metadata header (model ID, dimension, preprocessing version) that the app checks. No rerank step is added.
+  - Model repository: `Xenova/multilingual-e5-base` on Hugging Face, revision `1ec9243030a27d1a115d5c340572074c125b58b2`, an ONNX export of `intfloat/multilingual-e5-base` (MIT license; the export repository declares no license of its own).
+  - Model file: `onnx/model_quantized.onnx`, 278647662 bytes, SHA-256 `df7a9a29309e3ad491e1783adf8baee710262cc06079c7cbab63c630277fac94`.
+  - Tokenizer and config files at the same revision:
+    - `tokenizer.json`, 17082660 bytes, SHA-256 `62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626`
+    - `sentencepiece.bpe.model`, 5069051 bytes, SHA-256 `cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865`
+    - `special_tokens_map.json`, 280 bytes, SHA-256 `06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f`
+    - `tokenizer_config.json`, 418 bytes, SHA-256 `efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15`
+    - `config.json`, 686 bytes, SHA-256 `4c27930e59106027abab56f7531c1fa6b14bbf31e8229ec36d68affa4e869bcd`
+  - Libraries, unchanged from adr-012: `com.microsoft.onnxruntime:onnxruntime-android:1.32.0` (MIT), `androidx.test:runner:1.7.0` and `androidx.test.ext:junit:1.3.0`, pinned in `gradle/libs.versions.toml`.
+  - The model files live in the git-ignored `/models/` folder. The file format of adr-019 and preprocessing version 1 are unchanged; the model identity and dimension that adr-019 takes from adr-012 now come from this ADR.
+  - Implementation waits for the constitution amendment that replaces `multilingual-e5-small` in "Search and Embeddings", and for planned tasks.
+- **Consequences (Positive)**: A correct passage is in the top 5 for 65.0% to 72.7% of the queries, about 12 points more than the small model; warm search p95 on the reference phone goes from 61 ms to 70 ms at 2 threads; no second model and no rerank code.
+- **Consequences (Trade-offs)**: The model grows from 118 MB to 279 MB and each full version's index from about 12 MB to 24 MB; peak memory in the benchmark rises from about 380-460 MB to about 590-700 MB; every index is rebuilt and uploaded again, and installed indexes of the old model are rejected; the export is third-party. The Play download size, a 4 GB device, the hybrid ranking with this model and Kotlin tokenizer parity with its `tokenizer.json` are not yet measured. The quality threshold of 100% is still not met.
+- **Mitigation**: Before release, rerun the tokenizer parity, search latency (including a 4 GB device), Play size and search-quality checks with the new model. If the base module or the 4 GB device check fails, propose a new ADR (asset pack, or a return to the small model).
+- **Rejected Options**: Small plus rerank: slower and on average less accurate than the base model alone. Base plus rerank: 4 to 5 more points, but p95 of about 0.8 s to 2 s at 2 threads, a further 119 MB, and Android killed the app once under memory pressure. Lowering the threshold only: leaves quality as it is (the threshold itself is still open).
+- **Traceability**: `FR-013`, `FR-015`, `WI-026`, `TASK-091`, `AC-FR013-02`, `RSK-001`, `RSK-005`, `RSK-018`
+- **External Docs**: https://huggingface.co/Xenova/multilingual-e5-base, https://huggingface.co/intfloat/multilingual-e5-base; `docs/evaluation/search-quality.md`
