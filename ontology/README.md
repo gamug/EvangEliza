@@ -99,13 +99,15 @@ The owner asked that AI interpretation of the presented facts be an explicit, se
 - A new switch in Ajustes called **"Interpretación IA"**.
 - When it is **on**, the two AI modes, **Pensamiento profundo and Buscar en detalle**, add a **summarising text at the end** of their answer. Buscar (exact words) never does.
 - That text is **clearly flagged as AI-generated** (a visible label, not only a footnote), and is kept apart from the facts above it (verses, topics, links, people), which keep their source labels.
-- When it is **off**, both modes show the grounded material only, with no AI summary.
+- When it is **off**, Buscar en detalle presents the results of the on-device vector search, and Pensamiento profundo is unavailable: tapping it explains, step by step, how to turn the switch on (owner, 2026-12-21).
 
 Decisions taken (2026-12-18):
 
 | Point | Decision |
 |---|---|
-| Default | **Off.** The default answer is facts only (verses, topics, links, people). |
+| Default | **Off.** By default Buscar en detalle answers with verses only and Pensamiento profundo is unavailable. |
+| Off: Buscar en detalle (2026-12-21) | It lists the **n verses returned by the on-device vector search**. n is the existing setting in Ajustes > Buscar (5 to 30, default 15). Read here as: no AI query expansion and no written answer, so no provider call and no key needed (to be confirmed). |
+| Off: Pensamiento profundo (2026-12-21) | **Unavailable.** Tapping it sends nothing and shows how to turn the switch on, step by step. |
 | Scope | **One global setting** in **Ajustes > IA**, next to the other AI settings. It is not stored per chat, so no chat schema change is needed. |
 | Modes | **Pensamiento profundo and Buscar en detalle.** Buscar (exact words) never shows it. |
 | Label | A visible tag **"Interpretación generada por IA"** above the text, plus a short line: **"No es un hecho confirmado; contrasta con los versículos."** |
@@ -130,7 +132,19 @@ Written in the format of `.sdd/SPEC.md`. **The number is a placeholder** (the ne
     GIVEN a new installation
     WHEN the Reader opens Ajustes > IA
     THEN "Interpretación IA" is off
-    AND a Pensamiento profundo or Buscar en detalle answer contains no AI summary and no AI-written person descriptions
+    AND no answer contains an AI summary or an AI-written person description
+
+  SCENARIO: Buscar en detalle with the setting off
+    GIVEN "Interpretación IA" is off
+    WHEN the Reader submits a query in Buscar en detalle
+    THEN the app lists the verses returned by the on-device vector search, at most the configured maximum (default 15)
+    AND nothing is sent to an AI provider
+
+  SCENARIO: Pensamiento profundo with the setting off
+    GIVEN "Interpretación IA" is off and the knowledge graph has shipped
+    WHEN the Reader taps Pensamiento profundo
+    THEN the mode is not selected and nothing is sent
+    AND the app shows the steps to turn it on
 
   SCENARIO: The summary is flagged and separate
     GIVEN "Interpretación IA" is on
@@ -231,4 +245,5 @@ STEP Bible (www.STEPBible.org) and Tyndale House, Cambridge; Orville J. Nave (18
 5. The **size** of the final database (not measured).
 6. **Interpretación IA design**: the Ajustes > IA mockup and how the flagged block looks in the chat.
 7. **Approval of the draft FR for Interpretación IA** (section 3): its number, acceptance criteria, the connection measure and length bands, and the exact prompt wording.
-8. **Buscar en detalle when the switch is off**: it already returns a written answer with an "Interpretación" heading (FR-022, FR-049). Decide whether that answer stays as it is and the switch adds only the new summary, or the switch also hides it (a change to shipped behaviour that needs a SPEC amendment).
+8. **SPEC amendment for the off state** (needs approval): the switch is off by default, so Buscar en detalle, shipped in Release 1 with AI query expansion and a written answer (FR-049, AC-FR049-02), would by default list verses only. `.sdd/SPEC.md` and the Charlar design must change before any code.
+9. **Wording of the Pensamiento profundo steps** (proposal): "1. Abre Ajustes. 2. Entra en IA. 3. Elige un proveedor y guarda tu clave, si aún no lo hiciste. 4. Activa «Interpretación IA». 5. Vuelve a Charlar y elige Pensamiento profundo." Before Release 4 the mode keeps the text of AC-FR049-03.
