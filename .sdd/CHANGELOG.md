@@ -205,3 +205,432 @@ Record completed Work Items and their associated tasks here after verification. 
 
 - On 2026-12-16 the Play Console identity verification of the user's personal account was still pending, so no app could be created. The user paused TASK-119. The work is kept on `feat/wi-036-task-119` (PR #34, open): the signing config, the procedure and a signed bundle that was built and verified, not uploaded.
 - The user chose to test the app with the debug APK over USB meanwhile. `docs/ENVIRONMENT.md` describes it, and the local `CLAUDE.md` (git-ignored) records how to resume TASK-119.
+
+### WI-014 — TASK-045: theme tokens, bundled fonts and the debug theme sample
+
+- Added `ui/theme`: the light, dark and sepia palettes of `docs/DESIGN.md`, the Material 3 mapping (roles without a token reuse approved tokens, no dynamic color), the typography, the 7 reader font steps and 3 line heights, and `EvangelizaTheme`. `MainActivity` is unchanged until TASK-046.
+- Added a debug-only theme sample activity with its own launcher icon; the release manifest does not contain it.
+- Font license record. Both files come from github.com/google/fonts (main), are used unmodified and are SIL OFL 1.1; the license texts ship in `app/src/main/assets/licenses`.
+- Source Serif 4, upstream `SourceSerif4[opsz,wght].ttf`, 1,209,508 bytes, SHA-256 `97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b`. Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif).
+- UnifrakturCook, upstream `UnifrakturCook-Bold.ttf`, 42,688 bytes, SHA-256 `ea002fa9c65f1a612af100e00d87ab65f16381f450020ec3d021f3dbf79a6dcd`. Copyright (c) 2010, j. 'mach' wust, with Reserved Font Name UnifrakturCook. Copyright (c) 2009, Peter Wiegel.
+- The stale placeholder-font sentence of the Typography section of `docs/DESIGN.md` was updated (approved by the user with the merge of this task, 2026-12-16).
+- No new dependency. Verification: the gate with `jacocoCoverageVerification` passes (75 tests in `app`) and gitleaks finds no leaks. The user ran the device checklist over USB on the Galaxy S24 FE with the debug APK of commit `9cfc380` on 2026-12-16, and every item passed.
+
+### WI-014 — TASK-046: the navigation shell
+
+- Added the four-tab shell (Leer, Buscar, Argumentar, Ajustes) with the mockup icons as vector drawables, a bottom bar that matches the mockups (accent and bold for the selected tab), title-only placeholder screens, Spanish string resources, and `EvangelizaTheme` with edge-to-edge in `MainActivity`.
+- Back at the root of Buscar, Argumentar or Ajustes returns to Leer and keeps that tab's state (user's decision of 2026-12-16). `docs/DESIGN.md` now says that the bottom bar's selected tab is bold and accent colored, and that tabs inside a panel are underlined.
+- No new dependency. Verification: the gate with `jacocoCoverageVerification` passes and gitleaks finds no leaks. On an API 26 emulator (google_apis x86_64) the 10 UI tests of the `ui` package pass, and a manual check of the launch screen, rotation, 200% font, Back and the debug theme sample passed. The user ran the phone checklist on the Galaxy S24 FE and every item passed.
+
+- Removed the debug theme sample of TASK-045 on the user's decision of 2026-12-16: its second launcher icon could be started by the installer's Open button and hid the app. TASK-054 now records how the decorative initial must be drawn.
+- The full instrumented suite passed on 2026-12-16 on an Android 17 (API 37.2, 16 KB pages) emulator after the removal: 11 tests, 0 failures, 0 skipped, including the ONNX spike test. TASK-046 is done, which completes WI-014.
+
+### WI-015 — TASK-047: adr-016 proposed
+
+- Proposed adr-016: Room 2.8.5 with KSP 2.3.16, Robolectric 4.18.1 on SDK 35, one database with every Release 1 table in schema v1, the Bible CSV files copied into generated assets and imported on first launch, normalizer v1 with ñ distinct from n, three new error codes, time limits without automatic retry, and numbered migrations that never delete user data. On 2026-12-16 the user chose these options; the ADR was proposed for review in PR #38, and the user accepted it the same day (approved by gamug).
+- WI-014 closed without the `SettingsRepository` interface and in-memory implementation that adr-015 assigned to it. No screen needs it yet; adr-016 moves it to WI-017.
+
+### WI-015 — TASK-048: Room schema v1
+
+- Added Room 2.8.5 with KSP 2.3.16 and the database `evangeliza.db` version 1 with the 12 tables of adr-016, DAOs for the Bible tables only, and the committed schema `app/schemas/`. Nothing in the app opens the database yet.
+- Added Robolectric 4.18.1 on SDK 35 with its Android SDK jar as a locked dependency, so tests run offline. CI workflows are unchanged.
+- JaCoCo now records classes without a source location (`isIncludeNoLocationClasses`, excluding only `jdk.internal.*`), approved by the user on 2026-12-16; without it Robolectric coverage reads as zero. The 80% gate is unchanged.
+- A failed commit on a deferred foreign key can leave the transaction open on its connection; TASK-051 must roll back explicitly.
+- Verification: the gate with `jacocoCoverageVerification` passes (98 tests in `app`, 90.7% of its domain and data lines) and gitleaks finds no leaks. No phone check: nothing on screen changed.
+
+### WI-015 — CSV parser in core (TASK-049)
+
+- Added `core/bible`: `BibleCsvReader` reads the title, license, column line and verse rows of a Bible CSV as a stream, and rejects malformed input with the line number and a reason code, never field contents. Added `VerseId` and `Testament`. Test fixtures use invented text.
+- Added the local-only `:core:bibleCsvCheck` task. On the real files it parses 31102, 31102 and 7957 verses (`rvg_2004`, `rv_1909`, `rv_1858`), in strictly increasing order with one name per book.
+- Verification: the gate and `jacocoCoverageVerification` pass.
+
+### WI-015 — Text normalizer v1 (TASK-050)
+
+- Added `core/text/TextNormalizer` (adr-016): lowercase, accents removed with ñ kept distinct from n, format characters removed, punctuation as word separators; `NORMALIZATION_VERSION = 1`.
+- Verification: the gate and `jacocoCoverageVerification` pass.
+
+### WI-015 — First-launch Bible importer (TASK-051)
+
+- The build copies the CSV files of `bible/` into generated assets with a manifest of sizes and SHA-256 values; the release variant fails when a file is missing, debug and CI pass without them. `.gitignore` and `docs/ENVIRONMENT.md` cover the text.
+- Added `domain/bible` (importer, run state) and `data/bible` (asset source, Room store): one transaction per version, progress as a `Flow`, versions with the current normalization version skipped, error codes `storage_full`, `data_damaged` and `timeout`, logs without text. No new dependency.
+- A failed commit cannot be rolled back on Android, so the store runs `PRAGMA foreign_key_check` before the commit. A commit that fails for another reason is not recovered until the process restarts (not observed, not tested).
+- Verification: the gate with `jacocoCoverageVerification` passes (130 tests in `app`, 92.9% of its domain and data lines). Nothing calls the importer yet; TASK-052 adds the screen.
+
+### WI-015 — First-run import screen (TASK-052)
+
+- Added S-01 (`ui/firstrun`, `ui/AppRoot`): the two steps with progress, the error banner with Reintentar, and the done state before the tabs. A later launch goes straight to the tabs.
+- Real import on the API 26 x86_64 emulator (fresh install, debug build): rvg_2004 6.1 s, rv_1909 5.1 s, rv_1858 1.3 s, about 13 s in total; each version is far inside the 120 s limit. The database is about 24 MB plus its write-ahead log.
+- Left to WI-016: focus moving to the reader after the import, the S-03 card and opening Génesis 1.
+- Verification: the gate with `jacocoCoverageVerification` passes, and `connectedDebugAndroidTest` passes 25 of 25 on API 26. The user confirmed on 2026-12-16 that the app works correctly on the phone. This closes WI-015.
+
+### WI-016 — Reading domain (TASK-053)
+
+- Added `domain/reading` (repository, use cases, passage availability) and `RoomReadingRepository`, with read-only queries in a new `ReadingDao`; the Room schema is unchanged. The shared query limit and SQLite error mapping moved to `data/db/DbCalls`.
+- Decided by the user on 2026-12-16 and recorded in TASKS.md, PLAN.md and DESIGN.md: previous and next stay within one book, no swipe; drop cap on every book; TASK-121 added for the four-tabs card. TASK-121 creates the first `SettingsRepository`, which adr-016 had placed in WI-017.
+- Verification: the gate with `jacocoCoverageVerification` passes (167 tests in `app`, 92.9% of its domain and data lines).
+
+### WI-016 — Chapter screen (TASK-054)
+
+- The Leer tab shows a chapter with verse numbers, a decorative first letter on chapter 1 of every book, and Anterior and Siguiente within the book.
+- After the first import the reader opens at Génesis 1 with focus on the title; debug builds log the time from selection to first frame.
+- Pending before TASK-054 is ticked: the reference-device timing (at most 1 second), the airplane-mode check and the drop cap check on the phone.
+
+### WI-016 — Book, chapter and verse picker (TASK-055)
+
+- Tapping the reader title opens the picker: book, chapter, then an optional verse, or the whole chapter; the reader opens there and scrolls to the verse.
+- A passage missing from the version shows the designed not-available message with the books or chapters that exist, and the reading position stays unchanged. Nothing in the app calls it yet; history, typed references and citations will.
+- Reina Valera 1858 shows only the New Testament with a note.
+- Checked on an emulator (API 26), including 200% font. TalkBack, other themes and the phone are on the end-of-WI checklist.
+
+### WI-016 — Show the four-tabs card once (TASK-121)
+
+- Added the minimal settings repository over the existing setting table (no schema change)
+- The Cuatro pestañas card shows under the reader after the first import until the Reader taps Entendido; it never returns
+- Installs that imported before this task never see the card
+
+### WI-037 — Record WI-037 in the SDD documents (TASK-122)
+
+- Added FR-047 (chapter swipe within a book) and FR-048 (free text selection with Copiar, Compartir, Buscar) with their criteria to SPEC.md
+- Added WI-037 and TASK-122 to TASK-126 (TASK-127 under WI-024); WI-020 now reuses the copy and share code
+- DESIGN.md reverses the 2026-12-16 no-swipe decision and describes the free selection
+
+### WI-037 — Swipe to the neighbouring chapter (TASK-123)
+
+- A horizontal swipe on the reading area opens the next chapter (left) or previous chapter (right) of the same book; the buttons stay
+- At the first or last chapter the text only bounces; vertical scrolling never changes the chapter
+- The text follows the finger and settles in 250 ms, or snaps when animations are off
+
+### WI-037 — Copy format and selection-to-text mapping (TASK-124)
+
+- Added the passage reference, short version names and the two-line copy format (domain, no Android imports)
+- Added the mapping from a selected range to the text to copy: verse numbers left out, the decorative initial put back, verses joined by one space
+- No UI change yet; the selection and the toolbar come in TASK-125 and TASK-126
+
+### WI-037 — Free text selection in the reader (TASK-125)
+
+- Long-press selects a word (a verse number selects the whole verse); two handles extend the range across verses
+- Floating toolbar with Copiar and Compartir (Buscar hidden until WI-024); tap or back clears; swipe is off while text is selected
+- Copiar/Compartir only clear the selection for now (TASK-126 wires them)
+
+### WI-037 — Copiar and Compartir from the selection (TASK-126)
+
+- Copiar puts the passage and its reference, with the short version, on the clipboard; snackbar "Versículo copiado"/"Versículos copiados" only on Android 12 and older
+- Compartir opens the system share sheet with the same text; Buscar stays hidden until WI-024
+
+### WI-016 — Chapter screen timing recorded (TASK-054)
+
+- Measured on the API 26 emulator, debug build: 13 chapter loads (Génesis 1 to 12 and Salmos 119), maximum 426 ms, Salmos 119 270 ms; the limit is 1000 ms. This is an emulator figure, not a phone measurement; on the phone the user found the app working properly
+- The user checked the app on the phone on 2026-12-17; WI-016 and WI-037 are closed
+- Reading works offline by construction: the app declares no INTERNET permission (FR-014)
+
+### WI-017 — Reader settings repository (TASK-056)
+
+- Theme, text size and line spacing are stored in the settings table and exposed as a flow; a change applies at once and is reverted if the write fails
+- The app theme and reading size come from the stored choice at launch; defaults are Claro, 19 sp and Normal
+
+### WI-017 — Settings screens and the Aa shortcut (TASK-057)
+
+- Ajustes tab is now a graph: a list with the Lectura row (S-17) and the Lectura screen (S-19) with theme cards, a size stepper (7 steps, 14 to 30 sp) and line spacing; each choice applies at once and is saved
+- An 'Aa' button in the reader top bar opens S-19; back from it reads 'Volver al lector' and returns to the chapter
+- Fix: system Back from S-19 went to Leer instead of the list (stale value in AppShell)
+- Tests: JVM view-model and preview tests; instrumented screen and navigation tests (99 run, 0 failures, 1 skipped by design); checked on the emulator with 200% font
+
+### WI-017 — Reading position and history recording (TASK-058)
+
+- The app saves the chapter being read and reopens it at its top after a restart, in the active version (AC-FR005-01)
+- A history of up to 100 chapters is kept in the local database, one entry for each chapter and the newest visit first (AC-FR005-02); recorded when a chapter is shown and when the reader stops
+- No schema change (database stays at version 1)
+- Tests: 349 JVM tests; instrumented run 101 tests, 0 failures, 1 skipped by design
+
+### WI-017 — Reading history drawer (TASK-059)
+
+- A menu button in the reader top bar opens a drawer with the reading history grouped as Hoy, Ayer, Esta semana and Anteriores, each row with the passage, the time and a two-line snippet (AC-FR005-02)
+- Tapping an entry opens that passage; a passage that is not in the active version shows 'No está en <version>' and opens the picker with the notice
+- The drawer does not take the chapter swipe or the text selection when it is closed
+- Tests: JVM and Robolectric tests for the history, groups, times and verse texts; instrumented run 111 tests, 0 failures, 1 skipped by design
+
+### WI-018 — Active Bible version saved and used by the reader (TASK-060)
+
+- The chosen Bible version is saved (setting 'reading.version') and kept after a restart (AC-FR006-02)
+- The reader, the picker, the history and the reading preview follow the active version; a switch keeps the current book, chapter and verse when the new version has them, and otherwise opens the first chapter of its first book (AC-FR006-01)
+- A saved version that is no longer installed falls back to the first stored version without erasing the choice
+- The 2-second switch limit is recorded in SPEC, PLAN and DESIGN (user decision 2026-12-17); no hard timeout, the time is checked on the phone
+- Tests: JVM and Robolectric tests for the setting, the switch and the reader; instrumented run 111 tests, 0 failures, 1 skipped by design
+
+### WI-018 — License note text approved (TASK-061)
+
+- Decision (user, 2026-12-17, Q13): each version's license note in the app is the license header of its CSV, verbatim as stored, including the rights holder's contact details for Reina Valera Gómez 2004
+- Recorded in PLAN (WI-018 and Q13) and DESIGN (S-18, Notas de licencia); no license note is shown before the version list is built (TASK-062)
+
+### WI-018 — Bible version list with license notes (TASK-062)
+
+- Ajustes now has a Versiones row (first) that opens the version list (S-18): Reina Valera Gómez 2004, 1909 and 1858 with their coverage and the license note of each, shown in full as stored (AC-FR008-01)
+- Choosing a version switches the reader to it and shows 'Ahora lees en <versión>'; a failure keeps the previous version and shows 'No se pudo cargar esta versión' with Reintentar
+- If the list cannot be read, a block with 'No se pudieron cargar las versiones' and Reintentar is shown
+- The status line on meaning search and 'Ver la descarga' wait for WI-025 (recorded in DESIGN)
+- Tests: JVM and Robolectric tests for the list, the repository and the view model; instrumented run 121 tests, 0 failures, 1 skipped by design
+
+### WI-018 — Reina Valera 1858 alert and New Testament books (TASK-063)
+
+- Choosing Reina Valera 1858 first shows 'Solo Nuevo Testamento' with Cancelar and 'Usar Reina Valera 1858'; when the saved reading is in the Old Testament it adds 'Tu lectura pasará a Mateo 1.' (AC-FR007-01)
+- After confirming, the reader opens the first available book (Mateo 1) and the book picker lists only the 27 New Testament books with the note (AC-FR007-02)
+- Cancelar keeps the current version and nothing is saved
+- Tests: JVM tests for the reading move, the dialog state and the reader; instrumented run 127 tests, 0 failures, 1 skipped by design
+
+### WI-018 — Previous version kept when a new one cannot be loaded (TASK-064)
+
+- Before switching, the stored verse count and book list of the version are compared with its import record; on a mismatch the previous version stays, 'No se pudo cargar esta versión' is shown with Reintentar and only an error code is logged (AC-FR009-01)
+- Fault-injection tests at domain, database and UI level
+- Check time on the emulator: 59 to 74 ms for the three versions; instrumented run 128 tests, 0 failures, 1 skipped by design
+
+### WI-019 — Store annotations by verse ID, schema v2 (TASK-065)
+
+- Database version 2 with Migration 1 to 2 (adr-017): a note belongs to a verse range and a highlight stores the exact words of one version with a fingerprint, never the text; bookmarks unchanged
+- Highlights show the exact words in their version and the whole verses elsewhere or when the text changed (AC-FR011-03)
+- Tests: migration, repository, fingerprint, planner and resolver; 495 JVM tests; instrumented run 128 tests, 0 failures, 1 skipped by design
+
+### WI-019 — Atomic saves and failure mapping (TASK-066)
+
+- Each bookmark, highlight and note save is one transaction; a failure, including a full disk, returns SaveFailed and leaves no partial row (AC-FR012-01)
+- Failures are logged with operation, error code and counts only, never note or verse text
+- A new note highlights its words in yellow in the same transaction (AC-FR011-04); a note body is at most 200,000 characters
+
+### WI-019 — Removal, editing and the bookmarks and notes list (TASK-067)
+
+- Removing a bookmark, highlight or note, and editing a note. Removing a highlight made in another version takes out only the selected verses.
+- A list of bookmarks and notes, newest first; a bookmark and a note share a row only when the note is exactly that verse.
+- An `Annotations` facade wired into the app container. No screen yet (WI-020), so no new phone check.
+- Checks: Gradle gate and gitleaks passed; 547 app JVM tests; 128 instrumented tests, 0 failures, 1 skipped; database schema unchanged.
+
+### WI-020 — Release 1 scope decisions (TASK-068)
+
+- Approved by the user: Añadir a sermón is shown and disabled ("Llegará en una próxima versión"); a simple bookmarks and notes list is built.
+- A plain tap on a verse opens the menu; a long press on a verse number still selects the whole verse.
+- AC-FR010-01 now says seven actions and Compartir; US-003 SCENARIO 1 is read with the per-version highlight rule of FR-011 (recorded in SPEC; PRODUCT.md unchanged).
+
+### WI-020 — Verse menu, Copiar versículo and Compartir (TASK-069)
+
+- A plain tap on a verse opens a bottom menu with the seven FR-010 actions and Compartir. Copiar versículo and Compartir work; the other rows are disabled for now.
+- The selection toolbar has a new "Más" button that opens the menu on the selected words.
+- Checks: Gradle gate and gitleaks passed; 572 app JVM tests; 141 instrumented tests, 0 failures, 1 skipped. The 200 ms budget is logged in debug builds, not asserted exactly; the sheet position is for the phone checklist.
+
+### WI-020 — Guardar, Resaltar, Añadir nota and their marks (TASK-070)
+
+- The verse menu now saves a bookmark, highlights in four colors and adds a note; each can be removed, and a note can be edited.
+- Bookmarks show as a ribbon, highlights as colors, notes as a dot, in every version (exact words in the version where selected, whole verses in the others).
+- A failed save shows "No se pudo guardar" with Reintentar and leaves the screen as it was; an unreadable note shows "No se pudo abrir la nota".
+- Checks: Gradle gate and gitleaks passed; 607 app JVM tests; 158 instrumented tests, 0 failures, 1 skipped. Fade timing and the ribbon line break are left for the phone checklist.
+
+### WI-020 — Bookmarks and notes list (TASK-071)
+
+- The Leer drawer has a Marcadores y notas tab next to Historial, newest first, with book, chapter, verse and the start of each note. It opens on the last tab used.
+- Tapping an entry opens that verse in the reader and flashes it; a verse missing from the active version offers the version picker.
+- Checks: Gradle gate and gitleaks passed; 618 app JVM tests; 167 instrumented tests, 0 failures, 1 skipped. The flash is left for the phone checklist.
+
+### WI-010 — Embedding wrapper and int8 cosine scan (TASK-026)
+
+- core: input building, masked mean pooling with unit length, int8 quantizer, heap and memory-mapped vector stores, top-k selection and the cosine scan, tested against a float reference.
+- app: an ONNX embedder behind a small session interface, loaded off the UI thread; only the thin ONNX adapter has no unit test (the benchmark in TASK-027 runs it on a device).
+- Checks: Gradle gate and gitleaks passed; 244 core and 628 app unit tests; app coverage 0.965.
+
+### WI-010 — Search latency benchmark harness (TASK-027)
+
+- An instrumented benchmark that measures model load, the first query, warm p50 and p95 for tokenize, embed and both scans, and peak memory; it runs only with -e rsk001 true and can fill memory with incompressible ballast.
+- A device test checks the embedder against the RSK-014 reference (cosine 0.9976). docs/ENVIRONMENT.md has the new "Search latency benchmark (RSK-001)" section.
+- Checks: Gradle gate and gitleaks passed; emulator smoke run passed with identical heap and memory-mapped hits (emulator numbers are smoke only); 171 instrumented tests, 0 failures, 2 skipped (the known one and the benchmark without its flag).
+
+### WI-010 — Measure on the reference device and write the spike report (TASK-028)
+
+- Ran the benchmark on the Samsung Galaxy S24 FE (Android 17): baseline A plus constrained runs B1, B2, B3 and C (2 ORT threads) with a 1500 MB availMem ballast. Worst warm end-to-end p95 is 46.4 ms memory-mapped and 44.5 ms heap, against 2000 ms.
+- Verdict PASS in `docs/spikes/rsk-001-search-latency.md`. Recommendation for WI-021: memory-mapped access (scan p95 1.7 to 2.7 ms slower than heap, cold scan at most 29 ms).
+- Fixed the benchmark ballast (SharedMemory on API 27 and later; direct buffers stopped at 192 MB on the phone). Raw per-query timings are in `docs/spikes/rsk-001-raw-numbers.csv`.
+- Verification: every `am instrument` run ended `OK (1 test)`; the gate and gitleaks pass.
+
+### WI-012 — Decide the Phase 0 gate (TASK-031)
+
+- Phase 0 passed on 2026-12-18 (go approved by the user): RSK-014, RSK-006, RSK-001 and RSK-018 all record `Verdict: PASS`; no FAIL, so no ADR was needed.
+- WI-021 now names memory-mapped access (RSK-001: worst warm p95 46.4 ms against 2000 ms); WI-034 and its task name the base module with no asset pack (RSK-018: at most 120.7 MB of 500 MB).
+- Verification: `grep -H Verdict: docs/spikes/*.md` lists the four reports with PASS; the gate and document checks pass.
+
+## 2026-12-18
+
+### WI-038 — Argumentar: one screen with effort modes (TASK-128)
+
+- Added FR-049 (one Argumentar screen with the Buscar, Buscar en detalle, and Pensamiento profundo modes), FR-050 (offline knowledge graph, Release 4), and FR-051 (Crear prédica) with their criteria to SPEC.md; FR-048 and AC-FR048-04 now open Argumentar in Buscar mode. The Buscar tab is removed
+- Added WI-038 to WI-040 and TASK-128 to TASK-139 to PLAN.md and TASKS.md; WI-039 (design) must finish before any UI or backend task of WI-024, WI-029, and WI-031; WI-024, WI-025, WI-029, WI-030, WI-031, and WI-032 were re-scoped; WI-040 (graph, TASK-134 to TASK-137) is in Release 4
+- Amended docs/PRODUCT.md with the user's approval (requirements, US-005 scenarios 4 to 7, the Argumentar descriptions, the roadmap). docs/DESIGN.md and docs/design are changed in WI-039
+- Verification: `validate_config.py check` and `render --verify` pass with the new PRODUCT.md content hash recorded; `python -m unittest discover -s tests` passes; the gate and gitleaks pass.
+
+### WI-039 — Amendments decided by the user before the design (TASK-129 to TASK-131)
+
+- Renamed the chat screen and tab from Argumentar to Charlar in SPEC.md, PLAN.md, TASKS.md, `docs/PRODUCT.md`, `docs/DESIGN.md`, `config.yaml` (and the rendered constitution), the README, and the mockups (`argumentar.html` is now `charlar.html`). Earlier CHANGELOG entries keep the old name. The Kotlin code and strings still say Argumentar until TASK-139.
+- Buscar is now exact words and references only, with no vectors. Meaning search (the on-device embedding and vector index) serves Buscar en detalle and Pensamiento profundo, so the vector download card belongs to those modes. Amended FR-013 to FR-017, FR-018, FR-049, AC-FR013-01, AC-FR015-01, AC-FR017-01, AC-FR049-01, UC-004, US-004 SCENARIO 1 (now "Exact words offline"), US-005 SCENARIO 4, the success metric, and WI-023 to WI-026 and their tasks. Buscar results have no relevance indicator.
+- Crear prédica sits with Copiar and Compartir in the selection actions and its result is a message in the chat, so there is no S-25 screen and no `predica.html`. FR-051, AC-FR051-01, US-005 SCENARIO 7, TASK-138, and TASK-129/130 were amended. The effort mode is chosen from a list below the chat box. `buscar.html` is deleted in TASK-130.
+- Re-recorded the content hash of `docs/PRODUCT.md` with the user's agreement to amend it inside this PR; the user's review of the PR is the approval.
+- Open for TASK-131: what Buscar pasajes relacionados does now that Buscar has no meaning search.
+- Verification: `validate_config.py check` and `render --verify` pass.
+
+### WI-039 — Update DESIGN.md for the single Charlar screen (TASK-129)
+
+- DESIGN.md: three-tab bar, Buscar as exact words and references only, effort list below the chat box, Buscar en detalle, Pensamiento profundo disabled, selection bar with Copiar, Compartir and Crear prédica (the prédica is a chat message), new appended section, Correcciones table and a pending approval block.
+- Verification: validate_config.py check and render --verify pass.
+
+### WI-039 — Update the HTML mockups for the single Charlar screen (TASK-130)
+
+- charlar.html (27 states) and vector-download.html rebuilt; three-tab bar and routes swept in 15 mockups; saved-chats shows each chat mode; index.html has 19 cards; buscar.html deleted.
+- Verification: shared blocks identical to reader.html, #audit=strict PASS on the edited files, no external resources, no buscar.html references.
+
+### WI-039 — Approve the single-screen design (TASK-131)
+
+- The user approved the single-screen design on 2026-12-18; the approval block in docs/DESIGN.md records approver, date and commit, and every "(propuesta)" became "(aprobada)". WI-024, WI-025 (card parts) and WI-029 to WI-032 can now start.
+- Verification: validate_config.py check and render --verify pass.
+
+### WI-021 — Propose index file format v1 (TASK-072)
+
+- adr-019 (index file format v1) accepted by the user on 2026-12-18: little-endian 4096-byte header, packed verse-ID table, float32 scales, 16 KB-aligned int8 block, payload SHA-256, typed rejection reasons; clarifies adr-004. Added AC-FR013-07 to SPEC.md.
+- Verification: validate_config.py check and render --verify pass; unittest 172 OK.
+
+### WI-021 — Index reader, writer and header check in core (TASK-073)
+
+- core.index: IndexWriter (deterministic), IndexReader (header and structure checks, optional payload SHA-256, memory-mappable read-only vector view), 12 typed rejection reasons, VerseIdTable, PinnedIndexIdentity (adr-012 values), core.hash.Sha256.
+- Verification: 47 new tests (every rejection reason, golden bytes, round trip against HeapInt8Vectors for heap, direct, offset and mapped buffers); ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug pass.
+
+### WI-021 — Create the index-builder module (TASK-074)
+
+- New index-builder JVM module (ONNX Runtime JVM 1.32.0, approved): PassageIndexBuilder, IndexBuildRunner (checks the adr-012 model hash, atomic write, read-back with payload check, .vec.sha256 sidecar), local buildIndexes and indexDeterminism tasks, /indexes/ git-ignored, CI lockfile check extended, docs/ENVIRONMENT.md section. The shared encoder seam and SequenceEmbedder moved into core.
+- Verification: 36 index-builder tests (fake encoder, invented CSV); ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug, gitleaks, validate_config and unittest pass. The real model and buildIndexes are not run until TASK-075.
+
+### WI-021 — Build the three indexes and test determinism (TASK-075)
+
+- Built the three Release 1 indexes locally with :index-builder:buildIndexes (AMD Ryzen 7 7735HS, ONNX Runtime JVM 1.32.0, one thread, model SHA-256 checked against adr-012, about 13 minutes in total): rvg_2004.vec 12205312 bytes, 31102 rows, SHA-256 b0eaa99422e436c95a3a25a06222e6445bb0e1b0417390e4ccd489854aecee95; rv_1909.vec 12205312 bytes, 31102 rows, SHA-256 d49d605ef96aa3f1af3ac8cf460965dd8dc9041e431a3ca2aa687b487044f399; rv_1858.vec 3137408 bytes, 7957 rows, SHA-256 7423e06bc4a43847649202e56b659d7396a81161d7a358b7cff7c7aea8dcdd53. The files are in the git-ignored indexes/ folder, never committed. Each is 9232 bytes larger than the RSK-018 stand-in for the full versions (header and alignment).
+- Determinism (RSK-004): the gate test rebuilds an invented excerpt with a fake encoder and matches the stored hash exactly; the local indexDeterminism task builds the same excerpt twice with the real model and matches the stored real-model hash 3058a589...cdaa exactly (19456 bytes). The stored reference excerpt-real-model.vec (invented text) allows the approved tolerance on other CPUs.
+
+### WI-022 — Build the old-spelling map (TASK-076)
+
+- Local task :core:spellingCandidates lists candidate old spellings of rv_1858 and rv_1909 against the rvg_2004 vocabulary into the git-ignored spelling-candidates/ (6994 candidates: class A 794, B 5321, C 879). Reviewed by the assistant on the owner instruction (the owner dropped the manual review): 687 entries committed in core as old-spelling-map.tsv (proper-name and loanword digraph rules ph/th/ch/doubles, plus a short hand-picked list of common words and a few names). Joined forms (hyphen or apostrophe) are report-only.
+- Verification: 39 new tests, map invariants enforced at load; ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug, validate_config and unittest pass.
+
+### WI-022 — Write normalizer v2 and re-normalize at launch (TASK-077)
+
+- TextNormalizer v2: the v1 rules, then every word goes through the reviewed old-spelling map (OldSpellingMap); NORMALIZATION_VERSION is 2, so the existing launch import re-normalizes every stored Bible version from the bundled files, off the UI thread, while the first-run screen is shown. No schema or table change. The map parser accepts Windows line ends.
+- Verification: new tests for reviewed pairs, fue/fué and a/á, every map entry, and a re-import of an older stored version; ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug pass. Known limit (unchanged): a stored version whose bundled file is missing keeps its old text.
+
+### WI-022 — Add the exact-text query (TASK-078)
+
+- Exact-text search (FR-038): SearchExactText normalizes the query with TextNormalizer v2 and returns the verses of the active version that hold every word as a whole word, in any order, in Bible order, limit plus one to detect the cut-off; more than 32 distinct words returns no results and a flag. Room scan query (instr over normalized_text, bound words) behind a domain interface; core NormalizedWords and WordMarker give the spans of the verse words to mark. No schema change. Decision scan vs FTS (provisional): on the API 26 emulator with 31102 invented verses the worst case (two words never found, full scan) has p95 70.0 ms (p50 60.1, cold first query 81.4) against the 150 ms threshold; single frequent word p95 11.2 ms; four words p95 64.5 ms. The FTS4 probe in the throwaway benchmark database was not a fair comparison (the run was cut at the timeout, its query plan scanned the virtual table, p95 2886 ms) and is not a reason to change the scan. The same benchmark on the phone is on the end-of-WI checklist; if it misses 150 ms, return to Design for FTS (schema approval).
+- Verification: 30 new unit tests (core NormalizedWords/WordMarker, SearchExactText, SQL builder, Room repository with the Jesús lloró fixture and fué/fue, á/a pairs); ktlintCheck detekt lint testDebugUnitTest jacocoCoverageVerification assembleDebug pass; benchmark run on the emulator only, never the phone.
+
+### WI-023 — Load the model and index with the unavailable state (TASK-079)
+
+- Search model and index delivery: new Gradle asset tasks copy the E5 model, tokenizer files and the RVG 2004 index from the git-ignored models/ and indexes/ folders into assets/search/ with a manifest (size and SHA-256) and a sidecar hash check; debug builds skip missing inputs, release builds fail. Compression is kept (no noCompress).
+- On first use the app copies them once to app storage (hash check, atomic move, storage-full check), opens the model with 2 ORT threads and maps the index, checking the adr-019 header (payload hash only after a copy). Every failure becomes the state La búsqueda no está disponible with a reason; reading and Buscar do not depend on it. Loading starts when the shell is shown.
+- Verification: about 52 new unit tests (installer, both loaders, state machine, engine, query encoder); full gate passes; the Bible manifest is byte-identical; the phone checks (first-copy time, cold load, memory, onShellShown UI test) go on the end-of-WI checklist.
+
+### WI-023 — Write the search use case and the offline test (TASK-080)
+
+- Meaning search use case (FR-013): SearchSemantic waits for the engine of the chosen version, searches with the maximum of results (default 15), reads the verse texts and returns them in hit order without any relevance value for the screen; when the engine is unavailable it returns the reason, any other failure becomes a result, never a crash. New setting search.max_results (one value for Buscar and Buscar en detalle, range 5 to 30, default 15; no schema change; its screen is WI-024).
+- Offline proof (AC-FR014-02): a test installs a ProxySelector guard and runs the real search chain (loader, installer, use case, exact search) with no connection attempted, and a source scan fails if the search packages mention a network library. Limits: a JVM test cannot prove the OS sends nothing; airplane mode on the phone is on the end-of-WI checklist (AC-FR014-01).
+- Verification: 21 new unit tests; the full gate passes.
+
+### WI-023 — Write the Spanish Bible reference parser (TASK-081)
+
+- Reference parser (FR-016): core parses Spanish references such as Juan 3:16, Jn 3:16, 1 Corintios 13, Primera de Juan 4:8, Gén 1:1-3, Juan 3:16-4:2 and Juan 3-4, case and accent insensitive, using a 66-book alias table (book-aliases.tsv, 197 names and abbreviations, approved by the user: Jn=Juan, Jon=Jonás, Jud=Judas, Jue=Jueces, Fil=Filipenses, Flm=Filemón; Es, Na, Ag, Jdt and Mar left out) plus each version book names. A book name alone and a reference followed by other words are not references.
+- ResolveReference checks the result against the version books, chapter counts and verse counts: Passage, BookNotInVersion (for example Génesis in the New Testament-only RV 1858), OutOfRange or NotAReference; in a one-chapter book a single number is a verse (Judas 5). The opening of the passage from Buscar is WI-024.
+- Verification: 36 new unit tests; the full gate passes; core coverage passes.
+
+### WI-023 — Add hybrid ranking (TASK-082)
+
+- Hybrid ranking in core: reciprocal rank fusion of the meaning list and the exact-text list (starting constant k=60, tuned in WI-026), one entry per verse, ordered by score then best rank then Bible order, keeping the exact-match flag. Decision by the user: all exact matches count as tied (exact search returns Bible order, not relevance). It feeds only the retrieval of Buscar en detalle and Pensamiento profundo; Buscar uses exact text and references only.
+- Verification: 10 new unit tests (hand-computed example, tie-breaks, determinism, seeded property loop); the source scan now requires core/ranking; the full gate passes.
+
+### WI-024 — Write the effort-mode router and the Buscar mode (TASK-132)
+
+- Domain effort modes (Buscar, Buscar en detalle, Pensamiento profundo) and a router. Buscar (SearchBuscar) tries the Bible reference first (a verse, a range, a whole chapter, a chapter range) and otherwise runs the exact-word search (accents, case and old spellings ignored; more than 32 words is reported, not run), with verses in Bible order, the matched words marked and the exact-match flag; no network, provider, key or vectors. The two AI modes answer unavailable and call nothing until WI-029 and WI-040. A missing passage (book not in the version, chapter or verse out of range) is reported so the reader can open the picker.
+- Verification: 19 new unit tests (search, router, modes) plus three offline-guard tests that route Buscar word queries, Buscar references and an AI mode and see no connection attempt (AC-FR014-02); the full gate passes.
+
+### WI-024 — Build the Charlar screen with the Buscar mode (TASK-083)
+
+- Charlar screen in Buscar mode (FR-015, FR-038, FR-049), mounted in the existing tab slot (the rename to Charlar and the three-tab bar are TASK-139): chat log with the question bubble and a results block per query, the query field with its send button, and the mode list below it (Buscar, Buscar en detalle, Pensamiento profundo disabled with its reason). Result cards show the reference, the verse text with the matched words in bold, the coincidencia exacta mark and an Abrir capítulo button; loading skeleton after 300 ms, empty state, cut-off note, and the unavailable banner of the AI modes (Usar el modo Buscar, Reintentar). Opening a passage from a card or a reference, the selection and verse-menu entries and the Ajustes > Buscar screen are later tasks; the Ajustes de búsqueda button stays hidden until a screen exists.
+- New copy proposed for review (not in the approved DESIGN): the too-many-words and failed-search blocks. Verification: 19 new ViewModel tests; 38 UI tests passed on the emulator (Charlar screen and flow, shell and Ajustes navigation); full gate passes. Phone checks (TalkBack, 200 % font) go on the end-of-WI checklist.
+
+### WI-024 — Open direct references and results (TASK-084)
+
+- A valid reference typed in Charlar opens the passage in the reader at once (FR-016) and the verses are also listed in the chat; a result card Abrir capítulo opens the reader at that verse with the brief highlight (FR-015). A missing chapter or book opens the picker with the banner. Back from the reader returns to Charlar with the chat kept; a tab-bar tap clears that return path. A debug-only timer logs the milliseconds from search to the results block (no text) for the US-004 timings.
+- Verification: new unit tests (ShellLinks, BuscarTiming); 48 UI tests passed on the emulator (reference, Abrir capítulo, missing chapter, tab-bar origin, plus the Charlar and shell regression classes). The airplane-mode timing on the phone (US-004 scenarios 1 and 2) goes on the end-of-WI checklist.
+
+### WI-024 — Wire Buscar pasajes relacionados (TASK-085)
+
+- The verse-menu row Buscar pasajes relacionados is enabled and opens Charlar in Buscar en detalle with the field filled with Pasajes relacionados con <referencia>, nothing sent and the chat cleared (the mode decided in TASK-131, U-17). The row stays disabled where no hook exists. Preguntar a la IA stays disabled. Fixed a race in the Charlar field that could erase a draft arriving from another tab (the field reported its empty first value after the arrival).
+- Open point for the user: Buscar en detalle answers with the unavailable banner until WI-029, so the row leads to a mode that cannot answer yet; the task text still calls the mode an open question (stale, left unchanged). Verification: 55 UI tests passed on the emulator (verse menu, Charlar flow, reader); full gate passes.
+
+### WI-024 — Open Buscar from the selection toolbar (TASK-127)
+
+- Buscar now appears in the reader selection toolbar: it clears the selection and opens Charlar in Buscar mode with the selected words in the field, nothing run and no network (FR-048, AC-FR048-04). The button stays hidden where there is no Charlar to open.
+- Verification: 46 UI tests passed on the emulator (selection toolbar, Charlar flow, reader). The flow test only checks that the field is not blank because the selected words depend on where the long press lands; the exact text is on the phone checklist.
+
+### WI-024 — Show three tabs and update the S-03 card (TASK-139)
+
+- The bottom bar now shows Leer, Charlar and Ajustes (the Buscar tab is gone and Argumentar is renamed Charlar, route and label). The S-03 card says Tres pestañas with the approved text; readers who closed the card do not see it again (same setting).
+- Verification: 107 UI tests passed on the emulator (shell, root, Ajustes, reader, Charlar, selection and verse menu); full gate passes. The optional Navegación principal description was not added.
+
+### WI-025 — Disable ONNX Runtime telemetry before any network permission (TASK-140)
+
+- ONNX Runtime telemetry is off (FR-014): the telemetry provider and the two permissions the onnxruntime-android library merged into the app (INTERNET and ACCESS_NETWORK_STATE) are removed through the app manifest, and the shared ORT environment is created with the library telemetry switch set to off (OrtEnvironments, public setTelemetry(false) in 1.32.0). The unit tests read the merged debug and release manifests and fail if an onnxruntime component or any permission outside an explicit allow-list returns; TASK-087 will add INTERNET to that list on purpose.
+- Correction: the entry of 2026-12-16 saying the app declares no INTERNET permission was wrong. The merged manifest had INTERNET and ACCESS_NETWORK_STATE from onnxruntime-android since ONNX Runtime was added. Nothing in the app used them, and ORT telemetry failed to start on the API 26 emulator, but on other devices it may have been able to send. What the library client reads (from its sources): device manufacturer and model, OS version strings, an identifier derived from the Android ID, and the connectivity state. Its endpoint was not read.
+- Verification: 4 new unit tests (merged-manifest privacy, environment seam); full gate passes; on the emulator the new device test passes, startup shows no ORTTelemetry log lines and the installed app requests no network permission (docs/ENVIRONMENT.md, Confirming ONNX Runtime telemetry is off). The same check on the phone goes on the end-of-WI checklist.
+
+### WI-025 — Host the vectors and commit the download manifest (TASK-086)
+
+- The index files of Reina Valera 1909 and 1858 are hosted in a public Hugging Face dataset (gamug/evangeliza-vectors; embeddings only, no verse text; both texts are public domain). The assistant uploaded them on the user instruction, with the token read from .env inside a script and never printed; rvg_2004.vec (licensed text) and the Bible CSV files were not uploaded. Committed manifest app/src/main/assets/vectors/manifest.properties (format 1; URL, size, SHA-256 and index format per version).
+- Verification: anonymous requests to both URLs return the recorded size, a full anonymous download matches the recorded SHA-256, and Range requests answer 206 (needed by the downloader); gitleaks detect and the gate pass. Default of Q22 (the user uploads by hand) was replaced by the user instruction to upload with the assistant.
+
+### WI-025 — Write the resumable downloader (TASK-087)
+
+- Added the resumable vector downloader for Reina Valera 1909 and 1858 (FR-045, FR-046): OkHttp 5.5.1 (new dependency, user-approved, with MockWebServer 5.5.1 for tests), Range resume from the partial file, 15 s connect and 30 s read timeouts, 4 attempts with 1-2-4 s backoff, and a storage check. A finished file must match the manifest size and SHA-256 and then pass the full adr-019 check with payload verification before an atomic move into filesDir/vectors; a rejected file is never kept (AC-FR045-02). A server that cannot resume restarts the download from zero. The state is a per-version flow (DownloadState) behind the VectorDownloads interface; the screen that uses it is TASK-088. The app now declares INTERNET (only that permission); all network code lives in data/download and a new test fails if network APIs, HF_TOKEN or an Authorization header appear elsewhere in the app sources. The merged-manifest test allows INTERNET and still forbids any ONNX Runtime component.
+- Dependency side effects: androidx.startup 1.1.1 -> 1.2.0 (okhttp requirement), okio 3.18.1, and mockwebserver3 5.5.1 as a test-only transitive of mockwebserver; okhttp adds one startup meta-data entry (PlatformInitializer) to the existing InitializationProvider. ACCESS_NETWORK_STATE stays removed: TASK-088 decides about Wi-Fi detection.
+- Verification: 49 new unit tests (832 in total), the download tests passed 3 reruns in a row, full gate and gitleaks pass, and the app starts on the emulator with INTERNET as its only network permission. Not verified: a real download from Hugging Face and interruption behaviour on a phone (end-of-WI checklist).
+
+### WI-025 — Build the download offer, progress, and failure states (TASK-088)
+
+- Added the S-12 vector download card to Charlar (FR-045, FR-046): in Buscar en detalle, while the active version has no vectors (Reina Valera 1909 or 1858), a card between the chat and the compose field offers the download ("unos 12 MB" / "unos 3 MB"), shows progress with pause, resume and cancel, "Comprobando el archivo…", the done notice (closed with "Cerrar aviso", the next message or a version change), and the interrupted and failed states with their reasons and Reanudar or Reintentar. Reading, Buscar and exact search stay available, and the card never shows in Buscar or for the bundled version. Announcements are polite and throttled to the start, 25, 50 and 75 %, and each state change; the bar is named "Descarga de la búsqueda por significado"; buttons are at least 48 dp and wrap at 200 % font.
+- Deferred or new, for the user to decide: (1) without the ACCESS_NETWORK_STATE permission (kept removed by TASK-140) the Wi-Fi line, the mobile-data variant, the offline variant and the pause on Wi-Fi loss (DESIGN W-12, W-13) are not built; a lost connection shows the approved interruption card with Reanudar. (2) New copy: "Motivo: ocurrió un error inesperado." for an unknown failure. (3) The done notice and the "keep reading" line use the newer WI-039 mockup texts, which differ from DESIGN.md S-12 lines 1182-1183. (4) The "Búsqueda por significado: requiere descarga" status line in Ajustes > Versiones (S-18) is not built. (5) Sending in Buscar en detalle still ends in the unavailable banner until WI-029, because semantic search is not wired into Charlar yet; for the same reason the load-time rejection path (discard) is not wired, and a failed check shows only through the download itself.
+- Verification: 12 + 4 new unit tests and 11 new ViewModel tests, full gate and gitleaks pass; on the emulator 43 tests pass (DownloadCardScreenTest 16, DownloadCardFlowTest 2, and CharlarFlowTest and CharlarScreenTest as regression). Not verified: a real download and interruption on a phone, TalkBack, 200 % font on a real device, reduced motion (end-of-WI checklist).
+
+### WI-026 — Spanish search test query set approved (TASK-089)
+
+- The user approved a 40-query Spanish set on 2026-12-19 (34 drafted plus 6 paraphrase queries), with expected verse IDs only, in `index-builder/src/test/resources/eval/search-queries-es.tsv`. Pass threshold: 100% of the set (Q19).
+- 13 Old Testament verse IDs do not exist in RV 1858 (New Testament only); the TASK-090 harness skips them and does not score a query for a version that has none of its expected IDs (32 of 40 queries are scored for 1858). Expected verse for "El perdón de los enemigos" is Mateo 5:44 and Lucas 6:27-28 (chosen by the assistant, approved with the set).
+- New `SearchQuerySetParser` (index-builder main, reused by TASK-090) with error reasons and line numbers; tests `SearchQuerySetTest`, `SearchQuerySetParserErrorsTest`, `SearchQuerySetIdErrorsTest`, including a check that every approved query is in the tokenizer parity queries file.
+- The parity queries file keeps its 43 edge-case queries and gains the 38 approved queries it lacked (81 lines). Oracle regenerated; `./gradlew :core:tokenizerParity` reported 0 mismatches on rv_1858, rv_1909, rvg_2004 and the 81 queries (Verdict: PASS). The RSK-001 latency benchmark reads the same file, so a re-run would use 81 queries, not 43.
+- Plan Q19 row, ENVIRONMENT.md and the RSK-006 spike note updated.
+
+### WI-026 — Search evaluation harness (TASK-090)
+
+- New local task `./gradlew :index-builder:evaluateSearch` scores the approved 40-query set per version in three modes: semantic (Int8CosineScan over the real index and model, query prepared as the app does), exact (JVM mirror of the app's whole-word scan, Bible order) and hybrid (core `ReciprocalRankFusion` over semantic top 15 and exact 15). It prints the top-5 hit rate and the misses (query, expected IDs, top-5 IDs only, never verse text) and writes `index-builder/build/reports/search-eval/search-eval.md`.
+- Decision without a dialog: HYBRID is the headline mode for the AC-FR013-02 verdict (it is the retrieval the AI modes will use; semantic and exact are informational). One constant (`HEADLINE_MODE`) changes it.
+- Scoring rule: expected IDs a version lacks are skipped; a query with none left is not scored (rv_1858 scores 32 of 40); any remaining expected ID in the top 5 is a hit. Options by Gradle property: rrfK, exactRanks (TIED or IN_ORDER), semanticTopN, exactLimit, evalFailOnMiss (default false: exit 0 on misses so TASK-091 can tune; setup errors exit nonzero). The pinned-model check moved from `IndexBuildRunner` to `checkPinnedModel` (same messages); `SearchEvalMainKt` is excluded from jacoco like `IndexBuilderMainKt`.
+- First real run (rrfK=60, TIED): hybrid hit rate 45.0% (rvg_2004), 45.0% (rv_1909), 53.1% (rv_1858); semantic 42.5% / 47.5% / 53.1%; exact 17.5% / 15.0% / 18.8%. The 100% threshold is not met; calibration is TASK-091. Tested: `-Pevangeliza.rrfK=1 -Pevangeliza.exactRanks=IN_ORDER` changes the settings line, `evalFailOnMiss=true` exits 1, an empty index folder fails with 'Index file not found'.
+- docs/ENVIRONMENT.md: new section 'Evaluating search quality (TASK-090)'.
+
+### WI-026 — Preprocessing experiments and first quality report (TASK-091, part 1; task stays open)
+
+- New local task `./gradlew :index-builder:evaluatePreprocessing`: compares experimental preprocessing variants (v1 control, float scan, query/passage prefix swaps, normalized text, one-verse context window) with the TASK-090 evaluator. Float embeddings are cached under `index-builder/build/experiments/` in a private format the app cannot load; nothing is uploaded or shipped, and preprocessing version 1 (adr-019) is unchanged.
+- Result: no variant gets near the 100% threshold. The v1 control reproduces the baseline exactly; int8 costs nothing; swapping the prefixes loses 7-12 points; context windows lose about 20 points; normalized text adds 3-5 points to the hybrid rate (about 50%). The fusion constant (1-100) and candidate pools make no difference. Misses are real misses, not near misses.
+- Written to `docs/evaluation/search-quality.md`. TASK-091 is NOT ticked: the threshold decision (Q19) and the relevance-indicator calibration wait for the user (keep 100% and change model/retrieval design, or revise the threshold and set).
+
+### WI-026 — Candidate recall and rerank measurement (TASK-091, part 2; task stays open)
+
+- Local measurement with the current embedding model: recall of an expected verse at 100 candidates is 84.4% (rv_1858) and 75.0% (rv_1909). A multilingual cross-encoder (`mmarco-mMiniLMv2-L12`, int8, 118 MB, downloaded to the git-ignored `models/` with the user's approval) lifts top-5 to 62.5% and 65.0% with 50 candidates. A larger embedding model was excluded by the user to keep the app light. Results in `docs/evaluation/search-quality.md`. TASK-091 stays open for the threshold or query-set decision.
+
+### WI-026 — Expected verses broadened to whole passages (TASK-091, part 3; task stays open)
+
+- On the user's request the 40 approved queries now expect whole passages (506 verse IDs; the query file accepts ranges `book-chapter-first..last`). The assistant chose the passages; the user can review them in PR. rv_1858 scores 33 of 40. Hybrid top-5: rvg_2004 57.5%, rv_1909 55.0%, rv_1858 66.7%. With the local cross-encoder over 20 to 50 candidates: 65-70%. The threshold stays unmet; see `docs/evaluation/search-quality.md`.
+
+### WI-026 — Model comparison on the phone and adr-020 (TASK-091, part 4; task stays open)
+
+- Small, base and cross-encoder rerank were compared for quality on the developer machine and for time and memory on the S24 FE. The user approved adr-020 on 2026-12-21: `multilingual-e5-base` int8 without rerank, superseding adr-004 and adr-012. Implementation waits for a constitution amendment and planned tasks. Results in `docs/evaluation/search-quality.md`. TASK-091 stays open for the threshold and the relevance indicator.
+
+### Constitution amendment 2.0.0 — embedding model (adr-020)
+
+- Section: Technological foundation, Search and Embeddings. Change: semantic search uses `multilingual-e5-base` (int8) instead of `multilingual-e5-small` (int8),; the decision is adr-020, which the rule does not cite because `docs/PRODUCT.md` may only reference the ADRs of its own snapshot. Rationale: a correct passage reaches the top 5 for about 12 points more of the approved queries (`docs/evaluation/search-quality.md`). Version: 2.0.0 (MAJOR, a stated guarantee is redefined).
+- Migration: the indexes of every version are rebuilt with 768-dimension vectors and uploaded again; the app rejects indexes of the old model; the model and the index in the install grow. Tokenizer parity, search latency (including a 4 GB device), Play size and search quality are checked again with the new model before release. Nothing is implemented by this amendment.

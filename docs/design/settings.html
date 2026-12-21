@@ -225,8 +225,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 </div>
 <nav class="tabbar" aria-label="Navegación principal" data-ann="2" data-ac="AC-FR027-01">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
-<button class="tab" type="button" data-go="argumentar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Argumentar</button>
+<button class="tab" type="button" data-go="charlar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" aria-current="page" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
 <div class="snack" id="snackG" role="status" aria-live="polite"></div>
@@ -535,8 +534,7 @@ function wireTabs(root) {
     b.addEventListener('click', function () {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
-      else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else if (go === 'charlar.html') MK.open('charlar.html');
       else MK.hint('ya estás en la raíz de Ajustes.');
     });
   });

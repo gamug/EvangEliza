@@ -193,6 +193,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 .crow{display:flex;align-items:center;min-height:64px}
 .crow.cur{background:var(--selection)}
 .crow .row{flex:1;min-width:0;min-height:64px}
+.row-sub{display:block;font:var(--type-caption);color:var(--muted)}
 .ctitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:var(--type-body);font-weight:600}
 .crow.cur .ctitle{font-weight:700}
 .cmore{margin-right:var(--space-xs)}
@@ -254,12 +255,11 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <main class="mk-stage" id="mk-stage">
 <div class="phone" id="phone">
 <div class="abg" id="abg" inert aria-hidden="true">
-<div class="topbar"><span class="iconbtn"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></span><span class="abtitle">Argumentar</span></div>
+<div class="topbar"><span class="iconbtn"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></span><span class="abtitle">Charlar</span></div>
 <div class="abmain"></div>
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
-<button class="tab" type="button" aria-current="page" data-go="argumentar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Argumentar</button>
+<button class="tab" type="button" aria-current="page" data-go="charlar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
 </div>
@@ -269,7 +269,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <div class="drawer-body" id="dbody">
 <button class="row nrow" id="newChat" type="button" data-ann="7" data-ac="AC-FR034-02"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="row-main"><span class="row-title">Nuevo chat</span></span></button>
 <div id="lists" data-ann="1" data-ac="AC-FR034-02"></div>
-<div class="empty" id="emptyBox" hidden data-ann="6" data-ac="AC-FR034-02"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="empty-title">Aún no tienes chats guardados</span><span id="emptyBody">Tus preguntas en Argumentar aparecerán aquí.</span></div>
+<div class="empty" id="emptyBox" hidden data-ann="6" data-ac="AC-FR034-02"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="empty-title">Aún no tienes chats guardados</span><span id="emptyBody">Tus preguntas en Charlar aparecerán aquí.</span></div>
 <div id="loadBox" data-states="loading" aria-busy="true" data-ann="8" data-ac="AC-FR027-01"><span class="sr">Cargando chats…</span><div class="row"><span class="row-main"><span class="skel" style="width:80%;margin:0"></span><span class="skel" style="width:30%;margin:0"></span></span></div><div class="row"><span class="row-main"><span class="skel" style="width:80%;margin:0"></span><span class="skel" style="width:30%;margin:0"></span></span></div><div class="row"><span class="row-main"><span class="skel" style="width:80%;margin:0"></span><span class="skel" style="width:30%;margin:0"></span></span></div></div>
 <div class="empty is-error" id="loadErr" role="alert" data-states="load-error" data-ann="8" data-ac="AC-FR027-01"><svg class="ic" aria-hidden="true"><use href="#i-error"/></svg><span class="empty-title">No se pudieron cargar tus chats</span><button class="btn" id="loadRetry" type="button">Reintentar</button></div>
 </div>
@@ -307,18 +307,19 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 <section class="mk-legend" id="mk-legend" aria-labelledby="mk-legend-h">
 <h2 id="mk-legend-h">Anotaciones</h2>
 <ol>
-<li data-ann="1" data-ac="AC-FR034-02">Cajón de Argumentar con los chats guardados por fecha (grupo B).</li>
+<li data-ann="1" data-ac="AC-FR034-02">Cajón de Charlar con los chats guardados por fecha (grupo B).</li>
 <li data-ann="2" data-ac="AC-FR035-02">Borrar un chat desde sus opciones, con confirmación; solo se borra ese.</li>
 <li data-ann="3" data-ac="AC-FR035-01">Borrar todo con confirmación; no queda ningún chat.</li>
 <li data-ann="4" data-ac="AC-FR034-01">Guardar historial apagado: los chats nuevos no se guardan.</li>
 <li data-ann="5" data-ac="AC-FR035-03">Fallo al borrar: los datos se conservan y se muestra un error.</li>
 <li data-ann="6" data-ac="AC-FR034-02">Estado vacío.</li>
-<li data-ann="7" data-ac="AC-FR034-02">Nuevo chat y Cambiar nombre (grupo B); abrir un chat lleva a Argumentar.</li>
+<li data-ann="7" data-ac="AC-FR034-02">Nuevo chat y Cambiar nombre (grupo B); abrir un chat lleva a Charlar.</li>
 <li data-ann="8" data-ac="AC-FR027-01">Carga de la lista y error al cargar, con Reintentar (aprobada).</li>
+<li data-ann="9" data-ac="AC-FR034-02">Cada chat muestra su modo (U-15).</li>
 </ol>
 <p class="mk-linkrow">Caso con fallo al borrar: <a href="#" id="lnkErr">abrir el estado delete-error</a>.</p>
 </section>
-<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-16 (TASK-039). Esta pantalla no reproduce texto bíblico. Los títulos de los chats son datos de ejemplo: los dos primeros salen de PRODUCT.md (US-005 y US-004). Los fondos de Argumentar son una copia estática e inerte; las burbujas de S-13 no se dibujan. Las fuentes de lectura son marcadores del sistema hasta TASK-042. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
+<p class="mk-note" data-ac="AC-FR027-03">Maqueta de S-16 (TASK-039). Esta pantalla no reproduce texto bíblico. Los títulos de los chats son datos de ejemplo: los dos primeros salen de PRODUCT.md (US-005 y US-004). Los fondos de Charlar son una copia estática e inerte; las burbujas de S-13 no se dibujan. Las fuentes de lectura son marcadores del sistema hasta TASK-042. Forma parte de la aprobación de diseño (AC-FR027-03).</p>
 <script>
 // mk-shared-js:begin v1
 var MK = (function () {
@@ -613,18 +614,17 @@ function wireTabs(root) {
     b.addEventListener('click', function () {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
-      else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else if (go === 'charlar.html') MK.open('charlar.html');
       else MK.open('settings.html');
     });
   });
 }
 var CH = [
-  { id: 1, g: 'Hoy', t: '10:42 a. m.', title: '¿Qué enseña la Biblia sobre la fe y las obras?' },
-  { id: 2, g: 'Ayer', t: '7:15 p. m.', title: 'El perdón de los enemigos' },
-  { id: 3, g: 'Esta semana', t: 'lun.', title: '¿Qué significa nacer de nuevo?' }
+  { id: 1, g: 'Hoy', t: '10:42 a. m.', title: '¿Qué enseña la Biblia sobre la fe y las obras?', m: 'Buscar en detalle' },
+  { id: 2, g: 'Ayer', t: '7:15 p. m.', title: 'El perdón de los enemigos', m: 'Buscar' },
+  { id: 3, g: 'Esta semana', t: 'lun.', title: '¿Qué significa nacer de nuevo?', m: 'Buscar en detalle' }
 ];
-var DRAWER_HINT = 'el cajón se cierra y vuelve a Argumentar (S-13, argumentar.html, TASK-038).';
+var DRAWER_HINT = 'el cajón se cierra y vuelve a Charlar (S-13, charlar.html, TASK-038).';
 var M = null;
 var sel = 2;
 var persistOn = true;
@@ -676,10 +676,11 @@ function chatRow(c) {
   }
   var main = h('button', { 'class': 'row', type: 'button' });
   if (c.id === M.open) main.setAttribute('aria-current', 'true');
-  main.innerHTML = (c.id === M.open ? '<span class="sr">Chat abierto. </span>' : '') + '<span class="row-main"><span class="ctitle"></span></span><span class="row-meta"></span>';
+  main.innerHTML = (c.id === M.open ? '<span class="sr">Chat abierto. </span>' : '') + '<span class="row-main"><span class="ctitle"></span><span class="row-sub" data-ann="9" data-ac="AC-FR034-02"></span></span><span class="row-meta"></span>';
   main.querySelector('.ctitle').textContent = c.title;
+  main.querySelector('.row-sub').textContent = c.m;
   main.querySelector('.row-meta').textContent = c.t;
-  main.addEventListener('click', function () { MK.hint('se abre este chat en Argumentar (argumentar.html, TASK-038).'); });
+  main.addEventListener('click', function () { MK.hint('se abre este chat en Charlar, en su modo (charlar.html).'); });
   li.appendChild(main);
   var more = h('button', { 'class': 'iconbtn cmore', type: 'button', 'aria-label': 'Opciones de ' + c.title, 'aria-haspopup': 'menu', 'aria-expanded': String(c.id === M.menu), 'data-id': String(c.id) });
   more.innerHTML = icon('more');
@@ -716,7 +717,7 @@ function render(s) {
   var busy = s === 'loading' || s === 'load-error';
   $('lists').hidden = !has || busy;
   $('emptyBox').hidden = has || busy;
-  $('emptyBody').textContent = M.on ? 'Tus preguntas en Argumentar aparecerán aquí.' : 'Guardar historial está desactivado.';
+  $('emptyBody').textContent = M.on ? 'Tus preguntas en Charlar aparecerán aquí.' : 'Guardar historial está desactivado.';
   paintLists();
   var sw = $('swSave');
   sw.setAttribute('aria-checked', String(M.on));
@@ -743,7 +744,7 @@ function back(id) {
 
 $('dClose').addEventListener('click', function () { MK.hint(DRAWER_HINT); });
 $('scrim').addEventListener('click', function () { MK.hint(DRAWER_HINT); });
-$('newChat').addEventListener('click', function () { MK.hint('se abre un chat nuevo y vacío en Argumentar (argumentar.html, TASK-038).'); });
+$('newChat').addEventListener('click', function () { MK.hint('se abre un chat nuevo y vacío en Charlar (charlar.html, TASK-038).'); });
 $('pcatch').addEventListener('click', function () { back(sel); });
 $('pmRename').addEventListener('click', function () { rnTarget = sel; MK.go('rename'); var i = $('rnIn'); if (i) i.focus({ preventScroll: true }); });
 $('pmDelete').addEventListener('click', function () { MK.go('confirm-delete'); });
@@ -767,7 +768,7 @@ wireTabs($('phone'));
 
 MK.init({
   states: [
-    ['default', 'Predeterminado', 'Tres chats guardados por fecha, el primero abierto. Guardar historial viene activado (AC-FR034-02). Tocar un chat o Nuevo chat abre Argumentar.'],
+    ['default', 'Predeterminado', 'Tres chats guardados por fecha, el primero abierto. Guardar historial viene activado (AC-FR034-02). Tocar un chat o Nuevo chat abre Charlar.'],
     ['menu', 'Menú de opciones', 'El menú de la segunda fila ofrece Cambiar nombre y Borrar (AC-FR035-02).'],
     ['confirm-delete', 'Confirmar borrar un chat', 'Cancelar queda enfocado; Atrás y tocar fuera también cancelan (AC-FR035-02).'],
     ['deleted', 'Chat borrado', 'Quedan dos filas y una región en vivo dice «Chat borrado»; no hay aviso emergente porque el cambio se ve (AC-FR035-02). El foco pasa a la fila siguiente.'],

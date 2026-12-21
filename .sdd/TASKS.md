@@ -256,11 +256,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-010 — Spike: search latency and memory on a 4 GB device (RSK-001)
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-026 — Build the embedding wrapper and the vector scan
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-010
 - **Depends on:** TASK-021, TASK-025
 - **Acceptance criteria:** AC-FR013-05
@@ -268,7 +268,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-027 — Write the latency benchmark harness
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-010
 - **Depends on:** TASK-026
 - **Acceptance criteria:** AC-FR013-05
@@ -281,7 +281,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-028 — Measure on the reference device and write the spike report
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-010
 - **Depends on:** TASK-027
 - **Acceptance criteria:** AC-FR013-05
@@ -309,11 +309,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-012 — Phase 0 gate review
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-031 — Decide the Phase 0 gate
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-012
 - **Depends on:** TASK-021, TASK-025, TASK-028, TASK-030
 - **Acceptance criteria:** AC-FR013-03, AC-FR013-04, AC-FR013-05, AC-FR013-06
@@ -337,7 +337,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-013
 - **Depends on:** TASK-032
 - **Acceptance criteria:** AC-FR027-03, AC-FR002-01
-- **Action:** In `docs/DESIGN.md`, list every Release 1 screen and sheet with an ID, its FR and AC IDs, its entry points, its back behavior, and the name of its mockup file under `docs/design/` (one file per view). Add a text navigation map for La Biblia, Buscar, Argumentar, and the Settings tab label from TASK-032. Describe the first-run flow: the Bible import, default version Reina Valera Gómez 2004, and model loading. Map every Release 1 FR to a screen or mark it non-visual. Verify: each Release 1 FR from SPEC.md appears in the mapping; the gate passes.
+- **Action:** In `docs/DESIGN.md`, list every Release 1 screen and sheet with an ID, its FR and AC IDs, its entry points, its back behavior, and the name of its mockup file under `docs/design/` (one file per view). Add a text navigation map for La Biblia, Buscar, Charlar, and the Settings tab label from TASK-032. Describe the first-run flow: the Bible import, default version Reina Valera Gómez 2004, and model loading. Map every Release 1 FR to a screen or mark it non-visual. Verify: each Release 1 FR from SPEC.md appears in the mapping; the gate passes.
 
 ### TASK-034 — Define the visual system and theme tokens
 
@@ -394,14 +394,14 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
   Each file shows the three themes and its key states. Verify: the external-request grep of TASK-035 prints nothing; each file opens offline in a browser; every listed AC has an element in a mockup; the gate passes.
 
-### TASK-038 — Specify and mock up Argumentar and the citation preview
+### TASK-038 — Specify and mock up Charlar and the citation preview
 
 - [x] **Done**
 - **Work Item:** WI-013
 - **Depends on:** TASK-037
 - **Acceptance criteria:** AC-FR027-03, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-03
 - **Action:** Specify in `docs/DESIGN.md` and build as self-contained files under `docs/design/`:
-  - Argumentar (`argumentar.html`): the message layout, the question input, the sending state, the distinction of quotation, explanation, and interpretation, the dropped-citation handling, and failure, retry, and timeout
+  - Charlar (`charlar.html`): the message layout, the question input, the sending state, the distinction of quotation, explanation, and interpretation, the dropped-citation handling, and failure, retry, and timeout
   - the citation element and its preview with the open-chapter button (`citation-preview.html`)
   - the notice that the question and the verses are sent to the provider
 
@@ -446,7 +446,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-014 — App foundation: architecture skeleton, navigation shell, and theme tokens
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-043 — Propose the foundation ADR and add the libraries
 
@@ -473,7 +473,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-045 — Implement the theme tokens
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-014
 - **Depends on:** TASK-044
 - **Acceptance criteria:** AC-FR004-01
@@ -481,7 +481,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-046 — Build the navigation shell
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-014
 - **Depends on:** TASK-045
 - **Acceptance criteria:** AC-FR027-01
@@ -489,11 +489,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-015 — Bible text storage and first-launch import
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-047 — Propose Room schema v1 and the Bible text delivery
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-046
 - **Acceptance criteria:** AC-FR002-01, AC-FR011-01
@@ -509,23 +509,23 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-048 — Add Room and the Bible entities
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-047
 - **Acceptance criteria:** AC-FR002-01
-- **Action:** Add the approved libraries and locks. Add the entities and DAOs for versions, books, and verses, and the database class with `exportSchema`. Add DAO tests on an in-memory database with the approved runner. Verify: the schema JSON is generated and committed; `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Add the approved libraries and locks. Add the entities and DAOs for versions, books, and verses, and the database class with `exportSchema`. Add DAO tests on an in-memory database with the approved runner. Verify: the schema JSON is generated and committed; `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass. Under adr-016 the schema v1 holds every Release 1 table, so this task defines all the entities (DAOs only for the Bible tables) and the locked Robolectric SDK jar. The `SettingsRepository` that adr-015 assigned to WI-014 was not added there; only the `setting` table is created here, and the interface and its Room implementation belong to WI-017.
 
 ### TASK-049 — Write the CSV parser in core
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-048
 - **Acceptance criteria:** AC-FR002-01
-- **Action:** In `core` (so `index-builder` reuses it), parse the title line, the license line, and the header row `Verse ID, Book Name, Book Number, Chapter, Verse, Text`, with quoted fields, UTF-8, and malformed-row errors that carry the line number. The design first confirms the layout against the local files. Fixtures are small hand-made excerpts, including a New Testament-only file. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** In `core` (so `index-builder` reuses it), parse the title line, the license line, and the header row `Verse ID, Book Name, Book Number, Chapter, Verse, Text`, with quoted fields, UTF-8, and malformed-row errors that carry the line number. The design first confirms the layout against the local files. Fixtures are small hand-made excerpts, including a New Testament-only file. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass. Add a local-only check that parses the real files in `bible/` and validates verse order and uniqueness, printing counts only.
 
 ### TASK-050 — Write text normalizer v1 in core
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-049
 - **Acceptance criteria:** AC-FR038-02
@@ -533,15 +533,15 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-051 — Write the first-launch importer
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-050
 - **Acceptance criteria:** AC-FR002-01, AC-FR009-01
-- **Action:** Import each bundled version in one transaction, off the UI thread, with progress as a `Flow`. Skip versions already imported with the current normalization version. A failure rolls back that version and reports an error code with structured logging. When `bible/` is absent at build time, the build passes and the app reports the version as unavailable. Tests use fixture assets and failure injection. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Import each bundled version in one transaction, off the UI thread, with progress as a `Flow`. Skip versions already imported with the current normalization version. A failure rolls back that version and reports an error code with structured logging. When `bible/` is absent at build time, the build passes and the app reports the version as unavailable. Tests use fixture assets and failure injection. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass. Under adr-016 this task also adds the Gradle task that copies the three files from `bible/` into generated assets with a manifest of sizes and SHA-256 values; the release build fails when a file is missing. A commit that fails on a deferred foreign key can leave the transaction open on that connection (found in TASK-048), so the importer rolls back explicitly and a test proves it.
 
 ### TASK-052 — Build the first-run import screen
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-015
 - **Depends on:** TASK-051
 - **Acceptance criteria:** AC-FR002-01
@@ -549,11 +549,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-016 — Reader: book, chapter, and verse navigation
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-053 — Write the reading domain
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-016
 - **Depends on:** TASK-052
 - **Acceptance criteria:** AC-FR003-01, AC-FR003-02
@@ -561,35 +561,127 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-054 — Build the chapter screen
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-016
 - **Depends on:** TASK-053
 - **Acceptance criteria:** AC-FR003-01, AC-FR002-01
-- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
+- **Action:** Show the chapter with verse numbers and previous and next chapter, as designed, with a UI test on a fake repository. Draw the decorative initial as the mockup does (`docs/design/reader.html`, `.dropcap`): its top aligns with the first line, and the text wraps beside it and then under it. The first version placed the letter in its own column and it sat too low (reported by the user on 2026-12-16). In debug builds only, log the time from selection to first frame, and record it on the reference device: at most 1 second. Check reading in airplane mode. Decided by the user on 2026-12-16: previous and next move only between the chapters of one book (disabled on the first and the last chapter), there was no swipe (reversed by the user on 2026-12-17: WI-037 adds the chapter swipe within one book), and the book is changed from the reader title through the picker; the drop cap goes on chapter 1 of every book; after the first import the reader opens at Génesis 1 and takes focus. Verify: `./gradlew connectedDebugAndroidTest`; the device measurement is recorded; the gate passes.
 
 ### TASK-055 — Build the picker and the not-available message
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-016
 - **Depends on:** TASK-054
 - **Acceptance criteria:** AC-FR003-02
 - **Action:** Build the book, chapter, and optional verse picker and scroll to the chosen verse. For an unavailable passage, show the designed message with the available books or chapters and leave the position unchanged. Verify: `./gradlew connectedDebugAndroidTest`; manual check on an emulator; the gate passes.
 
+### TASK-121 — Show the four-tabs card once
+
+- [x] **Done**
+- **Work Item:** WI-016
+- **Depends on:** TASK-055
+- **Acceptance criteria:** AC-FR027-01
+- **Action:** Added by the user on 2026-12-16. Show the S-03 card under the reader after the first import, until the Reader closes it with its button; never again after that. Add the minimal settings repository over the existing `setting` table (no schema change), which TASK-056 extends. Installs that imported before this task never see the card. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification connectedDebugAndroidTest`; the gate passes.
+
+## WI-037 — Reader: chapter swipe and free text selection
+
+- [x] **Done** (checked only when every task below is checked)
+
+### TASK-122 — Record WI-037 in the SDD documents
+
+- [x] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-055
+- **Acceptance criteria:** AC-FR047-01, AC-FR048-01
+- **Action:** Added by the user on 2026-12-17. Document only, no code. Add `FR-047` and `FR-048` with their acceptance criteria to `.sdd/SPEC.md`, add WI-037 to `.sdd/PLAN.md`, add this section to `.sdd/TASKS.md`, and update `docs/DESIGN.md` to reverse the 2026-12-16 "no swipe" decision and describe the free selection. `docs/PRODUCT.md` stays unchanged. Verify: `validate_config.py check`, `validate_config.py render --verify`, `python -m unittest discover -s tests`; the gate passes.
+
+### TASK-123 — Swipe between chapters
+
+- [x] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-122
+- **Acceptance criteria:** AC-FR047-01, AC-FR047-02, AC-FR047-03
+- **Action:** Add a horizontal swipe on the reading area that opens the next chapter on a swipe to the left and the previous chapter on a swipe to the right, within one book. The text follows the finger and settles back in 250 ms where the neighbour does not exist. A swipe does nothing while a selection exists. Anterior and Siguiente stay. Add JVM tests for the direction and the damping, and UI tests for each swipe and for the book ends. Verify: `./gradlew testDebugUnitTest connectedDebugAndroidTest`; the gate passes.
+
+### TASK-124 — Write the copy format and the selection-to-text logic
+
+- [x] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-122
+- **Acceptance criteria:** AC-FR048-02
+- **Action:** Add the pure `domain` functions that build the passage reference and the short version name and format the copy text in the `docs/DESIGN.md` format (selected text, a line feed, then the reference and the short version name, with no trailing line feed). Add the short name to each bundled version. Add the verse spans to the chapter paragraph and the function that turns a selected range into text without verse numbers and with the decorative initial put back. Tests use made-up words, never real verse text. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
+
+### TASK-125 — Build the free text selection
+
+- [x] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-123, TASK-124
+- **Acceptance criteria:** AC-FR048-01, AC-FR047-03
+- **Action:** A long-press on the chapter text selects a word, or the whole verse when it is on a verse number, and dragging extends the selection. Draw the highlight, the two handles, and the toolbar with Copiar, Compartir, and Buscar as designed. Buscar is hidden until WI-024. A tap, the back gesture, or a chapter change clears the selection. A free selection and a verse selection never coexist. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+
+### TASK-126 — Wire Copiar and Compartir
+
+- [x] **Done**
+- **Work Item:** WI-037
+- **Depends on:** TASK-125
+- **Acceptance criteria:** AC-FR048-02, AC-FR048-03
+- **Action:** Copiar puts the formatted text on the clipboard, clears the selection, and shows the "Versículo copiado" or "Versículos copiados" snackbar only below Android 13. Compartir opens the share sheet with the same text and shows a snackbar when no app can handle it. No manifest change and no network access. Verify: `./gradlew connectedDebugAndroidTest` on API 26 and on API 33 or later when available; the gate passes.
+
+## WI-038 — Charlar: one screen with effort modes (record in the SDD documents)
+
+- [x] **Done** (checked only when every task below is checked)
+
+### TASK-128 — Record WI-038 in the SDD documents
+
+- [x] **Done**
+- **Work Item:** WI-038
+- **Depends on:** TASK-122
+- **Acceptance criteria:** AC-FR049-01, AC-FR050-01, AC-FR051-01
+- **Action:** Added by the user on 2026-12-18. Document only, no code. Add `FR-049`, `FR-050` (Release 4), and `FR-051` with their acceptance criteria to `.sdd/SPEC.md`, amend `FR-048` and `AC-FR048-04` so that Buscar in the selection toolbar opens Charlar in Buscar mode, add WI-038 to WI-040 to `.sdd/PLAN.md` (the Release 1 row gains `FR-049` and `FR-051`, the Release 4 row gains `FR-050` and WI-040), add these sections to `.sdd/TASKS.md` with the re-scoped WI-024, WI-029, WI-031, and WI-032 tasks, add the CHANGELOG entry, and amend `docs/PRODUCT.md` with the user's approval (requirements, the US-005 scenarios, the Charlar and tab descriptions, and the roadmap). `docs/DESIGN.md` and `docs/design/` are not changed here: WI-039 does that. Verify: `validate_config.py check`, `validate_config.py render --verify`, `python -m unittest discover -s tests`; the gate passes.
+
+## WI-039 — Charlar single-screen design (DESIGN.md and HTML mockups)
+
+- [x] **Done** (checked only when every task below is checked)
+
+### TASK-129 — Update DESIGN.md for the single Charlar screen
+
+- [x] **Done**
+- **Work Item:** WI-039
+- **Depends on:** TASK-128, TASK-042
+- **Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01
+- **Action:** Design only, no code. In `docs/DESIGN.md`, merge S-11 into S-13 (mark S-11 "retirada, fusionada en S-13"), move the S-12 download card into S-13 for the AI modes that use vectors (Buscar uses none), and add the effort list below the chat box (Buscar, Buscar en detalle, Pensamiento profundo disabled with "llega en una versión posterior"), the Buscar result cards (reference, text with the matched words marked, Abrir capítulo, the "coincidencia exacta" mark, no relevance bar), and the message-selection state with Copiar, Compartir, and Crear prédica, whose result appears as a chat message with Copiar and Compartir (no S-25 screen). The screen is named Charlar (decided 2026-12-18, WI-039). S-14 shows only before the first message in an AI mode. The bottom bar has three tabs (Leer, Charlar, Ajustes), and the S-03 card copy changes to match. Update the navigation tree (`docs/DESIGN.md:160-197`), Group B (`:24`), the screen rows (`:120-126`), Group E (`:46-51`), Group F (`:53-59`), the FR-to-screen table (`:241-255`), and the completeness count (`:257`), checking the line numbers first. State the loading, empty, error, and offline copy in Spanish for each mode. Verify: `validate_config.py check`; the gate passes.
+
+### TASK-130 — Update the HTML mockups for the single Charlar screen
+
+- [x] **Done**
+- **Work Item:** WI-039
+- **Depends on:** TASK-129
+- **Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01
+- **Action:** Design only, no code. Under `docs/design/`, update `charlar.html` (effort selector, Buscar result cards, the vector download card, disabled Pensamiento profundo, message selection), `reader.html` (the S-03 card and the three-tab bar), and `vector-download.html` as needed, delete `buscar.html` (the S-11 row is retired), rename `argumentar.html` to `charlar.html`, and update `citation-preview.html`, `answer-sheet.html`, `saved-chats.html`, and `index.html` where they refer to the Buscar tab. Keep the existing mockup conventions of `docs/design/` (self-contained and offline, the approved visual direction, one file per view). Verify: `validate_config.py check`; every inventory view of `docs/DESIGN.md` has a file; the gate passes.
+
+### TASK-131 — Approve the single-screen design
+
+- [x] **Done**
+- **Work Item:** WI-039
+- **Depends on:** TASK-130
+- **Acceptance criteria:** AC-FR027-03
+- **Action:** This is a user-approval gate. Present `docs/DESIGN.md` and the updated mockups (open `docs/design/index.html`) and revise them until approved. Record `Approved by`, `Approved on`, and `Approved commit` for the single-screen design in `docs/DESIGN.md`. No UI or backend task of WI-024, WI-025 (the card parts), or WI-029 to WI-032 starts before this task is done. Verify: the approval is recorded; `validate_config.py check`; the gate passes.
+
 ## WI-017 — Reading preferences, position, and history
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-056 — Write the reader settings repository
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-017
-- **Depends on:** TASK-055
+- **Depends on:** TASK-121
 - **Acceptance criteria:** AC-FR004-01, AC-FR004-02
 - **Action:** Using the approved settings storage, expose theme and font size as a `Flow`, apply changes immediately, and persist them. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-057 — Build the theme and font-size controls
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-017
 - **Depends on:** TASK-056
 - **Acceptance criteria:** AC-FR004-01, AC-FR004-02
@@ -597,7 +689,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-058 — Record the reading position and history
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-017
 - **Depends on:** TASK-057
 - **Acceptance criteria:** AC-FR005-01, AC-FR005-02
@@ -605,7 +697,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-059 — Build the reading history UI
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-017
 - **Depends on:** TASK-058
 - **Acceptance criteria:** AC-FR005-02, AC-FR005-01
@@ -613,11 +705,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-018 — Bible versions, license notes, and load failures
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-060 — Persist and propagate the active version
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-059
 - **Acceptance criteria:** AC-FR006-01, AC-FR006-02
@@ -625,7 +717,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-061 — Approve the license note text
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-060
 - **Acceptance criteria:** AC-FR008-01
@@ -633,7 +725,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-062 — Build the version list with license notes
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-060, TASK-061
 - **Acceptance criteria:** AC-FR008-01
@@ -641,7 +733,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-063 — Add the Reina Valera 1858 alert and book filtering
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-062
 - **Acceptance criteria:** AC-FR007-01, AC-FR007-02
@@ -649,7 +741,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-064 — Keep the previous version on a load failure
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-018
 - **Depends on:** TASK-063
 - **Acceptance criteria:** AC-FR009-01
@@ -657,39 +749,39 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-019 — Bookmarks, highlights, and notes storage
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-065 — Store annotations by verse ID
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-019
 - **Depends on:** TASK-052
-- **Acceptance criteria:** AC-FR011-01, AC-FR026-01
-- **Action:** Add the bookmark, highlight (color token ID), and note entities and DAOs keyed by verse ID, a `domain` interface, and a `data` repository. Queries do not depend on the version. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Acceptance criteria:** AC-FR011-01, AC-FR011-03, AC-FR026-01
+- **Action:** Schema v2 and Migration 1 to 2 with a migration test (adr-017). Add the bookmark, highlight and note entities and DAOs keyed by verse ID, a `domain` interface, and a `data` repository. Queries do not depend on the version. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-066 — Make writes atomic and map failures
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-019
 - **Depends on:** TASK-065
-- **Acceptance criteria:** AC-FR012-01
+- **Acceptance criteria:** AC-FR012-01, AC-FR011-04
 - **Action:** Run each save in one transaction, and map `SQLiteException`, including `SQLiteFullException`, to a domain `SaveFailed` error with structured logging. Add a test that injects a failure and checks that no partial row exists. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-067 — Add removal and list queries
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-019
 - **Depends on:** TASK-066
-- **Acceptance criteria:** AC-FR011-02
-- **Action:** Add removal of a bookmark, highlight, or note, and list queries for bookmarks and notes. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Acceptance criteria:** AC-FR011-02, AC-FR011-04
+- **Action:** Add removal of a bookmark, highlight, or note (a note takes its own highlight with it), and list queries for bookmarks and notes. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ## WI-020 — Verse menu and annotation UI
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-068 — Confirm the Release 1 scope decisions
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-020
 - **Depends on:** TASK-055, TASK-067
 - **Acceptance criteria:** AC-FR010-01
@@ -697,23 +789,23 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-069 — Build the verse menu and Copiar versículo
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-020
-- **Depends on:** TASK-055, TASK-067, TASK-068
+- **Depends on:** TASK-055, TASK-067, TASK-068, TASK-126
 - **Acceptance criteria:** AC-FR010-01, AC-FR010-02
-- **Action:** Tapping a verse opens the designed menu with Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón, in that order. Measure that it opens within 200 ms. Copiar versículo copies in the designed format. Until their Work Items land, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón behave as `docs/DESIGN.md` states and as approved in TASK-068 (Q11). Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Tapping a verse opens the designed menu with Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón, in that order, followed by Compartir as the eighth action (screen decision Q1). Measure that it opens within 200 ms. Copiar versículo and Compartir use `formatPassageCopy` and the clipboard and share helpers from TASK-124 and TASK-126, in the designed format. Until their Work Items land, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón behave as `docs/DESIGN.md` states and as approved in TASK-068 (Q11). Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-070 — Wire Guardar, Resaltar, and Añadir nota
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-020
 - **Depends on:** TASK-069
-- **Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR012-01
+- **Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR011-03, AC-FR011-04, AC-FR012-01
 - **Action:** Connect the three actions to the repository. Show the indicators on the verse in every version, offer removal when the action is already applied, and display "No se pudo guardar" on failure. Add UI tests with a failing fake. Manually check US-003 SCENARIO 1 across versions. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-071 — Build the bookmarks and notes list
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-020
 - **Depends on:** TASK-070
 - **Acceptance criteria:** AC-FR011-01
@@ -721,11 +813,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-021 — Search core: index file format, index builder, and Release 1 indexes
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-072 — Propose index file format v1
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-031
 - **Acceptance criteria:** AC-FR045-02
@@ -734,42 +826,42 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
   - the verse-ID table
   - the int8 vectors and their scales
   - the byte order
-  - the access mode chosen from TASK-028
+  - the access mode chosen from TASK-028: memory-mapped (RSK-001, `docs/spikes/rsk-001-search-latency.md`)
   - its relation to adr-004: a clarification, or a supersession if the decision changes
 
   Stop until it is accepted (data format approval). Verify: the gate passes.
 
 ### TASK-073 — Write the index reader, writer, and header check in core
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-072
-- **Acceptance criteria:** AC-FR045-02, AC-FR013-01
+- **Acceptance criteria:** AC-FR045-02, AC-FR013-01, AC-FR013-07
 - **Action:** Implement the approved format in `core`. A header mismatch raises a typed error. Tests use a tiny fixture index. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-074 — Create the index-builder module
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-073, TASK-049
-- **Acceptance criteria:** AC-FR013-01
+- **Acceptance criteria:** AC-FR013-01, AC-FR013-07
 - **Action:** Include `index-builder` in `settings.gradle.kts` with the approved ONNX Runtime JVM version and locks. Add a local task that reads a CSV from `bible/` with the `core` parser, embeds each verse with the "passage: " prefix through the shared tokenizer, and writes the index file and its SHA-256 to a git-ignored output folder. Wire its tests into the gate as in TASK-022. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-075 — Build the three indexes and test determinism
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-021
 - **Depends on:** TASK-074
-- **Acceptance criteria:** AC-FR013-01, AC-FR045-02
+- **Acceptance criteria:** AC-FR013-01, AC-FR045-02, AC-FR013-07
 - **Action:** Build the RVG 2004, 1909, and 1858 indexes locally and record their sizes and SHA-256 values in the CHANGELOG entry. Add a test that rebuilds a fixture excerpt and compares it with a stored expectation (`RSK-004`). Verify: the index-builder task's output is recorded; the gate passes.
 
 ## WI-022 — Exact-text search
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-076 — Build the old-spelling map with the user
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-052
 - **Acceptance criteria:** AC-FR038-02
@@ -777,7 +869,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-077 — Write normalizer v2 and re-normalize at launch
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-076
 - **Acceptance criteria:** AC-FR038-02
@@ -785,7 +877,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-078 — Add the exact-text query
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-022
 - **Depends on:** TASK-077
 - **Acceptance criteria:** AC-FR038-01
@@ -793,11 +885,11 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-023 — On-device semantic search and reference parsing
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-079 — Load the model and index with the unavailable state
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-075, TASK-078
 - **Acceptance criteria:** AC-FR017-01, AC-FR045-02
@@ -805,7 +897,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-080 — Write the search use case and the offline test
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-079
 - **Acceptance criteria:** AC-FR013-01, AC-FR014-01, AC-FR014-02
@@ -813,7 +905,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-081 — Write the Spanish Bible reference parser
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-080
 - **Acceptance criteria:** AC-FR016-01
@@ -821,67 +913,99 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-082 — Add hybrid ranking
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-023
 - **Depends on:** TASK-081
 - **Acceptance criteria:** AC-FR013-01, AC-FR038-01
-- **Action:** In `core`, fuse the semantic and exact results with reciprocal rank fusion (the starting constant is set in the design and tuned in WI-026). Keep the exact-match flag and expose the raw score and rank for the relevance indicator. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** In `core`, fuse the semantic and exact results with reciprocal rank fusion (the starting constant is set in the design and tuned in WI-026). Keep the exact-match flag; the ranking serves the retrieval of the AI modes (Buscar shows exact matches only and no relevance indicator, WI-039). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
-## WI-024 — Buscar screen
+## WI-024 — Charlar screen: Buscar mode
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
-### TASK-083 — Build the Buscar screen
+### TASK-132 — Write the effort-mode router and the Buscar mode
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
-- **Depends on:** TASK-082, TASK-071
-- **Acceptance criteria:** AC-FR015-01, AC-FR038-01, AC-FR017-01, AC-FR013-01
-- **Action:** Build the designed query box and results: reference, verse text, relevance indicator, open-chapter button, and the "coincidencia exacta" mark, with the loading, empty, and unavailable states. Add UI tests on a fake search. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Depends on:** TASK-082, TASK-131
+- **Acceptance criteria:** AC-FR049-01, AC-FR014-01
+- **Action:** Add the domain effort-mode type (Buscar, Buscar en detalle, Pensamiento profundo) and the router. Buscar uses the reference parser and exact-text search only, with no network request, provider, key, or vectors, and returns result items with the reference, the text with the matched words, and the exact-match flag, in Bible order. The AI modes report "no disponible" until WI-029 and, for Pensamiento profundo, the Release 4 graph (WI-040). Tests assert that Buscar makes no network call. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+
+### TASK-083 — Build the Charlar screen with the Buscar mode
+
+- [x] **Done**
+- **Work Item:** WI-024
+- **Depends on:** TASK-132, TASK-071
+- **Acceptance criteria:** AC-FR015-01, AC-FR038-01, AC-FR017-01, AC-FR013-01, AC-FR049-01
+- **Action:** Build the designed Charlar screen in Buscar mode: the query box and the effort selector, and the results as cards in the chat with the reference, verse text with the matched words marked, open-chapter button, and the "coincidencia exacta" mark, with the loading and empty states, and the effort list below the chat box as designed; the vector download card of WI-025 belongs to the AI modes. Add UI tests on a fake search. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-084 — Open direct references and results
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-083
 - **Acceptance criteria:** AC-FR016-01, AC-FR015-02
-- **Action:** A valid reference opens the passage and the results are listed as well. A result opens the reader at its verse, or the verse menu, as designed. On the reference device in airplane mode, check US-004 SCENARIO 1 and SCENARIO 2 and record the time. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** A valid reference opens the passage and the result is shown in the chat as well. A result card opens the reader at its verse, or the verse menu, as designed. On the reference device in airplane mode, check US-004 SCENARIO 1 and SCENARIO 2 and record the time. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-085 — Wire Buscar pasajes relacionados
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-024
 - **Depends on:** TASK-084
 - **Acceptance criteria:** AC-FR013-01
-- **Action:** The verse-menu action opens Buscar with the designed query built from that verse. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** The verse-menu action opens Charlar in the mode decided in TASK-131 (open question: Buscar has no meaning search) with the verse text as the query. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+
+### TASK-127 — Open Buscar from the selection toolbar
+
+- [x] **Done**
+- **Work Item:** WI-024
+- **Depends on:** TASK-083, TASK-125
+- **Acceptance criteria:** AC-FR048-04
+- **Action:** Added with WI-037 (2026-12-17) and amended with WI-038 (2026-12-18). Show Buscar in the reader's selection toolbar and open Charlar in Buscar mode with the selected text in its input, with no network request. Until this task is done Buscar stays hidden. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+
+### TASK-139 — Show three tabs and update the S-03 card
+
+- [x] **Done**
+- **Work Item:** WI-024
+- **Depends on:** TASK-083, TASK-121, TASK-131
+- **Acceptance criteria:** AC-FR027-01
+- **Action:** Remove the Buscar tab from the bottom bar so that it shows Leer, Charlar, and Ajustes, as designed in WI-039, and change the S-03 card copy to the approved text. Readers who closed the card do not see it again. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ## WI-025 — Vector downloads for Reina Valera 1909 and 1858
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-086 — Host the vectors and commit the download manifest
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
 - **Depends on:** TASK-075
 - **Acceptance criteria:** AC-FR045-02
 - **Action:** The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand (default, pending user approval in this task: through the web UI or CLI with no token handling code, and the user names the dataset repository, Q22). HF_TOKEN is never written to the repository, a script, or a build. Commit the approved manifest format (URL, size, SHA-256, format version per version). Verify: an anonymous `curl -I` on each URL returns the recorded size; `gitleaks detect` and the gate pass.
 
+### TASK-140 — Disable ONNX Runtime telemetry before any network permission
+
+- [x] **Done**
+- **Work Item:** WI-025
+- **Depends on:** TASK-075
+- **Acceptance criteria:** AC-FR014-02
+- **Action:** Added on 2026-12-19. ONNX Runtime for Android ships a telemetry component (a `TelemetryInitializer` content provider and a `HttpClient`, logged as `ORTTelemetry` at startup). The ORT AAR also merges the INTERNET and ACCESS_NETWORK_STATE permissions into the app (found on 2026-12-19; the earlier statement that the app had no INTERNET permission was wrong), so the component could send from the moment the app was installed, and search must never send data (FR-014). TASK-140 removes the component and both permissions; TASK-087 then declares INTERNET itself. Verify in the merged manifest and the ORT sources what the component is and does, then disable it for good (default, pending user approval: remove the provider from the merged manifest with `tools:node="remove"`, and call the ORT telemetry-disable API when the environment is created, whichever the verification shows works). Add a test that fails if the merged debug and release manifests still declare the provider. Record in `docs/ENVIRONMENT.md` how to confirm it on a device (no `ORTTelemetry` line at startup). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`, the gate passes, and the startup log on the emulator shows no telemetry initialization.
+
 ### TASK-087 — Write the resumable downloader
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
-- **Depends on:** TASK-086
+- **Depends on:** TASK-086, TASK-140
 - **Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01
-- **Action:** With the approved OkHttp and MockWebServer versions, download over Range requests with explicit connect and read timeouts and bounded retries with exponential backoff. Check the SHA-256 and the header, move the file atomically, and run off the UI thread. Test interruption, resume, a checksum mismatch, and a header mismatch. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Declare INTERNET in the app manifest, delete its `tools:node="remove"` line there, and add it to `ALLOWED_PERMISSIONS` in `MergedManifestPrivacyTest` (TASK-140). With the approved OkHttp and MockWebServer versions, download over Range requests with explicit connect and read timeouts and bounded retries with exponential backoff. Check the SHA-256 and the header, move the file atomically, and run off the UI thread. Test interruption, resume, a checksum mismatch, and a header mismatch. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-088 — Build the download offer, progress, and failure states
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-025
 - **Depends on:** TASK-087, TASK-085
 - **Acceptance criteria:** AC-FR045-01, AC-FR046-01
-- **Action:** Selecting a version without vectors offers the download. Semantic search for that version stays off until the file is verified. Progress, failure reasons, resume, and retry follow the design, and reading and exact search stay available. On a phone, check a real download and an interrupted one. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Selecting a version without vectors offers the download as the S-12 card pinned in S-13, between the chat and the compose field (U-6), in the AI modes that use vectors (the S-11 screen was retired on 2026-12-18; no S-11 card exists). Semantic search for that version stays off until the file is verified. Progress, failure reasons, resume, and retry follow the design, and reading and exact search stay available. On a phone, check a real download and an interrupted one. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ## WI-026 — Search quality evaluation and relevance calibration
 
@@ -889,7 +1013,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-089 — Define the Spanish test query set
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-026
 - **Depends on:** TASK-082
 - **Acceptance criteria:** AC-FR013-02
@@ -897,7 +1021,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-090 — Write the evaluation harness
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-026
 - **Depends on:** TASK-089
 - **Acceptance criteria:** AC-FR013-02
@@ -983,7 +1107,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Acceptance criteria:** AC-FR023-01, AC-FR024-01
 - **Action:** Build the designed provider list and masked key field, with confirmation and an entry point that an authentication error can open. Verify: `./gradlew connectedDebugAndroidTest`; manual check of US-006 SCENARIO 1 on an emulator; the gate passes.
 
-## WI-029 — Argumentar retrieval and Análisis bíblico instructions
+## WI-029 — Charlar retrieval, Buscar en detalle, and Análisis bíblico instructions
 
 - [ ] **Done** (checked only when every task below is checked)
 
@@ -991,7 +1115,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 - [ ] **Done**
 - **Work Item:** WI-029
-- **Depends on:** TASK-082, TASK-095
+- **Depends on:** TASK-082, TASK-095, TASK-131
 - **Acceptance criteria:** AC-FR018-01, AC-FR022-01
 - **Action:** This is a user-approval gate. Propose the top-K and the number of surrounding verses from the token budget of the selected providers (default, pending user approval in this task, Q17), and present the Spanish text of the Análisis bíblico instructions, which the user writes or approves. Record the approved values and text in the WI-029 section of `.sdd/PLAN.md`. Verify: the approval is recorded; the gate passes.
 
@@ -1011,6 +1135,14 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Acceptance criteria:** AC-FR022-01, AC-FR026-01
 - **Action:** The Spanish instruction text approved in TASK-100 is stored as a resource. The request contains only the instructions, the question, and the tagged verses. Tests assert the payload. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
+### TASK-133 — Write the Buscar en detalle pipeline
+
+- [ ] **Done**
+- **Work Item:** WI-029
+- **Depends on:** TASK-102, TASK-132
+- **Acceptance criteria:** AC-FR049-02, AC-FR022-01
+- **Action:** A coordinator asks the provider for at most 3 expanded queries per round, runs each on the local indexes, merges and dedupes the `[v:b-c-v]` verses with their context, capped by the token budget approved in TASK-100, and builds one synthesis request under the Análisis bíblico instructions. One round is one provider call that returns at most 3 expanded queries; the run has at most 3 rounds plus exactly one synthesis request, so at most 4 provider calls per question, and the whole run stays within the 60-second limit of FR-021. The single-pass answer of FR-018 is round 1. On a failure the question is kept for retry. Tests assert every payload sent to the provider. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+
 ## WI-030 — Citation verification and integrity test
 
 - [ ] **Done** (checked only when every task below is checked)
@@ -1020,7 +1152,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-030
 - **Depends on:** TASK-102
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01
+- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR051-02
 - **Action:** Parse the tags in the answer and keep only the tags that were sent. Build an answer model of text segments and verified citations. Drop every other tag and count the dropped ones for the designed notice. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-104 — Build the citation integrity test set
@@ -1028,20 +1160,20 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - [ ] **Done**
 - **Work Item:** WI-030
 - **Depends on:** TASK-103
-- **Acceptance criteria:** AC-FR020-02
+- **Acceptance criteria:** AC-FR020-02, AC-FR051-02
 - **Action:** Add hermetic fixtures of provider answers: valid tags, invented tags, malformed tags, tags outside the sent set, and tags valid in another version. Add a test asserting that 100% of the rendered citations were sent. One manual live run per provider is recorded in the release report of TASK-115 (Q23, approved by the user on 2026-12-15). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
-## WI-031 — Argumentar screen
+## WI-031 — Charlar: AI modes, citations, and Crear prédica
 
 - [ ] **Done** (checked only when every task below is checked)
 
-### TASK-105 — Build the chat screen
+### TASK-105 — Add the AI effort modes to the Charlar screen
 
 - [ ] **Done**
 - **Work Item:** WI-031
-- **Depends on:** TASK-104, TASK-099
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01
-- **Action:** Build the designed question input, sending state, and answer, with verified citations as interactive elements. The distinction of quotation, explanation, and interpretation follows the design. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Depends on:** TASK-083, TASK-099, TASK-104
+- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR049-02, AC-FR049-03
+- **Action:** On the Charlar screen of TASK-083, enable Buscar en detalle (TASK-133) and show Pensamiento profundo disabled with "llega en una versión posterior" until Release 4, and add a UI test that selecting it sends nothing. Build the designed sending state and the answer, with verified citations as interactive elements. The distinction of quotation, explanation, and interpretation follows the design. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-106 — Add the citation preview
 
@@ -1057,7 +1189,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-031
 - **Depends on:** TASK-106
 - **Acceptance criteria:** AC-FR021-01, AC-FR021-02, AC-FR021-03
-- **Action:** Show the reason in Spanish (designed copy), keep the question for retry, time out after 60 s, and send authentication errors to the Settings AI screen. Manually check offline (US-005 SCENARIO 3) and with a real provider. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Show the reason in Spanish (designed copy), keep the question for retry, time out after 60 s, and send authentication errors to the Settings AI screen. Offline, Buscar still works and the AI modes show the error of US-005 SCENARIO 3. Manually check offline and with a real provider. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-108 — Wire Preguntar a la IA
 
@@ -1065,7 +1197,15 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-031
 - **Depends on:** TASK-107
 - **Acceptance criteria:** AC-FR018-01
-- **Action:** The verse-menu action opens Argumentar with the designed prefill for that verse. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** The verse-menu action opens Charlar with the designed prefill for that verse. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+
+### TASK-138 — Select messages and Crear prédica
+
+- [ ] **Done**
+- **Work Item:** WI-031
+- **Depends on:** TASK-106
+- **Acceptance criteria:** AC-FR051-01, AC-FR051-02
+- **Action:** A long-press starts the designed message-selection state. Crear prédica sends the selected messages and their verified verses under the Análisis bíblico instructions, verifies the citations as in TASK-103, and shows the text as a chat message with Copiar and Compartir. A failure keeps the selection for a retry (FR-021). No sermon project is created. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification connectedDebugAndroidTest`; the gate passes.
 
 ## WI-032 — Saved chats and history controls
 
@@ -1075,9 +1215,9 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 - [ ] **Done**
 - **Work Item:** WI-032
-- **Depends on:** TASK-108
+- **Depends on:** TASK-108, TASK-138
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02
-- **Action:** Store conversations and messages in Room only while "Guardar historial" is on. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** Store conversations (with their effort mode), messages, and prédicas in Room only while "Guardar historial" is on. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
 ### TASK-110 — Build the saved chats list and deletion
 
@@ -1124,7 +1264,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-034
 - **Depends on:** TASK-112, TASK-091
 - **Acceptance criteria:** AC-FR027-02
-- **Action:** Add the R8 rules (ONNX Runtime, kotlinx.serialization), the version code and name, and the asset delivery from WI-011 (build config approval). Add a check that fails when `HF_TOKEN` or an `hf_` token is in the bundle (`RSK-008`). Verify: `./gradlew bundleRelease`; `gitleaks detect --no-git --source <unzipped bundle>`; the gate passes.
+- **Action:** Add the R8 rules (ONNX Runtime, kotlinx.serialization), the version code and name, and the asset delivery from WI-011 (the base module, no asset pack, per RSK-018; build config approval). Add a check that fails when `HF_TOKEN` or an `hf_` token is in the bundle (`RSK-008`). Verify: `./gradlew bundleRelease`; `gitleaks detect --no-git --source <unzipped bundle>`; the gate passes.
 
 ### TASK-114 — Set up signing
 
@@ -1190,3 +1330,39 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Depends on:** TASK-119
 - **Acceptance criteria:** AC-FR027-02
 - **Action:** Propose an ADR for automating the upload (a Gradle publishing plugin, fastlane, or a direct Play API call, a new dependency and tool), the secrets (the keystore and the Play service account key as repository secrets) and the trigger (for example a version tag, never every merge), and wait for the user's approval of the ADR, the CI change and the secrets. Then implement it. Promotion from internal testing to production stays manual, because the user chooses the rollout percentage. Verify: a tagged build reaches internal testing without a manual upload; `gitleaks detect`; no secret appears in a log; the gate passes.
+
+## WI-040 — Offline Bible knowledge graph for Pensamiento profundo
+
+- [ ] **Done** (checked only when every task below is checked)
+
+### TASK-134 — Choose the knowledge-graph dataset and its license
+
+- [ ] **Done**
+- **Work Item:** WI-040
+- **Depends on:** TASK-047
+- **Acceptance criteria:** AC-FR050-01
+- **Action:** Release 4. This is a user-approval gate. No Release 4 dataset or license spike task exists yet, so this task depends on the WI-015 task TASK-047 only (the Bible text storage and verse numbering) and reuses the license and numbering decisions of `RSK-011`, `RSK-012`, and `RSK-013` as recorded when Release 4 starts, instead of repeating them. Compare the candidates STEPBible TIPNR, Nave's Topical Bible, and the OpenBible.info cross-references: license and attribution, the Spanish naming approach, the verse-numbering mapping to the Reina Valera files (`RSK-012`), and the size on the device and in the Play bundle (`RSK-018`). Record the approved decision in the WI-040 section of `.sdd/PLAN.md`. Verify: the approval is recorded; the gate passes.
+
+### TASK-135 — Propose adr-018 for the knowledge-graph store
+
+- [ ] **Done**
+- **Work Item:** WI-040
+- **Depends on:** TASK-134
+- **Acceptance criteria:** AC-FR050-01
+- **Action:** Add adr-018 with `Status: Proposed` for the graph store: SQLite `WITH RECURSIVE` traversal, with a separate read-only asset database built by `index-builder` as the preferred option and Room schema v3 as the alternative. State the node and edge schema linked to verse IDs, the maximum traversal depth, the migration plan if Room changes, and the size budget. Stop until the user accepts it. Verify: the approval is recorded; the gate passes.
+
+### TASK-136 — Build the graph store, importer, and traversal queries
+
+- [ ] **Done**
+- **Work Item:** WI-040
+- **Depends on:** TASK-135
+- **Acceptance criteria:** AC-FR050-01, AC-FR050-02
+- **Action:** Implement the store accepted in adr-018, the importer for the TASK-134 dataset, and the traversal queries, with tests of offline multi-hop traversal and verse-ID linkage. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+
+### TASK-137 — Write the Pensamiento profundo mode
+
+- [ ] **Done**
+- **Work Item:** WI-040
+- **Depends on:** TASK-133, TASK-136, TASK-105, TASK-103
+- **Acceptance criteria:** AC-FR050-02
+- **Action:** Combine the graph traversal results with retrieved `[v:b-c-v]` verses of the active version and build the request under the Análisis bíblico instructions, so that every reference in the request is backed by a sent verse. Enable the mode in the effort selector created by TASK-105, and verify its citations with the extraction of TASK-103. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.

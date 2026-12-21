@@ -14,9 +14,9 @@ FR-001
 
 FR-001 does not define the project's purpose, scope, product, stack, or architecture in advance. Those decisions are discovered through WI-001 and then applied by the remaining Work Items. FR-001 is reserved for initialization: the product requirements discovered in WI-001 are numbered from `FR-002`, and `validate_discovery.py` rejects an `FR-001` row in `docs/PRODUCT.md`.
 
-### Product requirements (FR-002 to FR-046)
+### Product requirements (FR-002 to FR-051)
 
-The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PRODUCT.md), which holds the authoritative EARS statements, and are numbered from `FR-002`. The table repeats them with their release from the roadmap in section 7. Their Work Items are planned in [`PLAN.md`](./PLAN.md): WI-008 to WI-035 cover Phase 0 and Release 1, and the Work Items of later releases are added when each release starts.
+The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PRODUCT.md), which holds the authoritative EARS statements, and are numbered from `FR-002`. The table repeats them with their release from the roadmap in section 7. Their Work Items are planned in [`PLAN.md`](./PLAN.md): WI-008 to WI-039 cover Phase 0 and Release 1, and the Work Items of later releases are added when each release starts.
 
 | Requirement | Statement | Priority | Use case | Release | Acceptance scenarios |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -29,14 +29,14 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-008` | The system shall display the license note of each Bible version in the app. | Must Have | `UC-002` | Release 1 | `AC-FR008-01`, `AC-FR008-02` |
 | `FR-009` | IF the data of a selected version cannot be loaded, THEN the system shall keep the previous version and display "No se pudo cargar esta versión". | Must Have | `UC-002` | Release 1 | `AC-FR009-01` |
 | `FR-010` | WHEN the Reader taps a verse, the system shall show a menu with Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón. | Must Have | `UC-003` | Release 1 | `US-003` |
-| `FR-011` | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against a verse identifier that does not depend on the version. | Must Have | `UC-003` | Release 1 | `US-003` |
+| `FR-011` | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against verse identifiers that do not depend on the version; a highlight shall keep the exact selected words and the version where it was made, show those words in that version and the whole verses in every other version; a note shall belong to one verse or one contiguous range and highlight its words. | Must Have | `UC-003` | Release 1 | `US-003` |
 | `FR-012` | IF a local write fails, THEN the system shall display "No se pudo guardar" and leave no partial data. | Must Have | `UC-003` | Release 1 | `US-003` |
-| `FR-013` | WHEN the Reader submits a search query, the system shall embed it on the device and show up to the configured maximum results (default 15) within 2 seconds. | Must Have | `UC-004` | Release 1 | `US-004` |
-| `FR-014` | The system shall run semantic search without network access and shall not send search queries to any network service. | Must Have | `UC-004` | Release 1 | `US-004` |
-| `FR-015` | WHEN a search result is shown, the system shall display its reference, verse text, relevance indicator, and a button to open the chapter. | Must Have | `UC-004` | Release 1 | `US-004` |
-| `FR-016` | WHEN the query is a valid Bible reference, the system shall open that passage in addition to listing semantic results. | Must Have | `UC-004` | Release 1 | `US-004` |
-| `FR-017` | IF the embedding model or index cannot be loaded, THEN the system shall display "La búsqueda no está disponible" and keep reading available. | Must Have | `UC-004` | Release 1 | `US-004` |
-| `FR-018` | WHEN the Reader submits a question in Argumentar mode, the system shall retrieve relevant verses with their surrounding context from the local database and send them to the selected provider with stable verse identifiers. | Must Have | `UC-005` | Release 1 | `US-005` |
+| `FR-013` | WHEN the local retrieval of `Buscar en detalle` or `Pensamiento profundo` (FR-049) receives a query, the system shall embed it on the device and return up to the configured maximum results (default 15) within 2 seconds. | Must Have | `UC-004` | Release 1 | `US-004` |
+| `FR-014` | The system shall run reference, exact-text, and semantic retrieval without network access, and the `Buscar` mode and the semantic retrieval shall never send the query to any network service; the AI modes (`Buscar en detalle`, `Pensamiento profundo`, FR-049) send data only to the provider the user selected, after the S-14 privacy notice. | Must Have | `UC-004` | Release 1 | `US-004` |
+| `FR-015` | WHEN a `Buscar` result is shown, the system shall display its reference, the verse text with the matched words marked, and a button to open the chapter. | Must Have | `UC-004` | Release 1 | `US-004` |
+| `FR-016` | WHEN the query is a valid Bible reference, the system shall open that passage in addition to listing exact-text results. | Must Have | `UC-004` | Release 1 | `US-004` |
+| `FR-017` | IF the embedding model or index cannot be loaded, THEN the AI modes shall display "La búsqueda no está disponible" and reading and the `Buscar` mode shall keep working. | Must Have | `UC-004` | Release 1 | `US-004` |
+| `FR-018` | WHEN the Reader submits a question in `Buscar en detalle` mode, the system shall retrieve relevant verses with their surrounding context from the local database and send them to the selected provider with stable verse identifiers. | Must Have | `UC-005` | Release 1 | `US-005` |
 | `FR-019` | WHEN the provider returns an answer, the system shall check every citation against the retrieved verses and render only verified citations as interactive references. | Must Have | `UC-005` | Release 1 | `US-005` |
 | `FR-020` | IF a citation is not among the retrieved verses, THEN the system shall not render it as a link. | Must Have | `UC-005` | Release 1 | `US-005` |
 | `FR-021` | IF a provider request fails or exceeds 60 seconds, THEN the system shall display the reason in Spanish and keep the question for retry. | Must Have | `UC-005` | Release 1 | `US-005` |
@@ -65,6 +65,17 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-044` | The system shall show the attribution required by the Nave's and STEPBible TIPNR datasets wherever their data is displayed. | Should Have | `UC-015` | Release 4 | `US-013` |
 | `FR-045` | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` | Release 1 | `AC-FR045-01`, `AC-FR045-02` |
 | `FR-046` | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` | Release 1 | `AC-FR046-01` |
+| `FR-047` | WHEN the Reader swipes horizontally across the open chapter, the system shall open the next chapter of the same book on a swipe to the left and the previous chapter on a swipe to the right, and shall keep the open chapter when that chapter does not exist in the book. | Should Have | `UC-001` | Release 1 | `AC-FR047-01`, `AC-FR047-02`, `AC-FR047-03` |
+| `FR-048` | WHEN the Reader long-presses the chapter text, the system shall let the Reader select any part of the chapter and offer Copiar and Compartir for the selection, and Buscar, which opens Charlar in Buscar mode (`WI-024`), without network access. | Should Have | `UC-001` | Release 1 | `AC-FR048-01` to `AC-FR048-04` |
+| `FR-049` | WHEN the Reader uses Charlar, the system shall provide one chat screen, named Charlar in the bottom bar, with an effort mode selected from a list below the chat box: `Buscar` (local reference and exact-text search, with no vectors and no network request, the default), `Buscar en detalle` (the selected provider expands the query, with at most 3 rounds and 60 seconds in total, over the local indexes before the answer), and `Pensamiento profundo` (offline Bible knowledge-graph traversal combined with retrieved verses, which is shown disabled until Release 4). | Must Have | `UC-005` | Release 1 | `AC-FR049-01`, `AC-FR049-02`, `AC-FR049-03` |
+| `FR-050` | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside `[v:b-c-v]` verses in `Pensamiento profundo` mode. | Should Have | `UC-005` | Release 4 | `AC-FR050-01`, `AC-FR050-02` |
+| `FR-051` | WHEN the Reader selects one or more messages in Charlar, the system shall offer Copiar, Compartir, and `Crear prédica` for them; WHEN the Reader chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified `[v:b-c-v]` citations and show it as a message in the chat with Copiar and Compartir, without creating a sermon project. | Should Have | `UC-005` | Release 1 | `AC-FR051-01`, `AC-FR051-02` |
+
+`FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` does not contain `FR-047` or `FR-048`.
+
+`FR-049`, `FR-050`, and `FR-051` were added by the user on 2026-12-18 (WI-038) to merge the Buscar tab and the AI chat into one Charlar screen with effort modes and to add `Crear prédica`. `docs/PRODUCT.md` was amended accordingly on the same day (the user approved it). `FR-050` ships in Release 4; until then `Pensamiento profundo` is shown disabled.
+
+`FR-011` was amended by the user on 2026-12-17 (WI-019); the `FR-011` text in `docs/PRODUCT.md` was not changed. On the same day (WI-020/TASK-068) the user decided that `US-003` SCENARIO 1, "highlighted in every version", is read with that rule: the selected words are highlighted in the version where they were selected, and the verses that hold them in the other versions. `AC-FR010-01` was changed to "the seven actions of FR-010 and Compartir".
 
 Acceptance scenarios for the product requirements are the GIVEN-WHEN-THEN scenarios of the user stories `US-001` to `US-013` in section 3 of `docs/PRODUCT.md` and the `AC-FRnnn-nn` criteria defined below. `FR-039` (Release 4) has no scenario yet and needs one before its release is accepted.
 
@@ -201,7 +212,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN that passage is shown
   ```
 
-- **AC-FR006-01:** `US-001` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+- **AC-FR006-01:** `US-001` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written. Limit decided by the user on 2026-12-17: the switch takes 2 seconds (TASK-060), not the 1 second of US-001; the `US-001` text in `docs/PRODUCT.md` was not changed.
 
 - **AC-FR006-02:**
 
@@ -258,7 +269,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
   SCENARIO: Verse menu
     GIVEN a visible verse
     WHEN the Reader taps it
-    THEN the menu shows the seven actions of FR-010 within 200 ms
+    THEN the menu shows the seven actions of FR-010 and Compartir within 200 ms
   ```
 
 - **AC-FR010-02:**
@@ -281,9 +292,13 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN the mark is removed
   ```
 
+- **AC-FR011-03:** A highlight is shown on the exact selected words in the version where they were selected, and on the whole verses in every other version.
+
+- **AC-FR011-04:** Saving a note highlights its words in Amarillo, and removing the note removes that highlight and no other.
+
 - **AC-FR012-01:** `US-003` SCENARIO 2 in section 3 of `docs/PRODUCT.md`, as written.
 
-- **AC-FR013-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
+- **AC-FR013-01:** `US-005` SCENARIO 5 in section 3 of `docs/PRODUCT.md` (the local retrieval step), as written.
 
 - **AC-FR013-02:**
 
@@ -343,6 +358,17 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
 
   Approved by the user on 2026-12-15. Only the documented hard limits count, with no extra download-size target (Q5).
 
+- **AC-FR013-07:**
+
+  ```gherkin
+  SCENARIO: A hit names its verse (Release 1, WI-021)
+    GIVEN the index of a Bible version
+    WHEN a meaning search returns a hit
+    THEN the hit shows the verse whose text produced that vector
+  ```
+
+  Approved by the user on 2026-12-18 with the index file format (adr-019). The determinism of the index build is traced to RSK-004 and TASK-075.
+
 - **AC-FR014-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md` (the airplane-mode condition), as written.
 
 - **AC-FR014-02:**
@@ -354,7 +380,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN no network request is made
   ```
 
-- **AC-FR015-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md` (reference, text, and relevance shown), as written.
+- **AC-FR015-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md` (reference and text shown), as written.
 
 - **AC-FR015-02:**
 
@@ -372,16 +398,16 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
   ```gherkin
   SCENARIO: Search unavailable
     GIVEN the embedding model or the index cannot be loaded
-    WHEN the Reader searches
+    WHEN the Reader uses "Buscar en detalle"
     THEN "La búsqueda no está disponible" is displayed
-    AND reading keeps working
+    AND reading and the "Buscar" mode keep working
   ```
 
 - **AC-FR018-01:**
 
   ```gherkin
   SCENARIO: Request content
-    GIVEN a question in Argumentar mode
+    GIVEN a question in Charlar mode
     WHEN it is submitted
     THEN the request holds only the question and the retrieved verses with their context
     AND each retrieved verse carries a verse-ID tag
@@ -575,11 +601,155 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     AND the download can resume or retry
   ```
 
+- **AC-FR047-01:**
+
+  ```gherkin
+  SCENARIO: Swipe to a neighbour chapter
+    GIVEN the Reader has chapter N of a book open and chapter N+1 exists in that book
+    WHEN the Reader swipes left on the reading area
+    THEN chapter N+1 of the same book opens at its top
+    AND a swipe to the right on chapter N+1 opens chapter N
+  ```
+
+- **AC-FR047-02:**
+
+  ```gherkin
+  SCENARIO: No swipe past the book
+    GIVEN the Reader has the first or the last chapter of a book open
+    WHEN the Reader swipes right on the first chapter or left on the last chapter
+    THEN the open chapter and its scroll position stay as they were
+  ```
+
+- **AC-FR047-03:**
+
+  ```gherkin
+  SCENARIO: Swipe does not fight other gestures
+    GIVEN the Reader has a chapter open
+    WHEN the Reader scrolls vertically or drags a selection handle
+    THEN the chapter does not change
+    AND the Anterior and Siguiente buttons still change the chapter
+  ```
+
+- **AC-FR048-01:**
+
+  ```gherkin
+  SCENARIO: Free selection
+    GIVEN the Reader has a chapter open
+    WHEN the Reader long-presses a word
+    THEN the word is selected with two handles
+    AND a toolbar offers Copiar and Compartir
+    AND dragging a handle extends the selection across verses
+  ```
+
+- **AC-FR048-02:**
+
+  ```gherkin
+  SCENARIO: Copy a selection
+    GIVEN the Reader has selected part of a chapter
+    WHEN the Reader taps Copiar
+    THEN the clipboard holds the selected text without verse numbers
+    AND a line feed follows, then the reference with the short version name in the format of docs/DESIGN.md
+  ```
+
+- **AC-FR048-03:**
+
+  ```gherkin
+  SCENARIO: Share a selection
+    GIVEN the Reader has selected part of a chapter
+    WHEN the Reader taps Compartir
+    THEN the share sheet opens with the same text that Copiar puts on the clipboard
+  ```
+
+- **AC-FR048-04:**
+
+  ```gherkin
+  SCENARIO: Search a selection
+    GIVEN the Reader has selected part of a chapter and the Charlar screen is available
+    WHEN the Reader taps Buscar
+    THEN Charlar opens in Buscar mode with the selected text in its input
+    AND no request leaves the device
+  ```
+
+- **AC-FR049-01:**
+
+  ```gherkin
+  SCENARIO: Buscar mode in Charlar
+    GIVEN the Charlar screen with the effort mode set to "Buscar"
+    WHEN the Reader submits a query or a Bible reference
+    THEN the system runs the local reference and exact-text search without network access, vectors, a provider, or an API key
+    AND shows the matching passages as result cards in the chat, each with its reference, the text with the matched words marked, and an open-chapter button
+  ```
+
+- **AC-FR049-02:**
+
+  ```gherkin
+  SCENARIO: Buscar en detalle mode
+    GIVEN the Charlar screen with the effort mode set to "Buscar en detalle" and a provider and key configured
+    WHEN the Reader submits a topic query
+    THEN the selected provider is asked to expand the query, and each expanded query runs on the local Bible indexes, in at most 3 rounds and 60 seconds in total (one round is one provider call that returns at most 3 expanded queries, plus exactly one synthesis request, so at most 4 provider calls per question)
+    AND the answer cites only verified `[v:b-c-v]` verses that were sent
+  ```
+
+- **AC-FR049-03:**
+
+  ```gherkin
+  SCENARIO: Pensamiento profundo before Release 4
+    GIVEN a release before Release 4
+    WHEN the Reader opens the effort selector
+    THEN "Pensamiento profundo" is shown disabled with the text "llega en una versión posterior"
+    AND selecting it sends nothing
+  ```
+
+- **AC-FR050-01:**
+
+  ```gherkin
+  SCENARIO: Offline knowledge graph traversal (Release 4)
+    GIVEN the device has no network connection
+    WHEN Pensamiento profundo queries concepts, characters, or theological relationships
+    THEN the local knowledge graph returns related entities and linked verse IDs without network access
+  ```
+
+- **AC-FR050-02:**
+
+  ```gherkin
+  SCENARIO: Pensamiento profundo mode (Release 4)
+    GIVEN the knowledge graph has shipped and Charlar has the effort mode set to "Pensamiento profundo"
+    WHEN the Reader submits a conceptual, character, or theological question
+    THEN the system traverses the offline Bible knowledge graph and retrieves `[v:b-c-v]` verses
+    AND sends the combined context to the provider under the Análisis bíblico instructions
+
+  SCENARIO: Knowledge graph citation grounding (Release 4)
+    GIVEN context nodes and edges returned by the offline knowledge graph
+    WHEN Pensamiento profundo builds the AI request
+    THEN every biblical reference in the request is backed by a retrieved `[v:b-c-v]` verse from the active version
+  ```
+
+- **AC-FR051-01:**
+
+  ```gherkin
+  SCENARIO: Crear prédica from selected chat messages
+    GIVEN one or more messages selected in the Charlar chat
+    WHEN the Reader looks at the selection actions
+    THEN Copiar, Compartir, and "Crear prédica" are offered
+    WHEN the Reader taps "Crear prédica"
+    THEN the system generates a structured preaching text in Spanish grounded in the selected messages and their verified `[v:b-c-v]` citations
+    AND shows it as a message in the chat with Copiar and Compartir, and creates no sermon project
+  ```
+
+- **AC-FR051-02:**
+
+  ```gherkin
+  SCENARIO: Crear prédica citation verification
+    GIVEN a "Crear prédica" generation response
+    WHEN citations are rendered
+    THEN 100% of the interactive citations match the sent `[v:b-c-v]` verses and unverified tags are dropped
+  ```
+
 ## Traceability
 
 - FR-001 contains WI-001 through WI-007.
 - WI-001 through WI-006 implement `AC-FR001-01` through `AC-FR001-06`, respectively, and WI-007 implements `AC-FR001-03` by planning Phase 0 and Release 1.
-- The product requirements `FR-002` to `FR-046` map to releases as in the table above; each is traced to a use case, and to user-story scenarios where they exist. Product acceptance criteria use `AC-FRnnn-nn` IDs, numbered per requirement.
+- The product requirements `FR-002` to `FR-051` map to releases as in the table above; each is traced to a use case, and to user-story scenarios where they exist. Product acceptance criteria use `AC-FRnnn-nn` IDs, numbered per requirement.
 - Each WI contains its own implementation tasks in [`TASKS.md`](./TASKS.md).
 - Every task must identify exactly one parent WI.
 - Every task must reference the acceptance-criteria ID it implements.

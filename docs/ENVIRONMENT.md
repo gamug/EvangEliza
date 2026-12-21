@@ -47,6 +47,29 @@ Exit codes:
 
 Rerunning the script is safe and changes nothing once the environment is ready.
 
+## Bible text in the build
+
+The three CSV files in `bible/` (git-ignored) are copied into generated assets under `app/build/` by the `copy<Variant>BibleAssets` task, together with `bible/manifest.properties` (size and SHA-256 of each file). The app imports them into its database on first launch (adr-016).
+
+- The text never goes into git. Do not copy it into `app/src/`.
+- Debug builds and CI pass without `bible/`; the missing versions are unavailable in the app.
+- The release variant fails when any of `rvg_2004.csv`, `rv_1909.csv` or `rv_1858.csv` is missing.
+- A debug APK built on a machine that has `bible/` contains the licensed text; do not share it.
+- To check the missing-file behaviour without touching `bible/`, point the build at another folder: `./gradlew :app:copyReleaseBibleAssets -Pevangeliza.bibleDir=<folder>`.
+
+## Search model and index in the build
+
+The meaning-search files are copied into generated assets under `app/build/` by two tasks per variant, next to the Bible files (adr-016, adr-019):
+
+- `copy<Variant>SearchModelAssets` copies `intfloat-multilingual-e5-small_quantized.onnx`, `tokenizer.json`, `tokenizer_config.json` and `config.json` from `models/multilingual-e5-small/` to `assets/search/model/`.
+- `copy<Variant>SearchIndexAssets` copies `rvg_2004.vec` from `indexes/` to `assets/search/index/`. When `indexes/rvg_2004.vec.sha256` exists, the file must match it, in every build type; a mismatch fails the build.
+- Each folder gets a `manifest.properties` with the size and SHA-256 of each file. The app copies the files once to its private storage on first use and checks them against that manifest.
+- Debug builds and CI pass without these folders; meaning search is then unavailable in the app. The release variant fails when any of the five files is missing.
+- `models/` and `indexes/` are git-ignored: the files are never committed and never go into `app/src/`. `special_tokens_map.json`, `rv_1909.vec` and `rv_1858.vec` are not bundled (WI-025 downloads the other versions).
+- Assets stay compressed in the APK. With both folders present the debug APK is about 255 MB, so do not share it.
+- To check the missing-file behaviour without touching the real folders: `./gradlew :app:copyReleaseSearchModelAssets -Pevangeliza.modelDir=<folder>` and `./gradlew :app:copyReleaseSearchIndexAssets -Pevangeliza.indexDir=<folder>`.
+- The unit tests read the merged debug and release manifests (`MergedManifestPrivacyTest`): they allow no ONNX Runtime component and only the listed permissions (TASK-140, FR-014).
+
 ## Embedding model
 
 The embedding model is never committed. It is downloaded into the git-ignored `models/` folder, the app builds and every gate passes without it, and the files are pinned by revision and SHA-256 in adr-012.
@@ -127,7 +150,9 @@ To regenerate the fixture after a deliberate change of `input.txt`, run `python 
 
 Kotlin tokenizer fixture check: `./gradlew :core:tokenizerFixture` (local only, never part of CI or the gate) runs `TokenizerFixtureTest`, which needs the four model files in `models/multilingual-e5-small/` (or another folder given with `-Pevangeliza.modelDir=DIR`), checks their size and SHA-256, loads the Kotlin tokenizer from them, and compares its token IDs line by line with `expected.jsonl` and with `edge-expected.jsonl` (the edge fixture, generated with `python scripts/tokenizer_oracle.py encode --input edge-input.txt --output edge-expected.jsonl`); it fails with `MISSING: ...` when a file or the folder is absent and prints the first mismatching lines otherwise.
 
-Kotlin tokenizer parity check: `./gradlew :core:tokenizerParity` (local only, not part of CI or the gate) runs `TokenizerParityTest`, which loads the Kotlin tokenizer, reads `bible/` and the queries file `core/src/test/resources/tokenizer/parity-queries.txt`, checks that the oracle output of the section above matches them, and compares the token IDs of every verse and query with the oracle output. The queries file is provisional until TASK-089 approves the final query set.
+Bible CSV check: `./gradlew :core:bibleCsvCheck` (local only, not part of CI or the gate) runs `BibleCsvRealFilesTest`, which parses `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv` in `bible/` (or another folder given with `-Pevangeliza.bibleDir=DIR`) with the app's reader, so it also checks that the verses are in order and unique, and that every verse has a stable, non-empty normalized form. It fails with `MISSING: ...` when a file is absent and prints counts only, never verse text.
+
+Kotlin tokenizer parity check: `./gradlew :core:tokenizerParity` (local only, not part of CI or the gate) runs `TokenizerParityTest`, which loads the Kotlin tokenizer, reads `bible/` and the queries file `core/src/test/resources/tokenizer/parity-queries.txt`, checks that the oracle output of the section above matches them, and compares the token IDs of every verse and query with the oracle output. The queries file holds the 43 edge-case queries of TASK-025 followed by the queries of the approved search evaluation set `index-builder/src/test/resources/eval/search-queries-es.tsv` (TASK-089) that are not already in it; `SearchQuerySetTest` in `:index-builder:test` fails when an approved query is missing from the queries file. After a change to either file, regenerate the oracle output with the `corpus` command above.
 
 The task reads five Gradle properties, each with a default: `-Pevangeliza.modelDir=DIR` (default `models/multilingual-e5-small`), `-Pevangeliza.bibleDir=DIR` (default `bible`), `-Pevangeliza.oracleDir=DIR` (default `tokenizer-oracle`), `-Pevangeliza.parityQueries=FILE` (default the queries file above) and `-Pevangeliza.parityReport=FILE` (default `core/build/reports/tokenizer-parity/parity.txt`).
 
@@ -191,6 +216,291 @@ The script runs `zipalign -c -P 16 -v 4` and an ELF check of every `lib/<abi>/*.
 - 1: a check failed, or the APK has no `.so` file.
 - 2: a setup step failed (APK, SDK or zipalign missing, or zipalign did not run).
 
+## Building the vector indexes
+
+This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder` embeds every verse of the real Bible CSV files with the real model and writes one index file per version (format: adr-019). The files come from licensed text, so they go to the git-ignored `indexes/` folder at the repository root and are never committed.
+
+Prerequisites: the model and tokenizer files in `models/multilingual-e5-small/` (see "Embedding model"; the builder refuses to run if the model file hash differs from adr-012) and the CSV files `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv` in `bible/`.
+
+```bash
+./gradlew :index-builder:buildIndexes
+```
+
+Options, each as `-Pname=value`:
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `evangeliza.bibleDir` | `bible/` | Folder with the CSV files |
+| `evangeliza.modelDir` | `models/multilingual-e5-small/` | Folder with the model and tokenizer files |
+| `evangeliza.indexOutDir` | `indexes/` | Output folder |
+| `evangeliza.indexVersions` | `rvg_2004,rv_1909,rv_1858` | Versions to build, comma-separated |
+
+For each version the task writes `<version>.vec` and `<version>.vec.sha256` (the full-file SHA-256 in `sha256sum` format). A file is written under a temporary name, read back with every check including the payload hash, and only then moved into place. The log shows versions, counts and sizes, never verse text. A full version takes a few minutes. Expected sizes: 12205312 bytes for `rvg_2004` and `rv_1909`, 3137408 bytes for `rv_1858`.
+
+Determinism check (RSK-004):
+
+```bash
+./gradlew :index-builder:indexDeterminism
+```
+
+It builds a small invented excerpt (`index-builder/src/test/resources/determinism/excerpt.csv`) twice with the real model and fails if the two builds differ. It then compares the result with `excerpt-real-model.sha256` in the same folder: the hash must match, or the file must be within tolerance of the stored reference file `excerpt-real-model.vec` (int8 values differ by at most 1, scales by at most 0.1%), because floating-point kernels can differ between CPU types. If no hash is stored yet, it prints the hash and skips the comparison. The gate runs a hermetic version of this test with a fake encoder and the stored `excerpt-fake.sha256`.
+
+## Evaluating search quality (TASK-090)
+
+This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder:evaluateSearch` runs the approved Spanish query set (`index-builder/src/test/resources/eval/search-queries-es.tsv`, TASK-089) against the real indexes with the real model and prints the top-5 hit rate of each version (AC-FR013-02).
+
+Expected verses in the query file may be ranges inside one chapter, `book-chapter-first..last` (for example `43-11-33..38`), separated by `;` like single ids; see the file header.
+
+Prerequisites: the `models/multilingual-e5-small/` folder (checked against adr-012), the CSV files in `bible/` and the index files in `indexes/` built by `buildIndexes`.
+
+```bash
+./gradlew :index-builder:evaluateSearch
+```
+
+Options, each as `-Pname=value`:
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `evangeliza.evalQueries` | the approved query set | Tab separated query file |
+| `evangeliza.bibleDir` | `bible/` | Folder with the CSV files |
+| `evangeliza.modelDir` | `models/multilingual-e5-small/` | Folder with the model and tokenizer files |
+| `evangeliza.indexDir` | `indexes/` | Folder with the index files |
+| `evangeliza.evalVersions` | `rvg_2004,rv_1909,rv_1858` | Versions to evaluate, comma-separated |
+| `evangeliza.rrfK` | `60` | Reciprocal rank fusion constant |
+| `evangeliza.exactRanks` | `TIED` | `TIED` or `IN_ORDER` |
+| `evangeliza.semanticTopN` | `15` | Semantic list length fed to the fusion |
+| `evangeliza.exactLimit` | `15` | Exact-text list length fed to the fusion |
+| `evangeliza.evalFailOnMiss` | `false` | Exit nonzero when the hybrid mode has a miss |
+
+Three modes are scored: hybrid (semantic and exact text fused, the AC-FR013-02 headline), semantic only and exact text only. Semantic and exact text are informational. Scoring: an expected id that a version lacks (for example an Old Testament id in `rv_1858`) is skipped, and a query with no expected id left is not scored for that version. A query is a hit when any remaining expected id is in the top 5.
+
+The report is written to `index-builder/build/reports/search-eval/search-eval.md` and printed. It holds counts, verse ids and the approved query strings only, never verse text. The task exits 0 when there are misses (TASK-091 tunes them); it exits nonzero on setup errors (missing file, wrong model hash, index that does not fit the CSV file) or with `-Pevangeliza.evalFailOnMiss=true` when the hybrid mode has a miss. To try another setting, for example: `./gradlew :index-builder:evaluateSearch -Pevangeliza.rrfK=30`.
+
+## Preprocessing experiments (TASK-091)
+
+This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder:evaluatePreprocessing` compares experimental ways of preparing the verse text and the query before embedding, using the approved Spanish query set and the same evaluator as `evaluateSearch`. Nothing it builds is an index: float embeddings are cached under `index-builder/build/experiments/` in a private `.f32` and `.key` format that the app cannot load. The cache is never committed, uploaded or shipped, and production stays on preprocessing version 1 (adr-019).
+
+Prerequisites: the `models/multilingual-e5-small/` folder (checked against adr-012) and the CSV files in `bible/`. The `indexes/` folder is not needed.
+
+```bash
+./gradlew :index-builder:evaluatePreprocessing
+```
+
+Options, each as `-Pname=value`:
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `evangeliza.experimentVariants` | `v1,v1-float,query-as-passage,both-query,normalized,context-1` | Variants to compare, comma-separated |
+| `evangeliza.experimentVersions` | `rv_1858,rv_1909` | Versions to evaluate, comma-separated |
+
+The other properties are the ones of `evaluateSearch`: `evangeliza.evalQueries`, `evangeliza.bibleDir`, `evangeliza.modelDir`, `evangeliza.rrfK`, `evangeliza.exactRanks`, `evangeliza.semanticTopN` and `evangeliza.exactLimit`.
+
+Variants:
+
+- `v1`: the production recipe. `passage: ` plus the verse text, `query: ` plus the trimmed query, int8 scan.
+- `v1-float`: as `v1`, with a float scan instead of the int8 scan (shows what the int8 rounding costs).
+- `query-as-passage`: as `v1`, but the query gets the `passage: ` prefix.
+- `both-query`: the verses and the query both get the `query: ` prefix.
+- `normalized`: verse and query text go through the text normalizer before embedding.
+- `context-1`: each verse input holds the previous verse, the verse and the next verse of the same chapter.
+- `reference` (not in the default list): each verse input starts with its book name, chapter and verse.
+- `context-2` (not in the default list): as `context-1`, with two verses on each side.
+
+Outputs, in `index-builder/build/reports/search-eval/`: `preprocessing-experiments.md` (ids, counts and percentages only, with the change against `v1` for each version) and `preprocessing/<variant>.md` (the full report of one variant, with its misses, in the format of `search-eval.md`). The task exits 0 whatever the scores; it exits nonzero on setup errors (missing file, wrong model hash).
+
+The cache key is the passage format plus the SHA-256 of the CSV file and of the model, so a changed file is embedded again. After a change to the tokenizer code, delete `index-builder/build/experiments/` by hand. Durations: a new passage format takes about 1 minute for `rv_1858` and about 4 minutes for `rv_1909` (`context-1` about three times longer); a run that finds everything cached takes under 1 minute.
+
+## Old-spelling candidates
+
+This section is local only. It is not part of CI, the gate or the Git hooks. `:core:spellingCandidates` reads the real CSV files in `bible/` and lists the word forms of `rv_1858` and `rv_1909` that `rvg_2004` does not have, with a proposed modern form for each. The output goes to the git-ignored `spelling-candidates/` folder at the repository root. It holds word forms and counts only, never verse text, and is never committed because the forms come from licensed text.
+
+```bash
+./gradlew :core:spellingCandidates
+```
+
+Options, each as `-Pname=value`: `evangeliza.bibleDir` (default `bible/`) and `evangeliza.spellingOutDir` (default `spelling-candidates/`). The task fails if one of `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv` is missing. The console shows counts only.
+
+Output files:
+
+- `review.tsv`: one row per candidate, with a blank `decision` column. `class` A means a spelling rule proposed an attested modern word, B the nearest word by edit distance, C no proposal. Rows are sorted by class, then by total uses. `cap_pct` is the percent of uses that start with a capital letter (a high value points to a proper name).
+- `summary.md`: candidate counts per version, per class and per rule.
+- `joins.tsv`: forms joined by a hyphen or an apostrophe (for example `aa-bb`). The normalizer splits them, so the map cannot fix them; they are only reported.
+
+Review: write `y` in `decision` for each row to accept. Class A: review all rows if there are at most 1500, otherwise the 500 most used plus every 10th of the rest; a rule whose sample is accepted at 95% or more may be accepted in bulk, otherwise review it fully or drop it. Class B: review the 300 most used only. Class C is never mapped; scan the 100 most used to find missing rules. Check false merges, such as different words that differ only by a leading `h`, `f`, `b` or `v`. Only accepted rows go into `core/src/main/resources/io/github/gamug/evangeliza/core/text/spelling/old-spelling-map.tsv` (`variant`, a tab, `modern`; sorted by variant, normalized, one word each; the parser in `OldSpellingMapParser` rejects a bad file).
+
+## Search latency benchmark (RSK-001)
+
+This section is not part of the quality gates, the Git hooks or CI. It measures end-to-end search latency and memory (tokenize, embed, int8 scan, top 15) with the real model and a throwaway synthetic vector file, once with the vectors on the Java heap and once memory-mapped. `SearchLatencyBenchmarkTest` is skipped unless `-e rsk001 true` is given, so a plain `connectedDebugAndroidTest` still runs. The synthetic file (`cacheDir/rsk001/synthetic-vectors.i8`, raw int8, no header) is not the WI-021 index format and is deleted after the run. The debug APK must carry `assets/bible/rvg_2004.csv` (see "Bible text in the build"), because the verse count comes from it.
+
+Push the model, the three tokenizer files and the queries file, and check the hashes against adr-012 and the host files:
+
+```bash
+adb shell mkdir -p /data/local/tmp/evangeliza-models
+adb push models/multilingual-e5-small/intfloat-multilingual-e5-small_quantized.onnx /data/local/tmp/evangeliza-models/
+adb push models/multilingual-e5-small/tokenizer.json /data/local/tmp/evangeliza-models/
+adb push models/multilingual-e5-small/tokenizer_config.json /data/local/tmp/evangeliza-models/
+adb push models/multilingual-e5-small/config.json /data/local/tmp/evangeliza-models/
+adb push core/src/test/resources/tokenizer/parity-queries.txt /data/local/tmp/evangeliza-models/
+adb shell chmod 755 /data/local/tmp/evangeliza-models
+adb shell chmod 644 /data/local/tmp/evangeliza-models/*
+adb shell sha256sum /data/local/tmp/evangeliza-models/*
+```
+
+Correctness of the embedder on the device (cosine of at least 0.99 with the RSK-014 reference), the percentile test, and the benchmark smoke run on an emulator (timings are not meaningful there):
+
+```bash
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.data.embedding.OnnxEmbedderDeviceTest
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.spike.LatencyStatsTest
+./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.spike.SearchLatencyBenchmarkTest -Pandroid.testInstrumentationRunnerArguments.rsk001=true -Pandroid.testInstrumentationRunnerArguments.rounds=1
+```
+
+On a phone, do not use `connectedDebugAndroidTest`: AGP uninstalls the APKs afterwards, which deletes the data of the debug install. Install with `./gradlew :app:installDebug :app:installDebugAndroidTest` and run:
+
+```bash
+adb logcat -c
+adb shell am instrument -w -r -e class io.github.gamug.evangeliza.spike.SearchLatencyBenchmarkTest -e rsk001 true -e rounds 5 -e ballastTargetAvailMb 1500 -e runLabel B1 io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner
+adb logcat -d -s Rsk001Spike
+```
+
+Arguments (all optional except `rsk001`): `modelDir` (default `/data/local/tmp/evangeliza-models`), `rounds` (default 5), `ballastTargetAvailMb` (default 0, no ballast; the run command above chooses 1500), `ballastMaxMb` (default 3072), `ortThreads` (default 0, the ORT default), `seed` (default 20261218) and `runLabel` (default `run`). The ballast allocates incompressible 64 MB direct buffers until the available memory reaches the target, before the model and the vectors are loaded.
+
+The log carries one `key=value` line per result and one `raw,...` line per sample (numbers and query indices only, never query or verse text). The test fails on a missing precondition or when the heap and memory-mapped hits differ, never on latency.
+
+If SELinux on a production device blocks reads of `/data/local/tmp`, push the same files to `/sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models` and add `-e modelDir /sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models`. The emulator allowed the first folder in RSK-014; a physical device is not verified.
+
+### Result files on the phone
+
+Each run also writes its results to `/sdcard/Android/data/io.github.gamug.evangeliza/files/bench/<runLabel>.txt` (characters outside letters, digits, `.`, `_` and `-` in the label become `_`). The file holds the same `key=value` and `raw,...` lines as the log (numbers and query indices only, never query or verse text), and ends with `complete=true` only when the run finished; a failed or aborted run has no `complete=` line. A new run with the same label replaces the file.
+
+List and pull the files:
+
+```bash
+adb shell ls /sdcard/Android/data/io.github.gamug.evangeliza/files/bench/
+adb pull /sdcard/Android/data/io.github.gamug.evangeliza/files/bench/ app/build/bench/phone
+```
+
+After a USB drop (for example Samsung Auto Blocker under an organization policy), a run that finished while the phone was disconnected can be recovered from this file instead of being rerun. An uninstall or `pm clear` deletes the files.
+
+### Model profiles
+
+The search benchmark can load a larger embedding model to compare it with the shipped small one (WI-026). `-e model small` (the default) keeps the RSK-001 path, so its numbers stay comparable. `-e model base` loads `multilingual-e5-base` (768 dimensions, `model_quantized.onnx`, 278647662 bytes) through a test-only embedder; the synthetic vectors use the 768 dimension. The app itself is not changed.
+
+Limit: the app tokenizer rejects the `tokenizer.json` of the base model and of the reranker. Every profile and the reranker therefore tokenize with the tokenizer of the small model, taken from `tokenizerDir` (default: the small model folder). The vocabulary is the same XLM-R one, so token counts and tensor shapes are realistic and only latency is measured; the ids are not the ones the base model would see. The run fails when that tokenizer has more than 250002 pieces.
+
+Push the base model files (Git Bash needs `MSYS_NO_PATHCONV=1` before `adb push`, or it rewrites the device paths):
+
+```bash
+adb shell mkdir -p /data/local/tmp/evangeliza-models-base
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/model_quantized.onnx /data/local/tmp/evangeliza-models-base/
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/tokenizer.json /data/local/tmp/evangeliza-models-base/
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/config.json /data/local/tmp/evangeliza-models-base/
+adb shell chmod 755 /data/local/tmp/evangeliza-models-base
+adb shell chmod 644 /data/local/tmp/evangeliza-models-base/*
+adb shell sha256sum /data/local/tmp/evangeliza-models-base/*
+```
+
+### Rerank benchmark
+
+`RerankLatencyBenchmarkTest` times a cross-encoder (`reranker-mmarco-mminilm-l12`, `model_quint8_avx2.onnx`, 118620016 bytes) over the first N passages for each query, with an optional query embedding in the same process. It is skipped unless `-e rerank true` is given. It fails on a missing precondition or a wrong model output (shape, non-finite score), never on latency. The pairs are built as `<s> query </s></s> passage </s>` from the token ids and cut to `rerankMaxLength`; the query has no `query: ` prefix.
+
+```bash
+adb shell mkdir -p /data/local/tmp/evangeliza-rerank
+MSYS_NO_PATHCONV=1 adb push models/reranker-mmarco-mminilm-l12/model_quint8_avx2.onnx /data/local/tmp/evangeliza-rerank/
+MSYS_NO_PATHCONV=1 adb push models/reranker-mmarco-mminilm-l12/tokenizer.json /data/local/tmp/evangeliza-rerank/
+MSYS_NO_PATHCONV=1 adb push models/reranker-mmarco-mminilm-l12/config.json /data/local/tmp/evangeliza-rerank/
+adb shell chmod 755 /data/local/tmp/evangeliza-rerank
+adb shell chmod 644 /data/local/tmp/evangeliza-rerank/*
+adb shell sha256sum /data/local/tmp/evangeliza-rerank/*
+```
+
+Arguments added by WI-026 (the existing ones are unchanged; `ortThreads` applies to both ONNX sessions):
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `model` | `small` | `small` or `base`; the embedding model of the search benchmark and of `alsoLoadEmbedder` |
+| `modelDir` | the folder of the chosen model | `/data/local/tmp/evangeliza-models` or `/data/local/tmp/evangeliza-models-base` |
+| `tokenizerDir` | the small model folder | where `tokenizer.json`, `tokenizer_config.json`, `config.json` and `parity-queries.txt` are read |
+| `sustained` | 0 (off) | number of queries of the sustained run; at least twice `sustainedWindow` |
+| `sustainedWindow` | 50 | queries in the first and the last window that are compared |
+| `sustainedRerank` | 0 (off) | candidates reranked after every sustained query; needs `sustained` |
+| `rerank` | off | `true` runs `RerankLatencyBenchmarkTest` |
+| `rerankDir` | `/data/local/tmp/evangeliza-rerank` | folder of the reranker files |
+| `candidates` | `20,50` | candidate counts to measure, comma separated |
+| `rerankBatch` | 0 | pairs per ONNX run; 0 puts all candidates in one batch |
+| `rerankMaxLength` | 256 | maximum ids of a pair |
+| `passageStride` | 1 | every n-th verse is a passage; 1 takes the first verses, a larger value spreads them |
+| `alsoLoadEmbedder` | `false` | `true` also loads the embedding model and times one query embedding before each rerank |
+
+### Sustained run
+
+`-e sustained 300` makes `SearchLatencyBenchmarkTest` run 300 queries back to back after the cold query, instead of the 5 warm rounds, with `mode=sustained` in the log. It reports whole-run summaries and the p95 of the first and last `sustainedWindow` queries (`sustained.first.*`, `sustained.last.*`) with their ratio (`sustained.<name>.p95DriftRatio`), for the search (`search` = e2e mmap plus rerank), `embed`, `e2eMmap` and, with `-e sustainedRerank 50`, `rerank`. A ratio above 1 means the phone slowed down. The thermal status is read every 10 queries, outside the timings, and the battery level, thermal status and thermal headroom at the start and the end. Battery drain is not meaningful while the phone charges over USB.
+
+### Trade-off matrix (A-H)
+
+Run on the phone through the path that does not uninstall (`:app:installDebug :app:installDebugAndroidTest`). Start with a larger log buffer, because logcat can drop lines; the helper waits 180 seconds after each run so the phone cools down.
+
+```bash
+export ANDROID_SERIAL=R5CY3216GCT
+R=io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner
+S=io.github.gamug.evangeliza.spike.SearchLatencyBenchmarkTest
+K=io.github.gamug.evangeliza.spike.RerankLatencyBenchmarkTest
+mkdir -p app/build/bench; adb logcat -G 16M
+bench() { label=$1; shift; adb logcat -c; adb shell am instrument -w -r "$@" -e runLabel "$label" $R; adb logcat -d -s Rsk001Spike > "app/build/bench/$label.log"; sleep 180; }
+```
+
+- A (small embedder, the baseline): `bench A-t$t -e class $S -e rsk001 true -e rounds 5 -e ortThreads $t` for `t` in 0, 2, 1.
+- B (base embedder): the same with `-e model base`, labelled `B-t$t`.
+- C (reranker alone): `bench C-t$t -e class $K -e rerank true -e rounds 5 -e candidates 20,50 -e passageStride 600 -e ortThreads $t`.
+- D (embedder and reranker in one process): C plus `-e alsoLoadEmbedder true`, labelled `Ds-t$t` (small) and `Db-t$t` (with `-e model base`).
+- F (memory pressure): `F-B`, `F-Ds` and `F-Db` repeat B and the two D runs with `-e ballastTargetAvailMb 1500`.
+- G (cold start): before each run force-stop `io.github.gamug.evangeliza` and `io.github.gamug.evangeliza.test` with `adb shell am force-stop`. `G-small` and `G-base` are the search benchmark with `-e rounds 1`; `G-rr` is `-e class $K -e rerank true -e candidates 50`.
+- H (sustained): `H-small` and `H-base` use `-e sustained 300`; `H-base-r50` adds `-e model base -e sustainedRerank 50 -e passageStride 600`.
+
+Limits to keep in mind when reading the results:
+
+- Tokenization is a stand-in: the small model tokenizer, pairs joined by concatenation and cut to 256. Lengths are realistic, the ids are not exact, so only latency is valid.
+- The passages are the first N verses unless `passageStride` spreads them.
+- The model files are in the file cache in run G, so it is a warm-cache cold start, not a first read from storage.
+- Battery drain is not meaningful while the phone charges over USB.
+- `model_quint8_avx2.onnx` is tuned for x86 and runs on ARM here, so the rerank numbers may be pessimistic.
+- Two ONNX sessions in one process each keep their own thread pool.
+- The log keys are the same for every profile; compare `model.profile`, `modelBytes` and the SHA-256 keys (`modelSha256`, `rerank.modelSha256`, computed after the measurement) before comparing numbers.
+
+## Exact-text scan benchmark (TASK-078)
+
+This section is not part of the quality gates, the Git hooks or CI. It measures the exact-text search (FR-038) on invented text: a scan of `verse.normalized_text` (the shipped design) and, for comparison, an FTS4 index created only in a throwaway database. `ExactScanBenchmarkTest` is skipped unless `-e exactScan true` is given. It builds the database `exact-scan-benchmark.db` (never the app database) with three invented versions of 31102, 31102 and 7957 verses, and deletes it before and after the run. It fails on a wrong precondition or a wrong result, never on latency. The log tag is `ExactScanBench`; it holds `key=value` numbers only, never text.
+
+Decision rule: the scan wins when the p95 of query Q0 (two words that are never found, a full scan) is 150 ms or less. Otherwise an FTS4 proposal (schema v3) is written for approval.
+
+Emulator run. Always set `ANDROID_SERIAL`: without it `connectedDebugAndroidTest` runs on every connected device, including the phone (R5CY3216GCT), and uninstalls its debug app.
+
+```bash
+ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.data.search.ExactScanBenchmarkTest -Pandroid.testInstrumentationRunnerArguments.exactScan=true
+adb -s emulator-5554 logcat -d -s ExactScanBench
+```
+
+Phone run, only at the end of the WI checklist and only through the path that does not uninstall:
+
+```bash
+./gradlew :app:installDebug :app:installDebugAndroidTest
+adb logcat -c
+adb shell am instrument -w -r -e class io.github.gamug.evangeliza.data.search.ExactScanBenchmarkTest -e exactScan true io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner
+adb logcat -d -s ExactScanBench
+```
+
+## Vector downloads (WI-025)
+
+The indexes of the versions that are not bundled (`rv_1909`, `rv_1858`) are downloaded by the app (FR-045).
+
+- The only source of addresses is `app/src/main/assets/vectors/manifest.properties` (TASK-086). A manifest entry is used only if its URL starts with `https://huggingface.co/datasets/`, its size is above zero, its SHA-256 is 64 lower-case hex digits and its index format has major version 1.
+- The files live in the app's private storage: `files/vectors/<code>.vec` (verified) and `files/vectors/<code>.vec.part` (partial). To start over on a phone, run `adb shell run-as io.github.gamug.evangeliza rm -r files/vectors` (a debug build).
+- A download resumes from the partial file with a `Range` request. A file is installed only after the size, the SHA-256 and the adr-019 header and payload checks pass; it is then moved into place in one step.
+- `android.permission.INTERNET` is declared only for this download. `ACCESS_NETWORK_STATE` stays removed (TASK-088 decides). The code that names network APIs lives in `data/download` only (`NetworkCodeStaysInDownloadTest`).
+- The app sends no token and no authorization header: the dataset is public. `HF_TOKEN` is for uploads only and never ships in the app.
+- Timeouts and retries: 15 s to connect, 30 s without data, 4 attempts, with 1, 2 and 4 s between them. When the attempts run out because of the connection, the download is "interrupted" and the partial file is kept; after server errors the partial file is deleted.
+- Downloads run only while the app process lives; there is no background service.
+- The phone check (airplane mode, pause, resume, interrupted connection) is on the WI-025 end-of-WI checklist.
+
 ## Testing on the phone over USB
 
 Until the Play internal testing channel works (TASK-119 is paused while the Play Console verifies the account), UI tasks are checked with the debug APK.
@@ -199,6 +509,16 @@ Until the Play internal testing channel works (TASK-119 is paused while the Play
 2. Copy route: connect the phone by USB, choose file transfer on the phone, copy the APK to the Downloads folder, open it with the Files app and allow that app to install unknown apps.
 3. adb route (faster for repeated builds): enable Developer options and USB debugging on the phone, accept the prompt, and run `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 4. The pull request lists what to check, and the CHANGELOG records the device and the build. A debug build is signed with the debug key, so it must be uninstalled before installing a build from Play.
+
+### Confirming ONNX Runtime telemetry is off (TASK-140)
+
+ONNX Runtime's Android library declares the INTERNET permission, the ACCESS_NETWORK_STATE permission and a telemetry provider. The app removes all three in its manifest and also calls `setTelemetry(false)` on the environment. To confirm on a device or emulator:
+
+1. Install the debug APK: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+2. Clear the log: `adb logcat -c`.
+3. Start the app and run one meaning search, or just start it (the environment is created when the model loads).
+4. `adb logcat -d -s ORTTelemetry:*` must print no log lines, only the `beginning of` headers. A native line such as `telemetry_1ds.cc ... HttpClient was not initialized` is acceptable.
+5. `adb shell "dumpsys package io.github.gamug.evangeliza | grep -i -e permission -e onnxruntime"` must show neither `android.permission.INTERNET`, nor `android.permission.ACCESS_NETWORK_STATE`, nor anything named onnxruntime.
 
 ## Play size measurement (bundletool)
 

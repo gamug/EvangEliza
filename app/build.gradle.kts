@@ -1,11 +1,117 @@
+import com.android.build.api.artifact.SingleArtifact
 import io.gitlab.arturbosch.detekt.Detekt
+import java.security.MessageDigest
+import org.gradle.process.CommandLineArgumentProvider
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
     jacoco
+}
+
+// Passes the merged debug and release manifests to the unit tests (TASK-140); Gradle builds them first.
+abstract class MergedManifestPaths : CommandLineArgumentProvider {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val debug: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val release: RegularFileProperty
+
+    override fun asArguments() = listOf(
+        "-Devangeliza.mergedManifest.debug=${debug.get().asFile.absolutePath}",
+        "-Devangeliza.mergedManifest.release=${release.get().asFile.absolutePath}"
+    )
+}
+
+val mergedManifestPaths = objects.newInstance<MergedManifestPaths>()
+
+// Copies bundled files into generated assets with a manifest of their sizes and SHA-256 values (adr-016).
+// The Bible text is licensed and the model and indexes are large, so they only ever exist in their git-ignored
+// folders and in build/.
+abstract class CopyManifestAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val sources: ConfigurableFileCollection
+
+    // Optional `<file>.sha256` files; a present one must match the copied file in every build type.
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val sidecars: ConfigurableFileCollection
+
+    @get:Input
+    abstract val folder: Property<String>
+
+    @get:Input
+    abstract val help: Property<String>
+
+    @get:Input
+    abstract val requireAll: Property<Boolean>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val (present, missing) = sources.files.partition { it.isFile }
+        if (requireAll.get() && missing.isNotEmpty()) {
+            val paths = missing.joinToString { it.path }
+            throw GradleException(
+                "A release build needs every ${folder.get()} file. Missing: $paths. ${help.get()}"
+            )
+        }
+        val target = outputDir.get().asFile.resolve(folder.get())
+        target.deleteRecursively()
+        target.mkdirs()
+        val manifest = sortedMapOf<String, String>()
+        present.forEach { file ->
+            val (size, hex) = copyWithDigest(file, target.resolve(file.name))
+            checkSidecar(file, hex)
+            manifest["${file.nameWithoutExtension}.bytes"] = size.toString()
+            manifest["${file.nameWithoutExtension}.sha256"] = hex
+        }
+        manifest["format"] = "1"
+        // Written by hand: Properties.store would add a timestamp and break reproducibility.
+        target
+            .resolve("manifest.properties")
+            .writeText(manifest.entries.joinToString("") { "${it.key}=${it.value}\n" })
+    }
+
+    // Streams, because the model is over 100 MB.
+    private fun copyWithDigest(source: File, destination: File): Pair<Long, String> {
+        val digest = MessageDigest.getInstance("SHA-256")
+        var size = 0L
+        source.inputStream().use { input ->
+            destination.outputStream().use { output ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    digest.update(buffer, 0, read)
+                    output.write(buffer, 0, read)
+                    size += read
+                }
+            }
+        }
+        return size to digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun checkSidecar(file: File, hex: String) {
+        val sidecar = sidecars.files.firstOrNull { it.name == "${file.name}.sha256" }
+        if (sidecar == null || !sidecar.isFile) return
+        val expected = sidecar.readText().trim().substringBefore(' ').lowercase()
+        if (expected != hex) {
+            throw GradleException(
+                "${file.name} does not match ${sidecar.name} (expected $expected, got $hex). ${help.get()}"
+            )
+        }
+    }
 }
 
 android {
@@ -77,6 +183,105 @@ kotlin {
     }
 }
 
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+ksp {
+    arg("room.generateKotlin", "true")
+}
+
+// The folders can be overridden to check the missing-file behaviour without touching the real ones.
+fun folderProperty(name: String, default: String) = providers
+    .gradleProperty(name)
+    .map { rootProject.layout.projectDirectory.dir(it) }
+    .orElse(rootProject.layout.projectDirectory.dir(default))
+
+val bibleDirectory = folderProperty("evangeliza.bibleDir", "bible")
+val modelDirectory = folderProperty("evangeliza.modelDir", "models/multilingual-e5-small")
+val indexDirectory = folderProperty("evangeliza.indexDir", "indexes")
+
+val modelFiles =
+    listOf(
+        "intfloat-multilingual-e5-small_quantized.onnx",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "config.json"
+    )
+val bibleFiles = listOf("rvg_2004.csv", "rv_1909.csv", "rv_1858.csv")
+val indexFiles = listOf("rvg_2004.vec")
+
+androidComponents {
+    onVariants { variant ->
+        val suffix = variant.name.replaceFirstChar { it.uppercase() }
+        val release = variant.buildType == "release"
+        val merged = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        if (release) {
+            mergedManifestPaths.release.set(merged)
+        } else if (variant.buildType == "debug") {
+            mergedManifestPaths.debug.set(merged)
+        }
+
+        fun register(
+            taskName: String,
+            assetFolder: String,
+            directory: Provider<Directory>,
+            names: List<String>,
+            helpText: String,
+            withSidecars: Boolean = false
+        ) {
+            val task =
+                tasks.register<CopyManifestAssets>("copy$suffix$taskName") {
+                    folder.set(assetFolder)
+                    help.set(helpText)
+                    requireAll.set(release)
+                    names.forEach { name ->
+                        sources.from(directory.map { it.file(name) })
+                        if (withSidecars) sidecars.from(directory.map { it.file("$name.sha256") })
+                    }
+                }
+            variant.sources.assets?.addGeneratedSourceDirectory(task, CopyManifestAssets::outputDir)
+        }
+        register(
+            "BibleAssets",
+            "bible",
+            bibleDirectory,
+            bibleFiles,
+            "See docs/ENVIRONMENT.md, \"Bible text in the build\"."
+        )
+        val searchHelp = "See docs/ENVIRONMENT.md, \"Search model and index in the build\"."
+        register("SearchModelAssets", "search/model", modelDirectory, modelFiles, searchHelp)
+        register("SearchIndexAssets", "search/index", indexDirectory, indexFiles, searchHelp, true)
+    }
+}
+
+// The Robolectric Android SDK jar is a locked dependency, so tests never download it at run time (adr-016).
+val robolectricSdk =
+    configurations.create("robolectricSdk") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
+val robolectricSdkDir = layout.buildDirectory.dir("robolectric-sdk")
+
+val copyRobolectricSdk =
+    tasks.register<Sync>("copyRobolectricSdk") {
+        from(robolectricSdk)
+        into(robolectricSdkDir)
+    }
+
+tasks.withType<Test>().configureEach {
+    dependsOn(copyRobolectricSdk)
+    jvmArgumentProviders.add(mergedManifestPaths)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricSdkDir.get().asFile.absolutePath)
+    // Classes loaded by Robolectric have no source location, so JaCoCo skips them by default.
+    configure<JacocoTaskExtension> {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(platform(libs.androidx.compose.bom))
@@ -89,7 +294,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.onnxruntime.android)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.okhttp)
+    ksp(libs.androidx.room.compiler)
+    robolectricSdk(libs.robolectric.android.all.instrumented)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
@@ -109,7 +320,11 @@ ktlint {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    source.setFrom("src/main/kotlin", "src/test/kotlin", "src/androidTest/kotlin")
+    source.setFrom(
+        "src/main/kotlin",
+        "src/test/kotlin",
+        "src/androidTest/kotlin"
+    )
 }
 
 tasks.withType<Detekt>().configureEach {

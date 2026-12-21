@@ -1,0 +1,8 @@
+"Biblia de prueba"
+
+
+"Licencia inventada para las pruebas"
+
+"Verse ID","Book Name","Book Number",Chapter,Verse,Text
+1,Primero,1,1,1,"Frase inventada número uno"
+2,Primero,1,1,2,"Otra frase con ""comillas"" y ñ"

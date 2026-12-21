@@ -43,7 +43,7 @@ Governing principles for **Evangeliza** under a specification-driven development
   - secret scanning: .gitleaks.toml 
 - Application settings must be injected through validated environment variables or the configured equivalent; secrets must never be hardcoded or committed to Git history.
 - Naming follows these mappings; do not create a new term for an established stage or storage concept: 
-  - AI chat mode: Argumentar 
+  - AI chat mode: Charlar 
   - search mode: Buscar 
   - sermon preparation: Preparar Predicación 
   - sermon delivery: Modo Predicación 
@@ -167,7 +167,7 @@ Governing principles for **Evangeliza** under a specification-driven development
 
 ## Search and Embeddings
 
-- Semantic search runs fully on the device with multilingual-e5-small (int8) through ONNX Runtime Mobile and needs no network (adr-005). - There is one index per version, and every index file carries a metadata header (model, dimension, preprocessing version) that the app checks. - The index build and the app use the same Kotlin tokenizer. - Exact-text search ignores accents, capitalization, and old spellings. - Search answers within 2 seconds on a 4 GB, 2021-era device. 
+- Semantic search runs fully on the device with multilingual-e5-base (int8) through ONNX Runtime Mobile and needs no network (adr-005). - There is one index per version, and every index file carries a metadata header (model, dimension, preprocessing version) that the app checks. - The index build and the app use the same Kotlin tokenizer. - Exact-text search ignores accents, capitalization, and old spellings. - Search answers within 2 seconds on a 4 GB, 2021-era device. 
 
 
 ## AI Providers and Citations
@@ -207,8 +207,8 @@ This constitution supersedes ad-hoc convention when the two conflict.
 - Reviewers cite the conflicting section when rejecting non-compliant work.
 - The rendered constitution records its version, effective date, and governance status from the approved project configuration.
 
-**Version**: 1.1.1  
+**Version**: 2.0.0  
 **Ratified**: 2026-12-15  
-**Last Amended**: 2026-12-15  
+**Last Amended**: 2026-12-21  
 
 **Amendment log source**: .sdd/CHANGELOG.md

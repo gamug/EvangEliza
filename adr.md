@@ -97,7 +97,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 
 ### `adr-004`: Run semantic search on the device with e5-small, ONNX Runtime, and an in-memory vector scan
 
-- **Status**: Accepted
+- **Status**: Superseded
 - **Proposed on**: 2026-12-15
 - **Approved by**: gamug
 - **Approved on**: 2026-12-15
@@ -108,7 +108,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Deprecated on**: N/A
 - **Deprecation reason**: N/A
 - **Supersedes**: N/A
-- **Superseded By**: N/A
+- **Superseded By**: adr-020
 - **Context**: Semantic search is a Must Have and must work offline and send no queries to any service. Each version has about 31,000 verses (the 1858 version about 8,000). The product owner prefers no extra dependencies.
 - **Decision Drivers**:
   - **Business goal**: Find a passage from an idea with no network and no extra dependency.
@@ -345,7 +345,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 
 ### `adr-012`: Pin the multilingual-e5-small int8 export, ONNX Runtime Android 1.32.0, and AndroidX Test for the Phase 0 spike
 
-- **Status**: Accepted
+- **Status**: Superseded
 - **Proposed on**: 2026-12-15
 - **Approved by**: gamug
 - **Approved on**: 2026-12-15
@@ -356,7 +356,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Deprecated on**: N/A
 - **Deprecation reason**: N/A
 - **Supersedes**: N/A
-- **Superseded By**: N/A
+- **Superseded By**: adr-020
 - **Context**: adr-004 chose multilingual-e5-small int8 with ONNX Runtime Mobile but did not pin an export, a runtime version, or the instrumented-test tooling. WI-008 (RSK-014) needs fixed artifacts to check 16 KB page support.
 - **Decision Drivers**:
   - **Business goal**: Reproducible spike results before Release 1 depends on the stack.
@@ -509,3 +509,379 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Rejected Options**: Hilt: compile-time checked graph and scoping, but it needs KSP or kapt and a Gradle plugin, which is too heavy for one small graph. Koin: no code generation, but a runtime library whose graph errors show up only at run time, with no gain over a hand-written container. DataStore Preferences: suited to key-value settings, but a second storage library next to the Room that adr-003 already chose. Emulator tests in CI: they catch UI regressions, but they slow CI and change it, which the user declined for Release 1. Type-safe Navigation routes: they need the kotlinx-serialization plugin and runtime. Navigation 3 (`androidx.navigation3`): a different API from the Navigation Compose that `.sdd/TASKS.md` TASK-043 names.
 - **Traceability**: `FR-027`, `WI-014`, `TASK-043`, `AC-FR027-01`, adr-003, Q9, Q10, Q20
 - **External Docs**: https://developer.android.com/develop/ui/compose/bom/bom-mapping, https://developer.android.com/jetpack/androidx/releases/navigation, https://developer.android.com/jetpack/androidx/releases/lifecycle, https://github.com/Kotlin/kotlinx.coroutines, https://robolectric.org/
+
+### `adr-016`: Add Room with KSP and the Room Gradle plugin, define Room schema v1, deliver the Bible text as build-time assets with a first-launch import, and set normalizer v1
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-16
+- **Approved by**: gamug
+- **Approved on**: 2026-12-16
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**:
+  - adr-003 chose Room over SQLite, but Room is not in `gradle/libs.versions.toml`.
+  - adr-015 left three things to WI-015: Room's code generator, the Robolectric version and its SDK jar in CI, and the persistent settings store.
+  - adr-009 identifies verses as `b-c-v`. The CSV "Verse ID" is a running number within each file, so verse identity comes from Book Number, Chapter and Verse.
+  - The three CSVs in the git-ignored `bible/` folder share one layout:
+    - title on line 1, license on line 4, header on line 6;
+    - UTF-8 without BOM, LF line endings;
+    - text always quoted, with `""` escapes; Book Name quoted when it has a space.
+    - `rv_1858` has 7957 rows, books 40 to 66. `rv_1909` and `rvg_2004` have 31102 rows each.
+  - The text has acute, circumflex and diaeresis accents, ñ, ¿, ¡, brackets, and soft hyphens.
+  - PLAN.md leaves Q8 (text delivery) and Q18 (ñ) to TASK-047.
+  - The constitution requires: migration-driven schema changes (:120), explicit timeouts and limits (:123), persistence behind repositories (:125), structured logs with error codes (:126), and lockfiles enforced in CI (:15).
+- **Decision Drivers**:
+  - **Business goal**: reading works offline from the first launch, and annotations survive a change of version (FR-002, FR-011).
+  - **Technical constraint**:
+    - Kotlin 2.5.0 and AGP 9.5.3 with built-in Kotlin; JDK 17; minSdk 26.
+    - `lockAllConfigurations()` in every module.
+    - `domain` imports no Android and no ORM.
+    - The licensed text never enters git.
+  - **Quality attribute**:
+    - An import is transactional and idempotent and leaves no partial version.
+    - DAO tests count toward the 80 % gate.
+    - The build is reproducible.
+- **Considered Options**:
+  1. Room 2.8.x with KSP and the Room Gradle plugin, one database, and CSV assets generated at build time and imported on first launch.
+  2. The same, with a prebuilt SQLite asset loaded through `createFromAsset`.
+  3. The same, with the text downloaded on first launch.
+  4. Two database files, one for the Bible and one for user data.
+  5. Room 3.x.
+- **Decision**: Adopt option 1.
+  - **Libraries** (all in the catalog; versions verified on the Google Maven and Maven Central metadata on 2026-12-16):
+    - `androidx.room:room-runtime` 2.8.5, Apache 2.0; plus `room-ktx` 2.8.5 if `withTransaction` still lives there.
+    - `androidx.room:room-compiler` 2.8.5, through `ksp`.
+    - Gradle plugins `androidx.room` 2.8.5 and `com.google.devtools.ksp` 2.3.16, Apache 2.0, declared `apply false` at the root and applied in `app`.
+    - `org.robolectric:robolectric` 4.18.1, MIT, `testImplementation` only.
+    - KSP option `room.generateKotlin=true`.
+    - `core` gets none of these.
+  - **Robolectric**:
+    - Tests pin `sdk=35`, the highest level that Robolectric 4.18.1 runs on the JDK 17 toolchain (its SDK 36 and 37 need JDK 21). This corrects the `sdk=36` of adr-015.
+    - The matching `org.robolectric:android-all-instrumented` 15-robolectric-14663667-2-i7 jar is a locked dependency in a `robolectricSdk` configuration.
+    - Tests run with `robolectric.offline=true` and point at that jar, so it is in the lockfile and the existing Gradle cache. CI is unchanged.
+  - **Schema export**: `room { schemaDirectory("$projectDir/schemas") }`. `app/schemas/.../1.json` is committed.
+  - **Schema v1**, database `evangeliza.db`, version 1.
+    - Common rules:
+      - Times are INTEGER UTC epoch milliseconds.
+      - Every `verse_id` is TEXT in canonical `b-c-v` form: decimal, no leading zeros, book 1 to 66.
+      - Enumerations are stored as fixed lowercase TEXT codes, never as ordinals.
+      - User tables have no foreign key to Bible tables, so a re-import never touches user data.
+    - `bible_version`. Its row is written last in the import transaction and marks a complete import; a version without a row is not available.
+      - `code` TEXT PK: the CSV file stem, `rvg_2004`, `rv_1909` or `rv_1858`.
+      - `name` TEXT NOT NULL: display name from the app's catalog.
+      - `coverage` TEXT NOT NULL: `full` or `new_testament`.
+      - `license_note` TEXT NOT NULL: CSV line 4, verbatim.
+      - `normalization_version` INTEGER NOT NULL.
+      - `verse_count` INTEGER NOT NULL.
+      - `source_sha256` TEXT NOT NULL.
+      - `imported_at` INTEGER NOT NULL.
+    - `bible_book`:
+      - `version_code` TEXT NOT NULL.
+      - `book_number` INTEGER NOT NULL.
+      - `name` TEXT NOT NULL: CSV Book Name.
+      - `testament` TEXT NOT NULL: `old` for books 1 to 39, `new` for 40 to 66.
+      - `chapter_count` INTEGER NOT NULL.
+      - PK (`version_code`, `book_number`).
+      - FK `version_code` → `bible_version.code`, ON DELETE CASCADE, DEFERRABLE INITIALLY DEFERRED.
+    - `verse`:
+      - `version_code` TEXT NOT NULL.
+      - `book` INTEGER NOT NULL.
+      - `chapter` INTEGER NOT NULL.
+      - `verse` INTEGER NOT NULL.
+      - `verse_id` TEXT NOT NULL.
+      - `text` TEXT NOT NULL: verbatim.
+      - `normalized_text` TEXT NOT NULL: normalizer output.
+      - PK (`version_code`, `book`, `chapter`, `verse`). Its index returns a chapter, book or testament as one contiguous range in verse order, and the importer inserts rows in that order. SQLite does not otherwise guarantee row order, so every query that needs it says `ORDER BY`.
+      - UNIQUE INDEX `index_verse_version_code_verse_id` (`version_code`, `verse_id`), for lookups by verse ID.
+      - FK `version_code` → `bible_version.code`, CASCADE, DEFERRED.
+      - No index on `normalized_text`. WI-022 chooses a scan or FTS, and FTS needs schema approval.
+    - `setting`: `key` TEXT PK, `value` TEXT NOT NULL. The repository serializes and validates typed values.
+    - `reading_position`: a single row.
+      - `slot` INTEGER PK, always 0.
+      - `version_code` TEXT NOT NULL.
+      - `verse_id` TEXT NOT NULL.
+      - `updated_at` INTEGER NOT NULL.
+    - `reading_history`:
+      - `id` INTEGER PK AUTOINCREMENT.
+      - `version_code` TEXT NOT NULL.
+      - `verse_id` TEXT NOT NULL.
+      - `visited_at` INTEGER NOT NULL.
+      - INDEX (`visited_at`).
+      - WI-017 caps the number of rows.
+    - `bookmark`: `verse_id` TEXT PK, `created_at` INTEGER NOT NULL.
+    - `highlight`:
+      - `verse_id` TEXT PK.
+      - `color` TEXT NOT NULL: `yellow`, `green`, `blue` or `pink`.
+      - `created_at` INTEGER NOT NULL.
+      - `updated_at` INTEGER NOT NULL.
+    - `note` (one per verse):
+      - `verse_id` TEXT PK.
+      - `body` TEXT NOT NULL.
+      - `created_at` INTEGER NOT NULL.
+      - `updated_at` INTEGER NOT NULL.
+    - `conversation`:
+      - `id` INTEGER PK AUTOINCREMENT.
+      - `title` TEXT NOT NULL.
+      - `created_at` INTEGER NOT NULL.
+      - `updated_at` INTEGER NOT NULL.
+      - INDEX (`updated_at`).
+    - `message`:
+      - `id` INTEGER PK AUTOINCREMENT.
+      - `conversation_id` INTEGER NOT NULL.
+      - `position` INTEGER NOT NULL.
+      - `role` TEXT NOT NULL: `user` or `assistant`.
+      - `content` TEXT NOT NULL: the raw answer, with `[v:b-c-v]` tags.
+      - `created_at` INTEGER NOT NULL.
+      - UNIQUE INDEX (`conversation_id`, `position`).
+      - FK `conversation_id` → `conversation.id`, CASCADE.
+    - `message_verse`: the verses sent with a question, used to re-verify citations under FR-019.
+      - `message_id` INTEGER NOT NULL.
+      - `verse_id` TEXT NOT NULL.
+      - `version_code` TEXT NOT NULL.
+      - PK (`message_id`, `verse_id`).
+      - FK `message_id` → `message.id`, CASCADE.
+  - **Text delivery (Q8)**:
+    - A `copy<Variant>BibleAssets` task copies `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv`, if present, from `bible/` into a generated assets folder under `build/`.
+    - It writes `bible/manifest.properties` with `format=1`, `<code>.bytes` and `<code>.sha256`, sorted, with no timestamp.
+    - A missing file makes that version unavailable in debug builds. The release variant fails with an explicit message.
+    - The app imports on first launch: one transaction per version, off the UI thread, with progress as a Flow. It skips versions already stored with the current normalization version.
+  - **Normalizer v1 (Q18)**: `NORMALIZATION_VERSION = 1`.
+    - Lowercase with the root locale.
+    - Decompose to NFD. Drop every nonspacing mark, except that n followed by a combining tilde becomes ñ (ñ stays distinct).
+    - Remove format characters, such as the soft hyphen and zero-width characters.
+    - Map every other non-letter, non-digit character to a space.
+    - Collapse spaces and trim.
+    - The output is idempotent.
+    - The old-spelling map comes in WI-022, as normalizer v2.
+  - **Errors**: new `ErrorCode` values `STORAGE_FULL("storage_full")`, `DATA_DAMAGED("data_damaged")` and `TIMEOUT("timeout")`.
+    - The data layer turns SQLite and IO exceptions into `DomainException`.
+    - On the first-run screen, `storage_full` shows the "no hay espacio" reason and `data_damaged` the "datos dañados" reason. `timeout`, `storage` and `unknown` show the error banner without a reason line.
+    - The screen's second step, "Preparando el índice", runs `PRAGMA optimize` and reads back the version rows; search indexing arrives with WI-021 and WI-022.
+    - Logs carry the error code, version code, CSV line and reason, row and byte counts, elapsed time and a run ID. They never carry verse or license text.
+  - **Limits**:
+    - Reads and single writes: 5 s.
+    - One version import: 120 s, checked against the TASK-052 measurement.
+    - Batches of 500 rows, with cancellation checks between batches.
+    - No automatic retry; the user's "Reintentar" is the bounded retry.
+    - Circuit breakers do not apply to a database inside the app.
+  - **Migrations**:
+    - Every change after v1 is a numbered migration with a migration test. Destructive fallback is never used.
+    - Bible tables may be rebuilt inside a migration and re-imported. User tables are always migrated.
+  - **Settings**: the `setting` table is created in v1. The `SettingsRepository` interface and its Room implementation arrive in WI-017. This records that WI-014 missed adr-015:498.
+- **Consequences (Positive)**:
+  - Reading works offline from the first launch, and no licensed text is in git or in CI.
+  - Annotations survive a version change or a re-import.
+  - One schema JSON is the baseline for every later migration.
+  - The Robolectric SDK jar is locked and cached like any other dependency.
+  - Damaged or truncated assets are detected.
+  - Imports are atomic per version.
+- **Consequences (Trade-offs)**:
+  - KSP adds a code-generation step to the build.
+  - Each verse is stored twice (text and normalized text) plus a verse-ID index. The on-device database is estimated at 25 to 35 MB, not measured.
+  - First launch parses about 70k rows. The time is measured in TASK-052.
+  - Debug APKs built locally contain the licensed text.
+  - Robolectric runs SDK 35, not targetSdk 36.
+  - User tables designed now may need migrations when WI-017, WI-019 and WI-032 are designed.
+- **Mitigation**:
+  - The import time is measured on an API 26 emulator.
+  - The timeouts are revised against that measurement, with your approval.
+  - A local-only check parses the real files and validates verse order and uniqueness.
+  - The release build fails without the files.
+  - WI-036 requires your license confirmation before a Play upload.
+- **Rejected Options**:
+  - Prebuilt SQLite asset: the build would need a JDBC dependency and a schema copy that must stay in sync with Room.
+  - Download on first launch: contradicts offline use and adr-006.
+  - Two databases: more code for little gain before release.
+  - Room 3.x: stable (3.0.3) on 2026-12-16, but it moves to the `androidx.room3` package and a driver-based API, and adr-003 and this design assume the 2.x API. Moving to it later is its own decision.
+- **Traceability**: `FR-002`, `FR-005`, `FR-009`, `FR-011`, `FR-034`, `FR-038`, `WI-015`, `TASK-047`, `AC-FR002-01`, `AC-FR011-01`, `AC-FR038-02`, adr-003, adr-006, adr-009, adr-015, Q8, Q9, Q10, Q18
+- **External Docs**: https://developer.android.com/jetpack/androidx/releases/room, https://github.com/google/ksp/releases, https://robolectric.org/, https://github.com/robolectric/robolectric/releases
+
+### `adr-017`: Room schema v2: verse-range notes and exact-word highlights
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-17
+- **Approved by**: gamug
+- **Approved on**: 2026-12-17
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+
+#### Context
+
+Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user decided that a note belongs to one verse range (DESIGN V-5) and that highlights cover exactly the selected words of one version, shown as whole verses in the other versions.
+
+#### Decision
+
+- `note`: `id`, `first_verse_id`, `last_verse_id`, `body`, `created_at`, `updated_at`; unique on the verse range.
+- `highlight`: `id`, `version_code`, `first_verse_id`, `start_offset`, `last_verse_id`, `end_offset`, `text_hash` (SHA-256 of the highlighted words, no verse text), `color`, `note_id` (cascade on delete), `created_at`, `updated_at`.
+- Offsets are UTF-16 units into the verbatim verse text of that version. When the fingerprint no longer matches (for example after a corrected CSV), the whole verses are shown.
+- `bookmark` is unchanged.
+- Migration 1 to 2 rebuilds `note` and `highlight` and copies every row. No destructive fallback.
+
+#### Options considered
+
+1. Exact words with a fingerprint and a whole-verse fallback (chosen).
+2. Whole-verse highlights: rejected by the user.
+3. Store the quoted words and re-anchor them: keeps licensed text in user rows and can match wrongly.
+4. Map offsets across versions: not possible without an alignment of the texts.
+
+#### Consequences
+
+- Other versions, and changed texts, show whole verses.
+- Verse numbering differences between versions can move a whole-verse mark.
+- Traceability: FR-011, FR-012, adr-009, adr-016.
+
+### `adr-019`: Index file format v1 for the int8 verse vectors
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-18
+- **Approved by**: gamug
+- **Approved on**: 2026-12-18
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**:
+  - adr-004 requires one int8 index per Bible version, in memory-mapped files, with a metadata header (model ID, dimension, preprocessing version) that the app checks. Its title says "in-memory vector scan". This ADR reads that as "scanned in the app process with no vector database", which is what its decision says. It is a clarification of adr-004, not a change, and adr-004 is not edited.
+  - The RSK-001 spike (`docs/spikes/rsk-001-search-latency.md`) recommends memory-mapped access. Its benchmark used a throwaway layout with no header, no verse list and no stored scales.
+  - Reina Valera Gómez 2004 and Reina Valera 1909 have 31102 verses each. Reina Valera 1858 has 7957 verses, all in the New Testament (adr-016). Each index therefore carries its own verse list in row order.
+  - The model is pinned by adr-012 (repository, revision, file SHA-256). The tokenizer is the Kotlin tokenizer in `core` (adr-005, adr-013). The e5 prefixes are `passage: ` and `query: `.
+  - Gómez 2004 ships in the base module. The 1909 and 1858 vectors are downloaded (adr-006, FR-045). AC-FR045-02 requires an index with a mismatched header to be rejected.
+  - The reference phone uses 4096-byte pages. Android 15 and later devices may use 16 KB pages (RSK-014).
+  - Buscar uses no vectors (FR-049, amended 2026-12-18). Only Buscar en detalle and Pensamiento profundo read these indexes.
+- **Decision Drivers**:
+  - **Business goal**: Semantic search never runs on vectors from another model or preprocessing, and a damaged download is never used.
+  - **Technical constraint**: `core` is pure Kotlin/JVM with no dependencies. The vector block must be usable as a read-only `ByteBuffer` view for `BufferInt8Vectors` with no copy. Every multi-byte value has a fixed byte order. The format must work from a mapped file whose start is not page-aligned (an uncompressed APK asset).
+  - **Quality attribute**: The build is deterministic. Load-time checks are cheap and complete. The format can evolve with explicit versions.
+- **Considered Options**:
+  1. One self-describing file: a fixed 4096-byte little-endian header, a packed int32 verse-ID table, float32 scales, and a 16384-byte-aligned int8 vector block, memory-mapped, with a SHA-256 of the payload in the header.
+  2. A raw vector file plus a separate JSON metadata file.
+  3. A container format (FlatBuffers, Protocol Buffers, or an SQLite blob).
+  4. The same as option 1, but with verse IDs as three int32 values or as `b-c-v` strings.
+- **Decision**: Adopt option 1, index format 1.0. Raw CSV text is embedded without normalization (user decision, 2026-12-18).
+  - Byte order: little-endian for every multi-byte field. Readers set `ByteOrder.LITTLE_ENDIAN` explicitly. Int8 data has no byte order.
+  - Header: exactly 4096 bytes at offset 0. Fields, as offset, type and meaning:
+    - `0`, 8 bytes, magic: ASCII `EVZIDX` followed by CR LF (`45 56 5A 49 44 58 0D 0A`). The CR LF detects text-mode transfer damage.
+    - `8`, uint16, format major: `1`.
+    - `10`, uint16, format minor: `0`.
+    - `12`, uint32, header size: `4096`.
+    - `16`, uint32, flags: `0`.
+    - `20`, uint32, dimension: `384` for the pinned model (allowed range 1 to 4096).
+    - `24`, uint32, vector count: 1 to 100000.
+    - `28`, uint16, quantization: `1` = symmetric int8, one float32 scale per vector, scale = max abs / 127, values clamped to -127..127 (`Int8Quantizer`).
+    - `30`, uint16, preprocessing version: `1` (defined below).
+    - `32`, uint16, normalization version: `0` = verse text as read from the CSV.
+    - `34`, uint16, verse-ID encoding: `1` = packed int32.
+    - `36`, 4 bytes, reserved, zero.
+    - `40`, uint64, verse-ID table offset: `4096`.
+    - `48`, uint64, scales offset: `4096 + 4 x count`.
+    - `56`, uint64, vectors offset: `scalesOffset + 4 x count`, rounded up to a multiple of 16384.
+    - `64`, uint64, file size: `vectorsOffset + count x dimension`. Nothing follows the vectors.
+    - `72`, 32 bytes, payload SHA-256: the SHA-256 of bytes `[4096, file size)`, which includes the padding.
+    - `104`, 32 bytes, model file SHA-256: the raw bytes of the adr-012 model file hash.
+    - `136`, 128 bytes, model ID: UTF-8, zero-padded, `hotchpotch/vespa-onnx-intfloat-multilingual-e5-small@fae64dd042f95db0eaafb81a7ee69b23357a9095`.
+    - `264`, 32 bytes, Bible version code: UTF-8, zero-padded, one of `rvg_2004`, `rv_1909`, `rv_1858`.
+    - `296`, 32 bytes, passage prefix: UTF-8, zero-padded, `passage: `.
+    - `328`, 32 bytes, query prefix: UTF-8, zero-padded, `query: `.
+    - `360` to `4095`, reserved, zero.
+  - String fields: the value is the bytes before the first zero byte, and every byte after it must be zero. A value may fill the whole field.
+  - Verse-ID table: `count` int32 values, one per row in row order, packed as `book x 1000000 + chapter x 1000 + verse`. Book is 1 to 66 (adr-009), chapter and verse are 1 to 999. Values must be strictly increasing, which is the canonical book, chapter, verse order. Row `i` names the verse of vector `i`, so a search hit's row index maps to its verse ID.
+  - Scales: `count` float32 values, finite and at least 0.
+  - Vectors: `count x dimension` int8 values, row-major, starting at a 16384-byte boundary of the file. Padding bytes are zero. All offsets are relative to the file start, so a reader never assumes that the file itself starts on a page boundary.
+  - Preprocessing version 1 means:
+    - The text is the CSV verse text exactly as `BibleCsvReader` returns it, with no normalization.
+    - The input is `passage: ` followed by the text.
+    - It is tokenized by the `core` E5 tokenizer with the adr-012 tokenizer files, including its special tokens and truncation.
+    - One sequence per run, with no padding. The int64 inputs are `input_ids`, `attention_mask` (all 1) and `token_type_ids` (all 0). The output is `last_hidden_state`.
+    - The output is mean-pooled over the attention mask and L2-normalized (`MeanPooling`), then quantized as described above.
+    - Queries use `query: ` and the same pipeline.
+    - Any change to any of these steps, including a fix that changes the tokenizer's output, increments the preprocessing version and requires a rebuild.
+  - Model identity: the repository and revision identify the model and tokenizer files, and the file SHA-256 identifies the exact ONNX file. The builder hashes the model file and refuses to build if the hash differs from adr-012. The app compares both fields with its pinned constants and does not hash the model at run time.
+  - Integrity checks, and who checks what and when:
+    - Build: the builder writes the payload SHA-256, reads the file back with full checks, and records the full-file SHA-256 and size in a `.vec.sha256` sidecar and in the CHANGELOG.
+    - Download (WI-025): the downloader checks the full-file SHA-256 against the manifest, then runs the full reader check with payload verification, before the atomic move.
+    - Load (WI-023): every load checks the header and the structure, not the payload hash. The payload is verified at download and after any copy. The bundled index is protected by the APK signature (user decision, 2026-12-18).
+    - The payload hash does not cover the header. A damaged identity field fails the identity checks. Reserved bytes are not interpreted.
+  - Rejection: the reader raises `IndexRejectedException` with exactly one reason. Every rejection keeps semantic search for that version off (AC-FR045-02). The checks run in this order:
+    - `TRUNCATED`: fewer than 4096 bytes, or fewer bytes than the file size.
+    - `BAD_MAGIC`.
+    - `UNSUPPORTED_VERSION`: format major other than 1.
+    - `BAD_HEADER`: header size other than 4096, flags not zero, unknown quantization or verse-ID encoding, count or dimension out of range, offsets or file size other than the canonical values, or a malformed string field.
+    - `SIZE_MISMATCH`: bytes after the file size.
+    - `PAYLOAD_HASH_MISMATCH`: only when verification is requested.
+    - `MODEL_MISMATCH`: model ID or model SHA-256 differs.
+    - `PREPROCESSING_MISMATCH`: preprocessing version, normalization version, or either prefix differs.
+    - `DIMENSION_MISMATCH`.
+    - `BIBLE_VERSION_MISMATCH`.
+    - `BAD_VERSE_IDS`: an invalid packed value, or values not strictly increasing.
+    - `BAD_SCALES`: a scale that is not finite or is negative.
+  - Evolution: a reader rejects any unknown major version. A minor version may only give meaning to reserved bytes, never changes a 1.0 field and never sets flags. A reader of major 1 accepts any minor version and ignores fields it does not know. Anything else needs major 2 and a new ADR.
+  - Access mode: memory-mapped read-only (RSK-001). The verse-ID table and the scales (4 x count bytes each) are copied to the heap. The vector block stays a mapped `ByteBuffer` view.
+  - Sizes: 31102 verses give 12205312 bytes (the vector block starts at 262144). 7957 verses give 3137408 bytes (the vector block starts at 81920).
+- **Consequences (Positive)**: One file per version that describes itself, so it cannot drift from separate metadata. A cheap load check. No copy of the vectors. No new dependency in `core`. A deterministic writer. Reina Valera 1858's partial canon is handled by its own verse table.
+- **Consequences (Trade-offs)**:
+  - Up to 16 KB of padding and 4 KB of header per file. A full version is 9232 bytes larger than the RSK-018 stand-in (12196080 bytes).
+  - The header is not hashed inside the file.
+  - A model or preprocessing change requires rebuilding and re-hosting every index.
+  - Raw text means spelling variants of old versions are not folded; WI-026 measures the quality and a later preprocessing version can change it (RSK-003).
+- **Mitigation**: The full-file SHA-256 is checked at download. The writer has golden-byte tests. Each rejection has its own test. A determinism test rebuilds a fixture (RSK-004).
+- **Rejected Options**:
+  - Separate JSON metadata: two files that must stay in step, and a non-atomic download.
+  - Container formats: they add a dependency or a parser, or they lose the direct mapped view.
+  - Three-int or string verse IDs: three times larger or more, with parsing cost and no benefit.
+- **Traceability**: `FR-013`, `FR-045`, `AC-FR045-02`, `AC-FR013-07`, `TASK-072`, `TASK-073`, `TASK-074`, `TASK-075`
+- **External Docs**: adr-004 (clarified), adr-005, adr-006, adr-009, adr-012, adr-013; `docs/spikes/rsk-001-search-latency.md`, `docs/spikes/rsk-018-play-size.md`; risks `RSK-001`, `RSK-003`, `RSK-004`, `RSK-014`, `RSK-018`
+
+### `adr-020`: Replace multilingual-e5-small with multilingual-e5-base (int8) for on-device semantic search, without a rerank step
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-21
+- **Approved by**: gamug
+- **Approved on**: 2026-12-21
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: adr-004, adr-012
+- **Superseded By**: N/A
+- **Context**: With `multilingual-e5-small` the search-quality threshold of AC-FR013-02 is not met: semantic search puts a correct passage in the top 5 for 52.5% to 60.6% of the approved queries (WI-026). A larger model and a cross-encoder rerank step were measured for quality on the developer machine and for time and memory on the reference phone (`docs/evaluation/search-quality.md`).
+- **Decision Drivers**:
+  - **Business goal**: Find the right passage from an idea more often, with no network.
+  - **Technical constraint**: On device with ONNX Runtime; the Kotlin tokenizer; the Google Play base module limit.
+  - **Quality attribute**: Better top-5 relevance while search stays within 2 seconds.
+- **Considered Options**:
+  1. `multilingual-e5-base` int8, semantic search with no rerank step
+  2. `multilingual-e5-small` plus a cross-encoder rerank of 20 or 50 candidates
+  3. `multilingual-e5-base` plus the rerank step
+  4. Keep `multilingual-e5-small` and lower the quality threshold
+- **Decision**: Adopt option 1.
+  - Embed the query on the device with `multilingual-e5-base` (int8, 768 dimensions) through ONNX Runtime and the Kotlin tokenizer. Keep one int8 index per Bible version in memory-mapped files and scan it with cosine similarity. Each index file carries a metadata header (model ID, dimension, preprocessing version) that the app checks. No rerank step is added.
+  - Model repository: `Xenova/multilingual-e5-base` on Hugging Face, revision `1ec9243030a27d1a115d5c340572074c125b58b2`, an ONNX export of `intfloat/multilingual-e5-base` (MIT license; the export repository declares no license of its own).
+  - Model file: `onnx/model_quantized.onnx`, 278647662 bytes, SHA-256 `df7a9a29309e3ad491e1783adf8baee710262cc06079c7cbab63c630277fac94`.
+  - Tokenizer and config files at the same revision:
+    - `tokenizer.json`, 17082660 bytes, SHA-256 `62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626`
+    - `sentencepiece.bpe.model`, 5069051 bytes, SHA-256 `cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865`
+    - `special_tokens_map.json`, 280 bytes, SHA-256 `06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f`
+    - `tokenizer_config.json`, 418 bytes, SHA-256 `efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15`
+    - `config.json`, 686 bytes, SHA-256 `4c27930e59106027abab56f7531c1fa6b14bbf31e8229ec36d68affa4e869bcd`
+  - Libraries, unchanged from adr-012: `com.microsoft.onnxruntime:onnxruntime-android:1.32.0` (MIT), `androidx.test:runner:1.7.0` and `androidx.test.ext:junit:1.3.0`, pinned in `gradle/libs.versions.toml`.
+  - The model files live in the git-ignored `/models/` folder. The file format of adr-019 and preprocessing version 1 are unchanged; the model identity and dimension that adr-019 takes from adr-012 now come from this ADR.
+  - Implementation waits for the constitution amendment that replaces `multilingual-e5-small` in "Search and Embeddings", and for planned tasks.
+- **Consequences (Positive)**: A correct passage is in the top 5 for 65.0% to 72.7% of the queries, about 12 points more than the small model; warm search p95 on the reference phone goes from 61 ms to 70 ms at 2 threads; no second model and no rerank code.
+- **Consequences (Trade-offs)**: The model grows from 118 MB to 279 MB and each full version's index from about 12 MB to 24 MB; peak memory in the benchmark rises from about 380-460 MB to about 590-700 MB; every index is rebuilt and uploaded again, and installed indexes of the old model are rejected; the export is third-party. The Play download size, a 4 GB device, the hybrid ranking with this model and Kotlin tokenizer parity with its `tokenizer.json` are not yet measured. The quality threshold of 100% is still not met.
+- **Mitigation**: Before release, rerun the tokenizer parity, search latency (including a 4 GB device), Play size and search-quality checks with the new model. If the base module or the 4 GB device check fails, propose a new ADR (asset pack, or a return to the small model).
+- **Rejected Options**: Small plus rerank: slower and on average less accurate than the base model alone. Base plus rerank: 4 to 5 more points, but p95 of about 0.8 s to 2 s at 2 threads, a further 119 MB, and Android killed the app once under memory pressure. Lowering the threshold only: leaves quality as it is (the threshold itself is still open).
+- **Traceability**: `FR-013`, `FR-015`, `WI-026`, `TASK-091`, `AC-FR013-02`, `RSK-001`, `RSK-005`, `RSK-018`
+- **External Docs**: https://huggingface.co/Xenova/multilingual-e5-base, https://huggingface.co/intfloat/multilingual-e5-base; `docs/evaluation/search-quality.md`

@@ -261,8 +261,7 @@ body.mk-ann-off .mk-ann,body.mk-ann-off .mk-legend{display:none}
 </div>
 <nav class="tabbar" aria-label="Navegación principal">
 <button class="tab" type="button" data-go="reader.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Leer</button>
-<button class="tab" type="button" data-go="buscar.html"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Buscar</button>
-<button class="tab" type="button" data-go="argumentar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Argumentar</button>
+<button class="tab" type="button" data-go="charlar.html"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Charlar</button>
 <button class="tab" type="button" aria-current="page" data-go="settings.html"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
 </nav>
 <div class="scrim on dlg-scrim" id="dscrim" data-states="confirm-remove"></div>
@@ -585,8 +584,7 @@ function wireTabs(root) {
     b.addEventListener('click', function () {
       var go = b.getAttribute('data-go');
       if (go === 'reader.html') MK.open('reader.html');
-      else if (go === 'buscar.html') MK.open('buscar.html');
-      else if (go === 'argumentar.html') MK.open('argumentar.html');
+      else if (go === 'charlar.html') MK.open('charlar.html');
       else MK.open('settings.html');
     });
   });
@@ -689,7 +687,7 @@ MK.init({
     ['revealed', 'Clave visible', 'El ojo muestra solo el texto que se está escribiendo; una clave guardada nunca vuelve al campo (AC-FR024-01).'],
     ['own-key', 'Con clave propia', 'Con una clave guardada el campo queda vacío y su texto de ayuda invita a escribir una nueva. Quitar mi clave pide confirmación (AC-FR024-01).'],
     ['confirm-remove', 'Confirmar quitar la clave', 'Cancelar y Atrás conservan la clave; Quitar la borra de este dispositivo y la app vuelve a usar la clave incluida (AC-FR024-01).'],
-    ['auth-error', 'Llegada por error de autenticación', 'Llegada desde el error de autenticación de Argumentar (S-13): el aviso explica el rechazo y el campo recibe el foco (AC-FR021-03).'],
+    ['auth-error', 'Llegada por error de autenticación', 'Llegada desde el error de autenticación de Charlar (S-13): el aviso explica el rechazo y el campo recibe el foco (AC-FR021-03).'],
     ['write-error', 'Fallo de escritura (aprobada)', 'Se tocó Google Gemini y no se pudo guardar: DeepSeek sigue elegido, la clave no cambia y el aviso «No se pudo guardar» ofrece Reintentar (FR-012, AC-FR027-01).']
   ],
   onState: function (s) {

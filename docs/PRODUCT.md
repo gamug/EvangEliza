@@ -10,9 +10,9 @@
 
 ## 1. Executive Summary & Vision
 
-- **Problem Statement**: Spanish-speaking Christians and preachers lack a free Android app that unites a well-designed Bible reader, offline semantic search, AI-assisted reasoning that never invents Scripture references, and a sermon workspace.
+- **Problem Statement**: Spanish-speaking Christians and preachers lack a free Android app that unites a well-designed Bible reader, offline reference and exact-word search, on-device semantic retrieval for the AI modes, AI-assisted reasoning that never invents Scripture references, and a sermon workspace.
 - **Vision**: A free Spanish Bible study companion for Android covering Leer → Investigar → Comprender → Predicar. The AI helps people discover, understand, connect, and organize Scripture; it never replaces Scripture with AI-generated interpretation. Every reference shown comes from the loaded Bible text.
-- **Success Metrics**: (1) Search quality: for a fixed set of test queries (including "El perdón de los enemigos" and "Jesús lloró"), the expected reference appears in the top 5 results; the query set and pass threshold are defined with the test plan. (2) Citation integrity: 100% of AI citations rendered as links exist in the loaded Bible (checked by an automated test).
+- **Success Metrics**: (1) Search quality: for a fixed set of test queries (word queries such as "Jesús lloró" in the `Buscar` mode, and meaning queries such as "El perdón de los enemigos" in the local retrieval step of the `Buscar en detalle` mode), the expected reference appears in the top 5 results; the query set and pass threshold are defined with the test plan. (2) Citation integrity: 100% of AI citations rendered as links exist in the loaded Bible (checked by an automated test).
 - **Personas**:
   - **Reader (everyday Christian)**: reads, searches, saves verses and asks questions. Pain points: finding a passage from a remembered idea, trusting AI answers.
   - **Preacher (pastor)**: prepares and delivers sermons. Pain points: gathering passages and context, structuring an outline, using the same tool in the pulpit, often without connectivity.
@@ -150,31 +150,31 @@ Reina Valera 1960 is excluded until permission is obtained.
 
 ---
 
-### Use Case `UC-004`: Search Passages Semantically
+### Use Case `UC-004`: Search Passages by Words or Reference
 
 - **Primary Actor**: Reader
-- **Secondary Actors**: On-device embedding model and vector index
-- **Brief Description**: The Reader describes an idea in Spanish ("El perdón de los enemigos") and gets verses ranked by semantic relevance, with no generated theology. The search works offline. Direct references ("Juan 3:16") and exact phrases ("Jesús lloró") are also detected.
+- **Secondary Actors**: None (the local Bible text)
+- **Brief Description**: In the `Buscar` mode of Charlar the Reader types words ("Jesús lloró") or a reference ("Juan 3:16") and gets the matching verses, with no generated theology. The search works offline and needs no vectors. Search by meaning (an idea such as "El perdón de los enemigos") belongs to the `Buscar en detalle` mode (`UC-005`), which uses the on-device embedding model and vector index.
 - **Preconditions**:
-  - The vector index for the selected version is installed on the device.
+  - The Bible text of the selected version is installed on the device.
 - **Triggers**:
-  - The Reader types a query in the Search tab or taps "Buscar pasajes relacionados".
+  - The Reader types a query in Charlar in Buscar mode (the Charlar screen has no separate search tab), or taps "Buscar pasajes relacionados".
 
 #### Basic Flow (Happy Path)
 1. The Reader enters a query and submits it.
-2. The system embeds the query on the device.
-3. The system finds the nearest verses in the index of the selected version.
-4. The system shows up to the configured maximum (default 15) results, each with the reference, the verse text, a relevance indicator, and a button to open the chapter.
+2. The system checks whether the query is a Bible reference.
+3. The system finds the verses of the selected version that contain the words.
+4. The system shows up to the configured maximum (default 15) results in Bible order, each with the reference, the verse text with the matched words marked, and a button to open the chapter.
 5. The Reader opens a result, which opens the reader at that verse (`UC-001`) or the verse menu (`UC-003`).
 
 #### Alternate Flow `UC-004-ALT1`: Direct Reference Typed
-1. At step 2, if the query is a valid Bible reference, the system opens that passage and also lists semantic results.
+1. At step 2, if the query is a valid Bible reference, the system opens that passage and also lists exact-text results.
 
 #### Alternate Flow `UC-004-ALT2`: Exact Phrase Match
-1. At step 3, if the query matches words in the text exactly, the system places those verses in the results with a visible "coincidencia exacta" mark. Exact-text matching ships in the MVP and ignores accents, capitalization, and the old spellings of the 1858 and 1909 versions (for example, "fue" matches "fué" and "a" matches "á").
+1. At step 3, the system marks the matches with a visible "coincidencia exacta" mark. Exact-text matching ships in the MVP and ignores accents, capitalization, and the old spellings of the 1858 and 1909 versions (for example, "fue" matches "fué" and "a" matches "á").
 
 #### Exception Flow `UC-004-EX1`: Index or Model Unavailable
-1. At step 2, if the embedding model or index cannot be loaded, the system displays "La búsqueda no está disponible" and offers reading without search.
+1. In `Buscar en detalle`, if the embedding model or index cannot be loaded, the system displays "La búsqueda no está disponible" and offers the `Buscar` mode and reading.
 2. The use case ends without crashing.
 
 #### Postconditions
@@ -191,12 +191,12 @@ Reina Valera 1960 is excluded until permission is obtained.
 
 - **Primary Actor**: Reader
 - **Secondary Actors**: LLM provider (selected in `UC-006`)
-- **Brief Description**: In "Argumentar" mode the Reader asks a biblical question. The app retrieves passages from the local Bible, sends them to the provider, and shows an answer whose citations were checked against the retrieved verses. The answer follows the "Análisis bíblico" rules.
+- **Brief Description**: In "Charlar" mode the Reader asks a biblical question. Charlar is one screen with an effort mode: "Buscar" (the default) runs the local search offline and shows the passages as result cards in the chat, "Buscar en detalle" lets the provider expand the query over the local indexes, and "Pensamiento profundo" adds an offline Bible knowledge graph (Release 4; shown disabled before). In the AI modes the app retrieves passages from the local Bible, sends them to the provider, and shows an answer whose citations were checked against the retrieved verses. The answer follows the "Análisis bíblico" rules. The Reader can also select messages and use "Crear prédica" to get a preaching text with Copiar and Compartir.
 - **Preconditions**:
-  - A provider and API key are configured (`UC-006`).
-  - The device has internet access.
+  - A provider and API key are configured (`UC-006`) (not needed in Buscar mode).
+  - The device has internet access (not needed in Buscar mode).
 - **Triggers**:
-  - The Reader submits a question in the Chat tab, or taps "Preguntar a la IA" on a verse.
+  - The Reader submits a question in the Charlar screen with an AI effort mode (Buscar en detalle or Pensamiento profundo), or taps "Preguntar a la IA" on a verse.
 
 #### Basic Flow (Happy Path)
 1. The Reader enters a question.
@@ -492,7 +492,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 - **Preconditions**:
   - The vector index and text index of the selected version are installed.
 - **Triggers**:
-  - The Reader opens the scope selector in the Search tab.
+  - The Reader opens the scope selector in Charlar in Buscar mode.
 
 #### Basic Flow (Happy Path)
 1. The Reader opens the scope selector.
@@ -566,13 +566,13 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-010` | Event-Driven | WHEN the Reader taps a verse, the system shall show a menu with Copiar versículo, Guardar, Resaltar, Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, and Añadir a sermón. | Must Have | `UC-003` |
 | `FR-011` | Event-Driven | WHEN the Reader saves a bookmark, highlight, or note, the system shall store it locally against a verse identifier that does not depend on the version. | Must Have | `UC-003` |
 | `FR-012` | Unwanted / Error | IF a local write fails, THEN the system shall display "No se pudo guardar" and leave no partial data. | Must Have | `UC-003` |
-| `FR-013` | Event-Driven | WHEN the Reader submits a search query, the system shall embed it on the device and show up to the configured maximum results (default 15) within 2 seconds. | Must Have | `UC-004` |
-| `FR-014` | Ubiquitous | The system shall run semantic search without network access and shall not send search queries to any network service. | Must Have | `UC-004` |
-| `FR-015` | Event-Driven | WHEN a search result is shown, the system shall display its reference, verse text, relevance indicator, and a button to open the chapter. | Must Have | `UC-004` |
-| `FR-016` | Event-Driven | WHEN the query is a valid Bible reference, the system shall open that passage in addition to listing semantic results. | Must Have | `UC-004` |
-| `FR-017` | Unwanted / Error | IF the embedding model or index cannot be loaded, THEN the system shall display "La búsqueda no está disponible" and keep reading available. | Must Have | `UC-004` |
+| `FR-013` | Event-Driven | WHEN the local retrieval of `Buscar en detalle` or `Pensamiento profundo` (FR-049) receives a query, the system shall embed it on the device and return up to the configured maximum results (default 15) within 2 seconds. | Must Have | `UC-004` |
+| `FR-014` | Ubiquitous | The system shall run reference, exact-text, and semantic retrieval without network access, and the `Buscar` mode and the semantic retrieval shall never send the query to any network service; the AI modes (`Buscar en detalle`, `Pensamiento profundo`, FR-049) send data only to the provider the user selected, after the S-14 privacy notice. | Must Have | `UC-004` |
+| `FR-015` | Event-Driven | WHEN a `Buscar` result is shown, the system shall display its reference, the verse text with the matched words marked, and a button to open the chapter. | Must Have | `UC-004` |
+| `FR-016` | Event-Driven | WHEN the query is a valid Bible reference, the system shall open that passage in addition to listing exact-text results. | Must Have | `UC-004` |
+| `FR-017` | Unwanted / Error | IF the embedding model or index cannot be loaded, THEN the AI modes shall display "La búsqueda no está disponible" and reading and the `Buscar` mode shall keep working. | Must Have | `UC-004` |
 | `FR-038` | Event-Driven | WHEN the query matches words in the text, the system shall list those verses marked "coincidencia exacta", ignoring accents, capitalization, and old spellings of the 1858 and 1909 versions. | Must Have | `UC-004` |
-| `FR-018` | Event-Driven | WHEN the Reader submits a question in Argumentar mode, the system shall retrieve relevant verses with their surrounding context from the local database and send them to the selected provider with stable verse identifiers. | Must Have | `UC-005` |
+| `FR-018` | Event-Driven | WHEN the Reader submits a question in `Buscar en detalle` mode, the system shall retrieve relevant verses with their surrounding context from the local database and send them to the selected provider with stable verse identifiers. | Must Have | `UC-005` |
 | `FR-019` | Event-Driven | WHEN the provider returns an answer, the system shall check every citation against the retrieved verses and render only verified citations as interactive references. | Must Have | `UC-005` |
 | `FR-020` | Unwanted / Error | IF a citation is not among the retrieved verses, THEN the system shall not render it as a link. | Must Have | `UC-005` |
 | `FR-021` | Unwanted / Error | IF a provider request fails or exceeds 60 seconds, THEN the system shall display the reason in Spanish and keep the question for retry. | Must Have | `UC-005` |
@@ -600,6 +600,11 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-044` | Ubiquitous | The system shall show the attribution required by the Nave's and STEPBible TIPNR datasets wherever their data is displayed. | Should Have | `UC-015` |
 | `FR-045` | Event-Driven | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` |
 | `FR-046` | Unwanted / Error | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` |
+| `FR-049` | Event-Driven | WHEN the Reader uses Charlar, the system shall provide one chat screen, named Charlar in the bottom bar, with an effort mode selected from a list below the chat box: `Buscar` (local reference and exact-text search, with no vectors and no network request, the default), `Buscar en detalle` (the selected provider expands the query, with at most 3 rounds and 60 seconds in total, over the local indexes before the answer), and `Pensamiento profundo` (offline Bible knowledge-graph traversal combined with retrieved verses, shown disabled until Release 4). | Must Have | `UC-005` |
+| `FR-050` | Ubiquitous | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside verse identifiers in `Pensamiento profundo` mode (Release 4). | Should Have | `UC-005` |
+| `FR-051` | Event-Driven | WHEN the Reader selects one or more messages in Charlar, the system shall offer Copiar, Compartir, and `Crear prédica` for them; WHEN the Reader chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified citations and show it as a message in the chat with Copiar and Compartir, without creating a sermon project. | Should Have | `UC-005` |
+
+`FR-049`, `FR-050`, and `FR-051` are three requirements added by the user on 2026-12-18 (WI-038); the user approved amending this document for them. Separately, two earlier requirements added after discovery are recorded in `.sdd/SPEC.md` only. `FR-050` is Should Have and ships in Release 4.
 
 - **MVP Won't Have**: Won't Have: character life summaries and AI-generated lessons, passage comparison, AI sermon review, accounts and cloud sync, a proxy server that hides the API key, an English user interface, and Reina Valera 1960 (until permission is obtained).
 
@@ -673,18 +678,18 @@ SCENARIO 2: Write failure
 
 ### User Story `US-004`: Find a passage from an idea
 
-- **Card**: As a Reader, I want to describe an idea and get matching verses offline, so that I can find a passage I do not remember.
+- **Card**: As a Reader, I want to type words or a reference and get matching verses offline, so that I can find a passage I partly remember.
 - **Epic**: Search
 - **Priority**: Must Have
 - **Traceability**: `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`
 
 #### Acceptance Criteria (Given-When-Then)
 ```gherkin
-SCENARIO 1: Semantic query offline
-  GIVEN the device is in airplane mode
-  WHEN the Reader searches "El perdón de los enemigos"
-  THEN up to 15 verses are listed within 2 seconds
-  AND each shows reference, text, and relevance
+SCENARIO 1: Exact words offline
+  GIVEN the device is in airplane mode and Charlar is in Buscar mode
+  WHEN the Reader searches "Jesús lloró"
+  THEN up to 15 verses containing those words are listed within 2 seconds
+  AND each shows its reference, its text with the matched words marked, and "coincidencia exacta"
 
 SCENARIO 2: Direct reference
   GIVEN the Reader types "Juan 3:16"
@@ -697,7 +702,7 @@ SCENARIO 2: Direct reference
 - **Card**: As a Reader, I want AI answers whose references I can open and trust, so that the AI never invents Scripture.
 - **Epic**: AI Chat
 - **Priority**: Must Have
-- **Traceability**: `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`
+- **Traceability**: `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-049`, `FR-050`, `FR-051`
 
 #### Acceptance Criteria (Given-When-Then)
 ```gherkin
@@ -716,6 +721,31 @@ SCENARIO 3: Provider failure
   GIVEN the device is offline
   WHEN the Reader submits a question
   THEN the reason is displayed in Spanish and the question stays for retry
+
+SCENARIO 4: Buscar mode offline
+  GIVEN the device is in airplane mode and Charlar is in Buscar mode
+  WHEN the Reader submits "Jesús lloró" or "Juan 3:16"
+  THEN the passages are shown as result cards in the chat, each with its reference, text, and an open-chapter button
+  AND no request leaves the device and no provider, key, or vector file is needed
+
+SCENARIO 5: Buscar en detalle
+  GIVEN a provider and key are configured and Charlar is in Buscar en detalle mode
+  WHEN the Reader submits a topic question
+  THEN the provider expands the query over the local indexes in at most 3 rounds and 60 seconds in total
+  AND the answer shows only citations found in the retrieved verses
+
+SCENARIO 6: Pensamiento profundo
+  GIVEN the offline knowledge graph has shipped (Release 4)
+  WHEN the Reader submits a conceptual, character, or theological question in Pensamiento profundo mode
+  THEN the graph and the verses retrieved with it are sent under the Análisis bíblico rules
+  AND every reference shown is backed by a retrieved verse
+  (Before Release 4 the mode is shown disabled with "llega en una versión posterior".)
+
+SCENARIO 7: Crear prédica
+  GIVEN the Reader has selected one or more messages in Charlar, which offers Copiar, Compartir, and "Crear prédica"
+  WHEN the Reader taps "Crear prédica"
+  THEN a structured preaching text in Spanish is shown as a message in the chat with Copiar and Compartir
+  AND only verified citations are shown as references and no sermon project is created
 ```
 
 ### User Story `US-006`: Choose an AI provider
@@ -1257,10 +1287,10 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
   - The Kotlin tokenizer matches the reference tokenizer output (`RSK-006`).
   - Query embedding plus the vector scan answers within 2 seconds, with the model load and memory measured (`RSK-001`).
   - The Play install, with the model and default-version data, fits Google Play's size limits (`RSK-018`).
-- **MVP, Release 1 (use cases `UC-001` to `UC-006` and `UC-013`)**: Read and navigate, choose a Bible version, interact with a verse and notes, semantic and exact search, AI chat (Argumentar) with provider setup, and saved-chat controls. Requirements: `FR-002` to `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`. Exit criteria: search meets the top-5 quality metric on the Spanish test query set, citation integrity is 100% on the test set, the verification command passes, and the app is released on Google Play with the license notes of `FR-008`. Open risks tracked here: `RSK-003`, `RSK-004`, `RSK-007`, `RSK-009`, `RSK-010`, `RSK-015`.
+- **MVP, Release 1 (use cases `UC-001` to `UC-006` and `UC-013`)**: Read and navigate, choose a Bible version, interact with a verse and notes, Charlar as one screen (the bottom bar has the tabs Leer, Charlar, and Ajustes) with the Buscar mode (offline reference and exact search), the Buscar en detalle mode, and Pensamiento profundo shown disabled, Crear prédica, provider setup, and saved-chat controls. Requirements: `FR-002` to `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-049`, `FR-051` (amended by the user on 2026-12-18). Exit criteria: search meets the top-5 quality metric on the Spanish test query set, citation integrity is 100% on the test set, the verification command passes, and the app is released on Google Play with the license notes of `FR-008`. Open risks tracked here: `RSK-003`, `RSK-004`, `RSK-007`, `RSK-009`, `RSK-010`, `RSK-015`.
 - **Release 2, Sermon workspace (Should Have, `UC-009` to `UC-011`)**: Create a sermon project, edit a structured outline with verses added from the reader or search, and generate an AI-suggested outline. Requirements: `FR-028` to `FR-032`. Gives the Preacher persona its main value.
 - **Release 3, Verse context (Should Have, `UC-007`)**: Verse context explorer with surrounding verses, the full chapter, and related passages found by semantic search. Requirement: `FR-033`.
-- **Release 4, Study data and delivery (Should Have, `UC-008`, `UC-012`, `UC-014`, `UC-015`)**: Cross-references and topics, preaching mode, search by scope, and browsing topics and people. Requirements: `FR-036`, `FR-037`, `FR-039` to `FR-044`. This release depends on the dataset license and numbering checks and the AI translation review (the section 4 spikes; `RSK-011`, `RSK-012`, `RSK-013`), which run before it starts.
+- **Release 4, Study data and delivery (Should Have, `UC-008`, `UC-012`, `UC-014`, `UC-015`)**: Cross-references and topics, preaching mode, search by scope, and browsing topics and people, and the offline Bible knowledge graph for Pensamiento profundo. Requirements: `FR-036`, `FR-037`, `FR-039` to `FR-044`, `FR-050`. This release depends on the dataset license and numbering checks and the AI translation review (the section 4 spikes; `RSK-011`, `RSK-012`, `RSK-013`), which run before it starts.
 - **Not scheduled (outside this plan)**: a proxy server that hides the default API key (`RSK-009`), Reina Valera 1960 once permission is granted (`RSK-010`), an English user interface, and the other Won't Have items in section 3. Each needs its own decision and approval to enter a release.
 
 ---
@@ -1273,7 +1303,7 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 - **Tool configuration**: Canonical files: `.editorconfig` (ktlint), `config/detekt/detekt.yml`, `lint.xml`, `gradle/libs.versions.toml`, and `.gitleaks.toml`. Layout (author's call): Gradle module `app/` for the Android app, with `src/main`, `src/test` (unit tests), and `src/androidTest`; Gradle module `index-builder/` for the Kotlin/JVM index build. Test fixtures are small hand-made excerpts under `src/test/resources`, never full Bible files or full vector files, so test data respects each version's license.
 - **Coding agent**: Claude Code. Instruction file `CLAUDE.md`, created with `/init` if missing, not tracked in Git (`CLAUDE.md` is added to `.gitignore` during environment setup, WI-004). It must reference `docs/PRODUCT.md`, `adr.md`, `.sdd/constitution.md`, `.sdd/SPEC.md`, `.sdd/PLAN.md`, and `.sdd/TASKS.md`.
 - **Agent limits**: The agent needs the developer's approval before adding a dependency or library (including Gradle plugins and native libraries), changing architecture or an ADR, changing data or schema (Room schema, index file format, verse identifier format), and changing CI, hooks, or secrets handling. Destructive-history boundary: no force-push, and no hard reset or discarding of changes, without approval. After pushing a pull request branch, the agent leaves the working tree on that branch.
-- **Naming**: These terms must not be renamed: Argumentar and Buscar; Preparar Predicación and Modo Predicación; Análisis bíblico; the trust labels Verificada, Sugerida por IA, and Traducido por IA.
+- **Naming**: These terms must not be renamed: Charlar and Buscar (Buscar is the default offline mode of Charlar); Preparar Predicación and Modo Predicación; Análisis bíblico; the trust labels Verificada, Sugerida por IA, and Traducido por IA.
 - **Governance**: Constitution version `1.0.0`, ratified on the date `docs/PRODUCT.md` is approved by gamug, with amendments logged in `.sdd/CHANGELOG.md`.
 
 ---
@@ -1282,8 +1312,8 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
-- **Approved on**: 2026-12-15
-- **Approved content**: sha256:e9665066b8b1b5ffe7348e25f4ad32ad985387d4c870f0b7779dd8569485b3db
+- **Approved on**: 2026-12-18
+- **Approved content**: sha256:9220acdd47ff89598160ed8ee40197394fde60a9af6b3511ae51cc2aadb2e209
 
 ## Configuration Decisions
 
@@ -1308,13 +1338,13 @@ Source is `PRODUCT.md § <section>` (an existing heading, or its number, with no
 | `commands.pre_commit` | ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug && gitleaks detect | user, 2026-12-15 |
 | `commands.test` | ./gradlew testDebugUnitTest | user, 2026-12-15 |
 | `commands.type_check` | ./gradlew assembleDebug | user, 2026-12-15 |
-| `domain_sections` | [{"title":"Bible Text and Versions","rules":["Verses are identified as book-chapter-verse, independent of the version (adr-009).","Bible text comes only from the three bundled Reina Valera files; Reina Valera Gómez 2004 is the default version.","Reina Valera Gómez 2004 is free for non-profit use only: the app stays free and shows each version's license note.","Reina Valera 1960 is excluded until permission is granted.","Reina Valera 1858 holds the New Testament only; the app shows only the available books."]},{"title":"Search and Embeddings","rules":["Semantic search runs fully on the device with multilingual-e5-small (int8) through ONNX Runtime Mobile and needs no network (adr-005).","There is one index per version, and every index file carries a metadata header (model, dimension, preprocessing version) that the app checks.","The index build and the app use the same Kotlin tokenizer.","Exact-text search ignores accents, capitalization, and old spellings.","Search answers within 2 seconds on a 4 GB, 2021-era device."]},{"title":"AI Providers and Citations","rules":["One provider interface with one adapter per provider; the URL and model come from a preset table (adr-007).","Every citation is a verse-ID tag validated against the retrieved verses; an unverified citation is never rendered as a link (adr-008).","API keys are never logged or shown in chat, and a key entered by the user is stored encrypted.","HF_TOKEN is used for uploads only and never ships in the app.","AI answers follow the Análisis bíblico rules."]},{"title":"User Data and Privacy","rules":["Bookmarks, highlights, notes, chats, and sermons stay on the device, and no account is required.","The user can turn chat saving off and delete saved chats.","Only the question and the retrieved verse text are sent to the chosen provider."]},{"title":"Reference Datasets and Attribution","rules":["Confirm each dataset's license and edition before using it.","Show the required attributions in the app.","AI-translated topic and person names are labeled Traducido por IA and keep the English name."]},{"title":"Android Platform and Performance","rules":["The minimum supported Android version is 8.0 (API 26), and the user interface is in Spanish.","Model loading, index scans, and downloads never block the UI thread.","Release builds contain no secret except the capped default LLM key."]}] | user, 2026-12-15 |
+| `domain_sections` | [{"title":"Bible Text and Versions","rules":["Verses are identified as book-chapter-verse, independent of the version (adr-009).","Bible text comes only from the three bundled Reina Valera files; Reina Valera Gómez 2004 is the default version.","Reina Valera Gómez 2004 is free for non-profit use only: the app stays free and shows each version's license note.","Reina Valera 1960 is excluded until permission is granted.","Reina Valera 1858 holds the New Testament only; the app shows only the available books."]},{"title":"Search and Embeddings","rules":["Semantic search runs fully on the device with multilingual-e5-base (int8) through ONNX Runtime Mobile and needs no network (adr-005).","There is one index per version, and every index file carries a metadata header (model, dimension, preprocessing version) that the app checks.","The index build and the app use the same Kotlin tokenizer.","Exact-text search ignores accents, capitalization, and old spellings.","Search answers within 2 seconds on a 4 GB, 2021-era device."]},{"title":"AI Providers and Citations","rules":["One provider interface with one adapter per provider; the URL and model come from a preset table (adr-007).","Every citation is a verse-ID tag validated against the retrieved verses; an unverified citation is never rendered as a link (adr-008).","API keys are never logged or shown in chat, and a key entered by the user is stored encrypted.","HF_TOKEN is used for uploads only and never ships in the app.","AI answers follow the Análisis bíblico rules."]},{"title":"User Data and Privacy","rules":["Bookmarks, highlights, notes, chats, and sermons stay on the device, and no account is required.","The user can turn chat saving off and delete saved chats.","Only the question and the retrieved verse text are sent to the chosen provider."]},{"title":"Reference Datasets and Attribution","rules":["Confirm each dataset's license and edition before using it.","Show the required attributions in the app.","AI-translated topic and person names are labeled Traducido por IA and keep the English name."]},{"title":"Android Platform and Performance","rules":["The minimum supported Android version is 8.0 (API 26), and the user interface is in Spanish.","Model loading, index scans, and downloads never block the UI thread.","Release builds contain no secret except the capped default LLM key."]}] | user, 2026-12-21 |
 | `governance.amendment_log_source` | .sdd/CHANGELOG.md | PRODUCT.md § Governance & Workflow |
-| `governance.last_amended` | 2026-12-15 | user, 2026-12-15 |
+| `governance.last_amended` | 2026-12-21 | user, 2026-12-21 |
 | `governance.ratified` | 2026-12-15 | user, 2026-12-15 |
-| `governance.version` | 1.1.1 | user, 2026-12-15 |
+| `governance.version` | 2.0.0 | user, 2026-12-21 |
 | `known_constraints` | ["The app must stay free: Reina Valera Gómez 2004 is licensed for non-profit use only (RSK-010)","Reina Valera 1960 is excluded until written permission is obtained","All user data stays on the device; there are no accounts and no backend server","HF_TOKEN is used only from the developer machine for uploads and never appears in an app build (RSK-008)","The default LLM API key inside the app can be extracted: it is provider-capped and rotated each release until a proxy exists (RSK-009)","The Phase 0 spikes (16 KB page support, tokenizer parity, 2-second search, Play size) must pass before Release 1 building continues","Topic and person datasets (OpenBible, Nave's, TIPNR) are used only after their license and verse numbering are verified (RSK-011, RSK-012)","The command-line verification command must pass, not only the Android Studio build (RSK-019)"] | user, 2026-12-15 |
-| `naming.mappings` | {"AI chat mode":"Argumentar","search mode":"Buscar","sermon preparation":"Preparar Predicación","sermon delivery":"Modo Predicación","AI answer rules":"Análisis bíblico","verified citation label":"Verificada","AI outline label":"Sugerida por IA","AI translation label":"Traducido por IA"} | PRODUCT.md § Governance & Workflow |
+| `naming.mappings` | {"AI chat mode":"Charlar","search mode":"Buscar","sermon preparation":"Preparar Predicación","sermon delivery":"Modo Predicación","AI answer rules":"Análisis bíblico","verified citation label":"Verificada","AI outline label":"Sugerida por IA","AI translation label":"Traducido por IA"} | PRODUCT.md § Governance & Workflow |
 | `project.excluded_components` | ["character life summaries and AI-generated lessons","passage comparison","AI sermon review","accounts and cloud sync","a proxy server that hides the API key","an English UI","Reina Valera 1960"] | PRODUCT.md § 1 |
 | `project.integration_branch` | master | PRODUCT.md § Governance & Workflow |
 | `project.kind` | native Android app | PRODUCT.md § adr-001 |

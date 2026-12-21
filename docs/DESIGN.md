@@ -21,15 +21,15 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 ### Group B: navigation
 
 - The Settings tab is called "Ajustes". Recommended.
-- The bottom bar has four tabs: Leer, Buscar, Argumentar and Ajustes.
-- Saved chats live in a history drawer inside Argumentar, opened from the top-left menu icon like the history of ChatGPT and Claude (new chat, rename, delete).
+- The bottom bar has three tabs: Leer, Charlar and Ajustes (2026-12-18, WI-038/WI-039; Buscar is the default mode of Charlar). It had four tabs until WI-039.
+- Saved chats live in a history drawer inside Charlar, opened from the top-left menu icon like the history of ChatGPT and Claude (new chat, rename, delete).
 - Reading history and the bookmarks and notes list live in a drawer inside Leer.
-- Q12: Release 1 has a simple list of bookmarks and notes (book, chapter and verse, and a snippet of the note). Recommended. It is confirmed again in TASK-068.
+- Q12: Release 1 has a simple list of bookmarks and notes (book, chapter and verse, and a snippet of the note). Recommended. Approved by the user on 2026-12-17 (TASK-068).
 
 ### Group C: reader
 
 - Layout: paragraph flow with small superscript verse numbers, and every verse is still tappable. Recommended.
-- Chapters: swipe left and right with visible previous and next buttons. The book picker is a full-screen sheet with a book grid grouped into Old and New Testament, then a chapter grid. Recommended.
+- Chapters: swipe left and right within one book, with visible previous and next buttons (swipe removed on 2026-12-16, restored by the user on 2026-12-17, WI-037). The book picker is a full-screen sheet with a book grid grouped into Old and New Testament, then a chapter grid. Recommended.
 - Font size: 7 steps from 14 to 30 sp, and the default line spacing is 1.5 times the size, with a small setting for tighter or looser lines. The system font scale is respected.
 - Decorative initial: the first letter of the first verse of each book (chapter 1 only) is a large blackletter initial, in the style of the alphabet image the user referenced.
 - The referenced image is hand-drawn third-party artwork, so the glyphs are not copied. The mockups use an open-license blackletter display font with a similar character, and the user chooses among two or three candidates in the mockup review. Candidates to propose: UnifrakturCook, Pirata One and Grenze Gotisch, all under the SIL Open Font License. The chosen font is a bundled font, so its license is recorded in TASK-042.
@@ -38,25 +38,30 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 
 ### Group D: verse menu
 
-- The verse menu is a bottom sheet with Copiar versículo, Compartir, Marcar, Nota and Resaltar. Recommended.
+- The verse menu is a bottom sheet with the seven FR-010 actions and Compartir (eight rows; see screen decision Q1 and the S-08 table). A plain tap on a verse opens it (approved 2026-12-17, TASK-068).
 - The user can select several verses, by tapping more verses to extend the selection, and the sheet acts on the whole selection. Recommended.
 - Copiar versículo copies the text and then, on a new line, the reference and the version, for example "Génesis 1:1 (RV 1909)". A range is joined and shown as "Génesis 1:1-3". Recommended.
-- Q11: Añadir a sermón is shown but disabled in Release 1, with an explanation that it arrives in a later release. Recommended. It is confirmed again in TASK-068.
+- Q11: Añadir a sermón is shown but disabled in Release 1, with an explanation that it arrives in a later release. Recommended. Approved by the user on 2026-12-17 (TASK-068).
 
-### Group E: Buscar
+### Group E: Buscar (modo de Charlar)
 
-- One query box serves meaning, reference and exact words. Exact matches appear in a short section "Coincidencias exactas" above the meaning results, and a reference such as "Juan 3:16" jumps to the verse. Recommended.
-- Relevance is shown as a thin bar plus a word label: Muy relevante, Relevante or Posible, so color is not the only signal. Recommended.
-- The maximum result count (default 15) is changed in Ajustes under Buscar, from 5 to 30, and not on the search screen. Recommended.
-- The one-time vector download is a card in Buscar that explains the size and Wi-Fi use, with progress, pause and retry. Recommended.
+Revised on 2026-12-18 (WI-039, user decision): Buscar is a mode of the Charlar chat, not a tab. The first approved wording is kept below with a note where it was superseded.
 
-### Group F: Argumentar
+- Buscar finds exact words and references only, offline, without vectors; the results are cards in Bible order (U-5). A reference such as "Juan 3:16" opens the verse. (Before WI-039: one query box served meaning, reference and exact words, with "Coincidencias exactas" above the meaning results. Recommended.)
+- (Superseded 2026-12-18, WI-039: relevance is no longer shown, because Buscar has no meaning search and so no score. Before: a thin bar plus a word label, Muy relevante, Relevante or Posible.)
+- The maximum result count (default 15) applies to the Buscar matches and to the retrieval of Buscar en detalle, and is changed in Ajustes under Buscar, from 5 to 30, and not on the chat screen. Recommended.
+- The one-time vector download is a card that explains the size and Wi-Fi use, with progress, pause and retry. It shows in the AI modes only (Buscar en detalle, and Pensamiento profundo from Release 4), never in Buscar (U-6).
+
+### Group F: Charlar
 
 - Layout: the user's messages are bubbles and the assistant's answers are full width, like a document. Each cited verse is a tappable chip with the "Verificada" label shown only for citations the app confirmed. Recommended.
 - Dropped citations: a quiet note under the answer, "Se omitieron N citas que no pudieron verificarse", with a details link. Recommended.
 - Answer structure: a quoted verse is an indented serif block with its reference, the explanation is normal text, and the interpretation sits under a labelled "Interpretación" heading. Recommended.
-- Failure and privacy: an inline error with "Reintentar", a one-time notice before the first message that the question and the verses are sent to the provider, and the same as a small line in the AI section of Ajustes. Recommended.
+- Failure and privacy: an inline error with "Reintentar", a one-time notice before the first message in an AI mode that the question and the verses are sent to the provider, and the same as a small line in the AI section of Ajustes. Recommended.
 - The preview sheet is a bottom sheet that shows the answer with its citations and the actions Copiar, Compartir and Guardar. Recommended.
+- One chat view with an effort list box below the chat box (WI-039, user decision 2026-12-18): Buscar (default, offline), Buscar en detalle (the provider expands the query, at most 3 rounds and 60 s) and Pensamiento profundo (disabled, "llega en una versión posterior").
+- The privacy notice S-14 shows only before the first message in an AI mode (WI-039).
+- A long-press selects messages; the selection bar offers Copiar, Compartir and Crear prédica, and the prédica is a message in the chat (U-20; WI-039, user decision 2026-12-18). No sermon project is created.
 
 ### Group G: Settings
 
@@ -66,7 +71,7 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 ### Group H: first run
 
 - The first import shows a calm full-screen progress with the app mark and a short message with no verse text. It shows its steps (preparing the text, indexing) and an estimated progress, and the reader opens at Génesis 1 when it ends. Recommended.
-- There is no welcome carousel. A single short dismissible card on the reader explains the four tabs and is never shown again. Recommended.
+- There is no welcome carousel. A single short dismissible card on the reader explains the three tabs (four until WI-039) and is never shown again. Recommended.
 
 ### Group I: states and copy
 
@@ -101,15 +106,15 @@ Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstor
 
 This section lists every Release 1 screen, sheet, dialog and state (TASK-033, AC-FR027-03, AC-FR002-01). Visible Spanish titles that are not given in SPEC.md were proposals until the user approved them in TASK-042 (2026-12-16); all are now marked "(aprobada)".
 
-Count rule: only the rows with a file name in the Mockup column are their own view and have their own file under `docs/design/`. Rows marked "estado en X" are states shown inside X and have no file of their own. TASK-041 checks that the number of `docs/design/*.html` files equals the own-file rows plus `index.html`.
+Count rule: only the rows with a file name in the Mockup column are their own view and have their own file under `docs/design/`. Rows marked "estado en X" are states shown inside X and have no file of their own. A retired row with "–" in the Mockup column has no file. TASK-041 checks that the number of `docs/design/*.html` files equals the own-file rows plus `index.html`.
 
 General back rule: system back closes the topmost dialog, then a sheet, then a drawer. After that it pops the tab's own stack. At a tab root it follows Q11 (see the screen decisions below). Snackbars (DESIGN.md:73) are not views and not back entries.
 
 | ID | Nombre | Tipo | FR | AC | Entrada | Atrás | Mockup |
 |---|---|---|---|---|---|---|---|
 | S-01 | Preparando tu Biblia (importación inicial) (aprobada) | full screen, no bottom bar | FR-002, FR-027 | AC-FR002-01, AC-FR027-01 | first launch with no imported version (PLAN.md:140, :280) | no in-app back; system back leaves the app; import is transactional and idempotent (PLAN.md:280) | first-run.html (TASKS.md:417) |
-| S-02 | Lector (capítulo) (aprobada) | Leer tab root | FR-002, FR-003, FR-004, FR-005, FR-011 | AC-FR002-01, AC-FR003-01, AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR011-01 | launch at the last position (AC-FR005-01); end of S-01 at Génesis 1 (DESIGN.md:68); Leer tab; S-04, S-06, S-07, S-11, S-15 | start destination: system back exits the app (arrivals from other tabs follow Q11) | reader.html (TASKS.md:363) |
-| S-03 | Tarjeta de las cuatro pestañas (aprobada) | card on S-02, shown once (DESIGN.md:69) | FR-027 | AC-FR027-01 | first S-02 after S-01 | not a back entry; dismissed only by its close control, never shown again | estado en reader.html |
+| S-02 | Lector (capítulo) (aprobada) | Leer tab root | FR-002, FR-003, FR-004, FR-005, FR-011 | AC-FR002-01, AC-FR003-01, AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR011-01 | launch at the last position (AC-FR005-01); end of S-01 at Génesis 1 (DESIGN.md:68); Leer tab; S-04, S-06, S-07, S-13, S-15 | start destination: system back exits the app (arrivals from other tabs follow Q11) | reader.html (TASKS.md:363) |
+| S-03 | Tarjeta de las pestañas (aprobada; texto revisado en WI-039, aprobada) | card on S-02, shown once (DESIGN.md:69) | FR-027 | AC-FR027-01 | first S-02 after S-01 | not a back entry; dismissed only by its close control, never shown again | estado en reader.html |
 | S-04 | Selector de libro y capítulo (aprobada) | full-screen: book grid grouped Antiguo/Nuevo Testamento, then chapter grid, then optional verse grid (DESIGN.md:32; Q3) | FR-003, FR-007 | AC-FR003-01, AC-FR003-02, AC-FR007-01 | tap the book and chapter title in the S-02 top bar (Q3) | verse grid to chapter grid to book grid, then close to S-02 unchanged | picker.html (TASKS.md:364) |
 | S-05 | Pasaje no disponible (aprobada) | banner inside S-04 (Q8) | FR-003 | AC-FR003-02 | a passage not in the active version (history, typed reference, citation, version change) | the picker opens on available books/chapters; close leaves the reading position unchanged (SPEC.md:179) | estado en picker.html |
 | S-06 | Historial de lectura (aprobada) | tab 1 of the Leer drawer (DESIGN.md:26; Q2) | FR-005 | AC-FR005-02 | menu icon top-left in S-02 | closes the drawer | history.html (TASKS.md:365) |
@@ -117,13 +122,13 @@ General back rule: system back closes the topmost dialog, then a sheet, then a d
 | S-08 | Menú del versículo (aprobada) | bottom sheet, multi-select (DESIGN.md:41-42); eight actions: Copiar versículo, Guardar, Resaltar (4 colours), Añadir nota, Preguntar a la IA, Buscar pasajes relacionados, Añadir a sermón (disabled, DESIGN.md:44), Compartir | FR-010, FR-011, FR-012 | AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01 | tap a verse in S-02 (reader only, Q1c) | closes the sheet and clears the selection | verse-menu.html (TASKS.md:377); highlight colours and the "No se pudo guardar" snackbar are states here |
 | S-09 | Editor de nota (aprobada) | bottom sheet (Q12) | FR-011, FR-012 | AC-FR011-01, AC-FR012-01 | Añadir nota in S-08; a note in S-07 | discard dialog if text is unsaved (DESIGN.md:73) | note-editor.html (TASKS.md:379) |
 | S-10 | Confirmar quitar marca (aprobada) | dialog (destructive choice, DESIGN.md:73) | FR-011 | AC-FR011-02 | an already-applied action in S-08 (PRODUCT.md:136-137) | back = Cancelar | estado en note-editor.html (TASKS.md:379) |
-| S-11 | Buscar | Buscar tab root: one query box, "Coincidencias exactas" above the meaning results, relevance bar plus label (DESIGN.md:48-49) | FR-013, FR-014, FR-015, FR-016, FR-017, FR-038, FR-046 | AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR038-01, AC-FR046-01 | Buscar tab; "Buscar pasajes relacionados" in S-08 | Q11 | buscar.html (TASKS.md:392) |
-| S-12 | Descarga de vectores (aprobada) | card inside S-11 with size, Wi-Fi, progress, pause and retry (DESIGN.md:51) | FR-045, FR-046 | AC-FR045-01, AC-FR045-02 (failed-check state), AC-FR046-01 | active version without vectors (Q6) | not a back entry | vector-download.html (TASKS.md:393) |
-| S-13 | Argumentar | Argumentar tab root: user bubbles, full-width answers, "Verificada" chips, dropped-citation note, "Interpretación" heading, inline error with "Reintentar" (DESIGN.md:55-58) | FR-018, FR-019, FR-020, FR-021, FR-022, FR-025, FR-034 | AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR025-02, AC-FR034-02 | Argumentar tab; Preguntar a la IA in S-08; a chat from S-16 | Q11 | argumentar.html (TASKS.md:404) |
-| S-14 | Aviso de privacidad (aprobada) | inline card above the input of an empty chat with "Entendido", shown once (DESIGN.md:58; Q9) | FR-018, FR-027 | AC-FR027-01 | the first question ever | not a back entry | estado en argumentar.html |
-| S-15 | Vista previa de cita (aprobada) | bottom sheet: verse, reference, Abrir capítulo (PRODUCT.md:708; Q10) | FR-019 | AC-FR019-01 | tap a "Verificada" chip in S-13 | closes the sheet | citation-preview.html (TASKS.md:405) |
+| S-11 | Buscar (retirada, fusionada en S-13) | retired 2026-12-18 (WI-039); the Buscar tab and its screen no longer exist: Buscar is a mode of S-13 | – | – | – | – | – (buscar.html borrado en WI-039) |
+| S-12 | Descarga de vectores (aprobada) | card inside S-13 in Buscar en detalle or Pensamiento profundo, between the chat and the field, while the active version has no vectors (U-6): size, Wi-Fi, progress, pause, retry (DESIGN.md:51) | FR-045, FR-046 | AC-FR045-01, AC-FR045-02 (failed-check state), AC-FR046-01 | AI mode with a version without vectors; S-18 status line (Q6) | not a back entry | vector-download.html (TASKS.md:393) |
+| S-13 | Charlar | Charlar tab root: one chat; the mode list box below the field (Buscar, Buscar en detalle, Pensamiento profundo disabled); Buscar result cards; AI answers with Verificada chips, dropped-citation note, "Interpretación" heading, inline errors with "Reintentar"; message selection with Copiar, Compartir and Crear prédica, whose result is a message in the chat (DESIGN.md:55-60) | FR-006, FR-013, FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, FR-021, FR-022, FR-025, FR-034, FR-038, FR-046, FR-048, FR-049, FR-051 | AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR025-02, AC-FR034-02, AC-FR038-01, AC-FR046-01, AC-FR048-04, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-02 | Charlar tab; Preguntar a la IA and Buscar pasajes relacionados in S-08; the Buscar button of the S-02 selection toolbar; the S-18 status line; a chat from S-16 (U-17) | Q11 | charlar.html (TASKS.md:404) |
+| S-14 | Aviso de privacidad (aprobada) | inline card above the input of an empty chat in an AI mode with "Entendido", shown once and never in Buscar (DESIGN.md:58; Q9; U-10); a dialog variant before the first Crear prédica (U-11) | FR-014, FR-018, FR-027, FR-051 | AC-FR027-01 | the first message in an AI mode; the first Crear prédica if never acknowledged | not a back entry | estado en charlar.html |
+| S-15 | Vista previa de cita (aprobada) | bottom sheet: verse, reference, Abrir capítulo (PRODUCT.md:708; Q10) | FR-019 | AC-FR019-01 | tap a "Verificada" chip in an answer or a prédica message of S-13 | closes the sheet | citation-preview.html (TASKS.md:405) |
 | S-24 | Hoja de la respuesta (aprobada) | bottom sheet: the answer with Copiar, Compartir, Guardar (DESIGN.md:59; Q10) | FR-019, FR-034 | AC-FR019-01, AC-FR034-01 | answer actions in S-13 | closes the sheet | answer-sheet.html (new, Q10) |
-| S-16 | Chats guardados (aprobada) | Argumentar drawer, top-left menu icon: new chat, rename, delete, Borrar todo, Guardar historial; delete and Borrar todo confirm in a dialog (DESIGN.md:25, :73; TASKS.md:418) | FR-034, FR-035 | AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03 | menu icon in S-13 | closes the drawer (a dialog closes first) | saved-chats.html (TASKS.md:418) |
+| S-16 | Chats guardados (aprobada) | Charlar drawer, top-left menu icon: new chat, rename, delete, Borrar todo, Guardar historial; each row shows the chat's mode (U-15); delete and Borrar todo confirm in a dialog (DESIGN.md:25, :73; TASKS.md:418) | FR-034, FR-035 | AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03 | menu icon in S-13 | closes the drawer (a dialog closes first) | saved-chats.html (TASKS.md:418) |
 | S-17 | Ajustes | Ajustes tab root list; order Versiones, Lectura, Buscar, IA, Privacidad, Licencias y acerca de (DESIGN.md:63) | FR-027 | AC-FR027-01 | Ajustes tab | Q11 | settings.html (new, Q5) |
 | S-18 | Versiones | sub-screen; license note per version; the 1858 alert as a confirm dialog (PRODUCT.md:100-101, DESIGN.md:73); "No se pudo cargar esta versión" snackbar; vectors status line (Q6) | FR-006, FR-007, FR-008, FR-009, FR-045 | AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01 | S-17 | back to S-17 | settings-versions.html (TASKS.md:419) |
 | S-19 | Lectura | sub-screen: theme, 7 font steps 14 to 30 sp, line spacing (DESIGN.md:33) | FR-004 | AC-FR004-01, AC-FR004-02 | S-17 | back to S-17 | settings-reading.html (TASKS.md:419) |
@@ -132,25 +137,25 @@ General back rule: system back closes the topmost dialog, then a sheet, then a d
 | S-22 | Privacidad | sub-screen: Guardar historial, Borrar todo with a dialog | FR-026, FR-034, FR-035 | AC-FR034-01, AC-FR035-01 | S-17 | back to S-17 | settings-privacy.html (TASKS.md:419) |
 | S-23 | Licencias y acerca de | sub-screen; third-party licenses incl. fonts | FR-008, FR-027 | AC-FR027-01 | S-17 | back to S-17 | settings-about.html (new, Q5) |
 
-File count: the file names fixed by TASKS.md:363-419 are 16 (reader, picker, history, verse-menu, note-editor, annotations, buscar, vector-download, argumentar, citation-preview, first-run, saved-chats, settings-versions, settings-reading, settings-ai, settings-privacy). The answers add 4 (settings.html, settings-search.html, settings-about.html, answer-sheet.html). That makes 20 own-file rows (S-03, S-05, S-10 and S-14 are states and have no file). With `index.html` the folder `docs/design/` holds 21 HTML files. TASK-041 must use this count: its text (TASKS.md, TASK-041 Action) states the rule "the inventory count plus the index" and no number.
+File count: the file names fixed by TASKS.md:363-419 are 16 (reader, picker, history, verse-menu, note-editor, annotations, buscar, vector-download, charlar, citation-preview, first-run, saved-chats, settings-versions, settings-reading, settings-ai, settings-privacy). The answers add 4 (settings.html, settings-search.html, settings-about.html, answer-sheet.html). That makes 20 own-file rows (S-03, S-05, S-10 and S-14 are states and have no file). With `index.html` the folder `docs/design/` held 21 HTML files. WI-039 revises this: buscar.html is deleted in WI-039 (S-11 is retired and has no file). That makes 19 own-file rows (S-03, S-05, S-10 and S-14 are states; S-11 has no file), and with index.html docs/design/ holds 20 HTML files. TASK-041 used the first count: its text (TASKS.md, TASK-041 Action) states the rule "the inventory count plus the index" and no number.
 
 ### Screen decisions (TASK-033)
 
 Each decision below was recorded on 2026-12-16. "Confirmed by the user" means the user answered the question. "Default, approved at the TASK-042 review" means the orchestrator applied a default that the user has not yet confirmed.
 
 - Q1, 2026-12-16, confirmed by the user: the verse menu has the seven FR-010 labels verbatim in FR-010 order plus Compartir as an eighth action. "Marcar" in Group D becomes Guardar and "Nota" becomes Añadir nota. SPEC.md and PRODUCT.md are unchanged.
-- Q1b, 2026-12-16, default, approved at the TASK-042 review: Preguntar a la IA opens a new chat in S-13 with the reference in the input, not sent. Buscar pasajes relacionados opens S-11 with the verse text as the query and runs it.
+- Q1b, 2026-12-16, default, approved at the TASK-042 review: Preguntar a la IA opens a new chat in S-13 with the reference in the input, not sent. Buscar pasajes relacionados opens S-11 with the verse text as the query and runs it. Revised on 2026-12-18 (WI-039, U-17): Preguntar a la IA opens a new chat in S-13 in Buscar en detalle with "<referencia> " in the field, not sent; Buscar pasajes relacionados opens a new chat in S-13 in Buscar en detalle with "Pasajes relacionados con <referencia>" in the field, not sent (S-14 first if never acknowledged).
 - Q1c, 2026-12-16, default, approved at the TASK-042 review: the verse menu opens from the reader only in Release 1.
-- Q2, 2026-12-16, confirmed by the user: one Leer drawer from a top-left menu icon (the same as Argumentar) with two tabs, Historial and Marcadores y notas. history.html and annotations.html each show one tab.
+- Q2, 2026-12-16, confirmed by the user: one Leer drawer from a top-left menu icon (the same as Charlar) with two tabs, Historial and Marcadores y notas. history.html and annotations.html each show one tab.
 - Q3, 2026-12-16, default, approved at the TASK-042 review: the picker opens by tapping the book and chapter title in the S-02 top bar. The steps are book, chapter and an optional verse grid that can be skipped.
 - Q4, 2026-12-16, default, approved at the TASK-042 review: version and reading controls are only in Ajustes > Versiones and Lectura, with no extra view.
 - Q5, 2026-12-16, confirmed by the user: the root list settings.html plus six sub-screens, adding settings-search.html and settings-about.html. The bottom bar stays visible on the sub-screens. License notes are in S-18 and third-party licenses (fonts) in S-23.
-- Q6, 2026-12-16, default, approved at the TASK-042 review: S-18 shows a status line "Búsqueda por significado: requiere descarga" with a button to the S-12 card. The download runs only from the S-12 card.
-- Q7, 2026-12-16, default, approved at the TASK-042 review: the model loads in the background after the reader opens, and S-11 shows "Preparando la búsqueda…" until it is ready.
+- Q6, 2026-12-16, default, approved at the TASK-042 review: S-18 shows a status line "Búsqueda por significado: requiere descarga" with a button to the S-12 card. The download runs only from the S-12 card. Revised on 2026-12-18 (WI-039): the button opens S-13 in Buscar en detalle with the S-12 card.
+- Q7, 2026-12-16, default, approved at the TASK-042 review: the model loads in the background after the reader opens, and S-11 shows "Preparando la búsqueda…" until it is ready. Revised on 2026-12-18 (WI-039, U-7): the model loads in the background and the phrase "Preparando la búsqueda…" is dropped; Buscar needs no model, and Buscar en detalle shows its three phases.
 - Q8, 2026-12-16, default, approved at the TASK-042 review: S-05 is a banner in picker.html. The picker opens on available books and chapters and the reader stays put. There is no new file.
-- Q9, 2026-12-16, default, approved at the TASK-042 review: S-14 is an inline card above the input of an empty chat with "Entendido", a state in argumentar.html.
+- Q9, 2026-12-16, default, approved at the TASK-042 review: S-14 is an inline card above the input of an empty chat with "Entendido", a state in charlar.html.
 - Q10, 2026-12-16, confirmed by the user: two sheets, citation-preview.html (verse, reference, Abrir capítulo) and a new answer-sheet.html (the answer with Copiar, Compartir, Guardar). Guardar saves the answer as a note attached to the chat; this part is to be confirmed in TASK-042.
-- Q11, 2026-12-16, default, approved at the TASK-042 review: back returns to the origin tab with its state kept. At the root of Buscar, Argumentar or Ajustes back goes to Leer. At the Leer root back exits the app.
+- Q11, 2026-12-16, default, approved at the TASK-042 review: back returns to the origin tab with its state kept. At the root of Buscar, Charlar or Ajustes back goes to Leer. At the Leer root back exits the app. Revised on 2026-12-18 (WI-039): at the root of Charlar or Ajustes back goes to Leer.
 - Q12, 2026-12-16, default, approved at the TASK-042 review: the note editor is a bottom sheet, and back with unsaved text shows a discard dialog.
 
 ## Navigation map
@@ -160,7 +165,7 @@ Arranque
 ├── sin versión importada → S-01 Preparando tu Biblia → S-02 Génesis 1 (Reina Valera Gómez 2004) + S-03 (una vez)
 └── con datos → S-02 en la última posición (AC-FR005-01)
 
-Barra inferior (DESIGN.md:24): Leer | Buscar | Argumentar | Ajustes (oculta en S-01 y S-04)
+Barra inferior (DESIGN.md:24): Leer | Charlar | Ajustes (oculta en S-01 y S-04)
 
 Leer
 └── S-02 Lector
@@ -169,35 +174,37 @@ Leer
     │   └── S-07 Marcadores y notas → elemento → S-02 en el versículo
     ├── título libro/capítulo → S-04 libro → capítulo → (versículo opcional) → S-02
     │   └── pasaje inexistente → banner S-05
-    ├── deslizar o botones anterior/siguiente → capítulo vecino (DESIGN.md:32)
+    ├── deslizar o botones anterior/siguiente → capítulo vecino del mismo libro (DESIGN.md:32)
+    ├── mantener pulsado el texto → selección libre → Copiar, Compartir, Buscar (S-13 modo Buscar, texto en el campo, desde WI-024)
     └── tocar versículo(s) → S-08 Menú del versículo
         ├── Copiar versículo → portapapeles + snackbar (formato DESIGN.md:43)
         ├── Guardar
         ├── Resaltar (4 colores) → S-02 con indicador
         ├── acción ya aplicada → S-10 Confirmar quitar marca
         ├── Añadir nota → S-09 Editor de nota
-        ├── Preguntar a la IA → S-13
-        ├── Buscar pasajes relacionados → S-11
+        ├── Preguntar a la IA → S-13 modo Buscar en detalle (chat nuevo)
+        ├── Buscar pasajes relacionados → S-13 modo Buscar en detalle (chat nuevo, no se envía)
         ├── Añadir a sermón → deshabilitado con explicación (DESIGN.md:44)
         └── Compartir
 
-Buscar
-└── S-11 Buscar
-    ├── consulta → Coincidencias exactas + resultados → capítulo → S-02 en el versículo (AC-FR015-02)
-    ├── referencia ("Juan 3:16") → S-02 en el versículo + resultados (DESIGN.md:48)
-    └── versión sin vectores → tarjeta S-12
-
-Argumentar
-└── S-13 Argumentar
-    ├── menú top-left → S-16 Chats guardados
-    ├── primer mensaje → S-14 (una vez)
-    ├── chip Verificada → S-15 Vista previa de cita → Abrir capítulo → S-02
-    ├── acciones de la respuesta → S-24 Hoja de la respuesta
-    └── error de autenticación → S-21 (AC-FR021-03)
+Charlar
+└── S-13 Charlar (un chat; modo Buscar por defecto)
+    ├── menú top-left → S-16 Chats guardados (cada chat con su modo)
+    ├── lista de modo (debajo del campo): Buscar | Buscar en detalle | Pensamiento profundo (deshabilitado)
+    ├── modo Buscar (sin red, sin vectores)
+    │   ├── palabras → tarjetas en orden bíblico → Abrir capítulo → S-02 (AC-FR015-02)
+    │   └── referencia ("Juan 3:16") → S-02 en el versículo + su tarjeta
+    ├── modo Buscar en detalle
+    │   ├── versión sin vectores → tarjeta S-12
+    │   ├── primer mensaje en un modo de IA → S-14 (una vez)
+    │   ├── chip Verificada → S-15 → Abrir capítulo → S-02
+    │   ├── acciones de la respuesta → S-24
+    │   └── error de autenticación → S-21
+    └── mantener pulsado un mensaje → barra de selección: Copiar | Compartir | Crear prédica → prédica como mensaje del chat
 
 Ajustes
 └── S-17 Ajustes
-    ├── S-18 Versiones
+    ├── S-18 Versiones (sin vectores → S-13 Buscar en detalle con S-12)
     ├── S-19 Lectura
     ├── S-20 Buscar
     ├── S-21 IA
@@ -205,16 +212,16 @@ Ajustes
     └── S-23 Licencias y acerca de
 ```
 
-Old tab names in PRODUCT.md map to the Group B tabs: "La Biblia" (PRODUCT.md:50, TASKS.md:340) = Leer; "Search tab" (PRODUCT.md:161) = Buscar; "Chat tab" (PRODUCT.md:199) = Argumentar; "Settings" = Ajustes (DESIGN.md:23-24); Settings → Bible → Version (PRODUCT.md:90) = Ajustes > Versiones; Settings → AI (PRODUCT.md:238) = Ajustes > IA; Settings → Privacy and Chat history (PRODUCT.md:464) = Ajustes > Privacidad and the saved-chats drawer.
+Old tab names in PRODUCT.md map to the Group B tabs: "La Biblia" (PRODUCT.md:50, TASKS.md:340) = Leer; "Search tab" (PRODUCT.md:161) = the Buscar mode of Charlar (WI-039); "Chat tab" (PRODUCT.md:199) = Charlar; "Settings" = Ajustes (DESIGN.md:23-24); Settings → Bible → Version (PRODUCT.md:90) = Ajustes > Versiones; Settings → AI (PRODUCT.md:238) = Ajustes > IA; Settings → Privacy and Chat history (PRODUCT.md:464) = Ajustes > Privacidad and the saved-chats drawer.
 
 ## First-run flow
 
-1. First launch with no version in the database shows S-01. The CSV texts are copied into the assets at build time and imported on first launch (PLAN.md:140; the Q8 text delivery is still pending approval in TASK-047). The importer runs off the UI thread, is transactional and idempotent, and leaves no partial version (PLAN.md:280). All three versions are imported (PLAN.md:285).
+1. First launch with no version in the database shows S-01. The CSV texts are copied into the assets at build time and imported on first launch (PLAN.md, Q8, approved on 2026-12-16; adr-016). The importer runs off the UI thread, is transactional and idempotent, and leaves no partial version (PLAN.md:280). All three versions are imported (PLAN.md:285).
 2. S-01 shows the app mark, a short message with no verse text, its steps (preparing the text, indexing) and an estimated progress (DESIGN.md:68). Its error state with retry is specified in TASK-039 (TASKS.md:417).
 3. The default active version is Reina Valera Gómez 2004 (adr.md:174). Its model and vectors ship in the install (adr.md:180; docs/spikes/rsk-018-play-size.md, section "Delivery chosen"), so offline search works from the first launch (adr.md:184).
-4. Model loading runs off the UI thread (PLAN.md:110, :135). Per Q7 it loads in the background after the reader opens, and S-11 shows "Preparando la búsqueda…" until it is ready.
-5. When the import ends the reader opens at Génesis 1 (DESIGN.md:68; PRODUCT.md:54). There is no welcome carousel. The single dismissible card S-03 explains the four tabs and is never shown again (DESIGN.md:69).
-6. The AI uses the included key until the Reader enters their own (PRODUCT.md:249). S-14 appears before the first question (DESIGN.md:58).
+4. Model loading runs off the UI thread (PLAN.md:110, :135). Per Q7 it loads in the background after the reader opens, and Buscar needs no model, so S-13 in Buscar mode is usable at once (WI-039, U-7).
+5. When the import ends the reader opens at Génesis 1 (DESIGN.md:68; PRODUCT.md:54). There is no welcome carousel. The single dismissible card S-03 explains the three tabs and is never shown again (DESIGN.md:69).
+6. The AI uses the included key until the Reader enters their own (PRODUCT.md:249). S-14 appears before the first message in an AI mode (DESIGN.md:58).
 7. Later launches skip S-01 and S-03 and restore the last position (AC-FR005-01).
 
 ## Requirement mapping
@@ -225,19 +232,19 @@ Old tab names in PRODUCT.md map to the Group B tabs: "La Biblia" (PRODUCT.md:50,
 | FR-003 | S-02, S-04, S-05 | 1-second render time is measured, not drawn |
 | FR-004 | S-02, S-19 | – |
 | FR-005 | S-02, S-06 | position persistence |
-| FR-006 | S-18; applies to S-02, S-11, S-13 | persistence (AC-FR006-02) |
+| FR-006 | S-18; applies to S-02, S-13 | persistence (AC-FR006-02) |
 | FR-007 | S-18 (alert), S-04 (only New Testament books) | – |
 | FR-008 | S-18, S-23 | AC-FR008-02 is the Play listing (WI-035), not an app screen |
 | FR-009 | S-18 (snackbar) | keeping the previous version |
 | FR-010 | S-08 | 200 ms timing |
 | FR-011 | S-02, S-07, S-08, S-09, S-10 | version-independent verse ID |
 | FR-012 | S-08, S-09 (snackbar) | no partial data (transaction) |
-| FR-013 | S-11, S-20 | on-device embedding; 2-second timing |
-| FR-014 | S-11 (offline, AC-FR014-01) | AC-FR014-02: no network request is a property tested in WI-023 and WI-033 |
-| FR-015 | S-11 | – |
-| FR-016 | S-11 → S-02 | reference parsing |
-| FR-017 | S-11 (unavailable state) | – |
-| FR-018 | S-13, S-14 | AC-FR018-01: retrieval and request content (WI-029) |
+| FR-013 | S-13 (recuperación en Buscar en detalle), S-20 | on-device embedding; 2-second timing |
+| FR-014 | S-13 (modo Buscar; S-14 antes de los modos de IA) (offline, AC-FR014-01) | AC-FR014-02: no network request is a property tested in WI-023 and WI-033 |
+| FR-015 | S-13 (tarjetas de Buscar) | – |
+| FR-016 | S-13 (Buscar) → S-02 | reference parsing |
+| FR-017 | S-13 (banner en modos de IA) | – |
+| FR-018 | S-13 (Buscar en detalle), S-14 | AC-FR018-01: retrieval and request content (WI-029) |
 | FR-019 | S-13, S-15, S-24 | verification logic (WI-030) |
 | FR-020 | S-13 (unlinked citation, dropped-citation note) | AC-FR020-02 integrity test |
 | FR-021 | S-13 → S-21 | the 60 s timer |
@@ -249,11 +256,15 @@ Old tab names in PRODUCT.md map to the Group B tabs: "La Biblia" (PRODUCT.md:50,
 | FR-027 | every screen (copy in TASK-040) | AC-FR027-02: API 26 smoke run (WI-033); AC-FR027-03: approval gate (TASK-042) |
 | FR-034 | S-13, S-16, S-22, S-24 | – |
 | FR-035 | S-16, S-22 | permanent deletion |
-| FR-038 | S-11 ("Coincidencias exactas") | AC-FR038-02: text normalization (WI-022) |
-| FR-045 | S-12, S-18 | AC-FR045-02: header check (WI-021); only its failure state is visible |
-| FR-046 | S-12, S-11 (exact search stays available) | resume logic (WI-025) |
+| FR-038 | S-13 (Buscar) | AC-FR038-02: text normalization (WI-022) |
+| FR-045 | S-12 (en S-13, modos de IA), S-18 | AC-FR045-02: header check (WI-021); only its failure state is visible |
+| FR-046 | S-12; S-13 Buscar keeps working | resume logic (WI-025) |
+| FR-047 | S-02 | swipe thresholds and gesture arbitration (ChapterSwipe) |
+| FR-048 | S-02 (selección libre), S-13 (llegada en modo Buscar) | no network request (AC-FR048-04) |
+| FR-049 | S-13 (lista de modo, modo Buscar, Buscar en detalle, Pensamiento profundo deshabilitado), S-12, S-14 | the 3-round and 60 s budget and query expansion (WI-029) |
+| FR-051 | S-13 (barra de selección, mensaje de prédica) | AC-FR051-02 verification (WI-030) |
 
-Completeness: the Release 1 requirements in SPEC.md:23-67 are FR-002 to FR-027 (26 requirements) plus FR-034, FR-035, FR-038, FR-045 and FR-046, which makes 31. FR-001 (initialization, SPEC.md:5-15) is excluded. The requirements FR-028 to FR-033, FR-036, FR-037 and FR-039 to FR-044 belong to later releases (SPEC.md:49-65) and are excluded. The disabled "Añadir a sermón" in S-08 points ahead to FR-030 (Release 2; DESIGN.md:44).
+Completeness (revised on 2026-12-18, WI-039): the Release 1 requirements of the PLAN.md Release 1 row are FR-002 to FR-027 (26 requirements), FR-034, FR-035, FR-038, FR-045 and FR-046 (5) and FR-047, FR-048, FR-049 and FR-051 (4), which makes 35. FR-001 (initialization, SPEC.md:5-15) is excluded (1). The requirements FR-028 to FR-033 (6), FR-036 and FR-037 (2), FR-039 to FR-044 (6) and FR-050 (1) belong to later releases and are excluded (15). Check: 35 + 15 + 1 = 51 (FR-001 to FR-051). The disabled "Añadir a sermón" in S-08 points ahead to FR-030 (Release 2; DESIGN.md:44). FR-050 (Release 4) has no screen; S-13 shows the disabled Pensamiento profundo row (AC-FR049-03).
 
 ## Visual system
 
@@ -391,11 +402,11 @@ The 75 rows below (25 pairs for each of 3 themes) are the output of a script tha
 
 ### Typography
 
-Font families are placeholders until TASK-042, and no font file is added. --font-ui is `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` (Compose FontFamily.Default; final, group M). --font-read is `Georgia, "Iowan Old Style", "Palatino Linotype", serif` (FontFamily.Serif; placeholder, approved in TASK-042). --font-black is `"UnifrakturCook", "Old English Text MT", "Blackadder ITC", Georgia, serif` (placeholder; the CSS name is used only if installed locally, and nothing is downloaded).
+--font-ui is `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` (Compose FontFamily.Default; final, group M). The app bundles Source Serif 4 as the reading serif and UnifrakturCook as the decorative initial (approved at the TASK-042 review, bundled by TASK-045, both SIL OFL 1.1). The mockups load no font file: their --font-read is `Georgia, "Iowan Old Style", "Palatino Linotype", serif` and their --font-black is `"UnifrakturCook", "Old English Text MT", "Blackadder ITC", Georgia, serif`, used only where installed locally.
 
 Candidates for TASK-042, not added now (each is a bundled dependency with a license, and the user decides): for the initial, UnifrakturCook, Pirata One and Grenze Gotisch; for the reading serif, Source Serif 4 and Literata. The expected license of each is the SIL Open Font License 1.1, but the license of each is to be verified in TASK-042. Each candidate must cover Spanish: á é í ó ú ü ñ, Á É Í Ó Ú Ñ, ¿ ¡ « ».
 
-Reading scale (--font-read): --type-read-body is --fs / --lh, weight 400, paragraph gap 0.9 em, hyphens auto. --type-read-title is 26/32, weight 600 (book name). --type-read-quote is 17 sp with line height 1.5 (25.5), weight 400 (the Argumentar quoted verse block, indented 16 dp).
+Reading scale (--font-read): --type-read-body is --fs / --lh, weight 400, paragraph gap 0.9 em, hyphens auto. --type-read-title is 26/32, weight 600 (book name). --type-read-quote is 17 sp with line height 1.5 (25.5), weight 400 (the Charlar quoted verse block, indented 16 dp).
 
 UI scale (--font-ui, in sp):
 
@@ -491,7 +502,7 @@ TASK-035 (AC-FR027-03). These rules apply to every file under `docs/design/` (TA
 
 - Every button, tab and row has a visible text name or an `aria-label`; icon buttons have a 40 dp visual inside a 48 dp target; every interactive element is at least 48x48 dp except inline verse text (Visual system, Touch targets).
 - Verse numbers are `aria-hidden` and each verse carries a hidden "Versículo N." prefix for TalkBack; the decorative initial is `aria-hidden` and the hidden prefix carries the full first word.
-- No information is shown by color alone (group J): the current item is filled and bold and carries a hidden "lectura actual", selected tabs are underlined, and errors have an icon and words.
+- No information is shown by color alone (group J): the current item is filled and bold and carries a hidden "lectura actual", the selected tab of the bottom bar is bold as well as accent colored, selected tabs inside a panel are underlined, and errors have an icon and words.
 - Reduced motion (prefers-reduced-motion) turns off transitions and animations inside the phone.
 
 ### Audit
@@ -517,12 +528,12 @@ TASK-035 specifies and mocks up S-02 and S-03 (reader.html), S-04 and S-05 (pick
 
 ### S-02 y S-03: reader.html
 
-Purpose and entry: the reader and the one-time tab card, Screen inventory rows S-02 and S-03. S-02 is the Leer tab root and the launch destination (AC-FR005-01); S-03 is a card shown once after the first import.
+Purpose and entry: the reader and the one-time tab card, Screen inventory rows S-02 and S-03. S-02 is the Leer tab root and the launch destination (AC-FR005-01); S-03 is a card shown once after the first import. Deviation (WI-017, approved 2026-12-17): on start the app reopens the last chapter read, at the top of the chapter, in the active version, or the first chapter of that version when nothing was stored or the chapter is not in the version (AC-FR005-01).
 
 - Top bar: menu button (opens history.html), a title button with the book, chapter and active version (opens picker.html) and the "Aa" shortcut (hint only; Q-2).
-- Reading area: the book heading, "Capítulo N", then the verses as one paragraph with small verse numbers and, at the start of Génesis, the decorative initial. Anterior and Siguiente pills (48 dp) sit under the text; a horizontal swipe also moves between chapters (hint only).
-- S-03 card: "Cuatro pestañas" with the explanation and an "Entendido" text button, above the tab bar, only in the first-run state.
-- Tab bar: Leer (current), Buscar, Argumentar and Ajustes, the canonical markup of the conventions.
+- Reading area: the book heading, "Capítulo N", then the verses as one paragraph with small verse numbers and, at the start of every book, the decorative initial. Anterior and Siguiente pills (48 dp) sit under the text. They move only between the chapters of one book, are disabled on its first and last chapter, and show no book name; a horizontal swipe on the reading area does the same within the book (left: Siguiente, right: Anterior) and does nothing where the matching pill is disabled; the book is changed from the title (decided on 2026-12-16; swipe restored on 2026-12-17, WI-037). A long-press starts free text selection (S-02: selección libre de texto).
+- S-03 card: "Tres pestañas" (propuesta, WI-039; "Cuatro pestañas" until then) with the explanation and an "Entendido" text button, above the tab bar, only in the first-run state.
+- Tab bar: Leer (current), Charlar and Ajustes (three tabs since WI-039), the canonical markup of the conventions.
 - Loading and error blocks replace the reading area; the snackbar is created by the shared script.
 
 Estados:
@@ -549,9 +560,9 @@ Textos:
 | Botón Aa (TalkBack) | Ajustes de lectura | (aprobada) |
 | Número de versículo (TalkBack) | Versículo N. | (aprobada) |
 | Navegación de capítulos | Anterior, Siguiente, Capítulos, Capítulo anterior, Capítulo siguiente | (aprobada) |
-| Tarjeta S-03 | Cuatro pestañas; Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA. | (aprobada) |
+| Tarjeta S-03 | Tres pestañas; Leer, Charlar y Ajustes. En Charlar buscas pasajes sin conexión o preguntas a la IA. Toca un versículo para guardarlo o resaltarlo. | (propuesta, WI-039; sustituye «Cuatro pestañas; Leer, Buscar, Charlar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA.», aprobada) |
 | Botón de la tarjeta | Entendido | (aprobada) |
-| Pestañas | Leer, Buscar, Argumentar, Ajustes; Navegación principal | (aprobada) |
+| Pestañas | Leer, Charlar, Ajustes; Navegación principal | (propuesta, WI-039; «Buscar» ya no es pestaña) / (aprobada) |
 | Carga | Cargando Génesis 1 | (aprobada) |
 | Error | No se pudo abrir este capítulo; Tu posición de lectura no cambió. Inténtalo de nuevo.; Reintentar | (aprobada) |
 
@@ -563,17 +574,17 @@ AC:
 | 2 | AC-FR003-01 | Libro, capítulo y versión activa; al tocarlo se abre el selector (S-04, Q3). |
 | 3 | AC-FR002-01, AC-FR003-01, AC-FR005-01 | Capítulo con números de versículo en la versión activa, leído de la base de datos local; al abrir la app vuelve a la última posición. |
 | 4 | AC-FR004-01, AC-FR004-02 | Tema, tamaño (14 a 30 sp) e interlineado se aplican al instante; en la app se cambian en Ajustes > Lectura (S-19). |
-| 5 | AC-FR003-01 | Capítulo anterior y siguiente; también se desliza (grupo C). |
+| 5 | AC-FR003-01 | Capítulo anterior y siguiente; también se desliza dentro del libro (grupo C, FR-047). |
 | 6 | AC-FR003-01 | Carga del capítulo (objetivo: menos de 1 s). |
 | 7 | AC-FR027-01 | Error de lectura con Reintentar; la posición no cambia. |
-| 8 | AC-FR027-01 | Tarjeta S-03 de las cuatro pestañas, una sola vez. |
-| 9 | AC-FR027-01 | Barra inferior: Leer, Buscar, Argumentar, Ajustes (grupo B). |
+| 8 | AC-FR027-01 | Tarjeta S-03 de las pestañas, una sola vez. |
+| 9 | AC-FR027-01 | Barra inferior: Leer, Charlar, Ajustes (grupo B). |
 
 Interactivo en la maqueta:
 
 - The theme, font step, line height, width and scale controls change the page at once.
 - Tapping a verse, or Enter on it, toggles the selection and shows a hint that S-08 opens (verse-menu.html, TASK-036). Escape clears the selection.
-- Anterior, Siguiente and a horizontal swipe of more than 60 px show a hint with the neighbouring chapter.
+- Anterior and Siguiente show a hint with the neighbouring chapter. The swipe (FR-047) and the free selection (FR-048) are described only.
 - The title opens picker.html, the menu opens history.html, "Entendido" hides the card, Reintentar returns to the default state and the tabs show hints.
 - Described only: persistence after a restart (AC-FR004-01, AC-FR004-02 and AC-FR005-01 are not visual) and the 1 second timing.
 
@@ -582,6 +593,23 @@ Changes from the preview:
 - The screen is 412 dp wide inside the bezel (the preview was 396 dp inside its border) and 19.5:9 tall.
 - SVG icons replace the emoji (Q-1) and the previous and next pills are 48 dp.
 - The reader no longer contains the verse sheet, which moves to verse-menu.html in TASK-036; the preview's "Aa" snackbar is now a hint (Q-2).
+
+### S-02: selección libre de texto (WI-037)
+
+Added by the user on 2026-12-17 (FR-047, FR-048). Described only: the preview has no mockup for it and the mockup does not change.
+
+| Gesture | Without a selection | With a free selection |
+| :--- | :--- | :--- |
+| Tap on the text | nothing now (WI-020 opens the verse menu) | clears the selection and opens no menu |
+| Long-press | starts a free selection on the word | starts a new selection |
+| Horizontal swipe | changes the chapter within the book | does nothing |
+| Back | normal back behaviour | clears the selection |
+
+- The highlight uses --selection. Two handles in --accent have 48 dp touch targets and extend the selection, also across verses; the handles may swap.
+- The toolbar floats above the selection, or below it when there is no room. It has the surface colour, a 12 dp radius and the shadow of the other floating panels, and 48 dp buttons in the order Copiar, Compartir, Buscar. Buscar opens a new chat in S-13 in Buscar mode with the selected text in the field, not run (AC-FR048-04); it stays hidden until WI-024. It hides while a handle is dragged or when the selection scrolls out of view.
+- A long-press on a verse number selects the whole verse. The decorative initial selects as part of verse 1.
+- A free selection and a verse selection never coexist. The selection clears on a tap, on back, on a chapter change and after Copiar or Compartir.
+- The swipe is off while a selection exists. TalkBack users keep Anterior and Siguiente and get Copiar versículo and Compartir from the verse menu (WI-020).
 
 ### S-04 y S-05: picker.html
 
@@ -655,6 +683,8 @@ Purpose and entry: the Historial tab of the Leer drawer, Screen inventory row S-
 - Drawer: the title "Leer", a close button, two tabs (Historial, Marcadores y notas) and the Historial panel.
 - Panel: groups Hoy, Ayer and Esta semana, each with rows of reference, time and a two-line snippet of the first verse in the active version; with Reina Valera 1858 active, a passage that is not in that version shows "No está en Reina Valera 1858" with an icon instead of the snippet.
 - Empty, loading and error blocks.
+- Deviation (WI-017, approved 2026-12-17): the drawer shows only the Historial panel, with no tab row, until the bookmarks work item builds the second tab. A fourth group "Anteriores" holds entries seven days old or more; its rows show the date as "d MMM" (for example "12 dic.").
+- History rule (WI-017, approved 2026-12-17): the history keeps at most 100 entries, one for each chapter whatever the version, and the newest visit wins. A chapter is recorded when it is shown and when the reader stops (tab change, picker or app in the background).
 
 Estados:
 
@@ -734,8 +764,8 @@ Acciones:
 | 1 | Copiar versículo | i-copy | always | Copies the selection in the format of "Formato de Copiar versículo", closes the sheet, clears the selection and shows the snackbar "Versículo copiado" or "Versículos copiados" (V-7). | none |
 | 2 | Guardar | i-bookmark | always | Bookmarks every selected verse in one transaction. On success it closes the sheet, clears the selection, shows the ribbon on each verse and shows the snackbar "Versículo guardado" or "Versículos guardados". | Applied when every selected verse has a bookmark. The icon is filled, a trailing i-check is shown and the subtitle reads "Guardado". A tap opens S-10 for the bookmark. |
 | 3 | Resaltar | i-highlight | always | Opens or closes the highlight strip. Choosing a color applies it to every selected verse in one transaction. On success it closes the sheet and clears the selection. Changing from one color to another needs no confirmation. | When every selected verse has the same color, the subtitle shows its name (for example "Amarillo") and the strip opens already expanded, with i-check on that swatch. A tap on the checked swatch or on Quitar opens S-10 for the highlight. |
-| 4 | Añadir nota | i-note | Enabled for one verse or a contiguous range. Disabled for a non-contiguous selection, with the subtitle "Selecciona versículos seguidos para añadir una nota" (V-5). | Opens S-09 for the selection, and closes S-08 first. | Applied when a note exists for exactly this verse or range. The subtitle reads "Tiene una nota", and the action opens S-09 with that note, which offers Quitar nota (S-10). |
-| 5 | Preguntar a la IA | i-sparkle | always | Switches to Argumentar and opens a new chat in S-13 with the reference of the selection (for example "Juan 3:16") in the input, not sent (screen decision Q1b). | none |
+| 4 | Añadir nota | i-note | A note highlights its words in Amarillo (2026-12-17). Enabled for one verse or a contiguous range. Disabled for a non-contiguous selection, with the subtitle "Selecciona versículos seguidos para añadir una nota" (V-5). | Opens S-09 for the selection, and closes S-08 first. | Applied when a note exists for exactly this verse or range. The subtitle reads "Tiene una nota", and the action opens S-09 with that note, which offers Quitar nota (S-10). |
+| 5 | Preguntar a la IA | i-sparkle | always | Switches to Charlar and opens a new chat in S-13 with the reference of the selection (for example "Juan 3:16") in the input, not sent (screen decision Q1b). | none |
 | 6 | Buscar pasajes relacionados | i-search | always | Switches to Buscar and opens S-11 with the text of the selection as the query, then runs it (screen decision Q1b; V-8 for long selections). | none |
 | 7 | Añadir a sermón | i-plus | Disabled in Release 1 (group D Q11). | Nothing. The row is shown at opacity .45, with the subtitle "Llegará en una próxima versión" in --muted at full opacity so that it stays readable. It points ahead to FR-030 (Release 2). | none |
 | 8 | Compartir | i-share | always | Opens the Android share sheet with the same text as Copiar versículo, then closes the menu and clears the selection. | none |
@@ -754,7 +784,7 @@ Selection behaviour:
 
 - With no selection, a tap on a verse selects it and opens the sheet.
 - While the sheet is open, a tap on another verse adds it, and a tap on a selected verse removes it. When the last verse is removed, the sheet closes.
-- The selection stays within the open chapter. While the sheet is open, the chapter swipe and the Anterior and Siguiente buttons do nothing (the sheet covers the buttons).
+- The selection stays within the open chapter. While the sheet is open, the chapter swipe, the Anterior and Siguiente buttons and a long-press free selection do nothing (the sheet covers the buttons). While a free selection is shown, a tap clears it and opens no menu.
 - The header and the applied states update after every change to the selection.
 - The close button, a swipe down and system back close the sheet and clear the selection (Screen inventory row S-08).
 - Mark rules for a selection of more than one verse: Guardar is applied only when every selected verse has a bookmark; otherwise Guardar bookmarks the verses that have none and removes nothing. Every write for a selection is one transaction: all verses or none (FR-012).
@@ -812,14 +842,14 @@ AC:
 | 8 | AC-FR011-01 | Indicadores: resaltado, cinta del marcador, punto de nota y anillo de selección. |
 | 9 | AC-FR011-01 | La misma marca se ve en Reina Valera 1909 y en 1858. |
 | 10 | AC-FR012-01 | "No se pudo guardar"; el versículo no cambia y no queda ningún dato parcial. |
-| 11 | AC-FR010-01 | Preguntar a la IA y Buscar pasajes relacionados abren Argumentar y Buscar (Q1b). |
+| 11 | AC-FR010-01 | Preguntar a la IA y Buscar pasajes relacionados abren Charlar y Buscar (Q1b). |
 
 Interactivo en la maqueta:
 
 - A tap on a verse, or Enter on it, adds it to the selection or removes it, and the header updates. Removing the last verse closes the sheet. Escape and the close button clear the selection.
 - Resaltar opens and closes the strip. A color shows the indicators state with that color on the selected verses (sample only, not persisted). The checked swatch, Quitar and an applied Guardar open note-editor.html in state remove-highlight or remove-bookmark.
 - Copiar versículo opens the copied state. The mockup never writes the system clipboard: it shows the exact text in a `mk-` chrome panel.
-- Añadir nota opens note-editor.html in state new, or in state existing for 1:6. Preguntar a la IA and Buscar pasajes relacionados show hints (argumentar.html and buscar.html come in later tasks). Compartir shows a hint. Añadir a sermón does nothing.
+- Añadir nota opens note-editor.html in state new, or in state existing for 1:6. Preguntar a la IA and Buscar pasajes relacionados show hints (charlar.html and buscar.html come in later tasks). Compartir shows a hint. Añadir a sermón does nothing.
 - Reintentar in write-error returns to the indicators state with a ribbon on 1:3.
 - Described only: the 200 ms timing, the transaction and the share sheet.
 
@@ -828,6 +858,8 @@ Changes from the preview: the preview's verse sheet had the five group D actions
 ### Formato de Copiar versículo
 
 This is the format that AC-FR010-02 refers to. Compartir sends the same text.
+
+A free selection in S-02 (FR-048) uses the same two lines: line 1 is exactly the selected characters, with verse numbers removed and the decorative initial put back, trimmed; the reference covers the first to the last verse touched.
 
 - Line 1: the text of the selected verses, verbatim from the active version, with nothing removed or added. The capital letters of the source are kept, for example "EN el principio" in Reina Valera 1909. No verse numbers and no decorative initial are included; the verse number is not copyable (Verse number and decorative initial).
 - Within a contiguous run, the verses are joined with one space.
@@ -873,6 +905,7 @@ Confirmation: the snackbar reads "Versículo copiado" for one verse and "Versíc
 
 - Order of the TalkBack additions after the verse text: highlight, bookmark, note, then selection. Example: "Versículo 6. … Resaltado en Rosa. Guardado. Con nota. Seleccionado." (aprobada).
 - In paragraph flow several verses can start on the same line. The ribbon is inline so that it always belongs to one verse. When two noted verses start on the same line, one margin dot stands for both, and TalkBack and the menu ("Tiene una nota") tell them apart (V-4).
+- Highlights cover the selected words: in the version where they were made those words are painted, and in other versions the whole verses (FR-011, amended 2026-12-17).
 - Marks are stored against the version-independent verse identifier (FR-011), so the same marks show in every version that contains the verse. In Reina Valera 1858, marks on Old Testament verses are kept but are not shown in the reader.
 - A tap on a marked verse opens S-08 like any other verse. The marks that apply to the whole selection show as applied (Guardar "Guardado", the checked swatch, Añadir nota "Tiene una nota"). Removal is always the applied action followed by S-10 (AC-FR011-02). The ribbon and the dot are not touch targets.
 - Highlight changes fade over --motion-medium (200 ms); with reduced motion they apply at once. An indicator appears only after the write is committed: there is no optimistic display (FR-012).
@@ -887,7 +920,7 @@ Purpose and entry: the note editor, Screen inventory row S-09, and the remove co
 - S-09 rules:
   - The field gets focus and the keyboard opens when the sheet opens, and the sheet sits above the keyboard. It slides with --motion-sheet.
   - Guardar is disabled while the field is empty or unchanged. Clearing an existing note does not delete it; Quitar nota does.
-  - The text is kept exactly as typed, with no character limit in Release 1 (V-6).
+  - The text is kept exactly as typed, up to 200,000 characters (V-6).
   - Saving is one transaction. While it runs, Guardar reads "Guardando…" and is disabled. The label appears only if the save takes over 300 ms.
   - On success the sheet closes, the dot appears on the verse and the snackbar reads "Nota guardada".
 - Discard dialog: it opens when the text differs from the last saved text and the Reader presses back, taps the scrim, swipes the sheet down or taps Cancelar. Title "¿Descartar la nota?", body "Lo que escribiste no se guardará.", buttons "Seguir editando" and "Descartar" (filled --error with --on-error). Back and a tap outside mean Seguir editando. With no unsaved change, these gestures close the sheet at once.
@@ -967,7 +1000,7 @@ The same pattern covers every local write: saving or removing a bookmark, saving
 Purpose and entry: the Marcadores y notas tab of the Leer drawer, Screen inventory row S-07 (screen decision Q2; group B Q12, confirmed again in TASK-068). It opens from the menu icon in the S-02 top bar and then the second tab. It closes with the scrim, the close button or Atrás.
 
 - Background and drawer: the same as history.html (the dimmed, inert reader; the title "Leer", the close button and the tabs Historial and Marcadores y notas), with the second tab selected and underlined.
-- Panel: a simple list with no groups and no filters, ordered by the last time each item was created or edited, newest first (V-9). One row per verse or note range. A verse with both a bookmark and a note is one row.
+- Panel: a simple list with no groups and no filters, ordered by the last time each item was created or edited, newest first (V-9). One row per verse or note range. A verse with both a bookmark and a note is one row only when the note covers exactly that verse (2026-12-17).
 - Row (at least 72 dp): leading icons (i-bookmark, i-note, or both) in --accent; the reference in --type-body, weight 600 (for example "Juan 3:16" or "Génesis 1:1-3"); under it a snippet:
   - a row with a note shows the note text in --type-body-sm --ink, clamped to two lines;
   - a bookmark-only row shows the first line of the verse in the active version in --font-read at 14 sp, clamped to one line, as in history.html.
@@ -1060,8 +1093,8 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 - V-2 (non-contiguous copy): the runs are joined with " … " in the text and with ", " in the reference ("Génesis 1:1, 3").
 - V-3 (version in the copied reference): group D's short form "RV 1909" is kept, with "RV 1858" by the same pattern and "RVG 2004" for Reina Valera Gómez 2004. The full names stay on screen. The alternative is the full name in the copy, for example "(Reina Valera 1909)".
 - V-4 (indicators in paragraph flow): the ribbon is inline after the verse number; the note dot stays in the margin (group C), with one dot per line when two noted verses start on the same line.
-- V-5 (note anchor): a note belongs to one verse or to one contiguous range, stored as the version-independent IDs of its first and last verses. Añadir nota is disabled for a non-contiguous selection. This fixes a data shape for the later storage Work Item, and the user must confirm it before that Work Item uses it. The alternative is one note per verse, with Añadir nota disabled for more than one verse.
-- V-6 (note length): no character limit in Release 1.
+- V-5 (note anchor): a note belongs to one verse or to one contiguous range, stored as the version-independent IDs of its first and last verses. Añadir nota is disabled for a non-contiguous selection. Confirmed by the user on 2026-12-17 (WI-019).
+- V-6 (note length): at most 200,000 characters, a technical cap approved by the user on 2026-12-17; beyond it the save fails.
 - V-7 (copy confirmation): the "Versículo copiado" snackbar shows only on API 26 to 32, because Android 13 and later shows its own clipboard confirmation. The clipboard label is "Versículo".
 - V-8 (related search for a long selection): the query is the joined text of the selection, trimmed by the search engine to its input limit (a detail for the search Work Item).
 - V-9 (S-07 order): the last created or edited item first. The alternative is canonical Bible order.
@@ -1075,11 +1108,13 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 
 These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md stay unchanged.
 
-- Seven or eight actions: AC-FR010-01 says "the menu shows the seven actions of FR-010", and screen decision Q1 (confirmed by the user) adds Compartir as an eighth. The design meets the AC because the seven labels are present in order. The user decides whether the AC text should later say "the seven actions of FR-010 and Compartir"; no change is made now.
+- Seven or eight actions: AC-FR010-01 says "the menu shows the seven actions of FR-010", and screen decision Q1 (confirmed by the user) adds Compartir as an eighth. The design meets the AC because the seven labels are present in order. On 2026-12-17 the user approved changing the AC text to "the seven actions of FR-010 and Compartir" (TASK-068); SPEC.md AC-FR010-01 was amended.
 - Q11 and Q12 IDs: Decisions use Q11 for Añadir a sermón (group D, chosen by the user and "confirmed again in TASK-068") and Q12 for the bookmarks and notes list (group B, also "confirmed again in TASK-068"). The Screen decisions reuse Q11 for the back rule and Q12 for the note editor, both "default, approved at the TASK-042 review". The same ID carries two subjects with two different statuses. This section qualifies each reference. A later edit could rename the screen decisions (for example SQ11 and SQ12) if the user agrees.
 - Release 1 sermon: group D Q11 and group B Q12 are both confirmed again in TASK-068, so the disabled Añadir a sermón and the S-07 list in these mockups depend on that later confirmation.
 
 ## Buscar y descarga de vectores (TASK-037)
+
+> Retirada el 2026-12-18 (WI-039): S-11 está retirada y fusionada en S-13, modo Buscar; buscar.html se borra en WI-039. Las reglas de esta sección valen para el modo Buscar y para S-12 solo con los cambios de «Correcciones (WI-039)» y de «Charlar en una sola pantalla (WI-039)» (U-5, U-6). Se conserva como historial de la aprobación del 2026-12-16.
 
 TASK-037 specifies and mocks up S-11 (buscar.html) and S-12 (vector-download.html), for AC-FR027-03, AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR038-01, AC-FR045-01, AC-FR045-02 and AC-FR046-01. The shared rules are in Mockup conventions above. All Bible text is Reina Valera 1909 or 1858, copied verbatim from rows that are already in the existing mockups (see "Plan de maquetas (TASK-037)"). The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-037)" as W-1 to W-21. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret. It adds no icon to the shared sprite, which stays at v1. W-15 names a possible later dependency only as a question for a later Work Item.
 
@@ -1330,15 +1365,17 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 - Network state: telling Wi-Fi from mobile data needs the Android normal permission ACCESS_NETWORK_STATE (no runtime prompt) in the later Work Item. It is not a dependency, but it is a manifest change for that Work Item.
 - AC-FR045-02 speaks of loading an index. The design applies the same check right after the download as well.
 
-## Argumentar, vista previa de cita y hoja de la respuesta (TASK-038)
+## Charlar, vista previa de cita y hoja de la respuesta (TASK-038)
 
-TASK-038 specifies and mocks up S-13 and S-14 (argumentar.html), S-15 (citation-preview.html) and S-24 (answer-sheet.html), for AC-FR027-03, AC-FR019-01, AC-FR020-01, AC-FR021-01 and AC-FR021-03, plus two ACs added here that the screens also meet: AC-FR021-02 (timeout) and AC-FR025-02 (no key in any message). The shared rules are in Mockup conventions above. All Bible text is Reina Valera 1909, copied verbatim from `bible/rv_1909.csv` (Efesios 2:8-10 and Santiago 2:17; see "Plan de maquetas (TASK-038)"). The text of Reina Valera Gómez 2004 never appears. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-038)" as C-1 to C-20. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret. It adds no icon to the shared sprite, which stays at v1.
+> Ampliada en WI-039: ver «Charlar en una sola pantalla (WI-039)» y «Correcciones (WI-039)».
 
-### S-13: argumentar.html
+TASK-038 specifies and mocks up S-13 and S-14 (charlar.html), S-15 (citation-preview.html) and S-24 (answer-sheet.html), for AC-FR027-03, AC-FR019-01, AC-FR020-01, AC-FR021-01 and AC-FR021-03, plus two ACs added here that the screens also meet: AC-FR021-02 (timeout) and AC-FR025-02 (no key in any message). The shared rules are in Mockup conventions above. All Bible text is Reina Valera 1909, copied verbatim from `bible/rv_1909.csv` (Efesios 2:8-10 and Santiago 2:17; see "Plan de maquetas (TASK-038)"). The text of Reina Valera Gómez 2004 never appears. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-038)" as C-1 to C-20. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret. It adds no icon to the shared sprite, which stays at v1.
 
-Purpose and entry: the Argumentar tab root, Screen inventory row S-13. It opens from the Argumentar tab, from Preguntar a la IA in S-08 (screen decision Q1b: a new chat with the reference in the field, not sent) and from S-16 (the saved chats drawer, TASK-039).
+### S-13: charlar.html
 
-- Top bar: a menu icon button (i-menu, label "Abrir chats guardados") that opens the S-16 drawer (TASK-039), and the title block: "Argumentar" in --type-title and under it "Reina Valera 1909" in --type-label --muted. The title block is not interactive.
+Purpose and entry: the Charlar tab root, Screen inventory row S-13. It opens from the Charlar tab, from Preguntar a la IA in S-08 (screen decision Q1b: a new chat with the reference in the field, not sent) and from S-16 (the saved chats drawer, TASK-039).
+
+- Top bar: a menu icon button (i-menu, label "Abrir chats guardados") that opens the S-16 drawer (TASK-039), and the title block: "Charlar" in --type-title and under it "Reina Valera 1909" in --type-label --muted. The title block is not interactive.
 - Message layout (group F): the question of the Reader is a bubble on the end side, at most 85 % of the width, on --surface with a 1 dp --line border and --radius-lg (the corner next to the Reader is --radius-xs). The answer uses the whole width, with no bubble. The chat scrolls inside the screen (role log, name "Conversación"), and long words wrap.
 - Input: a multi-line field above the tab bar (.compose): a textarea of 48 dp minimum height that grows up to 5 lines, with the label "Pregunta" and the placeholder "Escribe tu pregunta sobre la Biblia" (aprobada), and a Send icon button (i-send, label "Enviar pregunta") in --accent. Send, or Enter without Shift, sends a non-empty text. An empty or blank text does nothing.
 - Empty chat: the shared .empty block with i-chat, the title "Pregunta sobre la Biblia" (aprobada) and the body "La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada»." (aprobada).
@@ -1388,7 +1425,7 @@ A failure shows a banner (.banner.is-error, role alert) right under the question
 
 ### S-14: aviso al proveedor
 
-Purpose (FR-027 via the inventory, Q9, C-4): before the first question, the Reader is told that the question and the verses the app finds are sent to the AI provider. Entry: the first time the Argumentar tab opens.
+Purpose (FR-027 via the inventory, Q9, C-4): before the first question, the Reader is told that the question and the verses the app finds are sent to the AI provider. Entry: the first time the Charlar tab opens.
 
 - A shared .card between the chat and the input: i-info in --accent, the title "Antes de preguntar" (aprobada) and the body "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA." (aprobada). The action is "Entendido" (.btn).
 - It is shown once (C-12): Entendido closes it, and sending the first question closes it too, so the Reader is never blocked. The card does not name a provider (C-18), because SPEC.md and the ADRs name no default provider; TASK-039 shows which is preselected.
@@ -1427,7 +1464,7 @@ Blocks are separated by a blank line (C-15), in this order:
 
 Dropped citations are never in the copy. The mockup writes this text in a box that stands for the clipboard and writes nothing to the system.
 
-### Estados de argumentar.html
+### Estados de charlar.html
 
 | id | Qué muestra | AC |
 | --- | --- | --- |
@@ -1470,7 +1507,7 @@ Dropped citations are never in the copy. The mockup writes this text in a box th
 | Citas omitidas, uno | Se omitió 1 cita que no pudo verificarse | (aprobada, C-20) |
 | Detalles | Detalles; Ocultar detalles; La IA citó 2 versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas. | (aprobada) |
 | Tradiciones | Tradiciones; Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia. | (aprobada) |
-| Título y entrada | Argumentar; Reina Valera 1909; Abrir chats guardados; Pregunta; Escribe tu pregunta sobre la Biblia; Enviar pregunta | (aprobada; the title from the tab) |
+| Título y entrada | Charlar; Reina Valera 1909; Abrir chats guardados; Pregunta; Escribe tu pregunta sobre la Biblia; Enviar pregunta | (aprobada; the title from the tab) |
 | Chat vacío | Pregunta sobre la Biblia; La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | (aprobada) |
 | Enviando | Buscando versículos y esperando la respuesta… | (aprobada) |
 | Aviso S-14 | Antes de preguntar; the body of the notice; Entendido | (aprobada) |
@@ -1485,7 +1522,7 @@ Dropped citations are never in the copy. The mockup writes this text in a box th
 
 ### AC de las maquetas (TASK-038)
 
-argumentar.html:
+charlar.html:
 
 | N | AC | Texto |
 | --- | --- | --- |
@@ -1536,14 +1573,14 @@ answer-sheet.html:
 
 ### Plan de maquetas (TASK-038)
 
-These rules are for the later Code stage, and the three files follow every rule in Mockup conventions, with the shared CSS, sprite and JavaScript copied byte for byte at v1. The titles are "Evangeliza · S-13 Argumentar (maqueta)", "Evangeliza · S-15 Vista previa de cita (maqueta)" and "Evangeliza · S-24 Hoja de la respuesta (maqueta)". The tab bar shows Argumentar as current. The per-file CSS uses tokens only, with no hex and no rgba.
+These rules are for the later Code stage, and the three files follow every rule in Mockup conventions, with the shared CSS, sprite and JavaScript copied byte for byte at v1. The titles are "Evangeliza · S-13 Charlar (maqueta)", "Evangeliza · S-15 Vista previa de cita (maqueta)" and "Evangeliza · S-24 Hoja de la respuesta (maqueta)". The tab bar shows Charlar as current. The per-file CSS uses tokens only, with no hex and no rgba.
 
-- Bible data: only verbatim rows of `bible/rv_1909.csv`: Efesios 2:8, 2:9 and 2:10, and Santiago 2:17. Romanos 3:28 is only a chip, and its text is never shown. Verse text is written only by `verseText` from the BIBLE array and never in the markup. argumentar.html and answer-sheet.html carry Efesios 2:8 and Santiago 2:17. citation-preview.html carries all four verses.
+- Bible data: only verbatim rows of `bible/rv_1909.csv`: Efesios 2:8, 2:9 and 2:10, and Santiago 2:17. Romanos 3:28 is only a chip, and its text is never shown. Verse text is written only by `verseText` from the BIBLE array and never in the markup. charlar.html and answer-sheet.html carry Efesios 2:8 and Santiago 2:17. citation-preview.html carries all four verses.
 - Data rows: the answer is one builder in each file (label, paragraphs, quotes, chip rows, Interpretación, Tradiciones, footer), so the three files show the same answer.
-- Annotations: argumentar.html carries 1 to 15, citation-preview.html carries 1 to 4 and answer-sheet.html carries 1 to 4, as in "AC de las maquetas". The mockup note of each file carries `data-ac="AC-FR027-03"`.
-- Handoffs, argumentar.html: Send or Enter on a non-empty field goes to sending; Entendido goes to empty; Reintentar goes to sending; the Efesios 2:8 chip opens citation-preview.html in state default and the Efesios 2:9-10 chip opens it in state range; the other chips and "Abrir ajustes de IA" and the menu show hints; the footer button opens answer-sheet.html in state default; Detalles toggles dropped-details; Back opens reader.html.
-- Handoffs, citation-preview.html: in chip, the two chips go to default and range; the scrim, the close button and Back return to chip; Back in chip opens argumentar.html in state answer; Abrir capítulo shows a hint.
-- Handoffs, answer-sheet.html: Copiar goes to copied; Compartir shows a hint; Guardar shows the snackbar; the scrim, the close button and Back open argumentar.html in state answer.
+- Annotations: charlar.html carries 1 to 15, citation-preview.html carries 1 to 4 and answer-sheet.html carries 1 to 4, as in "AC de las maquetas". The mockup note of each file carries `data-ac="AC-FR027-03"`.
+- Handoffs, charlar.html: Send or Enter on a non-empty field goes to sending; Entendido goes to empty; Reintentar goes to sending; the Efesios 2:8 chip opens citation-preview.html in state default and the Efesios 2:9-10 chip opens it in state range; the other chips and "Abrir ajustes de IA" and the menu show hints; the footer button opens answer-sheet.html in state default; Detalles toggles dropped-details; Back opens reader.html.
+- Handoffs, citation-preview.html: in chip, the two chips go to default and range; the scrim, the close button and Back return to chip; Back in chip opens charlar.html in state answer; Abrir capítulo shows a hint.
+- Handoffs, answer-sheet.html: Copiar goes to copied; Compartir shows a hint; Guardar shows the snackbar; the scrim, the close button and Back open charlar.html in state answer.
 - No timers: the states are static, so the audit can step through them. sending to timeout is reached from the state selector.
 - Each file has no external resource. The external-request grep of TASK-035 must print nothing, and `#audit=1` must report PASS at 412 and 360 dp.
 
@@ -1551,14 +1588,14 @@ These rules are for the later Code stage, and the three files follow every rule 
 
 | AC | Archivo y elemento |
 | --- | --- |
-| AC-FR019-01 | argumentar.html, the bubble and the chip (annotations 1 and 2); citation-preview.html (annotations 1 to 4); answer-sheet.html (annotation 1) |
-| AC-FR020-01 | argumentar.html, the dropped note and the unlinked mention (annotations 6 and 7) |
-| AC-FR021-01 | argumentar.html, the offline and rate-limit banners (annotations 8 and 12) |
-| AC-FR021-02 | argumentar.html, the timeout banner and the sending line (annotations 9 and 14) |
-| AC-FR021-03 | argumentar.html, the auth banner (annotation 10) |
-| AC-FR025-02 | argumentar.html, the reason line of the auth banner (annotation 11) |
-| AC-FR027-01 | argumentar.html, the S-14 card (annotation 13) |
-| AC-FR027-03 | the note of each file, the FR-022 elements (argumentar.html annotations 3, 4, 5 and 15) and answer-sheet.html annotations 2 to 4, with the approval in TASK-042 |
+| AC-FR019-01 | charlar.html, the bubble and the chip (annotations 1 and 2); citation-preview.html (annotations 1 to 4); answer-sheet.html (annotation 1) |
+| AC-FR020-01 | charlar.html, the dropped note and the unlinked mention (annotations 6 and 7) |
+| AC-FR021-01 | charlar.html, the offline and rate-limit banners (annotations 8 and 12) |
+| AC-FR021-02 | charlar.html, the timeout banner and the sending line (annotations 9 and 14) |
+| AC-FR021-03 | charlar.html, the auth banner (annotation 10) |
+| AC-FR025-02 | charlar.html, the reason line of the auth banner (annotation 11) |
+| AC-FR027-01 | charlar.html, the S-14 card (annotation 13) |
+| AC-FR027-03 | the note of each file, the FR-022 elements (charlar.html annotations 3, 4, 5 and 15) and answer-sheet.html annotations 2 to 4, with the approval in TASK-042 |
 
 Not annotated, with the reason: AC-FR020-02 (it is the hermetic test set of the later Work Item), AC-FR022-01 (it is about the content of the request, WI-029), AC-FR034-02 (the S-16 list, TASK-039) and AC-FR034-01 (TASK-039). AC-FR034-01 is not annotated in S-24 either.
 
@@ -1572,7 +1609,7 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 - C-4 (provider notice): S-14 is the notice.
 - C-5 (Tradiciones): the note shown when traditions disagree.
 - C-6 (Guardar): it shows only the snackbar in the mockup.
-- C-7 (Argumentar tab): no change of reachability.
+- C-7 (Charlar tab): no change of reachability.
 - C-8 (chips): grouped in a row under the paragraph or quote that holds their tags, for 48 dp and for 200 %.
 - C-9 (consecutive tags): verified tags that follow in one paragraph merge into one range chip.
 - C-10 (details): the text explains the omission and does not name the dropped references.
@@ -1645,9 +1682,9 @@ Estados:
 
 ### S-16: saved-chats.html
 
-Purpose and entry: the Argumentar drawer, Screen inventory row S-16 (group B). It opens from the top-left menu icon of S-13. It closes with the scrim, the close button or Atrás, and an open dialog closes first.
+Purpose and entry: the Charlar drawer, Screen inventory row S-16 (group B). It opens from the top-left menu icon of S-13. It closes with the scrim, the close button or Atrás, and an open dialog closes first.
 
-- Background: a static, inert copy of the Argumentar top bar (i-menu and the title "Argumentar") over an empty --bg area, with the tab bar showing Argumentar current, all behind the shared .scrim. Elements of S-13 (bubbles, chips, notes) are not drawn here. Opening a chat goes to argumentar.html (TASK-038), which is shown only as a hint.
+- Background: a static, inert copy of the Charlar top bar (i-menu and the title "Charlar") over an empty --bg area, with the tab bar showing Charlar current, all behind the shared .scrim. Elements of S-13 (bubbles, chips, notes) are not drawn here. Opening a chat goes to charlar.html (TASK-038), which is shown only as a hint.
 - Drawer (shared .drawer): the head with the title "Chats guardados" and i-close ("Cerrar"); then a "Nuevo chat" row (i-plus, 56 dp); then the list.
 - List: grouped by Hoy, Ayer and Esta semana (.list-h), newest first. Each row is at least 64 dp. The title in --type-body, weight 600, is the first question, clamped to two lines (X-25), and the time is in .row-meta. The open chat has `aria-current="true"`, the --selection background and weight 700. A trailing i-more button ("Opciones de <título>") opens a popup menu (per-file: --surface, --shadow, --radius-md, 48 dp items) with "Cambiar nombre" (i-edit) and "Borrar" (i-trash in --error, with the text in --error).
 - Rename (X-25): the row title becomes a text field with the current title. i-check ("Guardar nombre") saves and i-close ("Cancelar") cancels. A failed save shows the snackbar "No se pudo guardar" (FR-012) and keeps the old title.
@@ -1658,7 +1695,7 @@ Purpose and entry: the Argumentar drawer, Screen inventory row S-16 (group B). I
 - Delete one (AC-FR035-02): Borrar opens a dialog. Title "¿Borrar este chat?"; body "«<título>» se borrará de este dispositivo. No se puede deshacer."; buttons Cancelar and Borrar (.btn-danger). On success the row disappears and a polite live region says "Chat borrado". No snackbar is shown, because the change is visible (X-23). If it was the open chat, S-13 shows a new, empty chat.
 - Borrar todo (AC-FR035-01): a dialog. Title "¿Borrar todos los chats?"; body "Se borrarán 3 chats de este dispositivo. No se puede deshacer." (the number comes from the data); buttons Cancelar and Borrar todo (.btn-danger). Only chats are deleted (X-22). On success the empty block is shown.
 - Delete failure (AC-FR035-03): the dialog closes, every row stays, and the snackbar shows i-error, "No se pudo borrar" and Reintentar, which repeats the same deletion (X-24).
-- Empty: the shared .empty block with i-chat, "Aún no tienes chats guardados" and "Tus preguntas en Argumentar aparecerán aquí.". When saving is off, the body reads "Guardar historial está desactivado." instead.
+- Empty: the shared .empty block with i-chat, "Aún no tienes chats guardados" and "Tus preguntas en Charlar aparecerán aquí.". When saving is off, the body reads "Guardar historial está desactivado." instead.
 
 Estados:
 
@@ -1678,15 +1715,17 @@ Estados:
 
 Purpose and entry: the version list, Screen inventory row S-18. It opens from S-17 (Ajustes > Versiones; PRODUCT.md:90).
 
+- Deviation (WI-018, approved 2026-12-17): the meaning-search status line and "Ver la descarga" are not built yet; they arrive with WI-025/TASK-088. If the list itself cannot be read, a block shows "No se pudieron cargar las versiones", "Inténtalo de nuevo." and a Reintentar button (approved 2026-12-17).
+
 - Body: a .list-h "Versión de la Biblia", then a radio list of three rows in this order: Reina Valera Gómez 2004, Reina Valera 1909 and Reina Valera 1858 (X-5).
 - Row (at least 96 dp, the radio on the start side): the name in --type-subtitle; the coverage in --type-caption --muted ("Biblia completa" or "Solo Nuevo Testamento"); the license note in --type-body-sm --ink, never clamped (AC-FR008-01; X-6); and the status line of the meaning search in --type-caption, with i-check in --success for "Búsqueda por significado: lista", or i-download in --muted for "Búsqueda por significado: requiere descarga" (screen decision Q6). The whole row is the radio target. The license text is not a separate control.
 - Download button (Q6, X-11): only the active row, when its vectors are missing, shows "Ver la descarga" (.btn-outline, i-download). It opens S-11 with the S-12 card. The download starts only from that card.
 - Selecting (X-8): a tap on another version keeps the current one checked and active while the new one loads. After 300 ms the tapped row shows the .spinner in place of its radio and "Cargando…". The other rows are disabled until the load ends.
-- Applied (AC-FR006-01): the new version is checked. The snackbar "Ahora lees en <versión>" is shown (X-10). The reader, Buscar and Argumentar use it, and it persists (AC-FR006-02, which is not visual). The reader shows the same passage in the new version within 1 second (US-001 scenario 1). That timing is measured in the app and is not drawn.
+- Applied (AC-FR006-01): the new version is checked. The snackbar "Ahora lees en <versión>" is shown (X-10). The reader and Charlar use it (WI-039: Buscar is a mode of Charlar), and it persists (AC-FR006-02, which is not visual). The reader shows the same passage in the new version within 2 seconds (US-001 scenario 1; limit decided 2026-12-17). That timing is measured in the app and is not drawn.
 - Reina Valera 1858 (AC-FR007-01, X-7): a tap opens a confirmation dialog before the load starts. Title "Solo Nuevo Testamento"; body "Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros." When the reading position is in the Old Testament, a second line is added: "Tu lectura pasará a Mateo 1." (AC-FR007-02). The buttons are Cancelar and "Usar Reina Valera 1858" (.btn, not destructive). Focus starts on the title. Cancelar and back keep the current version. While 1858 is active, its row shows "Solo Nuevo Testamento" in its coverage line.
 - Load failure (AC-FR009-01): the previous version stays checked and active, and the tapped row returns to unchecked. The snackbar shows i-error, "No se pudo cargar esta versión" (SPEC, verbatim) and Reintentar, which repeats the load (X-9).
 
-Notas de licencia: the app text is the title-and-license header of each CSV, verbatim (X-6). `bible/` is not in this checkout, so the mockup shows marked placeholders taken from PRODUCT.md:26-28: "Dominio público (texto de la licencia, aprobada)" for 1909 and 1858, and "Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, aprobada)" for Gómez 2004.
+Notas de licencia: the app text is the title-and-license header of each CSV, verbatim (X-6). Approved 2026-12-17 (Q13): the app shows `bible_version.license_note` as imported, in full, with the version name from the catalog above it; the CSV title line is not stored, so it is not shown. The mockup (an approved artifact, not edited) shows marked placeholders taken from PRODUCT.md:26-28 instead of the CSV text: "Dominio público (texto de la licencia, aprobada)" for 1909 and 1858, and "Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, aprobada)" for Gómez 2004.
 
 Estados:
 
@@ -1694,14 +1733,14 @@ Estados:
 | --- | --- | --- |
 | default | Reina Valera 1909 active (caption: the reader is on Juan 3); 1909 and Gómez 2004 "lista", 1858 "requiere descarga"; three license notes | AC-FR008-01 |
 | loading | Gómez 2004 tapped and showing the spinner with "Cargando…"; 1909 still checked | AC-FR006-01 |
-| switched | Gómez 2004 checked; snackbar "Ahora lees en Reina Valera Gómez 2004"; caption: Juan 3 is shown in Gómez 2004 within 1 s, and the mockup shows no Gómez text | AC-FR006-01 |
+| switched | Gómez 2004 checked; snackbar "Ahora lees en Reina Valera Gómez 2004"; caption: Juan 3 is shown in Gómez 2004 within 2 s (decided 2026-12-17), and the mockup shows no Gómez text | AC-FR006-01 |
 | confirm-1858 | the 1858 dialog over default | AC-FR007-01 |
 | active-1858 | 1858 checked, "Solo Nuevo Testamento", "requiere descarga" and "Ver la descarga" | AC-FR007-01, AC-FR045-01 |
 | load-error | 1909 still checked; snackbar "No se pudo cargar esta versión" with Reintentar | AC-FR009-01 |
 
 ### S-19: settings-reading.html
 
-Purpose and entry: theme, font size and line spacing, Screen inventory row S-19. It opens from S-17, and from the "Aa" shortcut in S-02 (Q-2). Back returns to where it came from.
+Purpose and entry: theme, font size and line spacing, Screen inventory row S-19. It opens from S-17, and from the "Aa" shortcut in S-02 (Q-2). Back returns to where it came from. Deviation (WI-017, approved 2026-12-17): when S-19 is opened from "Aa", the back button reads "Volver al lector" and returns to S-02 with the chapter as it was.
 
 - Tema: a radio list laid out as three cards in one row (two rows at 200 %). Each card is 48 dp or more, with --radius-lg and a 1 dp --muted border. The card carries its own `data-theme`, so it always shows that theme's --bg with "Aa" in --font-read and --ink. The name sits under it: "Claro", "Oscuro", "Sepia" (X-13). The checked card has a 2 dp --accent border and i-check. A choice applies to the whole app at once (AC-FR004-01).
 - Tamaño de letra: a stepper. "A−" and "A+" are .btn-outline at 48 dp, labelled "Reducir la letra" and "Aumentar la letra". Between them, the value "Paso 4 de 7" in --type-body and seven 8 dp dots: the current one filled --accent, the others with a --muted ring. The steps are 14, 16, 18, 19 (default), 22, 26 and 30 sp (AC-FR004-02). The button at each end is disabled.
@@ -1744,7 +1783,7 @@ Estados:
 
 Purpose and entry: Screen inventory row S-22 (PRODUCT.md:464). It opens from S-17.
 
-- Tus datos: a .card with i-info and four lines in --type-body-sm (constitution, User Data and Privacy; X-27): "Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo."; "No necesitas una cuenta."; "Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste."; "Tus búsquedas no salen del dispositivo." (FR-014).
+- Tus datos: a .card with i-info and four lines in --type-body-sm (constitution, User Data and Privacy; X-27): "Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo."; "No necesitas una cuenta."; "Al preguntar en Charlar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste."; "Tus búsquedas no salen del dispositivo." (FR-014).
 - Chats: .list-h "Chats"; the switch row "Guardar historial" (the same setting as S-16, on by default; X-20), whose subtitle reads "Guarda tus chats en este dispositivo." when on and "Los chats nuevos no se guardarán." when off; and the row "Borrar todo" (i-trash and text in --error) with the subtitle "Borra los 3 chats guardados." It is disabled with "No hay chats guardados" when there are none.
 - Borrar todo opens the same dialog as S-16. On success the snackbar reads "Se borraron todos los chats", because the list is not on this screen (X-23). On failure the snackbar "No se pudo borrar" with Reintentar is shown, and the data is kept (AC-FR035-03).
 
@@ -1776,7 +1815,7 @@ Estados:
 | S-01 | Evangeliza; Preparando tu Biblia; Solo ocurre la primera vez y no necesita internet.; Copiando el texto; Preparando el índice; Paso 1 de 2 · 35 %; Tu Biblia está lista | (aprobada) |
 | S-01 error | No se pudo preparar tu Biblia; the two reasons in Motivos de S-01; No quedó nada a medias.; Reintentar | (aprobada) |
 | S-16 | Chats guardados; Nuevo chat; Hoy; Ayer; Esta semana; Opciones de <título>; Cambiar nombre; Borrar; Guardar nombre; Cancelar; Cerrar | (aprobada) |
-| S-16 interruptor y vacío | Guarda tus chats en este dispositivo.; Los chats nuevos no se guardarán.; Aún no tienes chats guardados; Tus preguntas en Argumentar aparecerán aquí.; Guardar historial está desactivado. | (aprobada) |
+| S-16 interruptor y vacío | Guarda tus chats en este dispositivo.; Los chats nuevos no se guardarán.; Aún no tienes chats guardados; Tus preguntas en Charlar aparecerán aquí.; Guardar historial está desactivado. | (aprobada) |
 | Diálogos de borrado | ¿Borrar este chat?; «<título>» se borrará de este dispositivo. No se puede deshacer.; ¿Borrar todos los chats?; Se borrarán N chats de este dispositivo. No se puede deshacer.; Cancelar; Borrar | (aprobada) |
 | Resultado de borrado | Chat borrado; Se borraron todos los chats; No se pudo borrar; Reintentar | (aprobada) |
 | S-18 | Versión de la Biblia; Biblia completa; Solo Nuevo Testamento; Búsqueda por significado: lista; Búsqueda por significado: requiere descarga; Ver la descarga; Cargando…; Ahora lees en <versión> | (aprobada; the "requiere descarga" line from screen decision Q6) |
@@ -1804,20 +1843,20 @@ saved-chats.html:
 
 | N | AC | Texto |
 | --- | --- | --- |
-| 1 | AC-FR034-02 | Cajón de Argumentar con los chats guardados por fecha (grupo B). |
+| 1 | AC-FR034-02 | Cajón de Charlar con los chats guardados por fecha (grupo B). |
 | 2 | AC-FR035-02 | Borrar un chat desde sus opciones, con confirmación; solo se borra ese. |
 | 3 | AC-FR035-01 | Borrar todo con confirmación; no queda ningún chat. |
 | 4 | AC-FR034-01 | Guardar historial apagado: los chats nuevos no se guardan. |
 | 5 | AC-FR035-03 | Fallo al borrar: los datos se conservan y se muestra un error. |
 | 6 | AC-FR034-02 | Estado vacío. |
-| 7 | AC-FR034-02 | Nuevo chat y Cambiar nombre (grupo B); abrir un chat lleva a Argumentar. |
+| 7 | AC-FR034-02 | Nuevo chat y Cambiar nombre (grupo B); abrir un chat lleva a Charlar. |
 
 settings-versions.html:
 
 | N | AC | Texto |
 | --- | --- | --- |
 | 1 | AC-FR008-01 | Cada versión muestra su nota de licencia. |
-| 2 | AC-FR006-01 | La versión elegida se aplica al lector, Buscar y Argumentar; el pasaje se muestra en menos de 1 segundo. |
+| 2 | AC-FR006-01 | La versión elegida se aplica al lector, Buscar y Charlar; el pasaje se muestra en menos de 1 segundo. |
 | 3 | AC-FR006-01 | Mientras carga, la versión anterior sigue activa. |
 | 4 | AC-FR007-01 | Reina Valera 1858: aviso de que contiene solo el Nuevo Testamento, con confirmación. |
 | 5 | AC-FR007-01, AC-FR007-02 | Con 1858 activa, los selectores muestran solo el Nuevo Testamento; una lectura del Antiguo pasa a Mateo 1. |
@@ -1875,12 +1914,12 @@ These rules are for the later Code stage. The six files follow every rule in Moc
 - Bible data: settings-reading.html holds only `rv_1909` Génesis 1:1-2, copied from `docs/design/reader.html`. The other five files have `const BIBLE = [];`. Reina Valera Gómez 2004 text never appears.
 - States and annotations: each file declares the state ids of its Estados table, in that order, and carries the annotations 1 to N of its AC table. Each mockup note carries `data-ac="AC-FR027-03"`. States are static, with no timer.
 - first-run.html: Reintentar goes to copying. The chrome link in done opens reader.html in state first-run. Escape shows the hint "Atrás sale de la app".
-- saved-chats.html: i-more goes to menu, Borrar to confirm-delete, Borrar there to deleted, and Cancelar back to default. Borrar todo goes to confirm-delete-all, and Borrar todo there to empty. The switch toggles between default and saving-off. Reintentar in delete-error goes to deleted. Cambiar nombre goes to rename. A chat row and Nuevo chat show the hint that argumentar.html opens (TASK-038). The scrim, close and Escape show the hint that the drawer closes to S-13. A chrome link opens delete-error.
+- saved-chats.html: i-more goes to menu, Borrar to confirm-delete, Borrar there to deleted, and Cancelar back to default. Borrar todo goes to confirm-delete-all, and Borrar todo there to empty. The switch toggles between default and saving-off. Reintentar in delete-error goes to deleted. Cambiar nombre goes to rename. A chat row and Nuevo chat show the hint that charlar.html opens (TASK-038). The scrim, close and Escape show the hint that the drawer closes to S-13. A chrome link opens delete-error.
 - settings-versions.html: Gómez 2004 goes to loading, and a chrome "Terminar la carga" link to switched or load-error. 1858 goes to confirm-1858, its main button to active-1858, and Cancelar to default. "Ver la descarga" opens vector-download.html in state offer-1858. A chrome link opens picker.html in state nt-only. Reintentar in load-error goes to loading.
 - settings-reading.html: a theme card calls `MK.open('settings-reading.html', {state: MK.state(), theme: …})`, and the stepper and spacing call the same with `fs` or `lh`. This way the choice applies to the whole page through the shared toolbar values, and the shared JS is unchanged. onState reads the current values to set the checked card, the step and the spacing.
 - settings-ai.html: a provider row goes to gemini (DeepSeek back to default). Typing goes to typing, the eye toggles typing and revealed, Guardar clave goes to own-key, Quitar mi clave goes to confirm-remove, and Quitar there goes to default.
 - settings-privacy.html: the switch toggles default and saving-off. Borrar todo goes to confirm-delete-all, and Borrar todo there to deleted-all. A chrome link opens delete-error.
-- Sub-screen back, and any link to S-17, S-20, S-23 or S-24, shows a hint naming the screen and noting that no task builds it yet. The Leer, Buscar and Argumentar tabs open reader.html, buscar.html and a hint for argumentar.html.
+- Sub-screen back, and any link to S-17, S-20, S-23 or S-24, shows a hint naming the screen and noting that no task builds it yet. The Leer, Buscar and Charlar tabs open reader.html, buscar.html and a hint for charlar.html.
 - Verify: the external-request grep of TASK-035 prints nothing, and `#audit=1` reports PASS at 412 and 360 dp for each file.
 
 ### Cobertura de AC (TASK-039)
@@ -1951,9 +1990,9 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 
 ## Estados, textos y accesibilidad (TASK-040)
 
-TASK-040 writes the state matrix of every screen, the rules of the Spanish copy inventory and the accessibility requirements, for AC-FR027-03 and AC-FR027-01. It checks the 17 mockups that exist under `docs/design/` (TASK-035 to TASK-039). TASK-038 was merged after the first version of this section, and its mockups (argumentar.html, citation-preview.html and answer-sheet.html) are included. It does not change any mockup. Missing states and known problems are proposals for TASK-041 or for the user. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-040)" as Y-1 to Y-16. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret.
+TASK-040 writes the state matrix of every screen, the rules of the Spanish copy inventory and the accessibility requirements, for AC-FR027-03 and AC-FR027-01. It checks the 17 mockups that exist under `docs/design/` (TASK-035 to TASK-039). TASK-038 was merged after the first version of this section, and its mockups (charlar.html, citation-preview.html and answer-sheet.html) are included. It does not change any mockup. Missing states and known problems are proposals for TASK-041 or for the user. The choices made here without a user answer are listed under "Defaults to confirm at the TASK-042 review (TASK-040)" as Y-1 to Y-16. This section adds no dependency, changes no ADR, changes no data or schema and changes no CI, hook or secret.
 
-TASK-038 (S-13 argumentar.html, S-14 as the `notice` state of argumentar.html, S-15 citation-preview.html and S-24 answer-sheet.html) is on master, and its rows and strings are filled in below. No task builds S-17, S-20 or S-23 (Points for the user (TASK-039)).
+TASK-038 (S-13 charlar.html, S-14 as the `notice` state of charlar.html, S-15 citation-preview.html and S-24 answer-sheet.html) is on master, and its rows and strings are filled in below. No task builds S-17, S-20 or S-23 (Points for the user (TASK-039)).
 
 The "Textos (TASK-038)" table of the TASK-038 section keeps its own status column. Where it differs from the inventory below, the inventory wins (see the TASK-038 items in the list of inconsistencies under "Reglas de redacción (TASK-040)").
 
@@ -1975,8 +2014,8 @@ Each cell gives the state id that shows the state in the mockup, or "n/a" with t
 | S-10 Confirmar quitar marca | n/a: diálogo | n/a: diálogo | falta (aprobada): fallo al quitar ("Fallo de escritura": S-10 se cierra, la marca sigue, "No se pudo guardar") | n/a: datos locales | note-editor.html: remove-note, remove-bookmark, remove-highlight |
 | S-11 Buscar | preparing, searching (aprobada) | default (sin consulta), empty | unavailable | results (modo avión, sin aviso) | buscar.html: default, preparing, searching, results, exact, reference, related, empty, unavailable, no-vectors |
 | S-12 Descarga de vectores | downloading, verifying | n/a: la tarjeta existe solo mientras faltan los vectores | interrupted, failed, check-failed | offer-offline; interrupted ("Motivo: se perdió la conexión.") | vector-download.html: offer, offer-mobile, offer-offline, offer-1858, downloading, paused, verifying, done, interrupted, failed, check-failed |
-| S-13 Argumentar | sending ("Buscando versículos y esperando la respuesta…", aprobada; el campo queda desactivado) | empty (sin conversación), from-verse (pregunta con versículo) | auth, rate-limit, timeout (un banner con "Motivo: …", la pregunta se conserva, FR-021); dropped y dropped-details (citas omitidas, no es un error) | offline ("Modo avión activado"; banner "Motivo: no hay conexión a internet." con Reintentar, porque la pregunta va al proveedor, FR-018) | argumentar.html: notice, empty, from-verse, sending, answer, dropped, dropped-details, offline, auth, rate-limit, timeout |
-| S-14 Aviso de privacidad | n/a: texto fijo | n/a: es un aviso | n/a: no tiene acciones que fallen | n/a: se muestra sin conexión igual | argumentar.html: estado notice (diálogo "Antes de preguntar" con "Entendido") |
+| S-13 Charlar | sending ("Buscando versículos y esperando la respuesta…", aprobada; el campo queda desactivado) | empty (sin conversación), from-verse (pregunta con versículo) | auth, rate-limit, timeout (un banner con "Motivo: …", la pregunta se conserva, FR-021); dropped y dropped-details (citas omitidas, no es un error) | offline ("Modo avión activado"; banner "Motivo: no hay conexión a internet." con Reintentar, porque la pregunta va al proveedor, FR-018) | charlar.html: notice, empty, from-verse, sending, answer, dropped, dropped-details, offline, auth, rate-limit, timeout |
+| S-14 Aviso de privacidad | n/a: texto fijo | n/a: es un aviso | n/a: no tiene acciones que fallen | n/a: se muestra sin conexión igual | charlar.html: estado notice (diálogo "Antes de preguntar" con "Entendido") |
 | S-15 Vista previa de cita | n/a: el versículo ya está en la respuesta | n/a: solo se abre desde una cita verificada | n/a: sin red; "Abrir capítulo" abre el lector local | n/a: igual sin conexión | citation-preview.html: chip, default, range |
 | S-16 Chats guardados | falta (aprobada): carga de la lista tras 300 ms, como S-06 | empty | delete-error; falta (aprobada): error al cargar la lista | n/a: datos locales | saved-chats.html: default, menu, confirm-delete, deleted, confirm-delete-all, empty, saving-off, delete-error, rename |
 | S-17 Ajustes | sin asignar | sin asignar | sin asignar | sin asignar | settings.html: ninguna tarea lo construye |
@@ -1999,7 +2038,7 @@ Comprobación (each of the 17 files, read from its `MK.init` state list and its 
 - note-editor.html: shows Vacío (new) and Error (write-error). Missing: the "Guardando…" label of S-09 (proposed state saving) and the removal failure of S-10 (proposed state remove-error: the origin stays open with the mark kept and the snackbar "No se pudo guardar" with Reintentar).
 - buscar.html: shows Carga (preparing, searching), Vacío (default, empty), Error (unavailable) and Sin conexión (results). Nothing is missing.
 - vector-download.html: shows Carga (downloading, verifying), Error (interrupted, failed, check-failed) and Sin conexión (offer-offline, interrupted). Vacío does not apply. Nothing is missing.
-- argumentar.html (S-13, S-14): shows Carga (sending), Vacío (empty, from-verse), Error (auth, rate-limit, timeout, each with its own "Motivo: …" and the question kept) and Sin conexión (offline). The dropped and dropped-details states are a notice and not an error. S-14 is the notice state. Nothing is missing. Its answer text, the question and the verse texts are sample data.
+- charlar.html (S-13, S-14): shows Carga (sending), Vacío (empty, from-verse), Error (auth, rate-limit, timeout, each with its own "Motivo: …" and the question kept) and Sin conexión (offline). The dropped and dropped-details states are a notice and not an error. S-14 is the notice state. Nothing is missing. Its answer text, the question and the verse texts are sample data.
 - citation-preview.html (S-15): shows chip, default and range. Carga, Vacío, Error and Sin conexión do not apply, because the verse is already in the answer and no network is used. Nothing is missing.
 - answer-sheet.html (S-24): shows default, copied and saved. Carga, Vacío and Sin conexión do not apply (local actions). Missing: a failure of Copiar, Compartir or Guardar is not drawn. It is a rare case and TASK-041 may add it as a proposed state or the user drops it (Y-9).
 - saved-chats.html: shows Vacío (empty) and a write Error (delete-error). Missing: a loading state (proposed state loading, skeleton rows after 300 ms, as in S-06 and S-07) and a read error (proposed state load-error, "No se pudieron cargar tus chats" with Reintentar). The rename failure ("No se pudo guardar", old title kept) and a failed write of the Guardar historial switch are specified or implied but not shown; TASK-041 may show them as one rename-error state and a note.
@@ -2019,7 +2058,7 @@ This inventory lists every visible app string of the 17 mockups, with its screen
 - Tipo is one of: visible (text drawn on screen, including snackbars, dialog text and disabled labels); etiqueta TalkBack (an accessible name, a hidden prefix or a live-region announcement that is not drawn); marcador de posición (a text field placeholder).
 - Estado is one of three values. SPEC: the string is verbatim in SPEC.md and is used for the element SPEC.md names. aprobada: every other UI string, in the register of group I; it was a proposal until the user approved it in TASK-042 (2026-12-16). datos: sample content that is not UI copy: Bible text, book names, sample queries, chat titles, note text, the sample key, sample times and counts, and the license-note placeholders (the final license text is each CSV header, verbatim; X-6).
 - A word that is SPEC in one role is aprobada in another role, for example Guardar is SPEC as the S-08 action (FR-010) and aprobada as the S-09 button (Y-1).
-- Version names (Reina Valera 1909, Reina Valera 1858, Reina Valera Gómez 2004), the four provider names (FR-023), Argumentar (FR-018), the seven FR-010 actions, "No se pudo cargar esta versión", "No se pudo guardar", "La búsqueda no está disponible", "Guardar historial", "Borrar todo" and "coincidencia exacta" are SPEC. Leer, Buscar and Ajustes as tab labels are aprobada (group B).
+- Version names (Reina Valera 1909, Reina Valera 1858, Reina Valera Gómez 2004), the four provider names (FR-023), Charlar (FR-018), the seven FR-010 actions, "No se pudo cargar esta versión", "No se pudo guardar", "La búsqueda no está disponible", "Guardar historial", "Borrar todo" and "coincidencia exacta" are SPEC. Leer, Buscar and Ajustes as tab labels are aprobada (group B).
 - Register: "tú" (group I), neutral Latin American Spanish (group I), calm and respectful (group A). No string uses "usted", "vosotros" or Spain-only words; a grep of the 14 files for these found none.
 - Bible verse rows and the 66 book names are counted, not listed: each table gives one datos row with the number of verses and books it shows and their source (`bible/rv_1909.csv` or `bible/rv_1858.csv`, through the `BIBLE` array).
 - Variables are written in angle brackets, as in the earlier sections: <título>, <versión>, <proveedor>, <referencia>, N.
@@ -2089,7 +2128,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-02, S-03 | Génesis 2 | visible | datos |
 | S-02, S-03 | Leer | visible | aprobada |
 | S-02, S-03 | Buscar | visible | aprobada |
-| S-02, S-03 | Argumentar | visible | SPEC |
+| S-02, S-03 | Charlar | visible | SPEC |
 | S-02, S-03 | Ajustes | visible | aprobada |
 | S-02, S-03 | Abrir historial y marcadores | etiqueta TalkBack | aprobada |
 | S-02, S-03 | Génesis 1, Reina Valera 1909. Cambiar libro y capítulo | etiqueta TalkBack | aprobada |
@@ -2100,7 +2139,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-02, S-03 | Capítulo siguiente: Génesis 2 | etiqueta TalkBack | aprobada |
 | S-02, S-03 | Navegación principal | etiqueta TalkBack | aprobada |
 | S-02, S-03 | Cuatro pestañas | visible | aprobada |
-| S-02, S-03 | Leer, Buscar, Argumentar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA. | visible | aprobada |
+| S-02, S-03 | Leer, Buscar, Charlar y Ajustes. Toca un versículo para guardarlo, resaltarlo o preguntar a la IA. | visible | aprobada |
 | S-02, S-03 | Entendido | visible | aprobada |
 | S-02, S-03 | Salmos 23 | visible | datos |
 | S-02, S-03 | Salmos | visible | aprobada |
@@ -2172,7 +2211,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-06 | Versículo 3. | visible | aprobada |
 | S-06 | Leer | visible | aprobada |
 | S-06 | Buscar | visible | aprobada |
-| S-06 | Argumentar | visible | SPEC |
+| S-06 | Charlar | visible | SPEC |
 | S-06 | Ajustes | visible | aprobada |
 | S-06 | Historial | visible | aprobada |
 | S-06 | Marcadores y notas | visible | aprobada |
@@ -2184,6 +2223,8 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-06 | Juan 3:16 | visible | datos |
 | S-06 | 9:02 p. m. | visible | datos |
 | S-06 | Esta semana | visible | aprobada |
+| S-06 | Anteriores | visible | aprobada |
+| S-06 | 12 dic. | visible | datos |
 | S-06 | Mateo 1 | visible | datos |
 | S-06 | lun. | visible | datos |
 | S-06 | Abrir historial y marcadores | etiqueta TalkBack | aprobada |
@@ -2227,7 +2268,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-07 | Versículo 3. | visible | aprobada |
 | S-07 | Leer | visible | aprobada |
 | S-07 | Buscar | visible | aprobada |
-| S-07 | Argumentar | visible | SPEC |
+| S-07 | Charlar | visible | SPEC |
 | S-07 | Ajustes | visible | aprobada |
 | S-07 | Historial | visible | aprobada |
 | S-07 | Marcadores y notas | visible | aprobada |
@@ -2300,7 +2341,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-08 | Génesis 2 | visible | datos |
 | S-08 | Leer | visible | aprobada |
 | S-08 | Buscar | visible | aprobada |
-| S-08 | Argumentar | visible | SPEC |
+| S-08 | Charlar | visible | SPEC |
 | S-08 | Ajustes | visible | aprobada |
 | S-08 | Génesis 1:3 | visible | datos |
 | S-08 | Copiar versículo | visible | SPEC |
@@ -2389,7 +2430,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-08 | Versículo 8. | visible | aprobada |
 | S-08 | Leer | visible | aprobada |
 | S-08 | Buscar | visible | aprobada |
-| S-08 | Argumentar | visible | SPEC |
+| S-08 | Charlar | visible | SPEC |
 | S-08 | Ajustes | visible | aprobada |
 | S-09, S-10 | Nota | visible | aprobada |
 | S-09, S-10 | Génesis 1:3 · Reina Valera 1909 | visible | aprobada |
@@ -2446,7 +2487,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-11 | Busca por significado | visible | aprobada |
 | S-11 | Escribe una idea, como «El perdón de los enemigos», una referencia, como «Juan 3:16», o unas palabras exactas. | visible | aprobada |
 | S-11 | Leer | visible | aprobada |
-| S-11 | Argumentar | visible | SPEC |
+| S-11 | Charlar | visible | SPEC |
 | S-11 | Ajustes | visible | aprobada |
 | S-11 | Buscar | etiqueta TalkBack | aprobada |
 | S-11 | Busca una idea, una referencia o unas palabras | marcador de posición | aprobada |
@@ -2527,7 +2568,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-12 | coincidencia exacta | visible | SPEC |
 | S-12 | Abrir capítulo | visible | aprobada |
 | S-12 | Leer | visible | aprobada |
-| S-12 | Argumentar | visible | SPEC |
+| S-12 | Charlar | visible | SPEC |
 | S-12 | Ajustes | visible | aprobada |
 | S-12 | Buscar | etiqueta TalkBack | aprobada |
 | S-12 | Busca una idea, una referencia o unas palabras | marcador de posición | aprobada |
@@ -2589,13 +2630,13 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-12 | Motivo: el archivo no corresponde a esta versión de la app y se descartó. | visible | aprobada |
 | S-12 | El archivo no es válido. Motivo: el archivo no corresponde a esta versión de la app y se descartó. | visible | aprobada |
 
-#### S-13, S-14: argumentar.html
+#### S-13, S-14: charlar.html
 
 60 textos: 3 SPEC, 44 aprobada, 13 datos. Además, 2 textos de versículos de la Biblia (datos, copiados de las filas verbatim de la fuente `bible/` a través de la matriz `BIBLE` de la maqueta) no se listan.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-13 | Argumentar | visible | SPEC |
+| S-13 | Charlar | visible | SPEC |
 | S-13 | Reina Valera 1909 | visible | SPEC |
 | S-14 | Pregunta sobre la Biblia | visible | aprobada |
 | S-14 | La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | visible | aprobada |
@@ -2662,7 +2703,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-15 | Argumentar | visible | SPEC |
+| S-15 | Charlar | visible | SPEC |
 | S-15 | Reina Valera 1909 | visible | SPEC |
 | S-15 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
 | S-15 | Análisis bíblico | visible | SPEC |
@@ -2711,7 +2752,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-16 | Argumentar | visible | SPEC |
+| S-16 | Charlar | visible | SPEC |
 | S-16 | Leer | visible | aprobada |
 | S-16 | Buscar | visible | aprobada |
 | S-16 | Ajustes | visible | aprobada |
@@ -2745,7 +2786,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-16 | ¿Borrar todos los chats? | visible | aprobada |
 | S-16 | Se borrarán 2 chats de este dispositivo. No se puede deshacer. | visible | aprobada |
 | S-16 | Aún no tienes chats guardados | visible | aprobada |
-| S-16 | Tus preguntas en Argumentar aparecerán aquí. | visible | aprobada |
+| S-16 | Tus preguntas en Charlar aparecerán aquí. | visible | aprobada |
 | S-16 | Los chats nuevos no se guardarán. | visible | aprobada |
 | S-16 | No se pudo borrar | visible | aprobada |
 | S-16 | Reintentar | visible | aprobada |
@@ -2773,7 +2814,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-18 | Búsqueda por significado: requiere descarga | visible | aprobada |
 | S-18 | Leer | visible | aprobada |
 | S-18 | Buscar | visible | aprobada |
-| S-18 | Argumentar | visible | SPEC |
+| S-18 | Charlar | visible | SPEC |
 | S-18 | Ajustes | visible | aprobada |
 | S-18 | Volver a Ajustes | etiqueta TalkBack | aprobada |
 | S-18 | Navegación principal | etiqueta TalkBack | aprobada |
@@ -2786,6 +2827,8 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-18 | Ver la descarga | visible | aprobada |
 | S-18 | No se pudo cargar esta versión | visible | SPEC |
 | S-18 | Reintentar | visible | aprobada |
+| S-18 | No se pudieron cargar las versiones | visible | aprobada |
+| S-18 | Inténtalo de nuevo. | visible | aprobada |
 
 #### S-19: settings-reading.html
 
@@ -2816,9 +2859,10 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-19 | Versículo 2. | visible | aprobada |
 | S-19 | Leer | visible | aprobada |
 | S-19 | Buscar | visible | aprobada |
-| S-19 | Argumentar | visible | SPEC |
+| S-19 | Charlar | visible | SPEC |
 | S-19 | Ajustes | visible | aprobada |
 | S-19 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-19 | Volver al lector | etiqueta TalkBack (atrás cuando se abre desde Aa) | aprobada |
 | S-19 | Reducir la letra | etiqueta TalkBack | aprobada |
 | S-19 | Aumentar la letra | etiqueta TalkBack | aprobada |
 | S-19 | Navegación principal | etiqueta TalkBack | aprobada |
@@ -2845,7 +2889,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-21 | Al preguntar, se envían tu pregunta y los versículos encontrados a DeepSeek. | visible | aprobada |
 | S-21 | Leer | visible | aprobada |
 | S-21 | Buscar | visible | aprobada |
-| S-21 | Argumentar | visible | SPEC |
+| S-21 | Charlar | visible | SPEC |
 | S-21 | Ajustes | visible | aprobada |
 | S-21 | Volver a Ajustes | etiqueta TalkBack | aprobada |
 | S-21 | Tu clave de API | etiqueta TalkBack | aprobada |
@@ -2876,7 +2920,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-22 | Tus datos | visible | aprobada |
 | S-22 | Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo. | visible | aprobada |
 | S-22 | No necesitas una cuenta. | visible | aprobada |
-| S-22 | Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste. | visible | aprobada |
+| S-22 | Al preguntar en Charlar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste. | visible | aprobada |
 | S-22 | Tus búsquedas no salen del dispositivo. | visible | aprobada |
 | S-22 | Chats | visible | aprobada |
 | S-22 | Guardar historial | visible | SPEC |
@@ -2885,7 +2929,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-22 | Borra los 3 chats guardados. | visible | aprobada |
 | S-22 | Leer | visible | aprobada |
 | S-22 | Buscar | visible | aprobada |
-| S-22 | Argumentar | visible | SPEC |
+| S-22 | Charlar | visible | SPEC |
 | S-22 | Ajustes | visible | aprobada |
 | S-22 | Volver a Ajustes | etiqueta TalkBack | aprobada |
 | S-22 | Navegación principal | etiqueta TalkBack | aprobada |
@@ -2904,7 +2948,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
-| S-24 | Argumentar | visible | SPEC |
+| S-24 | Charlar | visible | SPEC |
 | S-24 | Reina Valera 1909 | visible | SPEC |
 | S-24 | ¿Qué enseña la Biblia sobre la fe y las obras? | visible | datos |
 | S-24 | Análisis bíblico | visible | SPEC |
@@ -2994,7 +3038,7 @@ Inconsistencies found in the mockups (to fix in TASK-041 unless the user decides
 - The rename cancel icon in saved-chats.html is labelled only "Cancelar", which is ambiguous next to the dialog button of the same name. Y-8 proposes "Cancelar el cambio de nombre".
 - Color names are capitalized inside sentences in the TalkBack and dialog texts ("Resaltado en Rosa.", "dejará de estar resaltado en Rosa."). In running Spanish they are lowercase ("Resaltado en rosa."). Y-15 applies the lowercase form in sentences and keeps the capital for the swatch labels.
 - Empty titles use two forms: "Tu historial está vacío" and "Aún no tienes marcadores ni notas" or "Aún no tienes chats guardados". Both read naturally; no change is proposed, and the user may unify them.
-- TASK-038 status labels: its "Textos (TASK-038)" table marks "Verificada", "Interpretación" and "Se omitieron 2 citas que no pudieron verificarse" as SPEC. In SPEC.md, "Verificada" appears only in FR-036 (Release 4), FR-022 asks to label interpretations as interpretations without fixing the word, and the dropped-citation note is a recommended design proposal. Under the rule of this section only "Análisis bíblico" (FR-022), "Argumentar" and the version name are SPEC. The three strings are aprobada here. The wording does not change: PRODUCT.md says the trust labels (Verificada, Sugerida por IA, Traducido por IA) must not be renamed, so the user confirms them at TASK-042.
+- TASK-038 status labels: its "Textos (TASK-038)" table marks "Verificada", "Interpretación" and "Se omitieron 2 citas que no pudieron verificarse" as SPEC. In SPEC.md, "Verificada" appears only in FR-036 (Release 4), FR-022 asks to label interpretations as interpretations without fixing the word, and the dropped-citation note is a recommended design proposal. Under the rule of this section only "Análisis bíblico" (FR-022), "Charlar" and the version name are SPEC. The three strings are aprobada here. The wording does not change: PRODUCT.md says the trust labels (Verificada, Sugerida por IA, Traducido por IA) must not be renamed, so the user confirms them at TASK-042.
 - TASK-038 sample answer: the answer paragraphs and the question of S-13, S-15 and S-24 are sample content written for the mockups and count as datos. The verse texts of Efesios 2:8-10 and Santiago 2:17 are datos copied, according to the TASK-038 CHANGELOG entry, from `bible/rv_1909.csv`. `bible/` is not in the repository, so this section cannot check them. TASK-041 or the user compares them with the source before TASK-042.
 - The clipboard box of answer-sheet.html ("Portapapeles (maqueta: no se escribe en el sistema)" and the copy text) and the "Modo avión activado" strip are mockup chrome and are not in the inventory.
 
@@ -3032,7 +3076,7 @@ Verificación en la app (the mockups cannot show these; the UI Work Items check 
 
 Problemas conocidos de las maquetas:
 
-- At 200 % the shared tab bar labels run together (noted in the TASK-037 and TASK-039 PRs). The shared `.tab` has `min-width:0` and an 11 sp label, which is 22 sp at 200 %; "Argumentar" is wider than a quarter of 412 dp, overflows its tab and touches "Ajustes". It is in the shared CSS, so the fix is a shared v2 applied to every file (Y-10).
+- At 200 % the shared tab bar labels run together (noted in the TASK-037 and TASK-039 PRs). The shared `.tab` has `min-width:0` and an 11 sp label, which is 22 sp at 200 %; "Charlar" is wider than a quarter of 412 dp, overflows its tab and touches "Ajustes". It is in the shared CSS, so the fix is a shared v2 applied to every file (Y-10).
 - The audit does not detect overlap between sibling elements, only targets below 48 dp, missing names and elements outside the screen width, so the tab bar passes it. TASK-041 adds an overlap check to the shared JS in the same v2 (Y-12).
 - In reader.html each verse is `role="button"` with `aria-pressed`, so a screen reader says "pressed" rather than "seleccionado" (A-6). The app uses a state description instead; the mockup may keep the button role.
 - In buscar.html the DOM order of a row is reference, relevance, verse text, then the "coincidencia exacta" chip, while A-8 reads the chip before the text. TASK-041 moves the chip or merges the row node.
@@ -3049,7 +3093,7 @@ Problemas conocidos de las maquetas:
 
 The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, approved at the TASK-042 review".
 
-- Y-1 (SPEC status): SPEC only where the verbatim SPEC.md string serves the role SPEC.md names. Argumentar is SPEC (FR-018); Leer, Buscar and Ajustes are aprobada; Reina Valera Gómez 2004 is SPEC (SPEC.md:339). Where this section and an earlier section differ on a status, this section wins; the "PRODUCT (US-001)" status in "Textos (TASK-039)" is superseded, and the earlier text is not edited.
+- Y-1 (SPEC status): SPEC only where the verbatim SPEC.md string serves the role SPEC.md names. Charlar is SPEC (FR-018); Leer, Buscar and Ajustes are aprobada; Reina Valera Gómez 2004 is SPEC (SPEC.md:339). Where this section and an earlier section differ on a status, this section wins; the "PRODUCT (US-001)" status in "Textos (TASK-039)" is superseded, and the earlier text is not edited.
 - Y-2 ("Verificada" on citation chips): aprobada, not SPEC, because SPEC.md uses "Verificada" only in FR-036 (Release 4 cross-references). See Points for the user.
 - Y-3 (license notes): status datos, because the final text is each CSV header, verbatim (X-6); the mockup placeholders stay marked.
 - Y-4 (system UI): the share sheet, the clipboard confirmation of Android 13 and later, the keyboard and system dialogs are outside the copy inventory.
@@ -3073,7 +3117,7 @@ These are recorded for the user and are not edited here. SPEC.md and PRODUCT.md 
 - "Verificada": group F uses it for Release 1 citation chips, while SPEC.md defines it only for Release 4 cross-references (FR-036, next to "Sugerida por IA"). Y-2 marks it aprobada. The user decides whether FR-019 should later name the label.
 - Tab bar at 200 %: Y-10 caps the tab label at 130 %, which is an exception to A-3. The user chooses between the cap, two-line labels, or icons only at large scales.
 - Incomplete inventory: S-17, S-20 and S-23 have no task (Points for the user (TASK-039)). Until they are resolved, the inventory cannot cover those three screens and TASK-041 cannot check "every visible string equals the copy inventory" for them. The other 21 screens are covered.
-- Privacy wording in three places (S-14, S-21 and S-22): S-14 says "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA.", S-21 says "Al preguntar, se envían tu pregunta y los versículos encontrados a [proveedor]." and S-22 says "Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste.". The three say the same, with different words and word order, and only S-22 says "solo". Proposal for the user: use one sentence (the S-14 one, with the provider name where the screen knows it) in all three. This is Y-16 and no mockup is changed here.
+- Privacy wording in three places (S-14, S-21 and S-22): S-14 says "Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA.", S-21 says "Al preguntar, se envían tu pregunta y los versículos encontrados a [proveedor]." and S-22 says "Al preguntar en Charlar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste.". The three say the same, with different words and word order, and only S-22 says "solo". Proposal for the user: use one sentence (the S-14 one, with the provider name where the screen knows it) in all three. This is Y-16 and no mockup is changed here.
 - Missing states (Y-9): five proposed states add work to TASK-041. The user may drop any of them, and the matrix then says "n/a" with the reason.
 - Release 1 strings that come from user decisions (Evangeliza, group L; Ajustes, group B) are still marked aprobada, because TASK-042 approves the whole inventory at once.
 
@@ -3089,7 +3133,8 @@ Purpose and entry: Screen inventory row S-17 (PRODUCT.md:464, DESIGN.md:63). It 
 
 - Top bar with the title "Ajustes" and no back button (tab root; Q11 returns to Leer with its state).
 - One list of six rows, in the order of group G: Versiones (i-book), Lectura ("Aa" in the reading font), Buscar (i-search), IA (i-sparkle), Privacidad (i-eye-off) and Licencias y acerca de (i-info). Each row has a decorative leading icon in --accent, the title and a trailing chevron in --muted; there are no value subtitles (Z-4). A row is 56 dp high and opens its mockup.
-- The bottom bar stays visible with Ajustes current. The tabs open reader.html, buscar.html and argumentar.html; the Ajustes tab says the user is already at the root.
+- Deviation (WI-017, approved 2026-12-17): the app shows the Versiones and Lectura rows for now (WI-018). The other four rows arrive with the work items that build their screens.
+- The bottom bar stays visible with Ajustes current. The tabs open reader.html, buscar.html and charlar.html; the Ajustes tab says the user is already at the root.
 
 Estados:
 
@@ -3193,7 +3238,7 @@ Structure: a header with the mark "E", the title "Maquetas de Evangeliza" and a 
 | Arranque | first-run.html (+ enlace al estado first-run de reader.html) | S-01 (S-03 como enlace) |
 | Leer | reader.html, picker.html, history.html, annotations.html, verse-menu.html, note-editor.html | S-02 a S-10 |
 | Buscar | buscar.html, vector-download.html | S-11, S-12 |
-| Argumentar | argumentar.html, citation-preview.html, answer-sheet.html, saved-chats.html | S-13 a S-16, S-24 |
+| Charlar | charlar.html, citation-preview.html, answer-sheet.html, saved-chats.html | S-13 a S-16, S-24 |
 | Ajustes | settings.html, settings-versions.html, settings-reading.html, settings-search.html, settings-ai.html, settings-privacy.html, settings-about.html | S-17 a S-23 |
 
 That makes 20 cards (1 + 6 + 2 + 4 + 7). The index is mockup chrome, not app copy: it is excluded from the copy inventory and from the state matrix (Z-17).
@@ -3248,7 +3293,7 @@ New screens (S-17, S-20, S-23):
 | S-17 | Privacidad | visible | aprobada |
 | S-17 | Licencias y acerca de | visible | aprobada |
 | S-17 | Leer | visible | aprobada |
-| S-17 | Argumentar | visible | SPEC |
+| S-17 | Charlar | visible | SPEC |
 | S-17 | Navegación principal | etiqueta TalkBack | aprobada |
 
 #### S-20: settings-search.html
@@ -3269,7 +3314,7 @@ New screens (S-17, S-20, S-23):
 | S-20 | 5 resultados | visible | aprobada |
 | S-20 | 30 resultados | visible | aprobada |
 | S-20 | Reintentar | visible | aprobada |
-| S-20 | Argumentar | visible | SPEC |
+| S-20 | Charlar | visible | SPEC |
 | S-20 | No se pudo guardar | visible | SPEC |
 | S-20 | Volver a Ajustes | etiqueta TalkBack | aprobada |
 | S-20 | Menos resultados | etiqueta TalkBack | aprobada |
@@ -3304,7 +3349,7 @@ New screens (S-17, S-20, S-23):
 | S-23 | Leer | visible | aprobada |
 | S-23 | Buscar | visible | aprobada |
 | S-23 | Ajustes | visible | aprobada |
-| S-23 | Argumentar | visible | SPEC |
+| S-23 | Charlar | visible | SPEC |
 | S-23 | Volver a Ajustes | etiqueta TalkBack | aprobada |
 | S-23 | Navegación principal | etiqueta TalkBack | aprobada |
 
@@ -3312,12 +3357,17 @@ Gap states and option C (the rows that the mockups now show or that the check fo
 
 #### S-02, S-03: reader.html
 
-2 textos: 0 SPEC, 2 aprobada, 0 datos.
+7 textos: 0 SPEC, 7 aprobada, 0 datos.
 
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-02, S-03 | Cargando Génesis 1… | etiqueta TalkBack | aprobada |
 | S-02, S-03 | Tu posición de lectura no cambió. | visible | aprobada |
+| S-02 | Copiar | visible | aprobada |
+| S-02 | Compartir | visible | aprobada |
+| S-02 | Buscar | visible | aprobada |
+| S-02 | Versículo copiado | visible | aprobada |
+| S-02 | Versículos copiados | visible | aprobada |
 
 #### S-04, S-05: picker.html
 
@@ -3445,7 +3495,7 @@ Each row replaces one row of the TASK-040 tables of that file (option C).
 | saved-chats.html | lun 08:30 | lun. |
 | settings-ai.html | Al preguntar, se envían tu pregunta y los versículos encontrados a DeepSeek. | Tu pregunta y los versículos que la app encuentre se envían a DeepSeek. |
 | settings-ai.html | Al preguntar, se envían tu pregunta y los versículos encontrados a Google Gemini. | Tu pregunta y los versículos que la app encuentre se envían a Google Gemini. |
-| settings-privacy.html | Al preguntar en Argumentar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste. | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. |
+| settings-privacy.html | Al preguntar en Charlar, solo se envían tu pregunta y el texto de los versículos encontrados al proveedor que elegiste. | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. |
 | settings-privacy.html | No hay chats guardados | No hay chats guardados. |
 
 ### Correcciones (TASK-041)
@@ -3477,7 +3527,7 @@ Earlier sections of this file are not edited (it is append-only). The statements
 
 The user has not answered these questions. On 2026-12-16 the recommended option of each was applied, and each is "default, approved at the TASK-042 review (2026-12-16)".
 
-- Z-1: this file stays append-only; the "Correcciones (TASK-041)" table supersedes stale lines.
+- Z-1: this file stays append-only; the "Correcciones (TASK-041)" table supersedes stale lines. Amended for WI-039 (user, 2026-12-18): the index sections are edited in place; the detail is appended.
 - Z-2: no shared v2 in TASK-041; Y-10 and Y-12 are not applied.
 - Z-3: Bible text appears only verbatim from `bible/rv_1909.csv` or `bible/rv_1858.csv`; the three new files have none.
 - Z-4: the S-17 rows have a title, a decorative icon and a chevron, and no value subtitles.
@@ -3486,7 +3536,7 @@ The user has not answered these questions. On 2026-12-16 the recommended option 
 - Z-7: the S-20 maximum applies only to "Por significado".
 - Z-8: S-23 content and the structure of the placeholders; its rows are text, with no license viewer.
 - Z-9: "Versión 1.0.0" is a sample.
-- Z-10: the index is grouped by the bottom bar (S-15, S-16 and S-24 under Argumentar, S-12 under Buscar, S-03 as a state link under Arranque).
+- Z-10: the index is grouped by the bottom bar (S-15, S-16 and S-24 under Charlar, S-12 under Buscar, S-03 as a state link under Arranque).
 - Z-11: the index links every state, and the theme travels in the fragment.
 - Z-12: segmentation and matching of the copy check (text nodes, aria-label and placeholder of visible elements; exact match, or a substring of 12 characters or more of an inventory text or of a verse of the file; N and <variable> in an inventory text match any number or text; picker book names and digits), and the mismatch rules (a) to (d).
 - Z-13: the S-16 loading and load-error copy, with "Cargando chats…" and an ellipsis (Y-6).
@@ -3520,7 +3570,7 @@ TASK-042 (AC-FR027-03). The user reviewed the 21 mockups under `docs/design/` (o
 - Approved on: 2026-12-16
 - Approved commit: 79a9249 (`master` after the merge of PR #29, TASK-041). The only later change is the status wording of TASK-042: every proposal status became "aprobada" in this file and in the state labels of the mockups.
 
-Mockups approved: `index.html`, `reader.html`, `picker.html`, `history.html`, `verse-menu.html`, `note-editor.html`, `annotations.html`, `buscar.html`, `vector-download.html`, `argumentar.html`, `citation-preview.html`, `answer-sheet.html`, `saved-chats.html`, `first-run.html`, `settings.html`, `settings-versions.html`, `settings-reading.html`, `settings-search.html`, `settings-ai.html`, `settings-privacy.html`, `settings-about.html`.
+Mockups approved: `index.html`, `reader.html`, `picker.html`, `history.html`, `verse-menu.html`, `note-editor.html`, `annotations.html`, `buscar.html`, `vector-download.html`, `charlar.html`, `citation-preview.html`, `answer-sheet.html`, `saved-chats.html`, `first-run.html`, `settings.html`, `settings-versions.html`, `settings-reading.html`, `settings-search.html`, `settings-ai.html`, `settings-privacy.html`, `settings-about.html`.
 
 ### Decisions of the review
 
@@ -3534,3 +3584,350 @@ Mockups approved: `index.html`, `reader.html`, `picker.html`, `history.html`, `v
 ### Superseded statements
 
 These earlier lines are replaced by this section and are not edited: "not yet confirmed by the user", "has not answered", "placeholders until TASK-042" (fonts, now set above), and "is a proposal until the user approves it in TASK-042". A later change to the design or the mockups needs re-approval before a UI Work Item relies on it.
+
+## Charlar en una sola pantalla (WI-039)
+
+WI-039 (TASK-129 this document, TASK-130 the mockups, TASK-131 the user's approval) redesigns the AI chat as one screen for AC-FR027-03, AC-FR049-01 and AC-FR051-01, and it also meets AC-FR049-02, AC-FR049-03, AC-FR051-02 and AC-FR048-04 in the design. The user decided on 2026-12-18: the Charlar chat is the only chat view; the name "Argumentar" disappears; Buscar is a mode of Charlar and no longer a tab, and it searches exact words and references only, offline, without vectors; Buscar en detalle and Pensamiento profundo (disabled until Release 4) use the provider and the vectors; and Crear prédica is an action of the message selection whose result is a message in the chat. The source documents (SPEC.md, PLAN.md, TASKS.md and PRODUCT.md) were amended in commit 827e2f2.
+
+This section adds no dependency, changes no ADR and changes no CI, hook or secret. The shared mockup blocks stay at v1 (`.tab{flex:1}` spreads three tabs, and every icon needed is already in the sprite). Two data shapes that later Work Items need are named here and built there, and the user approves them there: each saved chat stores its effort mode (U-3), and a prédica is stored with its chat while "Guardar historial" is on (U-20). Both are schema changes for WI-031 and WI-032. Every new string is marked "(propuesta)" until TASK-131, and no UI or backend task of WI-024, WI-025 (card parts) or WI-029 to WI-032 starts before the approval block at the end of this document is filled.
+
+### Decisiones (WI-039)
+
+All ids below are "propuesta, se aprueba en TASK-131". The ids not listed here belong to the first WI-039 design and are not used.
+
+| Id | Decisión |
+| --- | --- |
+| U-1 | Document structure (user, 2026-12-18). The index sections are edited in place: Decisions B, E, F and H, the inventory, the screen decisions Q1b, Q6, Q7 and Q11 (each with a dated revision note), the navigation map, the first-run flow, the requirement mapping, the S-02 and S-03 section, and the Z-1 convention. The detail is appended as this section, and the "Correcciones (WI-039)" table supersedes the stale lines of the TASK-035 to TASK-041 bodies, which are not rewritten. |
+| U-2 | Mode list box. A 48 dp button sits directly below the compose field and above the tab bar. It shows the mode name and i-chev-down in --type-label, has `aria-haspopup="listbox"` and `aria-expanded`, and opens a popup menu anchored to it, opening upwards over the compose field (--surface, --shadow, --radius-md; the same per-file CSS as the S-16 options popup). The popup holds `role="listbox"` with three `role="option"` rows of at least 56 dp (label and description line). The chosen row has `aria-selected="true"`, weight 700 and a trailing i-check. Pensamiento profundo is `aria-disabled="true"`, stays focusable, is at opacity .45 with its reason at full opacity, and a tap does nothing and keeps the menu open (AC-FR049-03). Escape, back or a tap outside closes the menu and focus returns to the button. The shared `.sheet` is not used. |
+| U-3 | Default mode. A new chat starts in Buscar. Entries set the mode (U-17). A reopened chat restores its stored mode. A mode change applies to the next message, and earlier messages stay as they are. The stored mode of a chat is the last one used. |
+| U-4 | Input per mode. Buscar: field label "Búsqueda", placeholder "Busca unas palabras o una referencia", send button i-search labelled "Buscar". Buscar en detalle: the label "Pregunta", the placeholder "Escribe tu pregunta sobre la Biblia" and i-send "Enviar pregunta". The keyboard action submits in both modes. There is no clear button and no autofocus. On an arrival with text, the focus goes to the end of the text with the keyboard open. |
+| U-5 | Buscar results. Each query is a user bubble plus one full-width block labelled "Resultados · <versión>". Each match is a card in Bible order (--surface, 1 dp --line, --radius-lg, 12/16 dp padding, 8 dp gap) with the reference, the verse text with the matched words in weight 700, the "coincidencia exacta" chip (TalkBack reads it after the reference) and Abrir capítulo. There is no relevance bar, no "Coincidencias exactas" or "Por significado" header and no total count. The list shows up to the S-20 maximum (default 15); when more matches exist, a note says the list is cut (UQ-4). A reference (FR-016) opens S-02 at once (W-1); the block then shows the referenced verse or verses as cards, with no "Ir a …" row and no "Relacionados con …". |
+| U-6 | S-12 card. It shows only in Buscar en detalle (and in Pensamiento profundo from Release 4), only while the active version has no vectors, pinned in a slot between the chat and the compose field. It never shows in Buscar. When the download is done the card shows "lista" and closes, and nothing re-runs (W-18 changes). |
+| U-7 | Buscar en detalle wait. One status line changes phase: "Ampliando tu pregunta…", "Buscando versículos…", "Escribiendo la respuesta…". The model loads in the background, and "Preparando la búsqueda…" is dropped. No Cancelar (C-16 kept). The 60 s total covers every round and the synthesis, and after it the timeout banner shows. The copy shows no seconds and no round numbers. |
+| U-8 | No verses found after the rounds in Buscar en detalle: no synthesis request is sent, and an empty block shows. |
+| U-9 | Pensamiento profundo. The disabled row of the mode list box (U-2) with the text "llega en una versión posterior" (SPEC). It sends nothing and changes nothing. |
+| U-10 | S-14. It shows the first time an AI mode is active in an empty chat (chosen in the list box, or entered by an AI entry) and never in Buscar. Entendido, or the first send, closes it for good (C-12). |
+| U-11 | Message selection. A long-press on a bubble or on an answer, results or prédica block starts the selection. A contextual top bar replaces the top bar: i-close "Cancelar selección", the count (`flex:1; min-width:0`, wraps at 200 %), the icon buttons Copiar (i-copy) and Compartir (i-share), and the text button "Crear prédica" (.btn-text with i-note). Crear prédica exists only here. The mode box and the compose field are hidden while selecting. While selecting, a tap toggles a message. A selected message has --selection, a 2 dp --accent border and a leading i-check, so the state is never shown by colour alone. Back, or deselecting the last message, ends the selection. |
+| U-12 | Copiar and Compartir of a selection join the selected messages in chat order, separated by a blank line: a user bubble gives its text; an AI answer gives the C-15 format; a Buscar card gives its text and then a new line "Referencia (RV 1909)"; a prédica follows "Formato de Copiar la prédica". The block ends once with "Evangeliza". Crear prédica flow: a one-time dialog "Antes de crear la prédica" (Cancelar and Continuar) if S-14 was never acknowledged; then the line "Creando la prédica…" (limit 60 s, FR-021); on failure a banner with the reason and Reintentar, and the selection is kept. |
+| U-15 | S-16 rows. Each row shows a second line with the chat's mode ("Buscar" or "Buscar en detalle") in --type-caption --muted. TalkBack order: title, mode, time. |
+| U-16 | buscar.html is deleted in WI-039 (git history keeps it). The S-11 row stays in the inventory as retired with "–" in the Mockup column. |
+| U-17 | Entries. Each opens a new chat: Preguntar a la IA opens Buscar en detalle with "<referencia> " in the field, not sent (S-14 first if never seen); the selection toolbar Buscar opens Buscar with the selected text in the field, not run (AC-FR048-04); the S-18 status line (Q6) opens Buscar en detalle with the S-12 card; Buscar pasajes relacionados opens Buscar en detalle with "Pasajes relacionados con <referencia>" in the field, not sent (S-14 first if never seen). |
+| U-18 | Offline in Buscar en detalle. The US-005 scenario 3 banner gains the text button "Buscar sin conexión", which switches to Buscar and runs the same text. |
+| U-19 | AI mode unavailable (FR-017, AC-FR017-01). On send, a .banner.is-error "La búsqueda no está disponible" with its body and two actions: "Usar el modo Buscar" (switches the mode and runs the same text) and "Reintentar". Buscar never shows it. |
+| U-20 | Prédica as a chat message. A full-width block after the last selected message: the label i-sparkle "Borrador creado con IA a partir de N mensajes" (singular "1 mensaje"); the title as h3 (sample data); the h4 sections Texto base (a verified quote), Introducción, Desarrollo (an ordered list), Aplicación and Conclusión, plus an "Interpretación" h4 for interpretive parts; "Verificada" chips that open S-15; the group F note for dropped citations with Detalles; and a footer with two .btn-outline buttons, Copiar and Compartir. It is saved with the chat while "Guardar historial" is on, can itself be selected, and has no reopen row (it is already in the chat). |
+
+Answers of the user that settle the open questions of the first design: UQ-1 (Buscar pasajes relacionados) is U-17; UQ-2 (sending in an AI mode with a version without vectors) is allowed, retrieval then uses the exact text only and the S-12 card says so; UQ-3 is the S-03 text of "Textos (WI-039)"; UQ-4 is the cut-off note of U-5.
+
+### S-13: anatomía
+
+From top to bottom:
+
+- The top bar (unchanged: i-menu "Abrir chats guardados", the title "Charlar" and the active version). While messages are selected, the contextual bar of U-11 replaces it.
+- The chat log "Conversación" (role log).
+- The pinned card slot: the S-12 card (U-6) or the S-14 card (U-10), one at a time, S-14 first.
+- The compose field (U-4): a textarea of 48 dp minimum height that grows up to 5 lines, and the send button.
+- The mode list box button (U-2), 48 dp, directly below the field. While messages are selected, this button and the field are hidden.
+- The tab bar with three tabs (Leer, Charlar current, Ajustes).
+
+### Lista de modo
+
+- The button shows the current mode ("Buscar" or "Buscar en detalle") and i-chev-down in --type-label. Its TalkBack name is "Modo: <modo>. Cambiar modo".
+- The popup opens upwards over the compose field. Each option row is at least 56 dp, with the label in --type-body weight 600 and the description in --type-caption --muted; the chosen row is weight 700 with a trailing i-check.
+- Choosing Buscar or Buscar en detalle closes the popup, sets the button label, announces "Modo: <modo>" in a polite live region and returns the focus to the button. Choosing Pensamiento profundo does nothing (U-2).
+- The three descriptions: "Palabras exactas y referencias, en tu teléfono y sin conexión." for Buscar; "La IA amplía tu pregunta y responde con versículos comprobados. Tu pregunta se envía al proveedor de IA." for Buscar en detalle; "llega en una versión posterior" for Pensamiento profundo. The Buscar en detalle description must not promise more than FR-049 (no round counts or seconds).
+
+### Modo Buscar
+
+- Mode: exact words and references only (FR-013, FR-015, FR-016, FR-038, FR-049). No vectors, no model, no network request and no key (FR-014, AC-FR014-01). It works the same offline: the results show no network notice.
+- Submit: an empty or blank text does nothing. A reference opens S-02 at once (W-1, W-3); the chat keeps the bubble, and the block shows the referenced verse or verses as cards. A reference to a passage missing from the active version opens S-04 with the S-05 banner (as in "Referencia directa" of the TASK-037 section).
+- Words: the block "Resultados · <versión>" lists the cards in canonical Bible order (U-5). The matched words are weight 700, ignoring accents, capitals and the old spellings of 1858 and 1909 (W-6, AC-FR038-01).
+- Cut-off: the list shows up to the S-20 maximum. When more matches exist, the note "Se muestran las primeras 15 coincidencias. Puedes cambiarlo en Ajustes > Buscar." (with the number taken from the setting) follows the last card, with the text button "Ajustes de búsqueda" that opens S-20. Buscar shows no match count.
+- Searching: if the results take longer than 300 ms, as in the TASK-037 section, three skeleton cards (shared .skel) and a polite live region "Buscando…" show.
+- Empty: the .empty block "No se encontraron pasajes" with "Prueba con otras palabras o con una referencia, como «Juan 3:16»."
+- Abrir capítulo (AC-FR015-02): switches to Leer and opens S-02 at that verse, with the brief --selection fade of the TASK-037 section; back returns to S-13 with the chat kept (Q11). Abrir capítulo is the only interactive part of the card (W-8), and the card's text opens no menu (Q1c).
+- A version change in S-18 does not re-run old blocks, which keep their version label.
+- The rules W-1, W-3, W-6, W-8, W-9, W-12 to W-17 and W-19 of the TASK-037 section stay. W-5 becomes the S-20 maximum with the cut-off note and drops "Ver las N coincidencias exactas". W-18 does not re-run anything when the download is done. W-21 follows UQ-1 (U-17). Z-7 (the S-20 maximum) now applies to the Buscar matches and to the retrieval of each query in Buscar en detalle (FR-013). Dropped: W-2, W-4, W-7 and the relevance calibration, W-10, W-11, W-20, the two section headers, "Relacionados con …", "Ir a …", the S-11 version-change re-run and "Ir a Leer".
+
+### S-12 en S-13
+
+- Placement (U-6): the shared .card pinned between the chat and the compose field, shown in Buscar en detalle (and Pensamiento profundo from Release 4) while the active version has no vectors. Never in Buscar, where search needs no vectors.
+- The 11 states and the reasons of the TASK-037 section stay: offer, offer-mobile, offer-offline, offer-1858, downloading, paused, verifying, done, interrupted, failed and check-failed, with the "Motivos" table of the S-12 section. The offer body is the text of "Textos (WI-039)", which says that meanwhile the AI finds only verses with the same words as the question (UQ-2).
+- Sending without vectors is allowed (UQ-2): retrieval uses the exact text only, and the card says so.
+- Done: the card shows "Búsqueda por significado lista" and a close button, and nothing re-runs.
+- The S-18 status line "Búsqueda por significado: requiere descarga" (Q6) opens S-13 in Buscar en detalle with this card.
+
+### Modo Buscar en detalle
+
+- The Reader's question is a bubble. One status line changes through the three phases of U-7, in a polite live region, with the Send button disabled. The 3 rounds and 60 s budget of FR-049 are not written in the copy.
+- Failures reuse the "Fallos, reintento y tiempo agotado" table of the TASK-038 section (offline, auth, rate-limit, timeout), with the title "No se pudo obtener la respuesta". Offline also shows the system bar "Modo avión activado" and the extra text button "Buscar sin conexión" (U-18).
+- Unavailable (U-19): when the search cannot run in an AI mode, the banner "La búsqueda no está disponible" shows with "Usar el modo Buscar" and "Reintentar".
+- No verses (U-8): the empty block "No se encontraron versículos para tu pregunta" with "Prueba con otras palabras o usa el modo Buscar." and no request to the provider.
+- A reference typed in this mode is a question to the provider, not a jump to S-02.
+- The answer structure, the verified and dropped citations and the S-24 sheet are unchanged (TASK-038).
+
+### Pensamiento profundo
+
+The third row of the mode list box. It is disabled with the reason "llega en una versión posterior" (AC-FR049-03; FR-050 belongs to Release 4 and has no screen). TalkBack reads "Pensamiento profundo, no disponible, llega en una versión posterior". It sends nothing and never changes the chat's mode.
+
+### S-14 en los modos de IA
+
+- Shown once, before the first message in an AI mode (U-10), as the inline card of the TASK-038 section: the title "Antes de preguntar" and the body of the TASK-038 table, with "Entendido".
+- Dialog variant before the first Crear prédica (U-12): the dialog "Antes de crear la prédica" with the body and the buttons of "Textos (WI-039)". Continuar goes on to "Creando la prédica…" and counts as acknowledged; Cancelar returns to the selection.
+
+### Selección de mensajes y Crear prédica
+
+- Selection (U-11): a long-press starts it. TalkBack users get the action "Seleccionar mensaje" on each message. The contextual bar shows the close, the count, Copiar, Compartir and "Crear prédica". Copiar and Compartir follow U-12. The snackbar "Mensajes copiados" shows only on API 26 to 32 (as C-19).
+- Crear prédica (U-12): the request runs inside S-13. The line "Creando la prédica…" shows and the actions of the bar are disabled while it runs. On success the prédica appears as a message (U-20) after the last selected message and the selection ends. On failure a .banner.is-error "No se pudo crear la prédica" shows with the reason, Reintentar and, for a rejected key, "Abrir ajustes de IA"; the selection is kept ("Tus mensajes siguen seleccionados. …"). The reasons are the four of the TASK-038 failure table.
+- The prédica message (U-20): label, title, sections and chips as in U-20. Verified chips open S-15 (C-8). A dropped citation is never a link and never appears in the copy; the group F note reads "Se omitieron N citas que no pudieron verificarse" (singular "Se omitió 1 cita que no pudo verificarse") with Detalles. It is a draft: no sermon project is created (FR-051).
+- With "Guardar historial" off, the prédica stays in the chat only for the session, like every message.
+
+#### Formato de Copiar la prédica
+
+Blocks are separated by a blank line, in this order:
+
+1. The title.
+2. "Texto base", then the verse text, then a new line "Efesios 2:8 (RV 1909)".
+3. Each section heading on its own line followed by its paragraph; a paragraph with a chip ends " (Efesios 2:9-10, RV 1909)".
+4. "Interpretación" and its text.
+5. "Prédica · Evangeliza".
+
+Dropped citations never appear. The snackbar "Prédica copiada" shows only on API 26 to 32. The mockup writes this text in a box that stands for the clipboard and writes nothing to the system.
+
+### Llegadas a S-13
+
+| Origen | Modo | Campo | ¿Se ejecuta? | AC |
+| --- | --- | --- | --- | --- |
+| Pestaña Charlar (chat nuevo) | Buscar | vacío | no | AC-FR049-01 |
+| Barra de selección del lector, Buscar (S-02) | Buscar | el texto seleccionado | no | AC-FR048-04 |
+| Preguntar a la IA (S-08) | Buscar en detalle | "<referencia> " | no (S-14 antes si nunca se vio) | AC-FR049-01, AC-FR014-01 |
+| Buscar pasajes relacionados (S-08) | Buscar en detalle | "Pasajes relacionados con <referencia>" | no (S-14 antes si nunca se vio) | AC-FR049-01 |
+| Línea de estado de S-18 (Q6) | Buscar en detalle, con la tarjeta S-12 | vacío | no | AC-FR045-01 |
+| Chat guardado (S-16) | el modo guardado del chat | el chat | no | AC-FR034-02 |
+| «Buscar sin conexión» (banner sin conexión) | Buscar | el mismo texto | sí | AC-FR021-01 |
+| «Usar el modo Buscar» (banner no disponible) | Buscar | el mismo texto | sí | AC-FR017-01 |
+
+### Estados (WI-039)
+
+#### Estados de charlar.html
+
+The file declares 27 states, in this order (the first is what the tab opens). The ids of the TASK-038 table (notice, empty, from-verse, sending, answer, dropped, dropped-details, offline, auth, rate-limit, timeout) keep their meaning, with the changes below.
+
+| id | Qué muestra | AC |
+| --- | --- | --- |
+| buscar-empty | an empty chat in Buscar: the block "Busca en la Biblia"; the list box button "Buscar" | AC-FR049-01 |
+| mode-menu | the popup of the list box open over the field; Buscar checked; Pensamiento profundo disabled with its reason | AC-FR049-01, AC-FR049-03 |
+| buscar-from-selection | an arrival from the selection toolbar of the reader: the first 6 words of Génesis 1:3 in the field, nothing run | AC-FR048-04 |
+| buscar-searching | the query "luz"; three skeleton cards; "Buscando…" | AC-FR013-01 |
+| buscar-results | airplane mode; the query "luz"; the cards Génesis 1:3, 1:4 and 1:5 with "luz" in bold, "coincidencia exacta" and Abrir capítulo; the cut-off note under them (the sample shows the note in its place; a real list holds the 15 cards before it) | AC-FR013-01, AC-FR014-01, AC-FR015-01, AC-FR015-02, AC-FR038-01 |
+| buscar-reference | the query "Juan 3:16" after returning from the reader; its card | AC-FR016-01 |
+| buscar-empty-results | the query "qwerty"; "No se encontraron pasajes" | AC-FR013-01 |
+| notice | an empty chat in Buscar en detalle and the S-14 card "Antes de preguntar" | AC-FR027-01 |
+| empty | an empty chat in Buscar en detalle after the notice | AC-FR027-03 |
+| from-verse | an empty chat with "Juan 3:16 " in the field, nothing sent | AC-FR049-01 |
+| related | an empty chat with "Pasajes relacionados con Génesis 1:3" in the field, nothing sent | AC-FR049-01 |
+| ai-no-vectors | an empty chat in Buscar en detalle with the S-12 offer card in the pinned slot | AC-FR045-01, AC-FR046-01 |
+| sending | the question, the status line "Ampliando tu pregunta…", Send disabled | AC-FR049-02, AC-FR021-02 |
+| answer | the question and the answer with three chips, Interpretación, Tradiciones and the footer | AC-FR019-01, AC-FR027-03 |
+| dropped | the answer, the mention "Gálatas 2" as plain text and the note "Se omitieron 2 citas que no pudieron verificarse" | AC-FR020-01 |
+| dropped-details | the same, with the details open | AC-FR020-01 |
+| no-verses | a question with no verses found; no answer request; the empty block | AC-FR049-02 |
+| unavailable | the banner "La búsqueda no está disponible" with "Usar el modo Buscar" and "Reintentar" | AC-FR017-01 |
+| offline | the "Modo avión activado" line and the banner with its reason, Reintentar and "Buscar sin conexión" | AC-FR021-01 |
+| auth | the banner with "Abrir ajustes de IA" and Reintentar | AC-FR021-03, AC-FR025-02 |
+| rate-limit | the banner with the usage-limit reason | AC-FR021-01 |
+| timeout | the banner with the timeout reason | AC-FR021-02 |
+| select | two messages selected; the contextual bar with Copiar, Compartir and Crear prédica | AC-FR051-01 |
+| predica-notice | the dialog "Antes de crear la prédica" over the selection | AC-FR051-01, AC-FR027-01 |
+| creating | the line "Creando la prédica…" | AC-FR051-01 |
+| create-error | airplane mode; the banner "No se pudo crear la prédica" with the reason and Reintentar; the selection kept | AC-FR051-01, AC-FR021-01 |
+| predica | the question, the answer and the prédica message built from Efesios 2:8-10 and Santiago 2:17, with one dropped-citation note | AC-FR051-01, AC-FR051-02 |
+
+#### Estados de vector-download.html
+
+The background is always S-13 in Buscar en detalle with Reina Valera 1909 active (the charlar top bar, the empty block of the AI chat, the card in the pinned slot, the compose field, the list box button "Buscar en detalle" and the three-tab bar). The only exception is offer-1858, which uses Reina Valera 1858 with no query. The 11 state ids and their descriptions of "Estados de vector-download.html" (TASK-037) stay, with these changes: no state shows a query or meaning results, and the captions that said "exact match still shown" say "el modo Buscar sigue disponible". The state done shows the card closing ("Cerrar aviso") and the chat open at charlar.html, state empty.
+
+#### Estados de saved-chats.html
+
+The ids of TASK-039 stay. Each row now shows the chat's mode (U-15).
+
+### Matriz de estados (WI-039)
+
+These rows replace the rows S-03 and S-11 to S-14 of "Matriz de estados (TASK-040)". "Sin conexión" means the device has no network.
+
+| Pantalla | Carga | Vacío | Error | Sin conexión | Archivo y estados |
+| --- | --- | --- | --- | --- | --- |
+| S-03 Tarjeta de las pestañas | n/a: tarjeta estática | n/a: tarjeta estática | n/a: no muestra datos | n/a: no usa red | reader.html: first-run |
+| S-11 Buscar | n/a: retirada, sin archivo | n/a: retirada, sin archivo | n/a: retirada, sin archivo | n/a: retirada, sin archivo | n/a: retirada, sin archivo (fusionada en S-13) |
+| S-12 Descarga de vectores | downloading, verifying | n/a: la tarjeta existe solo mientras faltan los vectores | interrupted, failed, check-failed | offer-offline; interrupted ("Motivo: se perdió la conexión.") | vector-download.html (fondo: S-13 en Buscar en detalle): offer, offer-mobile, offer-offline, offer-1858, downloading, paused, verifying, done, interrupted, failed, check-failed |
+| S-13 Charlar | buscar-searching, sending, creating | buscar-empty, buscar-from-selection, buscar-empty-results, empty, from-verse, related, no-verses | unavailable, auth, rate-limit, timeout, create-error (dropped y dropped-details son avisos, no errores) | buscar-results (sin aviso: Buscar no usa red), offline, create-error | charlar.html: buscar-empty, mode-menu, buscar-from-selection, buscar-searching, buscar-results, buscar-reference, buscar-empty-results, notice, empty, from-verse, related, ai-no-vectors, sending, answer, dropped, dropped-details, no-verses, unavailable, offline, auth, rate-limit, timeout, select, predica-notice, creating, create-error, predica |
+| S-14 Aviso de privacidad | n/a: texto fijo | n/a: es un aviso | n/a: no tiene acciones que fallen | n/a: se muestra sin conexión igual | charlar.html: notice (tarjeta «Antes de preguntar» con «Entendido»), predica-notice (diálogo «Antes de crear la prédica») |
+
+### Textos (WI-039)
+
+P = "(aprobada)", se aprueba en TASK-131; R = reused "(aprobada)" string; SPEC = verbatim from SPEC.md. A cell with two values lists one status per string, in order.
+
+| Pantalla | Elemento | Texto | Estado |
+| --- | --- | --- | --- |
+| S-03 | Título / cuerpo | Tres pestañas / Leer, Charlar y Ajustes. En Charlar buscas pasajes sin conexión o preguntas a la IA. Toca un versículo para guardarlo o resaltarlo. | (aprobada) |
+| S-02, S-03 | Pestañas | Leer, Charlar, Ajustes; Navegación principal | (aprobada); (aprobada) |
+| S-13 | Lista de modo (visible / TalkBack) | Buscar, Buscar en detalle / Modo: <modo>. Cambiar modo | SPEC; (aprobada) |
+| S-13 | Opción Buscar | Buscar: Palabras exactas y referencias, en tu teléfono y sin conexión. | SPEC; (aprobada) |
+| S-13 | Opción detalle | Buscar en detalle: La IA amplía tu pregunta y responde con versículos comprobados. Tu pregunta se envía al proveedor de IA. | SPEC; (aprobada) |
+| S-13 | Opción profunda | Pensamiento profundo: llega en una versión posterior | SPEC |
+| S-13 | TalkBack opción profunda | Pensamiento profundo, no disponible, llega en una versión posterior | (aprobada) |
+| S-13 | Anuncio de modo | Modo: <modo> | (aprobada) |
+| S-13 | Campo Buscar | Búsqueda (etiqueta); Busca unas palabras o una referencia (marcador); Buscar (botón) | (aprobada); (aprobada); (aprobada) |
+| S-13 | Campo IA | Pregunta; Escribe tu pregunta sobre la Biblia; Enviar pregunta | (aprobada) |
+| S-13 | Campo con un versículo | Juan 3:16 ; Pasajes relacionados con Génesis 1:3 | (aprobada, patrón); (aprobada) |
+| S-13 | Vacío Buscar | Busca en la Biblia / Escribe unas palabras, como «Jesús lloró», o una referencia, como «Juan 3:16». Funciona sin conexión. | (aprobada) |
+| S-13 | Vacío IA | Pregunta sobre la Biblia / La IA responde con versículos de Reina Valera 1909 que la app comprueba. Las citas comprobadas llevan la marca «Verificada». | (aprobada) |
+| S-13 | Bloque de Buscar | Resultados · Reina Valera 1909; coincidencia exacta; Abrir capítulo | (aprobada); SPEC; (aprobada) |
+| S-13 | Corte | Se muestran las primeras 15 coincidencias. Puedes cambiarlo en Ajustes > Buscar.; Ajustes de búsqueda | (aprobada); (aprobada) |
+| S-13 | Carga Buscar | Buscando… | (aprobada) |
+| S-13 | Sin resultados | No se encontraron pasajes / Prueba con otras palabras o con una referencia, como «Juan 3:16». | (aprobada) |
+| S-13 | No disponible (IA) | La búsqueda no está disponible / Puedes seguir leyendo y usar el modo Buscar, que no la necesita. / Usar el modo Buscar; Reintentar | SPEC; (aprobada); (aprobada); (aprobada) |
+| S-13 | Fases | Ampliando tu pregunta…; Buscando versículos…; Escribiendo la respuesta… | (aprobada) |
+| S-13 | Sin versículos | No se encontraron versículos para tu pregunta / Prueba con otras palabras o usa el modo Buscar. | (aprobada) |
+| S-13 | Sin conexión (IA) | the banner of the TASK-038 section and the text button «Buscar sin conexión» | (aprobada); (aprobada) |
+| S-13 | Selección | 1 seleccionado / N seleccionados; Copiar mensajes; Compartir mensajes (TalkBack); Crear prédica; Mensajes copiados (snackbar, API 26 a 32); Cancelar selección; Seleccionar mensaje (acción de TalkBack); Seleccionado (estado oculto) | (aprobada); (aprobada); (aprobada); SPEC; (aprobada); (aprobada); (aprobada); (aprobada) |
+| S-13 | Creando | Creando la prédica… | (aprobada) |
+| S-13 | Fallo de prédica | No se pudo crear la prédica; the four «Motivo: …» reasons of the failure table of the TASK-038 section; «Tus mensajes siguen seleccionados. …» bodies: Conéctate y vuelve a intentarlo. (sin conexión), Revisa la clave en Ajustes > IA. (clave), Espera unos minutos y vuelve a intentarlo. (límite), Puedes volver a intentarlo. (tiempo); Reintentar; Abrir ajustes de IA | (aprobada); (aprobada) |
+| S-13 | Mensaje de prédica | Borrador creado con IA a partir de N mensajes (singular 1 mensaje); Texto base; Introducción; Desarrollo; Aplicación; Conclusión; Interpretación; Copiar; Compartir; Copiar prédica / Compartir prédica (TalkBack); Prédica copiada | (aprobada); (aprobada); SPEC; (aprobada); (aprobada); (aprobada) |
+| S-14 | Diálogo de prédica | Antes de crear la prédica / Los mensajes que elegiste y sus versículos se envían al proveedor de IA elegido en Ajustes > IA. Este aviso también está en Ajustes > IA. / Cancelar / Continuar | (aprobada) |
+| S-12 | Oferta en modo de IA | Búsqueda por significado / Buscar en detalle usa la búsqueda por significado. Para Reina Valera 1909 hace falta descargar un archivo de unos 12 MB, una sola vez. Mientras tanto, la IA solo encuentra versículos con las mismas palabras de tu pregunta. | (aprobada); (aprobada) |
+| S-20 | Leyenda del máximo | Se aplica a los resultados de Buscar y de Buscar en detalle. | (aprobada) |
+| S-16 | Modo en fila | Buscar / Buscar en detalle | SPEC |
+
+#### Adiciones y sustituciones al inventario de textos (WI-039)
+
+- The strings of the table above are added to "Inventario de textos (TASK-040)" with the Pantalla and Estado shown, and the Tipo (visible, etiqueta TalkBack, marcador de posición, snackbar) of the TASK-040 rules. S-13 and S-14 strings of charlar.html, S-12 strings of vector-download.html and the S-16 mode line (saved-chats.html) are the files that change.
+- Replaced strings: the S-03 title and body ("Cuatro pestañas" and the tab list), the tab label "Buscar" of every tab bar, the S-12 offer body, the sending line "Buscando versículos y esperando la respuesta…" (now the three phases), and the S-14 trigger text "primera pregunta" (now the first message in an AI mode).
+- The S-11 table of "Inventario de textos (TASK-040)" stays as the history of the retired screen; its file buscar.html is deleted in WI-039.
+- The TASK-041 browser copy check is not re-run in WI-039 (its script is not committed). It is a TASK-131 review point.
+
+### AC de las maquetas (WI-039)
+
+charlar.html (the annotations 1 to 15 of "AC de las maquetas (TASK-038)" stay; annotation 13 now reads "Aviso único antes del primer mensaje en un modo de IA"):
+
+| N | AC | Texto |
+| --- | --- | --- |
+| 16 | AC-FR049-01 | Lista de modo debajo del campo; Buscar es el modo predeterminado. |
+| 17 | AC-FR049-01, AC-FR049-02, AC-FR049-03 | Menú de modos; Pensamiento profundo deshabilitado con «llega en una versión posterior». |
+| 18 | AC-FR049-01, AC-FR014-01 | Buscar: tarjetas en el chat, sin red, vectores, proveedor ni clave. |
+| 19 | AC-FR015-01, AC-FR038-01 | Tarjeta: referencia, texto con las palabras marcadas, «coincidencia exacta», orden bíblico. |
+| 20 | AC-FR015-02 | Abrir capítulo abre el lector en el versículo. |
+| 21 | AC-FR016-01 | Una referencia abre el pasaje y queda su tarjeta. |
+| 22 | AC-FR015-01 | Buscando, sin resultados y corte en el máximo (Ajustes > Buscar). |
+| 23 | AC-FR048-04 | Llegada desde la selección del lector: texto en el campo, nada enviado. |
+| 24 | AC-FR045-01, AC-FR046-01 | Tarjeta S-12 en un modo de IA con una versión sin vectores. |
+| 25 | AC-FR017-01 | «La búsqueda no está disponible» en un modo de IA; Buscar sigue. |
+| 26 | AC-FR049-02, AC-FR013-01 | Tres fases de la espera; máximo 3 rondas y 60 s en total. |
+| 27 | AC-FR049-02 | Sin versículos: no se pide respuesta al proveedor. |
+| 28 | AC-FR021-01 | Sin conexión: «Buscar sin conexión» pasa a Buscar con el mismo texto. |
+| 29 | AC-FR051-01 | Barra de selección: Copiar, Compartir y Crear prédica. |
+| 30 | AC-FR051-01, AC-FR021-01 | Fallo al crear la prédica; la selección se mantiene. |
+| 31 | AC-FR051-01, AC-FR051-02, AC-FR019-01 | La prédica es un mensaje: secciones fijas, chips «Verificada», Copiar y Compartir. |
+| 32 | AC-FR020-01, AC-FR051-02 | Citas omitidas en la prédica: nota con Detalles. |
+
+vector-download.html: the annotations 1 to 8 stay; the note reads "La tarjeta vive dentro de S-13 en los modos de IA (WI-039)". saved-chats.html: a new legend item "Cada chat muestra su modo (U-15)" with AC-FR034-02.
+
+### Accesibilidad (WI-039)
+
+- **Lista de modo:** the button has `aria-haspopup="listbox"` and `aria-expanded`, a 48 dp target and the name "Modo: Buscar. Cambiar modo". The popup is `role="listbox"` with `role="option"` rows of at least 56 dp; the chosen row has `aria-selected="true"`, weight 700 and an icon, so it is not shown by colour alone. Pensamiento profundo uses `aria-disabled="true"`, stays focusable and is never removed from the order. Escape, back or a tap outside closes the popup and focus returns to the button.
+- **Tarjetas de Buscar:** they follow the TASK-037 rules (as corrected by Z-22). The "coincidencia exacta" chip is read after the reference. Abrir capítulo is its own node.
+- **Selección:** each message exposes the action "Seleccionar mensaje". In selection each message is a toggle (`aria-pressed`) and the count is announced politely. The selected state has an icon and a border, not colour alone. The close button is named "Cancelar selección", and Copiar and Compartir have the names "Copiar mensajes" and "Compartir mensajes".
+- **Mensaje de prédica:** h3 for the title and h4 for each section; the chips follow C-8; the footer buttons are 48 dp and named "Copiar prédica" and "Compartir prédica".
+- **Regiones en vivo (polite):** the phases, "Creando la prédica…", "Respuesta lista" and "Buscando…". Banners are role alert.
+- **Escala del sistema al 200 %:** the list box label wraps, the popup scrolls, the count of the selection bar wraps (`flex:1; min-width:0`), and the footer of the prédica wraps.
+- **Movimiento reducido:** the spinner and the popup transition become static.
+- **Contraste:** only the pairs of the Contrast table are used; WI-039 adds no pair.
+
+### Plan de maquetas (WI-039)
+
+Common rules: only the per-file parts and the phone markup change; the text between the markers `mk-shared-css`, `mk-sprite` and `mk-shared-js` stays byte for byte equal to reader.html (v1); the Bible text comes verbatim from the BIBLE arrays of existing mockups; the per-file CSS uses tokens only; `data-ann` goes on non-void elements; every legend item matches its marker; no external resource.
+
+- charlar.html (S-13, S-14): the 27 states of "Estados de charlar.html"; the popup, the contextual bar, the Buscar cards, the prédica message, the dialog and the S-12 card are drawn there. The tab bar has three buttons and the Buscar routing branch is removed.
+- vector-download.html (S-12): the background of "Estados de vector-download.html"; the 11 state ids stay; the done state closes at charlar.html.
+- The sweep: the Buscar tab button is deleted from every tab bar (annotations, answer-sheet, citation-preview, history, note-editor, reader, saved-chats, settings, settings-about, settings-ai, settings-privacy, settings-reading, settings-search, settings-versions, verse-menu), so every `nav.tabbar` ends with three buttons, and the `buscar.html` routes are removed from first-run, saved-chats and the settings files, answer-sheet and citation-preview. reader.html carries the S-03 text of "Textos (WI-039)". settings-search.html carries the S-20 legend and the link to charlar.html in the state buscar-results. verse-menu.html opens charlar.html in the states from-verse and related. saved-chats.html shows the mode line of every row.
+- index.html: the Buscar section is deleted; the Charlar section holds charlar.html (data-screens "S-13 S-14", one link per state, 27), vector-download.html, citation-preview.html, answer-sheet.html and saved-chats.html; 19 cards in total (one per own-file row).
+- buscar.html is deleted in WI-039.
+
+### Cobertura de AC (WI-039)
+
+| AC | Archivo y anotaciones |
+| --- | --- |
+| AC-FR013-01 | charlar.html 22, 26 |
+| AC-FR014-01 | charlar.html 18 |
+| AC-FR015-01 | charlar.html 19, 22 |
+| AC-FR015-02 | charlar.html 20 |
+| AC-FR016-01 | charlar.html 21 |
+| AC-FR017-01 | charlar.html 25 |
+| AC-FR019-01 | charlar.html 1, 2, 31 |
+| AC-FR020-01 | charlar.html 6, 7, 32 |
+| AC-FR021-01 | charlar.html 8, 12, 28, 30 |
+| AC-FR021-02 | charlar.html 9, 14 |
+| AC-FR021-03 | charlar.html 10 |
+| AC-FR025-02 | charlar.html 11 |
+| AC-FR034-02 | saved-chats.html, the legend item added in WI-039 |
+| AC-FR038-01 | charlar.html 19 |
+| AC-FR045-01 | charlar.html 24; vector-download.html 1 to 8 |
+| AC-FR046-01 | charlar.html 24; vector-download.html 1 to 8 |
+| AC-FR048-04 | charlar.html 23 |
+| AC-FR049-01 | charlar.html 16, 17, 18 |
+| AC-FR049-02 | charlar.html 17, 26, 27 |
+| AC-FR049-03 | charlar.html 17 |
+| AC-FR051-01 | charlar.html 29, 30, 31 |
+| AC-FR051-02 | charlar.html 31, 32 |
+
+AC-FR027-03 is met by the approval block at the end of this document.
+
+### Correcciones (WI-039)
+
+The line numbers are those of this file at commit 827e2f2, before WI-039. They supersede the stale statements; the stale lines are not edited, except the index sections that were edited in place (U-1).
+
+| Línea | Afirmación anterior | Corrección |
+| --- | --- | --- |
+| :24 | The bottom bar has four tabs | Three tabs: Leer, Charlar, Ajustes (edited in place). |
+| :112, :553, :555, :570, :571, :1993, :2127, :2128 | S-03 "Cuatro pestañas", the tab list with Buscar, and the S-03 matrix row | Edited in place for :112, :553, :555, :570 and :571 (S-03 strings "(aprobada)"); the matrix row and the inventory rows of :1993, :2127 and :2128 are replaced by "Matriz de estados (WI-039)" and "Textos (WI-039)". |
+| :1111-:1121 | S-11 is a tab root with its title, query box, submit, clear, focus (W-20), default block, back with a kept query, and version re-run | S-11 is retired. U-4 and U-5 apply (field, submit and results are in S-13); W-20 and the version re-run are dropped. |
+| :1129, :1145 | "Back returns to S-11" | Back returns to S-13 with the chat kept. |
+| :1148 | "S-11 keeps the query" | The bubble stays in the chat and no pinned card is shown. |
+| :1159, :1161 | The S-12 card is inside S-11, directly under the query box | U-6: a pinned slot in S-13, in the AI modes only. |
+| :1293 | The tab bar shows Buscar as current in buscar.html and vector-download.html | buscar.html is deleted; the tab bar has three tabs and Charlar is current in vector-download.html. |
+| :1362 | S-13 entries | U-17. |
+| :1366, :1367, :1369 | The input, the empty chat and the sending line | U-4, U-7 and the strings of "Textos (WI-039)". |
+| :1414 | S-14 shows "the first time the Charlar tab opens" | U-10: before the first message in an AI mode. |
+| :1427 | "as Abrir capítulo does in S-11" | As in S-13 in Buscar mode. |
+| :1673 | S-16 background shows the Charlar tab bar of four tabs | Three tabs. |
+| :1675 | The S-16 row content | U-15: each row also shows its mode. |
+| :1710 | "The reader, Buscar and Charlar use it" | "The reader and Charlar use it" (edited in place). |
+| :2001-:2004 | The matrix rows S-11 to S-14 | "Matriz de estados (WI-039)". |
+| :2047 | "Leer, Buscar and Ajustes as tab labels are aprobada" | Leer, Charlar and Ajustes are tab labels; Buscar and Buscar en detalle are SPEC mode names (FR-049). |
+| :2465 and the S-11 table below it | The copy table of S-11 | Kept as history; its file buscar.html is deleted. |
+| :3222-:3230 | The index groups Buscar (buscar.html, vector-download.html) and Charlar | The index has no Buscar group; vector-download.html moves to the Charlar group. |
+| :3230, :3238 | "20 cards", "21 archivos" | 19 cards and 20 files (19 own-file rows plus index.html). |
+
+### Points for the user (WI-039)
+
+- The S-03 text, every "(aprobada)" string of "Textos (WI-039)" and the sample prédica prose are confirmed at TASK-131.
+- The data shapes of U-3 (the stored mode of a chat) and U-20 (a prédica saved with its chat) are schema changes that WI-031 and WI-032 submit for approval.
+- Long-press is the only way to start a selection, and it has no visible hint (TalkBack has an action). A visible entry, for example in S-24, is not proposed.
+- The sample of buscar-results shows the cut-off note under three cards to show its place; a real list holds up to the S-20 maximum before the note.
+- The TASK-041 browser copy check is not re-run; the copy inventory of the changed files is covered by "Textos (WI-039)" and "Correcciones (WI-039)" only.
+- The Kotlin code still shows four tabs (TopLevelTab.kt, TabsCard.kt) until TASK-139.
+
+## Approval of the single-screen design (WI-039)
+
+TASK-131 (AC-FR027-03, AC-FR049-01, AC-FR051-01). The user reviews the WI-039 changes of this document and the mockups opened from `docs/design/index.html`.
+
+- Approved by: gamug
+- Approved on: 2026-12-18
+- Approved commit: d92e845 (the head of PR #75 when the user approved it; the only later change is the status wording of the strings, "propuesta" to "aprobada")
+
+Mockups reviewed: `index.html`, `charlar.html`, `vector-download.html`, `reader.html`, `saved-chats.html`, `settings-search.html`, `verse-menu.html` and the three-tab bar of the other files; `buscar.html` is deleted.
+
+### Decisions of the review (WI-039)
+
+- The user approved the single-screen design on 2026-12-18 with U-1 to U-20 and the proposed copy as written, including the S-03 card text and the answers to the questions of the session (list box below the chat box, Buscar without vectors, Charlar as the tab name, prédica as a chat message).
+
+Approved: every "(propuesta)" of the WI-039 changes became "(aprobada)" in this file and in the mockups. No UI or backend task of WI-024, WI-025 (card parts) or WI-029 to WI-032 starts before this block is filled.

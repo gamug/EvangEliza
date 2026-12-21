@@ -243,6 +243,8 @@ keystore.properties
 
 # Bible source files: licensed text, never committed (RVG 2004 is non-profit only)
 /bible/
+# Safety net: the build copies the text into build/, never into the sources (WI-015)
+/app/src/main/assets/bible/
 
 # Environment file variants: only the template is committed
 .env.*
@@ -256,3 +258,9 @@ keystore.properties
 
 # bundletool jar: downloaded per docs/ENVIRONMENT.md, developer machine only, never committed (WI-011)
 /tools/bundletool/
+
+# Vector indexes built from the licensed Bible text: derived data, never committed (WI-021)
+/indexes/
+
+# Old-spelling candidates from bible/: word forms derived from Bible text, never committed (WI-022)
+/spelling-candidates/
