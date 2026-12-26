@@ -237,6 +237,21 @@ class VerifyFilesTest(unittest.TestCase):
                          ["config.json", "special_tokens_map.json", "tokenizer.json",
                           "tokenizer_config.json"])
 
+    def test_real_required_files_are_pinned_to_adr_020(self):
+        self.assertEqual(oracle.REQUIRED_FILES, {
+            "tokenizer.json": (
+                17082660, "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"),
+            "tokenizer_config.json": (
+                418, "efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15"),
+            "config.json": (
+                686, "4c27930e59106027abab56f7531c1fa6b14bbf31e8229ec36d68affa4e869bcd"),
+            "special_tokens_map.json": (
+                280, "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f"),
+        })
+
+    def test_default_model_dir_is_the_base_folder(self):
+        self.assertEqual(os.path.basename(oracle.DEFAULT_MODEL_DIR), "multilingual-e5-base")
+
 
 class ParseBibleCsvTest(unittest.TestCase):
     def setUp(self):
@@ -400,6 +415,17 @@ class LoadTokenizerTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("FAILED:", output)
         self.assertIn("Fix: download again per docs/ENVIRONMENT.md", output)
+
+    def test_load_tokenizer_names_adr_020_on_a_mismatch(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "a.json"), "wb") as f:
+                f.write(b"hello")
+            wrong = {"a.json": (5, hashlib.sha256(b"other").hexdigest())}
+            module = types.SimpleNamespace(__version__="0.23.3")
+            with mock.patch.dict(oracle.REQUIRED_FILES, wrong, clear=True):
+                with self.assertRaises(oracle.OracleError) as raised:
+                    oracle.load_tokenizer(module, folder)
+        self.assertIn("do not match adr-020", str(raised.exception))
 
     def test_builds_both_tokenizers_from_the_files(self):
         with tempfile.TemporaryDirectory() as folder:

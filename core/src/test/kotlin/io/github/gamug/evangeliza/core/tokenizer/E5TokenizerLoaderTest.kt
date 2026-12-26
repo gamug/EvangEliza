@@ -47,6 +47,77 @@ class E5TokenizerLoaderTest {
     }
 
     @Test
+    fun loadsTheBaseLayout() {
+        val tokenizer = TinyTokenizerJson.load(TinyTokenizerJson.baseJson())
+        assertEquals(listOf(0, 5, 7, 2), tokenizer.encode(" a  b ").toList())
+    }
+
+    @Test
+    fun rejectsABaseNormalizerWithAnExtraKey() {
+        val json = TinyTokenizerJson.baseJson(
+            mapOf(
+                "normalizer" to TinyTokenizerJson.baseJson()
+                    .substringAfter("\"normalizer\":")
+                    .substringBefore(",\"pre_tokenizer\"")
+                    .replaceFirst("\"type\":", "\"extra\":1,\"type\":")
+            )
+        )
+        assertUnsupported("normalizer.extra", json)
+    }
+
+    private fun basePreTokenizerRejected(path: String, change: (String) -> String) {
+        val original = TinyTokenizerJson.baseJson()
+            .substringAfter("\"pre_tokenizer\":")
+            .substringBefore(",\"post_processor\"")
+        assertUnsupported(
+            path,
+            TinyTokenizerJson.baseJson(mapOf("pre_tokenizer" to change(original)))
+        )
+    }
+
+    @Test
+    fun rejectsABasePreTokenizerThatIsNotThePinnedSequence() {
+        basePreTokenizerRejected("pre_tokenizer.pretokenizers.size") {
+            it.replace("]}", ",{\"type\":\"WhitespaceSplit\"}]}")
+        }
+        basePreTokenizerRejected("pre_tokenizer.pretokenizers[0]") {
+            it.replace("\"WhitespaceSplit\"", "\"Whitespace\"")
+        }
+        basePreTokenizerRejected("pre_tokenizer.pretokenizers[1].prepend_scheme") {
+            it.replace(
+                "\"add_prefix_space\"",
+                "\"prepend_scheme\":\"first\",\"add_prefix_space\""
+            )
+        }
+        basePreTokenizerRejected("pre_tokenizer.pretokenizers[1].add_prefix_space") {
+            it.replace("\"add_prefix_space\":true", "\"add_prefix_space\":false")
+        }
+        basePreTokenizerRejected("pre_tokenizer.pretokenizers[1].add_prefix_space") {
+            it.replace(",\"add_prefix_space\":true", "")
+        }
+        basePreTokenizerRejected("pre_tokenizer.extra") {
+            it.replaceFirst("\"type\":", "\"extra\":1,\"type\":")
+        }
+    }
+
+    @Test
+    fun rejectsMixedLayouts() {
+        val baseJson = TinyTokenizerJson.baseJson()
+        val baseNormalizer = baseJson.substringAfter("\"normalizer\":")
+            .substringBefore(",\"pre_tokenizer\"")
+        val basePreTokenizer = baseJson.substringAfter("\"pre_tokenizer\":")
+            .substringBefore(",\"post_processor\"")
+        assertUnsupported(
+            "normalizer and pre_tokenizer",
+            TinyTokenizerJson.json(mapOf("pre_tokenizer" to basePreTokenizer))
+        )
+        assertUnsupported(
+            "normalizer and pre_tokenizer",
+            TinyTokenizerJson.json(mapOf("normalizer" to baseNormalizer))
+        )
+    }
+
+    @Test
     fun acceptsSectionsInAnyOrder() {
         val reordered = sections.entries.reversed().joinToString(",", "{", "}") {
             "\"${it.key}\":${it.value}"

@@ -22,3 +22,18 @@ line separator and  next line
 Привет мир 你好，世界 नमस्ते
 한글 한글
 tabs		 and  double  spaces  inside
+a <s> b
+end </s>  
+  <mask>
+<mask>  b
+<s></s><mask><mask>
+ideographic　space and em space
+verticaltab and formfeed
+mongolian᠎vowel separator
+bom﻿inside
+ nbsp at both ends 
+	
+trailing tab	
+word▁ trailing mark▁
+ﷺ expands with spaces
+query:  dos espacios

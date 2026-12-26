@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tokenizer oracle: reference token IDs from the pinned multilingual-e5-small tokenizer files.
+"""Tokenizer oracle: reference token IDs from the pinned multilingual-e5-base tokenizer files.
 
 Developer machine only (adr-005, adr-014). It needs the Python package tokenizers, pinned to
 0.23.3, and never runs in CI or in the Git hooks. The package is imported only inside main.
@@ -23,21 +23,21 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_MODEL_DIR = os.path.join(ROOT, "models", "multilingual-e5-small")
+DEFAULT_MODEL_DIR = os.path.join(ROOT, "models", "multilingual-e5-base")
 FIXTURE_DIR = os.path.join(ROOT, "core", "src", "test", "resources", "tokenizer")
 DEFAULT_BIBLE_DIR = os.path.join(ROOT, "bible")
 DEFAULT_OUT_DIR = os.path.join(ROOT, "tokenizer-oracle")
 PINNED_TOKENIZERS_VERSION = "0.23.3"
 QUERY_PREFIX = "query: "
 PASSAGE_PREFIX = "passage: "
-# name: (size in bytes, SHA-256), pinned in adr-012.
+# name: (size in bytes, SHA-256), pinned in adr-020.
 REQUIRED_FILES = {
     "tokenizer.json": (
-        17082821, "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790"),
+        17082660, "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"),
     "tokenizer_config.json": (
-        1172, "abb78061a3b9cc3aa7623520f08cc4c2d10942ca1531bdf8f303937b2e7a3b56"),
+        418, "efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15"),
     "config.json": (
-        681, "c1f0a8bd380f3e760f49f1a5afc96bd19e1fa33327d993e78dedfdd4d2fce291"),
+        686, "4c27930e59106027abab56f7531c1fa6b14bbf31e8229ec36d68affa4e869bcd"),
     "special_tokens_map.json": (
         280, "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f"),
 }
@@ -295,7 +295,7 @@ def load_tokenizer(module, model_dir):
     """Verify the model files, then build the truncating and the untruncated tokenizers."""
     problems = verify_files(model_dir, REQUIRED_FILES)
     if problems:
-        message = "FAILED: the tokenizer files do not match adr-012:\n"
+        message = "FAILED: the tokenizer files do not match adr-020:\n"
         message += "\n".join(f"  {problem}" for problem in problems)
         raise OracleError(message + "\n" + FIX_DOWNLOAD)
     max_length = read_max_length(load_json(os.path.join(model_dir, "tokenizer_config.json")),
@@ -437,7 +437,7 @@ def run_corpus(oracle, args):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description="Reference token IDs from the pinned "
-                                     "multilingual-e5-small tokenizer (developer machine only).")
+                                     "multilingual-e5-base tokenizer (developer machine only).")
     parser.add_argument("--model-dir", default=DEFAULT_MODEL_DIR, metavar="DIR",
                         help="folder with the pinned tokenizer files")
     commands = parser.add_subparsers(dest="command", required=True)

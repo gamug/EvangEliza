@@ -1373,7 +1373,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-141 — Check the base tokenizer against the oracle
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-041
 - **Depends on:** TASK-090
 - **Acceptance criteria:** AC-FR013-04

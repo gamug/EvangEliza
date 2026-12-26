@@ -42,6 +42,12 @@ internal object TinyTokenizerJson {
         """{"type":"Precompiled","precompiled_charsmap":"$charsMap"},""" +
         """{"type":"Replace","pattern":{"Regex":" {2,}"},"content":" "}]}"""
 
+    private fun baseNormalizer() = """{"type":"Precompiled","precompiled_charsmap":"$charsMap"}"""
+
+    private fun basePreTokenizer() = """{"type":"Sequence","pretokenizers":[""" +
+        """{"type":"WhitespaceSplit"},""" +
+        """{"type":"Metaspace","replacement":"$SPACE_MARK","add_prefix_space":true}]}"""
+
     private fun preTokenizer() = """{"type":"Metaspace","replacement":"$SPACE_MARK",""" +
         """"add_prefix_space":true,"prepend_scheme":"always"}"""
 
@@ -81,6 +87,14 @@ internal object TinyTokenizerJson {
         val members = merged.filterValues { it != null }.map { (key, value) -> "\"$key\":$value" }
         return members.plus(extraMembers).filter { it.isNotEmpty() }.joinToString(",", "{", "}")
     }
+
+    /** The document in the base layout (adr-020); [overrides] work as in [json]. */
+    fun baseJson(overrides: Map<String, String?> = emptyMap()): String = json(
+        mapOf(
+            "normalizer" to baseNormalizer(),
+            "pre_tokenizer" to basePreTokenizer()
+        ) + overrides
+    )
 
     fun tokenizerConfig(maxLength: String = MAX_LENGTH.toString()) =
         """{"model_max_length":$maxLength}"""

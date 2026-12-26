@@ -16,7 +16,8 @@ internal class TokenizerDefinition(
     val charsMap: PrecompiledCharsMap,
     val vocabulary: UnigramVocabulary,
     val bosId: Int,
-    val eosId: Int
+    val eosId: Int,
+    val layout: TokenizerLayout
 )
 
 /**
@@ -60,8 +61,9 @@ private fun buildDefinition(
             )
         }
     }
-    val charsMap = PrecompiledCharsMap.fromBase64(readCharsMapText(top.getValue("normalizer")))
-    checkPreTokenizer(top.getValue("pre_tokenizer"))
+    val normalizer = readNormalizer(top.getValue("normalizer"))
+    val charsMap = PrecompiledCharsMap.fromBase64(normalizer.charsMapText)
+    val layout = selectLayout(normalizer, readPreTokenizer(top.getValue("pre_tokenizer")))
     val (bosId, eosId) = readTemplateIds(top.getValue("post_processor"))
     for (id in listOf(bosId, eosId)) {
         if (id !in
@@ -70,7 +72,7 @@ private fun buildDefinition(
             unsupported("post_processor special token id", id, "an id inside the vocabulary")
         }
     }
-    return TokenizerDefinition(addedTokens, charsMap, vocabulary, bosId, eosId)
+    return TokenizerDefinition(addedTokens, charsMap, vocabulary, bosId, eosId, layout)
 }
 
 private fun Map<String, Any?>.requireAll(): Map<String, Any?> {

@@ -4,7 +4,7 @@ package io.github.gamug.evangeliza.core.tokenizer
 private const val SPECIAL_TOKEN_COUNT = 2
 
 /**
- * The tokenizer of the pinned multilingual-e5-small export, in pure Kotlin: it gives the same token
+ * The tokenizer of the pinned multilingual-e5 exports (adr-012, adr-020), in pure Kotlin: it gives the same token
  * ids as the Python `tokenizers` oracle (adr-005, adr-014). Build it with [E5TokenizerLoader].
  *
  * The text is encoded as given, so the caller adds "query: " or "passage: " first (see `E5Input.kt`).
@@ -21,7 +21,8 @@ class E5Tokenizer internal constructor(val maxLength: Int, definition: Tokenizer
     val vocabSize: Int = definition.vocabulary.pieces.size
 
     private val splitter = AddedTokenSplitter(definition.addedTokens)
-    private val normalizer = Normalizer(definition.charsMap)
+    private val normalizer = Normalizer(definition.charsMap, definition.layout.collapseSpaces)
+    private val whitespaceSplit = definition.layout.whitespaceSplit
     private val model = UnigramModel(definition.vocabulary)
 
     /** Returns the ids of [text] with the start and end tokens, cut to [maxLength] ids on the right. */
@@ -41,8 +42,12 @@ class E5Tokenizer internal constructor(val maxLength: Int, definition: Tokenizer
             ids.add(segment.specialId)
             return
         }
-        for (piece in MetaspacePreTokenizer.split(normalizer.normalize(segment.text))) {
-            for (id in model.encode(piece)) ids.add(id)
+        val normalized = normalizer.normalize(segment.text)
+        val words = if (whitespaceSplit) WhitespaceSplit.split(normalized) else listOf(normalized)
+        for (word in words) {
+            for (piece in MetaspacePreTokenizer.split(word)) {
+                for (id in model.encode(piece)) ids.add(id)
+            }
         }
     }
 }
