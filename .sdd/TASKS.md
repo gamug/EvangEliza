@@ -1397,7 +1397,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-144 — Rebuild the three indexes, refresh the manifest, and upload them
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-041
 - **Depends on:** TASK-142, TASK-143
 - **Acceptance criteria:** AC-FR013-02, AC-FR013-05
