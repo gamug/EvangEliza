@@ -1,6 +1,6 @@
 # Search quality evaluation (WI-026)
 
-Status: **model decided (adr-020), not yet implemented. The tables up to "Candidate recall and cross-encoder rerank" use the first query set, with one expected verse per query; the section "Broadened expected passages" and the ones after it have the final numbers. The AC-FR013-02 threshold is not met.** This report holds counts, verse IDs and the approved query strings only, never Bible text. It is the TASK-091 report; the calibration of the relevance indicator is still open.
+Status: **model decided (adr-020) and implemented in WI-041; the final numbers are in "Base model with the shipped indexes (TASK-145)". The tables up to "Candidate recall and cross-encoder rerank" use the first query set, with one expected verse per query; the section "Broadened expected passages" and the ones after it have the final numbers. The AC-FR013-02 threshold is not met.** This report holds counts, verse IDs and the approved query strings only, never Bible text. It is the TASK-091 report; the calibration of the relevance indicator is still open.
 
 ## Method
 
@@ -136,13 +136,29 @@ Findings:
 - **50 candidates are not worth it over 20** for base: about twice the time for under 1 point.
 - **Small plus rerank loses to base alone**: slower and on average less accurate.
 
+## Base model with the shipped indexes (TASK-145)
+
+Measured on 2026-12-26 with `./gradlew :index-builder:evaluateSearch` (defaults: k = 60, TIED, semantic top 15, exact 15), on the final broadened set of 40 queries, with `multilingual-e5-base` (int8 weights, int8 vectors, 768 dimensions) and the three rebuilt indexes. Counts only; no verse text. The threshold and the query set are unchanged.
+
+| Version | Scored | Hybrid, small | Hybrid, base | Semantic, base | Exact | Misses, base hybrid |
+| --- | --- | --- | --- | --- | --- | --- |
+| rvg_2004 | 40 | 57.5% | 72.5% (29) | 72.5% (29) | 22.5% | 11 |
+| rv_1909 | 40 | 55.0% | 65.0% (26) | 65.0% (26) | 20.0% | 14 |
+| rv_1858 | 33 | 66.7% | 78.8% (26) | 75.8% (25) | 30.3% | 7 |
+
+- **Against adr-020.** The ADR quotes 65.0% to 72.7% for semantic search with float32 vectors (rvg_2004 70.0%, rv_1909 65.0%, rv_1858 72.7%). The harness with int8 vectors gives 72.5%, 65.0% and 75.8%: one query more on rvg_2004 and one more on rv_1858. That is inside the one-query change that int8 vectors cause (see the section above), so the report matches the ADR and nothing needs correcting.
+- **Hybrid ranking, not measured before.** Fusing the exact-text list adds one query on rv_1858 (25 to 26, +3.0 points) and none on the two large versions: the exact list hits only 20% to 30% of these topic-style queries, so it rarely adds a new passage. Hybrid is still the headline mode and is never worse than semantic here.
+- **Gain over the small model.** Hybrid goes up by 15.0, 10.0 and 12.1 points (rvg_2004, rv_1909, rv_1858), about 12 points on average, as the ADR predicted.
+- **Threshold.** The 100% target of Q19 is still not met: 11, 14 and 7 queries miss in the top 5. The misses are the same kind as before (story titles such as the Ten Commandments or the prodigal son, and abstract topics such as "Dar con alegría"). The decision on the threshold stays with the user in TASK-091.
+- **Not done here.** No rerank, no change to the fusion settings, no change to the expected passages (they still wait for the user review).
+
 ## Decision (2026-12-21)
 
-The user approved adr-020: `multilingual-e5-base` (int8) without a rerank step. Nothing has changed in the app yet; the change waits for the constitution amendment and planned tasks.
+The user approved adr-020: `multilingual-e5-base` (int8) without a rerank step. The constitution amendment (2.0.0) and WI-041 followed; the app, the tokenizer, the indexes and the hosted files now use the base model.
 
 ## Still open
 
 - The 100% threshold (Q19, decided on 2026-12-15) is not met by any measured setup. The user has not revised it, so AC-FR013-02 stays unmet.
 - The relevance indicator calibration (AC-FR015-01, DESIGN W-7).
-- Not measured with the base model: hybrid ranking, Kotlin tokenizer parity, the Play download size and a 4 GB device.
+- Not measured with the base model: the Play download size and a 4 GB device (TASK-146). Hybrid ranking is measured in TASK-145 and the Kotlin tokenizer parity in TASK-141.
 - The broadened expected passages still wait for the user's review, so the quality numbers can move.

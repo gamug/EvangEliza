@@ -1405,7 +1405,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-145 — Re-run the search quality evaluation with the base model
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-041
 - **Depends on:** TASK-144
 - **Acceptance criteria:** AC-FR013-02
