@@ -544,16 +544,14 @@ The line must print `OK`, and `java -jar tools/bundletool/bundletool-all-1.18.3.
 
 The procedure, with the experiment kept out of the repository tree:
 
-**Stale from TASK-143:** the copy step and the stand-in size below are for the small model (118 MB, 384 dimensions). TASK-146 re-measures with the base model and rewrites them.
+From TASK-146 the measurement uses the real files, not a stand-in: the base model, the real `rvg_2004.vec` and the three Bible texts, as the release build copies them (adr-020). The first measurement, with the small model and a random stand-in vectors file, is kept in `docs/spikes/rsk-018-play-size.md`.
 
 - Create a detached worktree outside the repository, for example `git worktree add --detach ../evangeliza-rsk018 master`, and copy `local.properties` into it (or set `ANDROID_HOME`).
-- Copy into its `app/src/main/assets/` the model and the four tokenizer files from `models/multilingual-e5-small/` (to `assets/models/multilingual-e5-small/`), the Bible texts from `bible/` (`bible/rvg_2004.csv`, `bible/rv_1909.csv`, `bible/rv_1858.csv`) and the vectors file `index/rvg_2004.vec`.
-- The vectors file is a pseudo-random stand-in of the upper-bound size, 12196080 bytes (31102 verses x 384 int8 = 11943168, scales 31102 x 4 = 124408, verse-id table 31102 x 4 = 124408, header reserve 4096). Random bytes do not compress, so the measured size is an upper bound. Create it with the command below, the SHA-256 of the result is `2b4c2733711d0ffa519ce259a6b5df11905adb0b108cdbb442cae44d419c6235`.
-- Run `./gradlew bundleRelease` in the worktree. A variant that disables compression of the model and vectors adds `androidResources { noCompress += listOf("onnx", "vec") }` to `app/build.gradle.kts` in the worktree only.
+- Run the release bundle in the worktree with the real folders of the main checkout: `./gradlew bundleRelease -Pevangeliza.bibleDir=<repo>/bible -Pevangeliza.modelDir=<repo>/models/multilingual-e5-base -Pevangeliza.indexDir=<repo>/indexes`. The release build copies the files itself and refuses to build when one is missing, so no manual copy is needed.
+- The bundle then holds the model (278647662 bytes), the tokenizer files, the three Bible texts and the real `rvg_2004.vec` (24148480 bytes). It is licensed text: never commit it or upload it.
 - Measure, then remove the scratch files and the worktree (`git worktree remove --force ../evangeliza-rsk018`).
 
 ```bash
-python -I -c "import random,sys; open(sys.argv[1],'wb').write(random.Random(20261215).randbytes(12196080))" app/src/main/assets/index/rvg_2004.vec
 BT="java -jar tools/bundletool/bundletool-all-1.18.3.jar"
 AAB=app/build/outputs/bundle/release/app-release.aab
 $BT help get-size
@@ -571,6 +569,19 @@ Notes:
 - The device spec file is hand-written: `{"supportedAbis":["arm64-v8a"],"supportedLocales":["es-ES"],"screenDensity":420,"sdkVersion":34}`. The device spec has no RAM field.
 - `build-apks` without `--ks` uses the debug keystore if it exists, and prints a warning that the APKs are not signed otherwise. No release key is created.
 - The bundle holds the licensed Bible text. Never commit it, never upload it, and delete it and the APK sets after the measurement.
+
+## Phone checklist for WI-041 (TASK-146, run once on the S24 FE)
+
+Run this one pass after the WI-041 code is merged. Use the debug install over USB, and never `connectedDebugAndroidTest` on the phone (it uninstalls the app). Record the numbers, then the assistant writes them into `docs/evaluation/search-quality.md` ("On-phone time and memory") and the CHANGELOG. Limits: AC-FR013-05 warm p95 up to 2000 ms with free memory limited to about 1500 MB (the 4 GB case); the earlier comparison limits (warm p95 up to 500 ms at 2 threads, first search up to 3 s, peak memory up to 800 MB above the baseline, no thermal throttling) are the stricter reference.
+
+1. Build and install: `./gradlew :app:installDebug :app:installDebugAndroidTest` with `ANDROID_SERIAL=R5CY3216GCT` (the phone). The first start copies the model and the index (about 300 MB) into the app storage, so keep free space for them.
+2. Push the base model as in "Search latency benchmark" (the four files and `parity-queries.txt`) and check the three hashes there against adr-020.
+3. Open the app, wait for the first start to finish and check that Buscar returns verses for the three versions (`rvg_2004` is bundled; `rv_1909` and `rv_1858` are downloaded by the app and must be accepted, because the hosted files were replaced). Note any message about the search being unavailable.
+4. Correctness of the embedder: run `OnnxEmbedderDeviceTest` with `adb shell am instrument -w -r -e class io.github.gamug.evangeliza.data.embedding.OnnxEmbedderDeviceTest io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner`. It must print `OK (1 test)`; `adb logcat -d -s Rsk001Spike` shows dimension 768 and a cosine of at least 0.99.
+5. Latency and memory (4 GB case): `adb shell am instrument -w -r -e class io.github.gamug.evangeliza.spike.SearchLatencyBenchmarkTest -e rsk001 true -e rounds 5 -e ballastTargetAvailMb 1500 -e ortThreads 2 -e runLabel W41 io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner`, then `adb logcat -d -s Rsk001Spike` or pull the file in `files/bench/W41.txt`. Report the warm p95, the first search, the model load time and the peak memory.
+6. If the phone drops the USB link (Auto Blocker), the run result stays in `files/bench/W41.txt`; ask for the file instead of a rerun.
+
+If the warm p95 is above 2000 ms under the 1500 MB limit, or the app is killed, stop and propose a new ADR (an asset pack, or a return to the small model). The Play size part of TASK-146 is done and recorded in `docs/spikes/rsk-018-play-size.md`.
 
 ## Play internal testing (manual upload)
 

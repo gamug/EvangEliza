@@ -666,3 +666,7 @@ Record completed Work Items and their associated tasks here after verification. 
 
 ### WI-041 — Search quality with the base model (TASK-145)
 - `docs/evaluation/search-quality.md` has a new section with the `evaluateSearch` result for the base model: hybrid 72.5% (rvg_2004), 65.0% (rv_1909) and 78.8% (rv_1858, 33 scored), about 12 points above the small model, and the first hybrid measurement (it adds one query on rv_1858 only). The figures agree with adr-020 within the one-query effect of int8 vectors. The Q19 threshold of 100% is still not met (11, 14 and 7 misses) and is not changed here; the set and the settings are unchanged.
+
+### WI-041 — Play size with the base model (TASK-146, PC part)
+- The release bundle was built again with the real files (base model, real `rvg_2004.vec`, three Bible texts) and measured with bundletool 1.18.3: `.aab` 313053411 bytes, `get-size total` 266319192 to 270417804 bytes (arm64-v8a, es-ES, 420 dpi, SDK 34: 267662008), about 54% of the 500MB base-module limit (24% with the small model). No asset pack is needed. The worktree and the bundle were deleted. The result is in `docs/spikes/rsk-018-play-size.md`; the procedure in `docs/ENVIRONMENT.md` now uses the real files.
+- **Pending, on the phone:** the 4 GB checklist ("Phone checklist for WI-041" in `docs/ENVIRONMENT.md`: search works for the three versions, embedder cosine, warm p95 with free memory limited to 1500 MB, model load time, peak memory). TASK-146 stays unticked until the user runs it and the numbers are recorded.

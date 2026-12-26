@@ -100,6 +100,33 @@ $BT build-apks --bundle=$AAB --output=universal.apks --mode=universal --overwrit
 
 `get-size total` takes `--apks` and not `--bundle`, so TASK-029 gained the `build-apks` step.
 
+## Re-measurement with the base model (TASK-146, 2026-12-26)
+
+adr-020 replaced the small model with `multilingual-e5-base`, so the bundle was measured again. This time it holds the real files, not a stand-in: the base model, the real `rvg_2004.vec` and the three Bible texts, built with `./gradlew bundleRelease` in a detached worktree of `master` (after PR #119), with the release signing variables of the machine; the `.aab` and the worktree were deleted afterwards. bundletool 1.18.3, the same commands as above.
+
+| Asset in the bundle | Bytes |
+| --- | --- |
+| `search/model/model_quantized.onnx` | 278647662 |
+| `search/model/tokenizer.json` | 17082660 |
+| `search/model/tokenizer_config.json` | 418 |
+| `search/model/config.json` | 686 |
+| `search/index/rvg_2004.vec` | 24148480 |
+| `bible/rvg_2004.csv`, `rv_1909.csv`, `rv_1858.csv` | 4710840, 4688310, 1115562 |
+
+| Measure | Small model (2026-12-15, stand-in vectors) | Base model (real files) |
+| --- | --- | --- |
+| `.aab` file | 163239086 | 313053411 |
+| `get-size total`, minimum over all configurations | 116644771 | 266319192 |
+| `get-size total`, maximum over all configurations | 120718544 | 270417804 |
+| arm64-v8a, es-ES, 420 dpi, SDK 34 (hand-written device spec) | 117964781 | 267662008 |
+| Share of the 500MB base-module limit (maximum) | about 24% | about 54% |
+
+- Per ABI, the maximum is 266378931 (armeabi-v7a), 267665384 (arm64-v8a), 270051918 (x86) and 270417804 (x86_64) bytes.
+- The base module still fits the documented limits (500MB for the base module, 4GB for all modules), about 230 MB below the first. The Play Console figure is known only after an upload (WI-034), because bundletool is an estimate.
+- The model is int8 and does not compress, so the download grows by about 150 MB (the larger model and the larger index). Above 200MB, users on a mobile data connection see a non-blocking dialog (Play page, quoted above). No asset pack is needed yet. If the base module grows past the limit, the new delivery needs a new ADR.
+- R8 and resource shrinking were not run. They only shrink code, so they can only lower the figure.
+- The 4 GB device latency and memory checks are on the phone and are not part of this section; see "Phone checklist for WI-041" in `docs/ENVIRONMENT.md`.
+
 ## Delivery chosen
 
 - The model, the tokenizer files, the RVG 2004 text and its vectors go in the base module of the install, which is the delivery of adr-006. No asset pack is needed to meet the documented limits, so none is prototyped, and the rest of TASK-030 (the asset-pack prototype) is not applicable.
