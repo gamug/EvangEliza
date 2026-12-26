@@ -296,6 +296,12 @@ class E5TokenizerLoaderTest {
         assertUnsupported(
             "pre_tokenizer.prepend_scheme",
             section("pre_tokenizer") {
+                it.replace(",\"prepend_scheme\":\"always\"", "")
+            }
+        )
+        assertUnsupported(
+            "pre_tokenizer.prepend_scheme",
+            section("pre_tokenizer") {
                 it.replace("\"always\"", "\"first\"")
             }
         )

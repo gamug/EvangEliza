@@ -86,6 +86,12 @@ internal fun readPreTokenizer(value: Any?): Boolean {
     val tokenizer = value.requireObject("pre_tokenizer")
     return when (val type = tokenizer.member("pre_tokenizer", "type")) {
         "Metaspace" -> {
+            // The small layout writes prepend_scheme explicitly; it stays required there.
+            requireEqual(
+                "pre_tokenizer.prepend_scheme",
+                tokenizer.member("pre_tokenizer", "prepend_scheme"),
+                "always"
+            )
             checkMetaspace(tokenizer, "pre_tokenizer")
             false
         }
