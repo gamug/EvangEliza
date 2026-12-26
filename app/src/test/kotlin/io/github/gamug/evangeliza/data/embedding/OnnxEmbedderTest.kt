@@ -25,7 +25,8 @@ class OnnxEmbedderTest {
 
     @Test
     fun rejectsSessionWithUnexpectedInputNames() {
-        val session = FakeEncoderSession(inputNames = setOf("input_ids", "attention_mask"))
+        val session =
+            FakeEncoderSession(inputNames = setOf("input_ids", "attention_mask", "token_type_ids"))
         assertThrows(IllegalStateException::class.java) { OnnxEmbedder(session, dispatcher) }
     }
 

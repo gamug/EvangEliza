@@ -14,8 +14,8 @@ import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-/** Name of the pinned model file inside the model folder (adr-012). */
-const val MODEL_FILE_NAME = "intfloat-multilingual-e5-small_quantized.onnx"
+/** Name of the pinned model file inside the model folder (adr-020). */
+const val MODEL_FILE_NAME = "model_quantized.onnx"
 
 /** Opens the model as an [EncoderSession]. */
 fun interface EncoderFactory {
@@ -37,7 +37,7 @@ data class BuiltIndex(
 )
 
 /**
- * Builds the index of every version in [options]. The model file must match the SHA-256 in [identity] (adr-012), or
+ * Builds the index of every version in [options]. The model file must match the SHA-256 in [identity] (adr-020), or
  * nothing is built. Each file is written to a temporary name, read back with every check including the payload hash,
  * and only then moved into place. [log] receives progress lines: versions, counts and sizes, never verse text.
  */

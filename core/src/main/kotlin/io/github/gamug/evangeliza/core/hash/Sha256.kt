@@ -11,7 +11,7 @@ private const val NIBBLE_BITS = 4
 private const val NIBBLE_MASK = 0x0F
 private const val BYTE_MASK = 0xFF
 
-/** SHA-256 helpers for the pinned model file and the index payload (adr-012, adr-019). */
+/** SHA-256 helpers for the pinned model file and the index payload (adr-020, adr-019). */
 object Sha256 {
     /** Size of a SHA-256 digest in bytes. */
     const val SIZE_BYTES = 32

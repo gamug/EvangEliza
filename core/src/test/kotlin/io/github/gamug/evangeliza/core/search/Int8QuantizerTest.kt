@@ -20,7 +20,7 @@ class Int8QuantizerTest {
 
     @Test
     fun dequantizedErrorIsWithinHalfAStep() {
-        val vector = FloatArray(384) { (it * 37 % 101 - 50) / 50f }
+        val vector = FloatArray(768) { (it * 37 % 101 - 50) / 50f }
         val q = Int8Quantizer.quantize(vector)
         for (i in vector.indices) {
             assertEquals(vector[i], q.values[i] * q.scale, q.scale / 2 + 1e-6f)

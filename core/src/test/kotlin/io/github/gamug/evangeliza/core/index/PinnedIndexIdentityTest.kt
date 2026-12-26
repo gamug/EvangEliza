@@ -5,20 +5,20 @@ import org.junit.Test
 
 class PinnedIndexIdentityTest {
     @Test
-    fun matchesTheAdr012Pins() {
+    fun matchesTheAdr020Pins() {
         val identity = PinnedIndexIdentity.V1
         assertEquals(
-            "hotchpotch/vespa-onnx-intfloat-multilingual-e5-small@fae64dd042f95db0eaafb81a7ee69b23357a9095",
+            "Xenova/multilingual-e5-base@1ec9243030a27d1a115d5c340572074c125b58b2",
             identity.modelId
         )
         assertEquals(
-            "4a9854ba406d98231645c4b8df1525f6e21f03a2e13d56ffaea6d9e44b5e3d38",
+            "df7a9a29309e3ad491e1783adf8baee710262cc06079c7cbab63c630277fac94",
             identity.modelSha256
         )
         assertEquals(1, identity.preprocessingVersion)
         assertEquals(0, identity.normalizationVersion)
         assertEquals("passage: ", identity.passagePrefix)
         assertEquals("query: ", identity.queryPrefix)
-        assertEquals(384, PinnedIndexIdentity.DIMENSION)
+        assertEquals(768, PinnedIndexIdentity.DIMENSION)
     }
 }

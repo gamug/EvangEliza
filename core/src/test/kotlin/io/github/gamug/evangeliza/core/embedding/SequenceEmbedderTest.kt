@@ -46,20 +46,20 @@ class SequenceEmbedderTest {
     }
 
     @Test
-    fun embedPassesPinnedNamesIdsMaskAndTypes() {
+    fun embedPassesOnlyTheBaseExportInputs() {
         val session = FakeSession()
         SequenceEmbedder(session).embed(intArrayOf(5, 6, 7))
         val inputs = checkNotNull(session.lastInputs)
-        assertEquals(PinnedEncoder.INPUT_NAMES, inputs.keys)
+        assertEquals(setOf("input_ids", "attention_mask"), inputs.keys)
         assertArrayEquals(longArrayOf(5, 6, 7), inputs[PinnedEncoder.INPUT_IDS])
         assertArrayEquals(longArrayOf(1, 1, 1), inputs[PinnedEncoder.ATTENTION_MASK])
-        assertArrayEquals(longArrayOf(0, 0, 0), inputs[PinnedEncoder.TOKEN_TYPE_IDS])
         assertEquals(3, session.lastTokenCount)
     }
 
     @Test
-    fun rejectsSessionWithUnexpectedInputNames() {
-        val session = FakeSession(inputNames = setOf("input_ids", "attention_mask"))
+    fun rejectsTheSmallExportInputNames() {
+        val session =
+            FakeSession(inputNames = setOf("input_ids", "attention_mask", "token_type_ids"))
         assertThrows(IllegalStateException::class.java) { SequenceEmbedder(session) }
     }
 

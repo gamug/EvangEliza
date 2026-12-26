@@ -14,7 +14,7 @@ class Int8CosineScanTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val dimension = 384
+    private val dimension = 768
 
     private fun unitGaussian(random: Random): FloatArray = normalize(
         FloatArray(dimension) {

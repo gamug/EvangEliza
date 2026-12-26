@@ -1381,7 +1381,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-142 — Pin the base model identity in core and the index builder
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-041
 - **Depends on:** TASK-141
 - **Acceptance criteria:** AC-FR013-03, AC-FR013-04

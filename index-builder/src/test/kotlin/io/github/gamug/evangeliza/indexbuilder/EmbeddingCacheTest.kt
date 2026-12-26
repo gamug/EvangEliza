@@ -99,7 +99,7 @@ class EmbeddingCacheTest {
     @Test
     fun theKeyTextNamesEveryPart() {
         assertEquals(
-            "cache=1\npassage=raw\nversion=rv_1858\ncsvSha256=aa\nmodelSha256=bb\ndimension=384\n",
+            "cache=1\npassage=raw\nversion=rv_1858\ncsvSha256=aa\nmodelSha256=bb\ndimension=768\n",
             key.text()
         )
     }

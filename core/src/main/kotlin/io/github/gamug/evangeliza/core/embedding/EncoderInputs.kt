@@ -1,6 +1,9 @@
 package io.github.gamug.evangeliza.core.embedding
 
-/** The three int64 inputs of the pinned e5 export for one sequence (batch 1, no padding). */
+/**
+ * The int64 inputs for one sequence (batch 1, no padding). Token types are all 0 and are only sent to
+ * exports that declare token_type_ids (androidTest spike profiles); the pinned base export does not (adr-020).
+ */
 class EncoderInputs(
     val inputIds: LongArray,
     val attentionMask: LongArray,
