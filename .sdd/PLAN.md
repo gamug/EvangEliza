@@ -97,7 +97,7 @@ The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the d
 | Stage | Scope | Requirements | Work Items | Starts when |
 | :--- | :--- | :--- | :--- | :--- |
 | Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done. **Phase 0 passed on 2026-12-18** (go approved by the user): RSK-014, RSK-006, RSK-001 and RSK-018 all PASS and no FAIL needs an ADR |
-| Release 1, MVP | Reader, versions, notes, Charlar (one screen with the Buscar, Buscar en detalle, and Pensamiento profundo (disabled) modes) with provider setup, Crear prédica, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048`, `FR-049`, `FR-051` | WI-013 to WI-039 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
+| Release 1, MVP | Reader, versions, notes, Charlar (one screen with the Buscar, Buscar en detalle, and Pensamiento profundo (disabled) modes) with provider setup, Crear prédica, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048`, `FR-049`, `FR-051` | WI-013 to WI-039 and WI-041 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
 | Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | planned when the stage starts | Release 1 is released |
 | Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
 | Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people, offline Bible knowledge graph for Pensamiento profundo | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044`, `FR-050` | WI-040 (the other Work Items are planned when the stage starts) | Release 3 is released, after the dataset license and numbering checks |
@@ -509,7 +509,7 @@ Audit the app and add tests: the manifest permissions, no account, no analytics 
 ### WI-034 — Release build, signing, and install delivery
 
 **Parent:** FR-027  
-**Depends on:** WI-026, WI-033  
+**Depends on:** WI-026, WI-033, WI-041  
 **Acceptance criteria:** AC-FR027-02, AC-FR003-01, AC-FR013-01, AC-FR013-02, AC-FR020-02
 
 Configure the release build (R8 rules, version code, and the asset delivery chosen in WI-011: the base module, with no asset pack, per RSK-018) and add a check that HF_TOKEN is not in the bundle (`RSK-008`). Set up Play App Signing with an upload key kept outside the repository. Then verify the release candidate on the reference device and an API 26 emulator. Report: `docs/releases/release-1.md`.
@@ -547,6 +547,16 @@ Release 4. Planned with WI-038 and started when Release 4 starts. In Release 1 P
 **Dataset decision:** pending TASK-134.
 
 **Exit criteria:** adr-018 is Accepted, the offline traversal tests pass, the Pensamiento profundo request tests pass, US-005 SCENARIO 6 (Pensamiento profundo working mode, Release 4) passes, coverage passes, and the gate passes.
+
+### WI-041 — Switch the search model to multilingual-e5-base (adr-020)
+
+**Parent:** FR-013  
+**Depends on:** WI-026  
+**Acceptance criteria:** AC-FR013-02, AC-FR013-03, AC-FR013-04, AC-FR013-05, AC-FR013-06
+
+Release 1. Added on 2026-12-26 from adr-020 (Accepted 2026-12-21) and constitution 2.0.0: the on-device embedding model becomes `Xenova/multilingual-e5-base` int8 (279 MB, 768 dimensions), with no rerank step. The index format of adr-019 and preprocessing version 1 do not change; the model identity and the dimension do, so every index is rebuilt and installed indexes of the small model are rejected (`MODEL_MISMATCH`). Order: tokenizer parity first, then the pinned identity and the index builder, then the app, then the indexes and their upload, then the quality report, then the size and device checks. Each task is one pull request. The user uploads the new index files to the Hugging Face dataset (or instructs the assistant to, with the token read inside a script and never printed), and the hosted small-model files are replaced only after the user's approval. This Work Item does not close WI-026: the Q19 threshold and the relevance indicator stay open there (TASK-091). Phone measurements are collected in one checklist at the end (TASK-146). If the base module or the 4 GB device check fails, the work stops and a new ADR is proposed (asset pack, or a return to the small model), as adr-020 states.
+
+**Exit criteria:** The app, the index builder and the hosted indexes use `multilingual-e5-base`; tokenizer parity reports 0 mismatches; the quality report is updated for all three versions; the Play install size and the 4 GB warm p95 are measured and recorded; the gate passes.
 
 ## Planning rules
 
