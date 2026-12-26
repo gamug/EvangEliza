@@ -1413,7 +1413,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-146 — Measure the Play size and the 4 GB device latency with the base model
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-041
 - **Depends on:** TASK-145
 - **Acceptance criteria:** AC-FR013-05, AC-FR013-06
