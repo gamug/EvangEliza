@@ -1,6 +1,6 @@
 package io.github.gamug.evangeliza.core.embedding
 
-/** Turns token ids into unit-length multilingual-e5-small embeddings through an [EncoderSession]. Synchronous. */
+/** Turns token ids into unit-length multilingual-e5-base embeddings through an [EncoderSession]. Synchronous. */
 class SequenceEmbedder(private val session: EncoderSession) {
     init {
         check(session.inputNames == PinnedEncoder.INPUT_NAMES) {
@@ -14,8 +14,7 @@ class SequenceEmbedder(private val session: EncoderSession) {
         val named =
             mapOf(
                 PinnedEncoder.INPUT_IDS to inputs.inputIds,
-                PinnedEncoder.ATTENTION_MASK to inputs.attentionMask,
-                PinnedEncoder.TOKEN_TYPE_IDS to inputs.tokenTypeIds
+                PinnedEncoder.ATTENTION_MASK to inputs.attentionMask
             )
         val hidden = session.run(named, tokenIds.size)
         checkShape(hidden, tokenIds.size)

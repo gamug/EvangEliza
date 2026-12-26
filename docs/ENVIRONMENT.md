@@ -245,6 +245,8 @@ Determinism check (RSK-004):
 
 It builds a small invented excerpt (`index-builder/src/test/resources/determinism/excerpt.csv`) twice with the real model and fails if the two builds differ. It then compares the result with `excerpt-real-model.sha256` in the same folder: the hash must match, or the file must be within tolerance of the stored reference file `excerpt-real-model.vec` (int8 values differ by at most 1, scales by at most 0.1%), because floating-point kernels can differ between CPU types. If no hash is stored yet, it prints the hash and skips the comparison. The gate runs a hermetic version of this test with a fake encoder and the stored `excerpt-fake.sha256`.
 
+Real-model embedding check (TASK-142): `./gradlew :index-builder:realModelEmbedding` embeds three invented sentences with the base model and checks the input names, 768 values, finite values and unit length. Local only, like the determinism check.
+
 ## Evaluating search quality (TASK-090)
 
 This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder:evaluateSearch` runs the approved Spanish query set (`index-builder/src/test/resources/eval/search-queries-es.tsv`, TASK-089) against the real indexes with the real model and prints the top-5 hit rate of each version (AC-FR013-02).

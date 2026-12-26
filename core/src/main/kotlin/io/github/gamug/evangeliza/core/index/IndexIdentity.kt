@@ -21,12 +21,11 @@ data class IndexExpectation(
     val bibleVersion: String
 )
 
-/** The identity pinned by adr-012 and adr-019. */
+/** The identity pinned by adr-020 and adr-019. */
 object PinnedIndexIdentity {
-    const val MODEL_ID =
-        "hotchpotch/vespa-onnx-intfloat-multilingual-e5-small@fae64dd042f95db0eaafb81a7ee69b23357a9095"
-    const val MODEL_SHA256 = "4a9854ba406d98231645c4b8df1525f6e21f03a2e13d56ffaea6d9e44b5e3d38"
-    const val DIMENSION = 384
+    const val MODEL_ID = "Xenova/multilingual-e5-base@1ec9243030a27d1a115d5c340572074c125b58b2"
+    const val MODEL_SHA256 = "df7a9a29309e3ad491e1783adf8baee710262cc06079c7cbab63c630277fac94"
+    const val DIMENSION = 768
 
     val V1: IndexIdentity =
         IndexIdentity(

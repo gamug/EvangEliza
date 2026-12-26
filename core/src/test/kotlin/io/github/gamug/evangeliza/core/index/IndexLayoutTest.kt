@@ -18,16 +18,16 @@ class IndexLayoutTest {
 
     @Test
     fun fullVersion() {
-        val layout = IndexLayout.of(31102, 384)
+        val layout = IndexLayout.of(31102, 768)
         assertEquals(262144L, layout.vectorsOffset)
-        assertEquals(12205312L, layout.fileSize)
+        assertEquals(24148480L, layout.fileSize)
     }
 
     @Test
     fun reina1858() {
-        val layout = IndexLayout.of(7957, 384)
+        val layout = IndexLayout.of(7957, 768)
         assertEquals(81920L, layout.vectorsOffset)
-        assertEquals(3137408L, layout.fileSize)
+        assertEquals(6192896L, layout.fileSize)
     }
 
     @Test

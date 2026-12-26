@@ -42,9 +42,11 @@ tasks.withType<Detekt>().configureEach {
 
 tasks.test {
     useJUnit()
-    // CI and the gate run this task. The real-model check needs the 118 MB model files, so it runs only in :index-builder:indexDeterminism.
+    // CI and the gate run this task. The real-model checks need the 279 MB model file, so they run only in
+    // :index-builder:indexDeterminism and :index-builder:realModelEmbedding.
     filter {
         excludeTestsMatching("*.RealModelDeterminismTest")
+        excludeTestsMatching("*.RealModelEmbeddingTest")
     }
     // SearchQuerySetTest checks that every approved query is in the tokenizer parity queries file.
     val parityQueries =
@@ -83,7 +85,7 @@ tasks.register<JavaExec>("buildIndexes") {
         "--model-dir",
         property(
             "evangeliza.modelDir",
-            root.dir("models/multilingual-e5-small").asFile.absolutePath
+            root.dir("models/multilingual-e5-base").asFile.absolutePath
         ),
         "--out-dir",
         property("evangeliza.indexOutDir", root.dir("indexes").asFile.absolutePath),
@@ -117,7 +119,7 @@ tasks.register<JavaExec>("evaluateSearch") {
         "--model-dir",
         property(
             "evangeliza.modelDir",
-            root.dir("models/multilingual-e5-small").asFile.absolutePath
+            root.dir("models/multilingual-e5-base").asFile.absolutePath
         ),
         "--index-dir",
         property("evangeliza.indexDir", root.dir("indexes").asFile.absolutePath),
@@ -163,7 +165,7 @@ tasks.register<JavaExec>("evaluatePreprocessing") {
         "--model-dir",
         property(
             "evangeliza.modelDir",
-            root.dir("models/multilingual-e5-small").asFile.absolutePath
+            root.dir("models/multilingual-e5-base").asFile.absolutePath
         ),
         "--cache-dir",
         layout.buildDirectory.dir("experiments").get().asFile.absolutePath,
@@ -205,7 +207,33 @@ tasks.register<Test>("indexDeterminism") {
     systemProperty(
         "evangeliza.modelDir",
         providers.gradleProperty("evangeliza.modelDir")
-            .orElse(root.dir("models/multilingual-e5-small").asFile.absolutePath)
+            .orElse(root.dir("models/multilingual-e5-base").asFile.absolutePath)
+            .get()
+    )
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+        exceptionFormat = TestExceptionFormat.FULL
+    }
+}
+
+// Local only (TASK-142): embeds three invented sentences with the real model and checks the vectors (adr-020). It
+// needs the model files, so it is not part of CI or the gate.
+tasks.register<Test>("realModelEmbedding") {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    description =
+        "Local only: embeds three invented sentences with the real model and checks the vectors."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnit()
+    filter {
+        includeTestsMatching("*.RealModelEmbeddingTest")
+    }
+    maxHeapSize = "1g"
+    systemProperty(
+        "evangeliza.modelDir",
+        providers.gradleProperty("evangeliza.modelDir")
+            .orElse(root.dir("models/multilingual-e5-base").asFile.absolutePath)
             .get()
     )
     outputs.upToDateWhen { false }
@@ -219,7 +247,7 @@ jacoco {
     toolVersion = libs.versions.jacoco.get()
 }
 
-// Coverage gate (docs/PRODUCT.md section 6, adr-013): every index-builder class except two that need the 118 MB model
+// Coverage gate (docs/PRODUCT.md section 6, adr-013): every index-builder class except two that need the 279 MB model
 // and so can never run in the gate: the ONNX Runtime adapter (OrtJvmEncoderSession) and the main function
 // (IndexBuilderMainKt). Their logic is thin; the real run is checked by :index-builder:indexDeterminism and TASK-075.
 val coveredPackages = listOf("io/github/gamug/evangeliza/indexbuilder/**")

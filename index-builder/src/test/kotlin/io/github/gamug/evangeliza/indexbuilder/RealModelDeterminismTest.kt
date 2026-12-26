@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Local only (`:index-builder:indexDeterminism`), never part of CI or the gate: it needs the real model (adr-012).
+ * Local only (`:index-builder:indexDeterminism`), never part of CI or the gate: it needs the real model (adr-020).
  * Rule A (adr-019): two builds on this machine must be identical. Against the stored hash of the invented excerpt the
  * result must be exact, or within [IndexTolerance] of the stored reference file. If no hash is stored yet, the test
  * prints the hash and skips the comparison.
@@ -27,7 +27,7 @@ class RealModelDeterminismTest {
         check(modelFile.isFile) { "MISSING: ${modelFile.path}" }
         val modelHash = Sha256.hex(Sha256.ofFile(modelFile))
         check(modelHash == PinnedIndexIdentity.MODEL_SHA256) {
-            "Model SHA-256 is $modelHash, expected the adr-012 value"
+            "Model SHA-256 is $modelHash, expected the adr-020 value"
         }
         val tokenizer = E5TokenizerLoader.fromModelDir(modelDir)
         return OrtJvmEncoderSession.open(modelFile).use { session ->

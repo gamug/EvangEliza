@@ -14,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-private const val EMBEDDING_SIZE = 384
+private const val EMBEDDING_SIZE = 768
 
 /** Test helper: a store over a plain folder, with a canned installation. */
 internal class FakeSearchAssetStore(
