@@ -32,10 +32,28 @@ internal fun readAddedTokens(value: Any?): List<AddedToken> =
         AddedToken(content, token.member(path, "id").requireInt("$path.id"), lstrip)
     }
 
-/** Checks the normalizer is exactly Precompiled then Replace(" {2,}" -> " ") and returns the charsmap text. */
-internal fun readCharsMapText(value: Any?): String {
+/** The normalizer: the charsmap text, and whether runs of spaces are collapsed after it. */
+internal class NormalizerSection(val charsMapText: String, val collapseSpaces: Boolean)
+
+/** Reads the normalizer: Precompiled alone (base), or Precompiled then Replace (small). */
+internal fun readNormalizer(value: Any?): NormalizerSection {
     val normalizer = value.requireObject("normalizer")
-    requireEqual("normalizer.type", normalizer.member("normalizer", "type"), "Sequence")
+    return when (val type = normalizer.member("normalizer", "type")) {
+        "Sequence" -> readSequenceNormalizer(normalizer)
+
+        "Precompiled" -> {
+            normalizer.requireKeys("normalizer", setOf("type", "precompiled_charsmap"))
+            val charsMap = normalizer.member("normalizer", "precompiled_charsmap")
+            val text = charsMap as? String
+                ?: unsupported("normalizer.precompiled_charsmap", charsMap, "a string")
+            NormalizerSection(text, collapseSpaces = false)
+        }
+
+        else -> unsupported("normalizer.type", type, "\"Sequence\" or \"Precompiled\"")
+    }
+}
+
+private fun readSequenceNormalizer(normalizer: Map<*, *>): NormalizerSection {
     normalizer.requireKeys("normalizer", setOf("type", "normalizers"))
     val steps = normalizer.member("normalizer", "normalizers").requireList("normalizer.normalizers")
     requireEqual("normalizer.normalizers.size", steps.size, 2)
@@ -53,31 +71,81 @@ internal fun readCharsMapText(value: Any?): String {
     )
     requireEqual("normalizer.normalizers[1]", steps[1], replace)
     val charsMap = precompiled.member("normalizer.normalizers[0]", "precompiled_charsmap")
-    return charsMap as? String
-        ?: unsupported("normalizer.normalizers[0].precompiled_charsmap", charsMap, "a string")
+    return NormalizerSection(
+        charsMap as? String
+            ?: unsupported("normalizer.normalizers[0].precompiled_charsmap", charsMap, "a string"),
+        collapseSpaces = true
+    )
 }
 
-/** Checks that the pre-tokenizer is Metaspace with the replacement U+2581 and the prepend scheme "always". */
-internal fun checkPreTokenizer(value: Any?) {
+/**
+ * Reads the pre-tokenizer and returns true for the base layout (WhitespaceSplit then Metaspace),
+ * false for the small layout (Metaspace alone).
+ */
+internal fun readPreTokenizer(value: Any?): Boolean {
     val tokenizer = value.requireObject("pre_tokenizer")
-    tokenizer.requireKeys("pre_tokenizer", PRE_TOKENIZER_KEYS)
-    requireEqual("pre_tokenizer.type", tokenizer.member("pre_tokenizer", "type"), "Metaspace")
+    return when (val type = tokenizer.member("pre_tokenizer", "type")) {
+        "Metaspace" -> {
+            // The small layout writes prepend_scheme explicitly; it stays required there.
+            requireEqual(
+                "pre_tokenizer.prepend_scheme",
+                tokenizer.member("pre_tokenizer", "prepend_scheme"),
+                "always"
+            )
+            checkMetaspace(tokenizer, "pre_tokenizer")
+            false
+        }
+
+        "Sequence" -> {
+            tokenizer.requireKeys("pre_tokenizer", setOf("type", "pretokenizers"))
+            val items = tokenizer.member("pre_tokenizer", "pretokenizers")
+                .requireList("pre_tokenizer.pretokenizers")
+            requireEqual("pre_tokenizer.pretokenizers.size", items.size, 2)
+            val split = mapOf("type" to "WhitespaceSplit")
+            requireEqual("pre_tokenizer.pretokenizers[0]", items[0], split)
+            val path = "pre_tokenizer.pretokenizers[1]"
+            checkMetaspace(items[1].requireObject(path), path)
+            true
+        }
+
+        else -> unsupported("pre_tokenizer.type", type, "\"Metaspace\" or \"Sequence\"")
+    }
+}
+
+// Metaspace with replacement U+2581 and prepend scheme "always" (or add_prefix_space true).
+private fun checkMetaspace(obj: Map<*, *>, path: String) {
+    obj.requireKeys(path, PRE_TOKENIZER_KEYS)
+    requireEqual("$path.type", obj.member(path, "type"), "Metaspace")
     requireEqual(
-        "pre_tokenizer.replacement",
-        tokenizer.member("pre_tokenizer", "replacement"),
+        "$path.replacement",
+        obj.member(path, "replacement"),
         MetaspacePreTokenizer.REPLACEMENT.toString()
     )
-    requireEqual(
-        "pre_tokenizer.prepend_scheme",
-        tokenizer.member("pre_tokenizer", "prepend_scheme"),
-        "always"
-    )
-    if (tokenizer.containsKey(
-            "split"
-        )
-    ) {
-        requireEqual("pre_tokenizer.split", tokenizer["split"], true)
+    if (obj.containsKey("prepend_scheme")) {
+        requireEqual("$path.prepend_scheme", obj["prepend_scheme"], "always")
+    } else {
+        requireEqual("$path.add_prefix_space", obj.member(path, "add_prefix_space"), true)
     }
+    if (obj.containsKey("add_prefix_space")) {
+        requireEqual("$path.add_prefix_space", obj["add_prefix_space"], true)
+    }
+    if (obj.containsKey("split")) requireEqual("$path.split", obj["split"], true)
+}
+
+/** Picks the layout from the two sections; any other pair of sections is not a pinned export. */
+internal fun selectLayout(
+    normalizer: NormalizerSection,
+    whitespaceSplit: Boolean
+): TokenizerLayout = when {
+    normalizer.collapseSpaces && !whitespaceSplit -> TokenizerLayout.SMALL
+
+    !normalizer.collapseSpaces && whitespaceSplit -> TokenizerLayout.BASE
+
+    else -> unsupported(
+        "normalizer and pre_tokenizer",
+        "collapseSpaces=${normalizer.collapseSpaces}, whitespaceSplit=$whitespaceSplit",
+        "the layout of multilingual-e5-small or multilingual-e5-base"
+    )
 }
 
 /** Checks the single template is `<s> A </s>` and returns the ids of `<s>` and `</s>`. */

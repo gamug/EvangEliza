@@ -3,10 +3,19 @@ package io.github.gamug.evangeliza.core.tokenizer
 private const val MAX_CLUSTER_BYTES = 6
 private const val SPACE = ' '
 
-/** The normalizer sequence of tokenizer.json: the Precompiled charsmap, then Replace(" {2,}" -> " "). */
-internal class Normalizer(private val charsMap: PrecompiledCharsMap) {
+/**
+ * The normalizer of tokenizer.json: the Precompiled charsmap, then, when [collapseSpaces] is true
+ * (the small layout), Replace(" {2,}" -> " ").
+ */
+internal class Normalizer(
+    private val charsMap: PrecompiledCharsMap,
+    private val collapseSpaces: Boolean
+) {
     /** Returns [text] normalized. */
-    fun normalize(text: String): String = collapseSpaces(applyCharsMap(text))
+    fun normalize(text: String): String {
+        val mapped = applyCharsMap(text)
+        return if (collapseSpaces) collapseSpaceRuns(mapped) else mapped
+    }
 
     private fun applyCharsMap(text: String): String {
         val out = StringBuilder(text.length)
@@ -32,7 +41,7 @@ internal class Normalizer(private val charsMap: PrecompiledCharsMap) {
         return out.toString()
     }
 
-    private fun collapseSpaces(text: String): String {
+    private fun collapseSpaceRuns(text: String): String {
         val out = StringBuilder(text.length)
         for (c in text) {
             if (c != SPACE || out.isEmpty() || out[out.length - 1] != SPACE) out.append(c)

@@ -12,8 +12,8 @@ class NormalizerTest {
             "\u00A0" to " ",
             "q" to "Q"
         )
-    private val normalizer =
-        Normalizer(PrecompiledCharsMap.fromBase64(DoubleArrayBuilder.charsMapBase64(rules)))
+    private val charsMap = PrecompiledCharsMap.fromBase64(DoubleArrayBuilder.charsMapBase64(rules))
+    private val normalizer = Normalizer(charsMap, collapseSpaces = true)
 
     @Test
     fun leavesTextWithoutRulesAlone() {
@@ -41,6 +41,12 @@ class NormalizerTest {
     fun collapsesRunsOfSpaces() {
         assertEquals("x y", normalizer.normalize("x   y"))
         assertEquals(" x ", normalizer.normalize("   x    "))
+    }
+
+    @Test
+    fun keepsSpaceRunsWithoutCollapse() {
+        val base = Normalizer(charsMap, collapseSpaces = false)
+        assertEquals("a  b", base.normalize("a  b"))
     }
 
     @Test

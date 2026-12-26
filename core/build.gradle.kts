@@ -129,7 +129,7 @@ tasks.register<Test>("tokenizerFixture") {
         providers.gradleProperty("evangeliza.modelDir")
             .orElse(
                 rootProject.layout.projectDirectory.dir(
-                    "models/multilingual-e5-small"
+                    "models/multilingual-e5-base"
                 ).asFile.absolutePath
             )
             .get()
@@ -154,7 +154,7 @@ tasks.register<Test>("tokenizerParity") {
     val root = rootProject.layout.projectDirectory
     val defaults =
         mapOf(
-            "evangeliza.modelDir" to root.dir("models/multilingual-e5-small").asFile.absolutePath,
+            "evangeliza.modelDir" to root.dir("models/multilingual-e5-base").asFile.absolutePath,
             "evangeliza.bibleDir" to root.dir("bible").asFile.absolutePath,
             "evangeliza.oracleDir" to root.dir("tokenizer-oracle").asFile.absolutePath,
             "evangeliza.parityQueries" to

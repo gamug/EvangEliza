@@ -6,12 +6,12 @@ import java.security.MessageDigest
 
 internal const val FIX_MODEL = "Fix: download per docs/ENVIRONMENT.md (Tokenizer oracle)"
 
-// name: size in bytes (adr-012); the SHA-256 comes from the manifest.
+// name: size in bytes (adr-020); the SHA-256 comes from the manifest.
 private val MODEL_FILE_SIZES =
     mapOf(
-        "tokenizer.json" to 17082821L,
-        "tokenizer_config.json" to 1172L,
-        "config.json" to 681L,
+        "tokenizer.json" to 17082660L,
+        "tokenizer_config.json" to 418L,
+        "config.json" to 686L,
         "special_tokens_map.json" to 280L
     )
 

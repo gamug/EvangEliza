@@ -113,22 +113,22 @@ The tokenizer oracle gives the reference token IDs that the Kotlin tokenizer is 
 python -m pip install tokenizers==0.23.3
 ```
 
-It reads four small files of the model folder, which the script checks by size and SHA-256 before it loads them. If you have not downloaded the model yet, download only these four files (not the 118 MB model file):
+It reads four small files of the model folder, which the script checks by size and SHA-256 before it loads them. If you have not downloaded the model yet, download only these four files (not the 279 MB model file). The oracle and the two Kotlin checks below use the base files (adr-020, TASK-141), while the app build and the index builder use `models/multilingual-e5-small` until TASK-142 and TASK-143:
 
 ```bash
 (
   set -euo pipefail
-  mkdir -p models/multilingual-e5-small
-  cd models/multilingual-e5-small
-  base=https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small/resolve/fae64dd042f95db0eaafb81a7ee69b23357a9095
+  mkdir -p models/multilingual-e5-base
+  cd models/multilingual-e5-base
+  base=https://huggingface.co/Xenova/multilingual-e5-base/resolve/1ec9243030a27d1a115d5c340572074c125b58b2
   for f in tokenizer.json special_tokens_map.json tokenizer_config.json config.json; do
     curl --fail --location --retry 3 --connect-timeout 30 --output "$f" "$base/$f"
   done
   sha256sum -c <<'EOF'
-6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790  tokenizer.json
+62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626  tokenizer.json
 06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f  special_tokens_map.json
-abb78061a3b9cc3aa7623520f08cc4c2d10942ca1531bdf8f303937b2e7a3b56  tokenizer_config.json
-c1f0a8bd380f3e760f49f1a5afc96bd19e1fa33327d993e78dedfdd4d2fce291  config.json
+efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15  tokenizer_config.json
+4c27930e59106027abab56f7531c1fa6b14bbf31e8229ec36d68affa4e869bcd  config.json
 EOF
 )
 ```
@@ -148,13 +148,13 @@ python scripts/tokenizer_oracle.py corpus --queries core/src/test/resources/toke
 
 To regenerate the fixture after a deliberate change of `input.txt`, run `python scripts/tokenizer_oracle.py fixture`, review the diff, then run `python scripts/tokenizer_oracle.py fixture --check`. The fixture uses only public domain verses (Reina Valera 1858 and 1909).
 
-Kotlin tokenizer fixture check: `./gradlew :core:tokenizerFixture` (local only, never part of CI or the gate) runs `TokenizerFixtureTest`, which needs the four model files in `models/multilingual-e5-small/` (or another folder given with `-Pevangeliza.modelDir=DIR`), checks their size and SHA-256, loads the Kotlin tokenizer from them, and compares its token IDs line by line with `expected.jsonl` and with `edge-expected.jsonl` (the edge fixture, generated with `python scripts/tokenizer_oracle.py encode --input edge-input.txt --output edge-expected.jsonl`); it fails with `MISSING: ...` when a file or the folder is absent and prints the first mismatching lines otherwise.
+Kotlin tokenizer fixture check: `./gradlew :core:tokenizerFixture` (local only, never part of CI or the gate) runs `TokenizerFixtureTest`, which needs the four model files in `models/multilingual-e5-base/` (or another folder given with `-Pevangeliza.modelDir=DIR`), checks their size and SHA-256, loads the Kotlin tokenizer from them, and compares its token IDs line by line with `expected.jsonl` and with `edge-expected.jsonl` (the edge fixture, generated with `python scripts/tokenizer_oracle.py encode --input edge-input.txt --output edge-expected.jsonl`); it fails with `MISSING: ...` when a file or the folder is absent and prints the first mismatching lines otherwise.
 
 Bible CSV check: `./gradlew :core:bibleCsvCheck` (local only, not part of CI or the gate) runs `BibleCsvRealFilesTest`, which parses `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv` in `bible/` (or another folder given with `-Pevangeliza.bibleDir=DIR`) with the app's reader, so it also checks that the verses are in order and unique, and that every verse has a stable, non-empty normalized form. It fails with `MISSING: ...` when a file is absent and prints counts only, never verse text.
 
 Kotlin tokenizer parity check: `./gradlew :core:tokenizerParity` (local only, not part of CI or the gate) runs `TokenizerParityTest`, which loads the Kotlin tokenizer, reads `bible/` and the queries file `core/src/test/resources/tokenizer/parity-queries.txt`, checks that the oracle output of the section above matches them, and compares the token IDs of every verse and query with the oracle output. The queries file holds the 43 edge-case queries of TASK-025 followed by the queries of the approved search evaluation set `index-builder/src/test/resources/eval/search-queries-es.tsv` (TASK-089) that are not already in it; `SearchQuerySetTest` in `:index-builder:test` fails when an approved query is missing from the queries file. After a change to either file, regenerate the oracle output with the `corpus` command above.
 
-The task reads five Gradle properties, each with a default: `-Pevangeliza.modelDir=DIR` (default `models/multilingual-e5-small`), `-Pevangeliza.bibleDir=DIR` (default `bible`), `-Pevangeliza.oracleDir=DIR` (default `tokenizer-oracle`), `-Pevangeliza.parityQueries=FILE` (default the queries file above) and `-Pevangeliza.parityReport=FILE` (default `core/build/reports/tokenizer-parity/parity.txt`).
+The task reads five Gradle properties, each with a default: `-Pevangeliza.modelDir=DIR` (default `models/multilingual-e5-base`), `-Pevangeliza.bibleDir=DIR` (default `bible`), `-Pevangeliza.oracleDir=DIR` (default `tokenizer-oracle`), `-Pevangeliza.parityQueries=FILE` (default the queries file above) and `-Pevangeliza.parityReport=FILE` (default `core/build/reports/tokenizer-parity/parity.txt`).
 
 The task fails loudly with one of four messages: `MISSING:` (an input file or folder is absent), `STALE:` (the oracle manifest lacks a field or an entry, which means an older script version or another set of sources wrote it; regenerate with the `corpus` command above), `CORRUPT:` (an oracle file does not match the SHA-256 or the row count of the manifest) and `INPUT:` (a source file or its parsed texts no longer match the `input_sha256` or `texts_sha256` of the manifest, or the verse ids differ). Each message ends with a `Fix:` line.
 
@@ -385,7 +385,7 @@ After a USB drop (for example Samsung Auto Blocker under an organization policy)
 
 The search benchmark can load a larger embedding model to compare it with the shipped small one (WI-026). `-e model small` (the default) keeps the RSK-001 path, so its numbers stay comparable. `-e model base` loads `multilingual-e5-base` (768 dimensions, `model_quantized.onnx`, 278647662 bytes) through a test-only embedder; the synthetic vectors use the 768 dimension. The app itself is not changed.
 
-Limit: the app tokenizer rejects the `tokenizer.json` of the base model and of the reranker. Every profile and the reranker therefore tokenize with the tokenizer of the small model, taken from `tokenizerDir` (default: the small model folder). The vocabulary is the same XLM-R one, so token counts and tensor shapes are realistic and only latency is measured; the ids are not the ones the base model would see. The run fails when that tokenizer has more than 250002 pieces.
+Limit: the app tokenizer accepts the base `tokenizer.json` from TASK-141 on, but profiles still tokenize with `tokenizerDir` (default: the small model folder) until TASK-143, and the reranker's `tokenizer.json` is unchecked. Every profile and the reranker therefore tokenize with the tokenizer of the small model. The vocabulary is the same XLM-R one, so token counts and tensor shapes are realistic and only latency is measured; the ids are not the ones the base model would see. The run fails when that tokenizer has more than 250002 pieces.
 
 Push the base model files (Git Bash needs `MSYS_NO_PATHCONV=1` before `adb push`, or it rewrites the device paths):
 
@@ -682,6 +682,6 @@ All actions are pinned to commit SHAs. Dependabot proposes updates to the action
 - **MISSING zipalign**: install build-tools 36.0.0 (`sdkmanager "build-tools;36.0.0"`), or pass `--build-tools VERSION` for an installed version.
 - **MISSING: the Python package tokenizers**: run `python -m pip install tokenizers==0.23.3`. The package is for the developer machine only; do not add it to CI or the hooks.
 - **FAILED: tokenizers X is installed; the oracle is pinned to 0.23.3**: run `python -m pip install tokenizers==0.23.3`. Do not change the pin without an approved ADR.
-- **FAILED: the tokenizer files do not match adr-012**: delete the named files in `models/multilingual-e5-small/` and download them again with the block in the Tokenizer oracle section.
+- **FAILED: the tokenizer files do not match adr-020**: delete the named files in `models/multilingual-e5-base/` and download them again with the block in the Tokenizer oracle section.
 - **sha256sum FAILED or curl error 22 on the bundletool jar**: delete `tools/bundletool/bundletool-all-1.18.3.jar` and download it again with the block in the section `Play size measurement (bundletool)`. A 404 means the URL does not match the pinned release. Do not change the pin without an approved change.
 - **`bundleRelease` fails in the measurement worktree**: check that `local.properties` or `ANDROID_HOME` is set in the worktree and that the assets are in `app/src/main/assets/`. If `lintVitalRelease` or the signing step fails for another reason, stop and report it; do not skip the task with `-x` and do not change the build files in `master`.
