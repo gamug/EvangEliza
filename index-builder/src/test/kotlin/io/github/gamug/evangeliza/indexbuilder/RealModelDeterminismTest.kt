@@ -12,7 +12,8 @@ import org.junit.Test
  * Local only (`:index-builder:indexDeterminism`), never part of CI or the gate: it needs the real model (adr-020).
  * Rule A (adr-019): two builds on this machine must be identical. Against the stored hash of the invented excerpt the
  * result must be exact, or within [IndexTolerance] of the stored reference file. If no hash is stored yet, the test
- * prints the hash and skips the comparison.
+ * prints the hash and skips the comparison. With `-Pevangeliza.excerptOut=<file>` it also writes the excerpt, to
+ * re-baseline the stored reference after a model change.
  */
 class RealModelDeterminismTest {
     private val modelDir = File(requireNotNull(System.getProperty("evangeliza.modelDir")))
@@ -42,6 +43,10 @@ class RealModelDeterminismTest {
         assertArrayEquals("two builds on this machine differ", first, second)
         val hash = Sha256.hex(Sha256.digest(first))
         println("real-model excerpt hash: $hash (${first.size} bytes)")
+        System.getProperty("evangeliza.excerptOut")?.let { path ->
+            File(path).writeBytes(first)
+            println("Wrote the excerpt to $path (the new excerpt-real-model.vec)")
+        }
         val stored = resource("excerpt-real-model.sha256")?.toString(Charsets.UTF_8)?.trim()
         if (stored == null) {
             println("No stored excerpt-real-model.sha256: comparison skipped")

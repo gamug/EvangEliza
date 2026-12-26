@@ -240,6 +240,8 @@ Options, each as `-Pname=value`:
 
 For each version the task writes `<version>.vec` and `<version>.vec.sha256` (the full-file SHA-256 in `sha256sum` format). A file is written under a temporary name, read back with every check including the payload hash, and only then moved into place. The log shows versions, counts and sizes, never verse text. A full version takes about 6 minutes on the PC. Expected sizes: 24148480 bytes for `rvg_2004` and `rv_1909`, 6192896 bytes for `rv_1858`.
 
+Hosting (TASK-144): `rv_1909.vec` and `rv_1858.vec` are downloaded from the public dataset `gamug/evangeliza-vectors`, and the app accepts a file only if its size and SHA-256 match `app/src/main/assets/vectors/manifest.properties`. After a rebuild, the owner replaces the two hosted files (the assistant never uploads without approval; the token is read from `.env` only inside an upload script and never printed), then the manifest takes the new sizes and the `.vec.sha256` hashes from `indexes/`. `rvg_2004.vec` is bundled and is not hosted. An app build older than WI-041 rejects the new files and a newer build rejects the old ones (`MODEL_MISMATCH`).
+
 Determinism check (RSK-004):
 
 ```bash
