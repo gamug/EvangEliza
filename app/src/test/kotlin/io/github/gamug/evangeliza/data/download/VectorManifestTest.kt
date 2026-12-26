@@ -40,8 +40,8 @@ class VectorManifestTest {
         val entries = VectorManifest.parse(committed())
 
         assertEquals(setOf("rv_1909", "rv_1858"), entries.keys)
-        assertEquals(12_205_312L, entries.getValue("rv_1909").bytes)
-        assertEquals(3_137_408L, entries.getValue("rv_1858").bytes)
+        assertEquals(24_148_480L, entries.getValue("rv_1909").bytes)
+        assertEquals(6_192_896L, entries.getValue("rv_1858").bytes)
         entries.values.forEach {
             assertTrue(it.url, it.url.startsWith("https://huggingface.co/datasets/"))
             assertTrue(it.sha256, Regex("^[0-9a-f]{64}$").matches(it.sha256))

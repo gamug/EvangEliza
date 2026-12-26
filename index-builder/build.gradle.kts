@@ -203,6 +203,9 @@ tasks.register<Test>("indexDeterminism") {
     filter {
         includeTestsMatching("*.RealModelDeterminismTest")
     }
+    providers.gradleProperty("evangeliza.excerptOut").orNull?.let {
+        systemProperty("evangeliza.excerptOut", it)
+    }
     maxHeapSize = "1g"
     systemProperty(
         "evangeliza.modelDir",

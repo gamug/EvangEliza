@@ -655,3 +655,7 @@ Record completed Work Items and their associated tasks here after verification. 
 
 ### adr-020 — Clarify the model inputs (approved by gamug, 2026-12-26)
 - adr-020 now states that the base model declares only `input_ids` and `attention_mask`, so the app and the index builder send two inputs; adr-019 and adr-012 list `token_type_ids` for the small model. Token types are all 0, so preprocessing version 1 and the vectors keep their meaning. No code change.
+
+### WI-041 — Rebuild the three indexes with the base model (TASK-144, local part)
+- `rvg_2004.vec`, `rv_1909.vec` and `rv_1858.vec` were rebuilt with `multilingual-e5-base` at 768 dimensions: 24148480, 24148480 and 6192896 bytes, as adr-020 predicts; the `.sha256` sidecars match the files. The determinism check (`:index-builder:indexDeterminism`) shows two identical builds; `excerpt-real-model.vec` and `.sha256` were re-baselined (22528 bytes, `8c87b633…e321`), and the test can now write the excerpt with `-Pevangeliza.excerptOut=<file>`. The download manifest holds the new sizes and hashes of `rv_1909` and `rv_1858` (`VectorManifestTest` updated).
+- The two hosted files in `gamug/evangeliza-vectors` still hold the small-model indexes until the owner uploads the new ones; until then the app rejects the downloads. TASK-144 stays unticked until the upload is verified.
