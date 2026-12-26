@@ -1366,3 +1366,55 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Depends on:** TASK-133, TASK-136, TASK-105, TASK-103
 - **Acceptance criteria:** AC-FR050-02
 - **Action:** Combine the graph traversal results with retrieved `[v:b-c-v]` verses of the active version and build the request under the Análisis bíblico instructions, so that every reference in the request is backed by a sent verse. Enable the mode in the effort selector created by TASK-105, and verify its citations with the extraction of TASK-103. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+
+## WI-041 — Switch the search model to multilingual-e5-base (adr-020)
+
+- [ ] **Done** (checked only when every task below is checked)
+
+### TASK-141 — Check the base tokenizer against the oracle
+
+- [ ] **Done**
+- **Work Item:** WI-041
+- **Depends on:** TASK-090
+- **Acceptance criteria:** AC-FR013-04
+- **Action:** Download the three base files that are missing from `models/multilingual-e5-base/` (`tokenizer_config.json`, `special_tokens_map.json`, `sentencepiece.bpe.model`) and check every file against the sizes and SHA-256 values of adr-020. Update `scripts/tokenizer_oracle.py` (default folder, required files, sizes, hashes), regenerate the oracle fixtures and `core/src/test/resources/tokenizer/manifest.json`, and make the Kotlin tokenizer accept the base `tokenizer.json` (`docs/ENVIRONMENT.md` says it rejects it today; find out why first). Verify: the oracle comparison reports 0 mismatches on the fixture set, `python -m unittest discover -s tests` and the gate pass.
+
+### TASK-142 — Pin the base model identity in core and the index builder
+
+- [ ] **Done**
+- **Work Item:** WI-041
+- **Depends on:** TASK-141
+- **Acceptance criteria:** AC-FR013-03, AC-FR013-04
+- **Action:** Change the pinned constants to the base model: `MODEL_SHA256`, `DIMENSION` 768 (`IndexIdentity`, `PinnedEncoder`), the model file name and the default folder `models/multilingual-e5-base` in `index-builder`, and the tests with literal sizes (`IndexLayoutTest`: 31102 and 7957 verses at 768, `EmbeddingCacheTest`, the int8 tests). `MODEL_ID` follows the existing convention `repo@revision`: `Xenova/multilingual-e5-base@1ec9243030a27d1a115d5c340572074c125b58b2`, because adr-020 does not write the string out; record it in the CHANGELOG. Update every unit test and fake of `core`, `index-builder` and `app` that uses these constants (for example `FileSearchModelLoaderTest`), so the gate passes at this step. Check that the encoder input and output names match the base export. Verify: the unit tests, a local embedding of a few invented sentences with the real model, and the gate pass. Existing small-model indexes are rejected from this task on, so the bundled `rvg_2004.vec` is rebuilt in TASK-144.
+
+### TASK-143 — Switch the app build, installer and loader to the base files
+
+- [ ] **Done**
+- **Work Item:** WI-041
+- **Depends on:** TASK-142
+- **Acceptance criteria:** AC-FR013-03, AC-FR013-05
+- **Action:** In `app/build.gradle.kts` copy the base model folder and files into `assets/search/model/`; update `InstallPlan`, `SearchAssetInstaller`, `FileSearchModelLoader`, the unit-test fakes, the `androidTest` constants and spike profiles, and the documentation comments that name the small model. Update `docs/ENVIRONMENT.md` (model download and hashes, asset copy, 16 KB check push, expected index sizes 24148480 and 6192896 bytes, benchmark and Play size sections). Debug builds and CI still pass without the model. Verify: the gate passes, and on the API 26 emulator the app installs the base files once and the instrumented ONNX test returns 768 values (never on the physical phone).
+
+### TASK-144 — Rebuild the three indexes, refresh the manifest, and upload them
+
+- [ ] **Done**
+- **Work Item:** WI-041
+- **Depends on:** TASK-142, TASK-143
+- **Acceptance criteria:** AC-FR013-02, AC-FR013-05
+- **Action:** Local only. Rebuild `rvg_2004.vec`, `rv_1909.vec` and `rv_1858.vec` with the base model (about 6 minutes per large version on the PC), refresh the `.sha256` sidecars, re-baseline the determinism excerpt hash (`excerpt-real-model.sha256`), and check the expected sizes. This is a user-approval gate before any upload: replacing the hosted files in the dataset `gamug/evangeliza-vectors` is outward-facing and the hosted small-model indexes are then no longer accepted by this app version. After approval, the user uploads the two downloadable files (or instructs the assistant to, with `HF_TOKEN` read inside a script and never printed). Then update the sizes and SHA-256 values in `app/src/main/assets/vectors/manifest.properties` and verify a download on the emulator. Verify: on the API 26 emulator an on-device search returns results with the new bundled index, the manifest test and the gate pass, and `gitleaks detect` finds nothing.
+
+### TASK-145 — Re-run the search quality evaluation with the base model
+
+- [ ] **Done**
+- **Work Item:** WI-041
+- **Depends on:** TASK-144
+- **Acceptance criteria:** AC-FR013-02
+- **Action:** Run `:index-builder:evaluateSearch` on the 40-query approved set for the three versions, including the hybrid ranking that adr-020 lists as not yet measured, and update `docs/evaluation/search-quality.md` with the result next to the small-model numbers. Do not change the threshold or the set here: the Q19 threshold stays open in TASK-091, and the user decides it. Verify: the report matches the figures in adr-020 or explains the difference, and the gate passes.
+
+### TASK-146 — Measure the Play size and the 4 GB device latency with the base model
+
+- [ ] **Done**
+- **Work Item:** WI-041
+- **Depends on:** TASK-145
+- **Acceptance criteria:** AC-FR013-05, AC-FR013-06
+- **Action:** Build the Play size stand-in again with the base model and record the base module size against the Play limits (`docs/spikes/rsk-018-play-size.md`, `docs/ENVIRONMENT.md`). Prepare one phone checklist for the S24 FE (warm p95 within 2 seconds under the 4 GB limit, model load time, peak memory) and run it with the user, one pass at the end of the Work Item. If the base module or the 4 GB check fails, stop and propose a new ADR (asset pack, or a return to the small model). Verify: the numbers are recorded in the documents above and in the CHANGELOG, and the gate passes.
