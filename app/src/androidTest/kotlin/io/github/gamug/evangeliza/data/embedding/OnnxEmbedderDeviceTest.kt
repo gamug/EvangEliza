@@ -50,8 +50,8 @@ class OnnxEmbedderDeviceTest {
 
     private companion object {
         const val TAG = "Rsk001Spike"
-        const val DEFAULT_MODEL_DIR = "/data/local/tmp/evangeliza-models"
-        const val MODEL_FILE = "intfloat-multilingual-e5-small_quantized.onnx"
+        const val DEFAULT_MODEL_DIR = "/data/local/tmp/evangeliza-models-base"
+        const val MODEL_FILE = "model_quantized.onnx"
         const val NORM_TOLERANCE = 1e-4
         const val COSINE_MINIMUM = 0.99
         const val REFERENCE_RESOURCE = "rsk014/reference-embedding.txt"

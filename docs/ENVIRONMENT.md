@@ -61,49 +61,52 @@ The three CSV files in `bible/` (git-ignored) are copied into generated assets u
 
 The meaning-search files are copied into generated assets under `app/build/` by two tasks per variant, next to the Bible files (adr-016, adr-019):
 
-- `copy<Variant>SearchModelAssets` copies `intfloat-multilingual-e5-small_quantized.onnx`, `tokenizer.json`, `tokenizer_config.json` and `config.json` from `models/multilingual-e5-small/` to `assets/search/model/`.
+- `copy<Variant>SearchModelAssets` copies `model_quantized.onnx`, `tokenizer.json`, `tokenizer_config.json` and `config.json` from `models/multilingual-e5-base/` to `assets/search/model/`.
 - `copy<Variant>SearchIndexAssets` copies `rvg_2004.vec` from `indexes/` to `assets/search/index/`. When `indexes/rvg_2004.vec.sha256` exists, the file must match it, in every build type; a mismatch fails the build.
 - Each folder gets a `manifest.properties` with the size and SHA-256 of each file. The app copies the files once to its private storage on first use and checks them against that manifest.
 - Debug builds and CI pass without these folders; meaning search is then unavailable in the app. The release variant fails when any of the five files is missing.
-- `models/` and `indexes/` are git-ignored: the files are never committed and never go into `app/src/`. `special_tokens_map.json`, `rv_1909.vec` and `rv_1858.vec` are not bundled (WI-025 downloads the other versions).
-- Assets stay compressed in the APK. With both folders present the debug APK is about 255 MB, so do not share it.
+- `models/` and `indexes/` are git-ignored: the files are never committed and never go into `app/src/`. `sentencepiece.bpe.model`, `special_tokens_map.json`, `rv_1909.vec` and `rv_1858.vec` are not bundled (WI-025 downloads the other versions).
+- Assets stay compressed in the APK. With both folders present the debug APK holds the 279 MB model, so do not share it. A device that installed other model files replaces them on first use; a build without a usable model removes them.
 - To check the missing-file behaviour without touching the real folders: `./gradlew :app:copyReleaseSearchModelAssets -Pevangeliza.modelDir=<folder>` and `./gradlew :app:copyReleaseSearchIndexAssets -Pevangeliza.indexDir=<folder>`.
 - The unit tests read the merged debug and release manifests (`MergedManifestPrivacyTest`): they allow no ONNX Runtime component and only the listed permissions (TASK-140, FR-014).
 
 ## Embedding model
 
-The embedding model is never committed. It is downloaded into the git-ignored `models/` folder, the app builds and every gate passes without it, and the files are pinned by revision and SHA-256 in adr-012.
+The embedding model is never committed. It is downloaded into the git-ignored `models/` folder, the app builds and every gate pass without it, and the files are pinned by revision and SHA-256 in adr-020.
 
 | Item | Value |
 | --- | --- |
-| Repository | `hotchpotch/vespa-onnx-intfloat-multilingual-e5-small` on Hugging Face |
-| Revision | `fae64dd042f95db0eaafb81a7ee69b23357a9095` |
-| Model file | `intfloat-multilingual-e5-small_quantized.onnx`, 118322512 bytes |
-| Tokenizer files | `tokenizer.json` (17082821 bytes), `sentencepiece.bpe.model` (5069051 bytes), `special_tokens_map.json` (280 bytes), `tokenizer_config.json` (1172 bytes), `config.json` (681 bytes) |
-| License | MIT |
+| Repository | `Xenova/multilingual-e5-base` on Hugging Face |
+| Revision | `1ec9243030a27d1a115d5c340572074c125b58b2` |
+| Model file | `model_quantized.onnx`, 278647662 bytes |
+| Tokenizer files | `tokenizer.json` (17082660 bytes), `sentencepiece.bpe.model` (5069051 bytes), `special_tokens_map.json` (280 bytes), `tokenizer_config.json` (418 bytes), `config.json` (686 bytes) |
+| License | MIT (the export repository declares none) |
 | Runtime | `onnxruntime-android` 1.32.0 |
 
 ```bash
 (
   set -euo pipefail
-  mkdir -p models/multilingual-e5-small
-  cd models/multilingual-e5-small
-  base=https://huggingface.co/hotchpotch/vespa-onnx-intfloat-multilingual-e5-small/resolve/fae64dd042f95db0eaafb81a7ee69b23357a9095
-  for f in intfloat-multilingual-e5-small_quantized.onnx tokenizer.json sentencepiece.bpe.model special_tokens_map.json tokenizer_config.json config.json; do
+  mkdir -p models/multilingual-e5-base
+  cd models/multilingual-e5-base
+  base=https://huggingface.co/Xenova/multilingual-e5-base/resolve/1ec9243030a27d1a115d5c340572074c125b58b2
+  curl --fail --location --retry 3 --connect-timeout 30 --output model_quantized.onnx "$base/onnx/model_quantized.onnx"
+  for f in tokenizer.json sentencepiece.bpe.model special_tokens_map.json tokenizer_config.json config.json; do
     curl --fail --location --retry 3 --connect-timeout 30 --output "$f" "$base/$f"
   done
   sha256sum -c <<'EOF'
-4a9854ba406d98231645c4b8df1525f6e21f03a2e13d56ffaea6d9e44b5e3d38  intfloat-multilingual-e5-small_quantized.onnx
-6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790  tokenizer.json
+df7a9a29309e3ad491e1783adf8baee710262cc06079c7cbab63c630277fac94  model_quantized.onnx
+62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626  tokenizer.json
 cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865  sentencepiece.bpe.model
 06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f  special_tokens_map.json
-abb78061a3b9cc3aa7623520f08cc4c2d10942ca1531bdf8f303937b2e7a3b56  tokenizer_config.json
-c1f0a8bd380f3e760f49f1a5afc96bd19e1fa33327d993e78dedfdd4d2fce291  config.json
+efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15  tokenizer_config.json
+4c27930e59106027abab56f7531c1fa6b14bbf31e8229ec36d68affa4e869bcd  config.json
 EOF
 )
 ```
 
 Every line must print `OK`. Changing the revision or any file needs a new ADR.
+
+The small model of adr-012 (`hotchpotch/vespa-onnx-intfloat-multilingual-e5-small`) is superseded by adr-020; its files in `models/multilingual-e5-small/` are needed only for the benchmark's `small` profile (download pins in adr-012).
 
 ## Tokenizer oracle
 
@@ -113,7 +116,7 @@ The tokenizer oracle gives the reference token IDs that the Kotlin tokenizer is 
 python -m pip install tokenizers==0.23.3
 ```
 
-It reads four small files of the model folder, which the script checks by size and SHA-256 before it loads them. If you have not downloaded the model yet, download only these four files (not the 279 MB model file). The oracle and the two Kotlin checks below use the base files (adr-020, TASK-141), while the app build and the index builder use `models/multilingual-e5-small` until TASK-142 and TASK-143:
+It reads four small files of the model folder, which the script checks by size and SHA-256 before it loads them. If you have not downloaded the model yet, download only these four files (not the 279 MB model file). The oracle and the two Kotlin checks below use the base files (adr-020, TASK-141):
 
 ```bash
 (
@@ -184,24 +187,24 @@ Check the page size, then push the model (see the Embedding model section for th
 
 ```bash
 adb shell getconf PAGE_SIZE
-adb shell mkdir -p /data/local/tmp/evangeliza-models
-adb push models/multilingual-e5-small/intfloat-multilingual-e5-small_quantized.onnx /data/local/tmp/evangeliza-models/
-adb shell chmod 755 /data/local/tmp/evangeliza-models
-adb shell chmod 644 /data/local/tmp/evangeliza-models/intfloat-multilingual-e5-small_quantized.onnx
-adb shell sha256sum /data/local/tmp/evangeliza-models/intfloat-multilingual-e5-small_quantized.onnx
+adb shell mkdir -p /data/local/tmp/evangeliza-models-base
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/model_quantized.onnx /data/local/tmp/evangeliza-models-base/
+adb shell chmod 755 /data/local/tmp/evangeliza-models-base
+adb shell chmod 644 /data/local/tmp/evangeliza-models-base/model_quantized.onnx
+adb shell sha256sum /data/local/tmp/evangeliza-models-base/model_quantized.onnx
 ```
 
 - `getconf PAGE_SIZE` must print `16384`.
-- The `sha256sum` output must match the model file hash pinned in adr-012 and listed above.
+- The `sha256sum` output must match the model file hash pinned in adr-020 and listed above.
 
-Run the instrumented test and read the result:
+Run the instrumented test and read the result. Connect only that emulator, or set `ANDROID_SERIAL`; never run it on a phone.
 
 ```bash
 ./gradlew connectedDebugAndroidTest
 adb logcat -d -s Rsk014Spike
 ```
 
-The log line carries the page size, the embedding dimension, the norm and the first four values.
+The log line carries the page size, the embedding dimension (768), the norm and the first four values.
 
 Then check the debug APK for 16 KB alignment:
 
@@ -220,7 +223,7 @@ The script runs `zipalign -c -P 16 -v 4` and an ELF check of every `lib/<abi>/*.
 
 This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder` embeds every verse of the real Bible CSV files with the real model and writes one index file per version (format: adr-019). The files come from licensed text, so they go to the git-ignored `indexes/` folder at the repository root and are never committed.
 
-Prerequisites: the model and tokenizer files in `models/multilingual-e5-small/` (see "Embedding model"; the builder refuses to run if the model file hash differs from adr-012) and the CSV files `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv` in `bible/`.
+Prerequisites: the model and tokenizer files in `models/multilingual-e5-base/` (see "Embedding model"; the builder refuses to run if the model file hash differs from adr-020) and the CSV files `rvg_2004.csv`, `rv_1909.csv` and `rv_1858.csv` in `bible/`.
 
 ```bash
 ./gradlew :index-builder:buildIndexes
@@ -231,11 +234,11 @@ Options, each as `-Pname=value`:
 | Property | Default | Meaning |
 | --- | --- | --- |
 | `evangeliza.bibleDir` | `bible/` | Folder with the CSV files |
-| `evangeliza.modelDir` | `models/multilingual-e5-small/` | Folder with the model and tokenizer files |
+| `evangeliza.modelDir` | `models/multilingual-e5-base/` | Folder with the model and tokenizer files |
 | `evangeliza.indexOutDir` | `indexes/` | Output folder |
 | `evangeliza.indexVersions` | `rvg_2004,rv_1909,rv_1858` | Versions to build, comma-separated |
 
-For each version the task writes `<version>.vec` and `<version>.vec.sha256` (the full-file SHA-256 in `sha256sum` format). A file is written under a temporary name, read back with every check including the payload hash, and only then moved into place. The log shows versions, counts and sizes, never verse text. A full version takes a few minutes. Expected sizes: 12205312 bytes for `rvg_2004` and `rv_1909`, 3137408 bytes for `rv_1858`.
+For each version the task writes `<version>.vec` and `<version>.vec.sha256` (the full-file SHA-256 in `sha256sum` format). A file is written under a temporary name, read back with every check including the payload hash, and only then moved into place. The log shows versions, counts and sizes, never verse text. A full version takes about 6 minutes on the PC. Expected sizes: 24148480 bytes for `rvg_2004` and `rv_1909`, 6192896 bytes for `rv_1858`.
 
 Determinism check (RSK-004):
 
@@ -245,7 +248,7 @@ Determinism check (RSK-004):
 
 It builds a small invented excerpt (`index-builder/src/test/resources/determinism/excerpt.csv`) twice with the real model and fails if the two builds differ. It then compares the result with `excerpt-real-model.sha256` in the same folder: the hash must match, or the file must be within tolerance of the stored reference file `excerpt-real-model.vec` (int8 values differ by at most 1, scales by at most 0.1%), because floating-point kernels can differ between CPU types. If no hash is stored yet, it prints the hash and skips the comparison. The gate runs a hermetic version of this test with a fake encoder and the stored `excerpt-fake.sha256`.
 
-Real-model embedding check (TASK-142): `./gradlew :index-builder:realModelEmbedding` embeds three invented sentences with the base model and checks the input names, 768 values, finite values and unit length. Local only, like the determinism check.
+Real-model embedding check (TASK-142): `./gradlew :index-builder:realModelEmbedding` embeds three invented sentences with the base model and checks the input names, 768 values, finite values and unit length. Local only, like the determinism check. `realModelEmbedding` also writes the RSK-014 device reference (`index-builder/build/reports/rsk014/reference-embedding.txt`).
 
 ## Evaluating search quality (TASK-090)
 
@@ -253,7 +256,7 @@ This section is local only. It is not part of CI, the gate or the Git hooks. `:i
 
 Expected verses in the query file may be ranges inside one chapter, `book-chapter-first..last` (for example `43-11-33..38`), separated by `;` like single ids; see the file header.
 
-Prerequisites: the `models/multilingual-e5-small/` folder (checked against adr-012), the CSV files in `bible/` and the index files in `indexes/` built by `buildIndexes`.
+Prerequisites: the `models/multilingual-e5-base/` folder (checked against adr-020), the CSV files in `bible/` and the index files in `indexes/` built by `buildIndexes`.
 
 ```bash
 ./gradlew :index-builder:evaluateSearch
@@ -265,7 +268,7 @@ Options, each as `-Pname=value`:
 | --- | --- | --- |
 | `evangeliza.evalQueries` | the approved query set | Tab separated query file |
 | `evangeliza.bibleDir` | `bible/` | Folder with the CSV files |
-| `evangeliza.modelDir` | `models/multilingual-e5-small/` | Folder with the model and tokenizer files |
+| `evangeliza.modelDir` | `models/multilingual-e5-base/` | Folder with the model and tokenizer files |
 | `evangeliza.indexDir` | `indexes/` | Folder with the index files |
 | `evangeliza.evalVersions` | `rvg_2004,rv_1909,rv_1858` | Versions to evaluate, comma-separated |
 | `evangeliza.rrfK` | `60` | Reciprocal rank fusion constant |
@@ -282,7 +285,7 @@ The report is written to `index-builder/build/reports/search-eval/search-eval.md
 
 This section is local only. It is not part of CI, the gate or the Git hooks. `:index-builder:evaluatePreprocessing` compares experimental ways of preparing the verse text and the query before embedding, using the approved Spanish query set and the same evaluator as `evaluateSearch`. Nothing it builds is an index: float embeddings are cached under `index-builder/build/experiments/` in a private `.f32` and `.key` format that the app cannot load. The cache is never committed, uploaded or shipped, and production stays on preprocessing version 1 (adr-019).
 
-Prerequisites: the `models/multilingual-e5-small/` folder (checked against adr-012) and the CSV files in `bible/`. The `indexes/` folder is not needed.
+Prerequisites: the `models/multilingual-e5-base/` folder (checked against adr-020) and the CSV files in `bible/`. The `indexes/` folder is not needed.
 
 ```bash
 ./gradlew :index-builder:evaluatePreprocessing
@@ -334,18 +337,18 @@ Review: write `y` in `decision` for each row to accept. Class A: review all rows
 
 This section is not part of the quality gates, the Git hooks or CI. It measures end-to-end search latency and memory (tokenize, embed, int8 scan, top 15) with the real model and a throwaway synthetic vector file, once with the vectors on the Java heap and once memory-mapped. `SearchLatencyBenchmarkTest` is skipped unless `-e rsk001 true` is given, so a plain `connectedDebugAndroidTest` still runs. The synthetic file (`cacheDir/rsk001/synthetic-vectors.i8`, raw int8, no header) is not the WI-021 index format and is deleted after the run. The debug APK must carry `assets/bible/rvg_2004.csv` (see "Bible text in the build"), because the verse count comes from it.
 
-Push the model, the three tokenizer files and the queries file, and check the hashes against adr-012 and the host files:
+Push the model, the three tokenizer files and the queries file, and check the hashes against adr-020 and the host files (Git Bash needs `MSYS_NO_PATHCONV=1` before `adb push`, or it rewrites the device paths):
 
 ```bash
-adb shell mkdir -p /data/local/tmp/evangeliza-models
-adb push models/multilingual-e5-small/intfloat-multilingual-e5-small_quantized.onnx /data/local/tmp/evangeliza-models/
-adb push models/multilingual-e5-small/tokenizer.json /data/local/tmp/evangeliza-models/
-adb push models/multilingual-e5-small/tokenizer_config.json /data/local/tmp/evangeliza-models/
-adb push models/multilingual-e5-small/config.json /data/local/tmp/evangeliza-models/
-adb push core/src/test/resources/tokenizer/parity-queries.txt /data/local/tmp/evangeliza-models/
-adb shell chmod 755 /data/local/tmp/evangeliza-models
-adb shell chmod 644 /data/local/tmp/evangeliza-models/*
-adb shell sha256sum /data/local/tmp/evangeliza-models/*
+adb shell mkdir -p /data/local/tmp/evangeliza-models-base
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/model_quantized.onnx /data/local/tmp/evangeliza-models-base/
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/tokenizer.json /data/local/tmp/evangeliza-models-base/
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/tokenizer_config.json /data/local/tmp/evangeliza-models-base/
+MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/config.json /data/local/tmp/evangeliza-models-base/
+MSYS_NO_PATHCONV=1 adb push core/src/test/resources/tokenizer/parity-queries.txt /data/local/tmp/evangeliza-models-base/
+adb shell chmod 755 /data/local/tmp/evangeliza-models-base
+adb shell chmod 644 /data/local/tmp/evangeliza-models-base/*
+adb shell sha256sum /data/local/tmp/evangeliza-models-base/*
 ```
 
 Correctness of the embedder on the device (cosine of at least 0.99 with the RSK-014 reference), the percentile test, and the benchmark smoke run on an emulator (timings are not meaningful there):
@@ -364,11 +367,11 @@ adb shell am instrument -w -r -e class io.github.gamug.evangeliza.spike.SearchLa
 adb logcat -d -s Rsk001Spike
 ```
 
-Arguments (all optional except `rsk001`): `modelDir` (default `/data/local/tmp/evangeliza-models`), `rounds` (default 5), `ballastTargetAvailMb` (default 0, no ballast; the run command above chooses 1500), `ballastMaxMb` (default 3072), `ortThreads` (default 0, the ORT default), `seed` (default 20261218) and `runLabel` (default `run`). The ballast allocates incompressible 64 MB direct buffers until the available memory reaches the target, before the model and the vectors are loaded.
+Arguments (all optional except `rsk001`): `modelDir` (default the folder of the chosen profile, `/data/local/tmp/evangeliza-models-base` for `base`), `rounds` (default 5), `ballastTargetAvailMb` (default 0, no ballast; the run command above chooses 1500), `ballastMaxMb` (default 3072), `ortThreads` (default 0, the ORT default), `seed` (default 20261218) and `runLabel` (default `run`). The ballast allocates incompressible 64 MB direct buffers until the available memory reaches the target, before the model and the vectors are loaded.
 
 The log carries one `key=value` line per result and one `raw,...` line per sample (numbers and query indices only, never query or verse text). The test fails on a missing precondition or when the heap and memory-mapped hits differ, never on latency.
 
-If SELinux on a production device blocks reads of `/data/local/tmp`, push the same files to `/sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models` and add `-e modelDir /sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models`. The emulator allowed the first folder in RSK-014; a physical device is not verified.
+If SELinux on a production device blocks reads of `/data/local/tmp`, push the same files to `/sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models-base` and add `-e modelDir /sdcard/Android/data/io.github.gamug.evangeliza/files/evangeliza-models-base`. The emulator allowed the first folder in RSK-014; a physical device is not verified.
 
 ### Result files on the phone
 
@@ -385,21 +388,9 @@ After a USB drop (for example Samsung Auto Blocker under an organization policy)
 
 ### Model profiles
 
-The search benchmark can load a larger embedding model to compare it with the shipped small one (WI-026). `-e model small` (the default) keeps the RSK-001 path, so its numbers stay comparable. `-e model base` loads `multilingual-e5-base` (768 dimensions, `model_quantized.onnx`, 278647662 bytes) through a test-only embedder; the synthetic vectors use the 768 dimension. The app itself is not changed.
+The search benchmark loads one of two embedding models (WI-026, TASK-143). `-e model base` (the default) is the shipped model (adr-020: `multilingual-e5-base`, 768 dimensions, `model_quantized.onnx`, 278647662 bytes) and loads through the app embedder. `-e model small` (384 dimensions, `/data/local/tmp/evangeliza-models`, its own four files) is kept for comparison through the test-only embedder; its files come from `models/multilingual-e5-small/` (see "Embedding model").
 
-Limit: the app tokenizer accepts the base `tokenizer.json` from TASK-141 on, but profiles still tokenize with `tokenizerDir` (default: the small model folder) until TASK-143, and the reranker's `tokenizer.json` is unchecked. Every profile and the reranker therefore tokenize with the tokenizer of the small model. The vocabulary is the same XLM-R one, so token counts and tensor shapes are realistic and only latency is measured; the ids are not the ones the base model would see. The run fails when that tokenizer has more than 250002 pieces.
-
-Push the base model files (Git Bash needs `MSYS_NO_PATHCONV=1` before `adb push`, or it rewrites the device paths):
-
-```bash
-adb shell mkdir -p /data/local/tmp/evangeliza-models-base
-MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/model_quantized.onnx /data/local/tmp/evangeliza-models-base/
-MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/tokenizer.json /data/local/tmp/evangeliza-models-base/
-MSYS_NO_PATHCONV=1 adb push models/multilingual-e5-base/config.json /data/local/tmp/evangeliza-models-base/
-adb shell chmod 755 /data/local/tmp/evangeliza-models-base
-adb shell chmod 644 /data/local/tmp/evangeliza-models-base/*
-adb shell sha256sum /data/local/tmp/evangeliza-models-base/*
-```
+Each profile tokenizes with the files in its own folder (`tokenizerDir` defaults to `modelDir`); the reranker reuses that tokenizer, so its ids are a stand-in. The run fails when that tokenizer has more than 250002 pieces.
 
 ### Rerank benchmark
 
@@ -419,9 +410,9 @@ Arguments added by WI-026 (the existing ones are unchanged; `ortThreads` applies
 
 | Argument | Default | Meaning |
 | --- | --- | --- |
-| `model` | `small` | `small` or `base`; the embedding model of the search benchmark and of `alsoLoadEmbedder` |
+| `model` | `base` | `base` or `small`; the embedding model of the search benchmark and of `alsoLoadEmbedder` |
 | `modelDir` | the folder of the chosen model | `/data/local/tmp/evangeliza-models` or `/data/local/tmp/evangeliza-models-base` |
-| `tokenizerDir` | the small model folder | where `tokenizer.json`, `tokenizer_config.json`, `config.json` and `parity-queries.txt` are read |
+| `tokenizerDir` | the folder of the chosen model | where `tokenizer.json`, `tokenizer_config.json`, `config.json` and `parity-queries.txt` are read |
 | `sustained` | 0 (off) | number of queries of the sustained run; at least twice `sustainedWindow` |
 | `sustainedWindow` | 50 | queries in the first and the last window that are compared |
 | `sustainedRerank` | 0 (off) | candidates reranked after every sustained query; needs `sustained` |
@@ -438,6 +429,8 @@ Arguments added by WI-026 (the existing ones are unchanged; `ortThreads` applies
 `-e sustained 300` makes `SearchLatencyBenchmarkTest` run 300 queries back to back after the cold query, instead of the 5 warm rounds, with `mode=sustained` in the log. It reports whole-run summaries and the p95 of the first and last `sustainedWindow` queries (`sustained.first.*`, `sustained.last.*`) with their ratio (`sustained.<name>.p95DriftRatio`), for the search (`search` = e2e mmap plus rerank), `embed`, `e2eMmap` and, with `-e sustainedRerank 50`, `rerank`. A ratio above 1 means the phone slowed down. The thermal status is read every 10 queries, outside the timings, and the battery level, thermal status and thermal headroom at the start and the end. Battery drain is not meaningful while the phone charges over USB.
 
 ### Trade-off matrix (A-H)
+
+Recorded for WI-026 when the default was `small`; from TASK-143 the default is `base`, so A, Ds, G-small and H-small need `-e model small`.
 
 Run on the phone through the path that does not uninstall (`:app:installDebug :app:installDebugAndroidTest`). Start with a larger log buffer, because logcat can drop lines; the helper waits 180 seconds after each run so the phone cools down.
 
@@ -548,6 +541,8 @@ EOF
 The line must print `OK`, and `java -jar tools/bundletool/bundletool-all-1.18.3.jar version` must print `1.18.3`.
 
 The procedure, with the experiment kept out of the repository tree:
+
+**Stale from TASK-143:** the copy step and the stand-in size below are for the small model (118 MB, 384 dimensions). TASK-146 re-measures with the base model and rewrites them.
 
 - Create a detached worktree outside the repository, for example `git worktree add --detach ../evangeliza-rsk018 master`, and copy `local.properties` into it (or set `ANDROID_HOME`).
 - Copy into its `app/src/main/assets/` the model and the four tokenizer files from `models/multilingual-e5-small/` (to `assets/models/multilingual-e5-small/`), the Bible texts from `bible/` (`bible/rvg_2004.csv`, `bible/rv_1909.csv`, `bible/rv_1858.csv`) and the vectors file `index/rvg_2004.vec`.
@@ -680,7 +675,7 @@ All actions are pinned to commit SHAs. Dependabot proposes updates to the action
 - **gitleaks finding in the staged changes**: run `git restore --staged <file>` and remove the value. If the value was ever pushed, rotate the key at the provider. History is never rewritten or force-pushed without the owner's approval.
 - **CI-only failure**: run `sh scripts/init.sh --verify` locally, which runs the same gates in the same order.
 - **sha256sum FAILED or curl error 22 on a model file**: delete the file and download it again with the block above. A 404 means the URL does not match the pinned revision: report it, and do not switch revision without an approved ADR.
-- **Model not found or not readable at /data/local/tmp/...**: the instrumented test could not open the model. Push the file and set the permissions again with the commands in the section Instrumented tests and the 16 KB check, and confirm the `sha256sum` matches adr-012.
+- **Model not found or not readable at /data/local/tmp/...**: the instrumented test could not open the model. Push the file and set the permissions again with the commands in the section Instrumented tests and the 16 KB check, and confirm the `sha256sum` matches adr-020.
 - **MISSING zipalign**: install build-tools 36.0.0 (`sdkmanager "build-tools;36.0.0"`), or pass `--build-tools VERSION` for an installed version.
 - **MISSING: the Python package tokenizers**: run `python -m pip install tokenizers==0.23.3`. The package is for the developer machine only; do not add it to CI or the hooks.
 - **FAILED: tokenizers X is installed; the oracle is pinned to 0.23.3**: run `python -m pip install tokenizers==0.23.3`. Do not change the pin without an approved ADR.

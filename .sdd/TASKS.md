@@ -1389,7 +1389,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-143 — Switch the app build, installer and loader to the base files
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-041
 - **Depends on:** TASK-142
 - **Acceptance criteria:** AC-FR013-03, AC-FR013-05

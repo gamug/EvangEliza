@@ -198,12 +198,12 @@ fun folderProperty(name: String, default: String) = providers
     .orElse(rootProject.layout.projectDirectory.dir(default))
 
 val bibleDirectory = folderProperty("evangeliza.bibleDir", "bible")
-val modelDirectory = folderProperty("evangeliza.modelDir", "models/multilingual-e5-small")
+val modelDirectory = folderProperty("evangeliza.modelDir", "models/multilingual-e5-base")
 val indexDirectory = folderProperty("evangeliza.indexDir", "indexes")
 
 val modelFiles =
     listOf(
-        "intfloat-multilingual-e5-small_quantized.onnx",
+        "model_quantized.onnx",
         "tokenizer.json",
         "tokenizer_config.json",
         "config.json"

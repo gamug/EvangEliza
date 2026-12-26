@@ -162,6 +162,48 @@ class SearchAssetInstallerTest {
         assertFalse(searchFile("model").exists())
     }
 
+    private fun assertEarlierInstallRemoved() {
+        assertFalse(searchFile("model").exists())
+        assertFalse(searchFile("index").exists())
+        assertFalse(searchFile("installed.properties").exists())
+    }
+
+    @Test
+    fun anInstallOfTheOldSmallModelIsReplacedByTheBundledFiles() {
+        val legacy = searchFile("model/intfloat-multilingual-e5-small_quantized.onnx")
+        requireNotNull(legacy.parentFile).mkdirs()
+        legacy.writeText("old model")
+        searchFile("installed.properties")
+            .writeText("format=1\nintfloat-multilingual-e5-small_quantized.bytes=9\n")
+
+        val result = install()
+
+        assertEquals(Installation(fresh = true), result)
+        assertFalse(legacy.exists())
+        assertArrayEquals("onnx".toByteArray(), searchFile("model/$ONNX").readBytes())
+    }
+
+    @Test
+    fun aBuildWithoutTheModelRemovesAnEarlierInstall() {
+        install()
+        assets.files.keys.removeAll { it.startsWith("$MODEL/") }
+
+        val result = install()
+
+        assertEquals(LoadOutcome.Failed(UnavailableReason.MODEL_MISSING), result.modelFailure)
+        assertEarlierInstallRemoved()
+    }
+
+    @Test
+    fun aBuildWithAnotherModelRemovesAnEarlierInstall() {
+        install()
+
+        val result = install(installer = installer(modelSha256 = "0".repeat(64)))
+
+        assertEquals(LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED), result.modelFailure)
+        assertEarlierInstallRemoved()
+    }
+
     @Test
     fun tokenizerBytesThatDifferFromTheManifestAreDamaged() {
         assets.files["$MODEL/tokenizer.json"] = "tampered".toByteArray()

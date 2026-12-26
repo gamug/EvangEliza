@@ -7,7 +7,7 @@ import java.io.File
 
 internal const val MODEL_ASSETS = "search/model"
 internal const val INDEX_ASSETS = "search/index"
-internal const val MODEL_FILE = "intfloat-multilingual-e5-small_quantized.onnx"
+internal const val MODEL_FILE = "model_quantized.onnx"
 
 private val TOKENIZER_FILES = listOf("tokenizer.json", "tokenizer_config.json", "config.json")
 private val INDEX_FILES = listOf("rvg_2004.vec")

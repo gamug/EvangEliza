@@ -236,6 +236,11 @@ tasks.register<Test>("realModelEmbedding") {
             .orElse(root.dir("models/multilingual-e5-base").asFile.absolutePath)
             .get()
     )
+    systemProperty(
+        "evangeliza.referenceOut",
+        layout.buildDirectory.file("reports/rsk014/reference-embedding.txt")
+            .get().asFile.absolutePath
+    )
     outputs.upToDateWhen { false }
     testLogging {
         showStandardStreams = true

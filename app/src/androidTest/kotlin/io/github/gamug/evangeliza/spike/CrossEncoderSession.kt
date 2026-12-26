@@ -22,7 +22,7 @@ class CrossEncoderSession private constructor(
         check(
             PinnedEncoder.INPUT_IDS in inputNames &&
                 PinnedEncoder.ATTENTION_MASK in inputNames &&
-                PinnedEncoder.INPUT_NAMES.containsAll(inputNames)
+                SPIKE_INPUT_NAMES.containsAll(inputNames)
         ) {
             "Reranker inputs are $inputNames; see docs/ENVIRONMENT.md, " +
                 "section \"Search latency benchmark (RSK-001)\""

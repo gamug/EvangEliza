@@ -130,6 +130,7 @@ I Rsk014Spike: cosineWithReference=0.9993031507889611
 
 - Sentence: `query: En el principio creó Dios los cielos y la tierra`, encoded with the pinned `tokenizer.json` to 17 token IDs: 0, 41, 1294, 12, 357, 88, 37004, 7359, 849, 39574, 388, 89871, 7, 113, 21, 75371, 2.
 - The reference vector is the Python oracle output (onnxruntime 1.32.0 on the host): mean pooling of `last_hidden_state` over the attention mask, then L2 normalization. It is stored as `app/src/androidTest/resources/rsk014/reference-embedding.txt` (384 values).
+- From TASK-143 the file holds the 768 values of the base model (adr-020), written by `./gradlew :index-builder:realModelEmbedding` (`index-builder/build/reports/rsk014/reference-embedding.txt`).
 - The Python oracle was a throwaway script and is not kept in the repository.
 - The first four reference values were `0.05112698, -0.01644846, 0.00127543, -0.05098253`; the device returned `0.050083783, -0.016906783, -0.00054190273, -0.050687827`.
 

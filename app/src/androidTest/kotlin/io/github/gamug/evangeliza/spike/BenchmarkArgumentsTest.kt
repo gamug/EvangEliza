@@ -16,21 +16,23 @@ class BenchmarkArgumentsTest {
     }
 
     @Test
-    fun defaultsAreTheSmallModel() {
+    fun defaultsAreTheBaseModel() {
         val args = BenchmarkArguments(bundle())
-        assertEquals(ModelProfile.SMALL, args.model)
-        assertEquals(ModelProfile.SMALL.defaultDir, args.modelDir)
+        assertEquals(ModelProfile.BASE, args.model)
+        assertEquals(ModelProfile.BASE.defaultDir, args.modelDir)
         assertEquals(args.modelDir, args.tokenizerDir)
+        assertEquals(768, args.model.dimension)
         assertEquals(0, args.sustained)
         assertFalse(RerankArguments(bundle()).enabled)
     }
 
     @Test
-    fun baseModelUsesItsFolderAndTheSmallTokenizer() {
-        val args = BenchmarkArguments(bundle("model" to "base"))
-        assertEquals(ModelProfile.BASE.defaultDir, args.modelDir)
-        assertEquals(768, args.model.dimension)
+    fun smallModelUsesItsOwnFolderAndTokenizer() {
+        val args = BenchmarkArguments(bundle("model" to "small"))
+        assertEquals(ModelProfile.SMALL, args.model)
+        assertEquals(ModelProfile.SMALL.defaultDir, args.modelDir)
         assertEquals(ModelProfile.SMALL.defaultDir, args.tokenizerDir)
+        assertEquals(384, args.model.dimension)
     }
 
     @Test

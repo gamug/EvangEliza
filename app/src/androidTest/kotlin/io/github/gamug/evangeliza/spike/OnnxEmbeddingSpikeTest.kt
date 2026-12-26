@@ -7,6 +7,7 @@ import android.system.Os
 import android.system.OsConstants
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.gamug.evangeliza.core.embedding.PinnedEncoder
 import io.github.gamug.evangeliza.data.embedding.OrtEnvironments
 import java.io.File
 import java.nio.LongBuffer
@@ -18,7 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * RSK-014 spike: loads the quantized multilingual-e5-small model with onnxruntime-android on a
+ * RSK-014 spike: loads the quantized multilingual-e5-base model (adr-020) with onnxruntime-android on a
  * 16 KB page size device and embeds one fixed sentence. The model is pushed by hand; see
  * docs/ENVIRONMENT.md, section "Instrumented tests and the 16 KB check". WI-009 replaces the
  * hard-coded token ids with the Kotlin tokenizer.
@@ -81,12 +82,10 @@ class OnnxEmbeddingSpikeTest {
         val shape = longArrayOf(1L, TOKEN_IDS.size.toLong())
         val ids = TOKEN_IDS.map { it.toLong() }.toLongArray()
         val mask = LongArray(ids.size) { 1L }
-        val types = LongArray(ids.size)
         val tensors = LinkedHashMap<String, OnnxTensor>()
         try {
             tensors[INPUT_NAMES[0]] = OnnxTensor.createTensor(env, LongBuffer.wrap(ids), shape)
             tensors[INPUT_NAMES[1]] = OnnxTensor.createTensor(env, LongBuffer.wrap(mask), shape)
-            tensors[INPUT_NAMES[2]] = OnnxTensor.createTensor(env, LongBuffer.wrap(types), shape)
         } catch (e: RuntimeException) {
             tensors.values.forEach { it.close() }
             throw e
@@ -125,17 +124,16 @@ class OnnxEmbeddingSpikeTest {
 
     private companion object {
         const val TAG = "Rsk014Spike"
-        const val MODEL_PATH =
-            "/data/local/tmp/evangeliza-models/intfloat-multilingual-e5-small_quantized.onnx"
+        const val MODEL_PATH = "/data/local/tmp/evangeliza-models-base/model_quantized.onnx"
         const val ENVIRONMENT_SECTION = "Instrumented tests and the 16 KB check"
-        const val MODEL_BYTES = 118_322_512L
-        const val DIMENSION = 384
+        const val MODEL_BYTES = 278_647_662L
+        const val DIMENSION = PinnedEncoder.DIMENSION
         const val HEAD_SIZE = 4
         const val NORM_TOLERANCE = 1e-4f
         const val COSINE_MINIMUM = 0.99
         const val REFERENCE_RESOURCE = "rsk014/reference-embedding.txt"
         const val OUTPUT_NAME = "last_hidden_state"
-        val INPUT_NAMES = listOf("input_ids", "attention_mask", "token_type_ids")
+        val INPUT_NAMES = listOf("input_ids", "attention_mask")
 
         // 'query: En el principio creó Dios los cielos y la tierra'
         val TOKEN_IDS = listOf(

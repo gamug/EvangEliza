@@ -5,11 +5,11 @@ import android.os.Bundle
 /** Instrumentation arguments of the RSK-001 benchmark; see docs/ENVIRONMENT.md, "Search latency benchmark". */
 class BenchmarkArguments(bundle: Bundle) {
     val enabled: Boolean = bundle.getString("rsk001") == "true"
-    val model: ModelProfile = ModelProfile.parse(bundle.getString("model") ?: "small")
+    val model: ModelProfile = ModelProfile.parse(
+        bundle.getString("model") ?: ModelProfile.BASE.argName
+    )
     val modelDir: String = bundle.getString("modelDir") ?: model.defaultDir
-    val tokenizerDir: String =
-        bundle.getString("tokenizerDir")
-            ?: if (model == ModelProfile.SMALL) modelDir else ModelProfile.SMALL.defaultDir
+    val tokenizerDir: String = bundle.getString("tokenizerDir") ?: modelDir
     val rounds: Int = bundle.getString("rounds")?.toInt() ?: DEFAULT_ROUNDS
     val ballastTargetAvailMb: Long = bundle.getString("ballastTargetAvailMb")?.toLong() ?: 0L
     val ballastMaxMb: Long = bundle.getString("ballastMaxMb")?.toLong() ?: DEFAULT_BALLAST_MAX_MB

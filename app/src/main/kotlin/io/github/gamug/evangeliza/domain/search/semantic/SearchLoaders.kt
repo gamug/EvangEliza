@@ -12,7 +12,7 @@ sealed interface LoadOutcome<out T> {
         LoadOutcome<Nothing>
 }
 
-/** Domain layer: turns a query into a unit vector of 384 values. */
+/** Domain layer: turns a query into a unit vector of 768 values (adr-020). */
 interface QueryEncoder : Closeable {
     suspend fun encode(query: String): FloatArray
 }
