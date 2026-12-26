@@ -8,7 +8,7 @@ import java.io.FileNotFoundException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-/** Turns token ids into unit-length multilingual-e5-small embeddings through an [EncoderSession]. */
+/** Turns token ids into unit-length multilingual-e5-base (adr-020) embeddings through an [EncoderSession]. */
 class OnnxEmbedder(
     private val session: EncoderSession,
     private val dispatcher: CoroutineDispatcher

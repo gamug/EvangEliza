@@ -21,8 +21,14 @@ interface BenchEmbedder : Closeable {
     fun embed(tokenIds: IntArray): FloatArray
 }
 
-/** The production embedder of the small model, called exactly as the app calls it. */
-class SmallEmbedder(private val onnx: OnnxEmbedder) : BenchEmbedder {
+/**
+ * Inputs the spike models may declare; the small model and the reranker have token_type_ids.
+ */
+internal val SPIKE_INPUT_NAMES: Set<String> =
+    setOf(PinnedEncoder.INPUT_IDS, PinnedEncoder.ATTENTION_MASK, PinnedEncoder.TOKEN_TYPE_IDS)
+
+/** The production embedder of the pinned base model, called exactly as the app calls it. */
+class AppEmbedder(private val onnx: OnnxEmbedder) : BenchEmbedder {
     override val inputNames: Set<String> = PinnedEncoder.INPUT_NAMES
 
     override fun embed(tokenIds: IntArray): FloatArray = runBlocking { onnx.embed(tokenIds) }
@@ -39,7 +45,7 @@ class ProfileEmbedder(private val session: EncoderSession, private val dimension
         check(
             PinnedEncoder.INPUT_IDS in inputNames &&
                 PinnedEncoder.ATTENTION_MASK in inputNames &&
-                PinnedEncoder.INPUT_NAMES.containsAll(inputNames)
+                SPIKE_INPUT_NAMES.containsAll(inputNames)
         ) {
             "Model inputs are $inputNames; see docs/ENVIRONMENT.md, " +
                 "section \"Search latency benchmark (RSK-001)\""
@@ -79,8 +85,8 @@ class ProfileEmbedder(private val session: EncoderSession, private val dimension
 object BenchEmbedders {
     fun load(profile: ModelProfile, modelFile: File, ortThreads: Int): BenchEmbedder =
         when (profile) {
-            ModelProfile.SMALL ->
-                SmallEmbedder(
+            ModelProfile.BASE ->
+                AppEmbedder(
                     runBlocking {
                         loadOnnxEmbedder(modelFile, Dispatchers.Default) {
                             OrtEncoderSession.open(it, ortThreads)
@@ -88,7 +94,7 @@ object BenchEmbedders {
                     }
                 )
 
-            ModelProfile.BASE ->
+            ModelProfile.SMALL ->
                 ProfileEmbedder(OrtEncoderSession.open(modelFile, ortThreads), profile.dimension)
         }
 }

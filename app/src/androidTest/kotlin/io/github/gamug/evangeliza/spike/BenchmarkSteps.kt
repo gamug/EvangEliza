@@ -29,8 +29,8 @@ object BenchmarkSteps {
     }
 
     /**
-     * Loads the tokenizer of the small model from [dir]. Every profile and the reranker use it,
-     * so only token counts are realistic; the XLM-R vocabulary must not be larger than theirs.
+     * Loads the tokenizer from [dir], by default the folder of the chosen profile. The reranker
+     * reuses it, so its ids are a stand-in; the XLM-R vocabulary must not be larger than theirs.
      */
     fun loadTokenizer(dir: File, report: BenchmarkReport): E5Tokenizer {
         val tokenizer = timed { E5TokenizerLoader.fromModelDir(dir) }

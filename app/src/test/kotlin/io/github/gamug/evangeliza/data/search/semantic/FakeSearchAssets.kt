@@ -51,7 +51,7 @@ class FakeSearchAssets : AssetOpener {
     companion object {
         const val MODEL = "search/model"
         const val INDEX = "search/index"
-        const val ONNX = "intfloat-multilingual-e5-small_quantized.onnx"
+        const val ONNX = "model_quantized.onnx"
         const val INDEX_FILE = "rvg_2004.vec"
 
         fun sha256(bytes: ByteArray): String =

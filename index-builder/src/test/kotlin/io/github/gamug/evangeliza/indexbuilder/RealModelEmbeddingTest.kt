@@ -18,6 +18,10 @@ private const val UNRELATED = "La estación de tren abre a las seis de la mañan
 private const val DIMENSION = 768
 private const val UNIT_TOLERANCE = 1e-5
 
+// The 17 token ids of the RSK-014 sentence (docs/spikes/rsk-014-onnx-16kb.md); numbers only.
+private val RSK014_TOKEN_IDS =
+    intArrayOf(0, 41, 1294, 12, 357, 88, 37004, 7359, 849, 39574, 388, 89871, 7, 113, 21, 75371, 2)
+
 /**
  * Local only (`:index-builder:realModelEmbedding`), never part of CI or the gate: it needs the real model (adr-020).
  * Embeds three invented sentences and checks the input names, the size, finiteness and unit length of the vectors.
@@ -50,5 +54,22 @@ class RealModelEmbeddingTest {
         val far = dot(vectors[0], vectors[2])
         println("real-model embedding: dimension $DIMENSION, cos related $near, cos unrelated $far")
         assertTrue("related $near is not above unrelated $far", near > far)
+    }
+
+    @Test
+    fun writesTheRsk014DeviceReference() {
+        val modelFile = File(modelDir, MODEL_FILE_NAME)
+        check(modelFile.isFile) { "MISSING: ${modelFile.path}" }
+        val vector =
+            OrtJvmEncoderSession.open(modelFile).use { session ->
+                SequenceEmbedder(session).embed(RSK014_TOKEN_IDS)
+            }
+        assertEquals(DIMENSION, vector.size)
+        assertTrue("a value is not finite", vector.all { it.isFinite() })
+        assertEquals(1.0, vector.sumOf { (it * it).toDouble() }, UNIT_TOLERANCE)
+        val target = File(requireNotNull(System.getProperty("evangeliza.referenceOut")))
+        target.parentFile?.mkdirs()
+        // One value per line, as doubles, like the file the device test reads.
+        target.writeText(vector.joinToString("\n", postfix = "\n") { it.toDouble().toString() })
     }
 }

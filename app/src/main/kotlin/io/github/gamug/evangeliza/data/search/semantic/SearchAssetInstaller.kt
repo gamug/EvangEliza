@@ -39,6 +39,8 @@ internal interface SearchAssetStore {
  * Data layer: copies the bundled model, tokenizer files and index from the assets to `filesDir/search/` once, because
  * ONNX Runtime and the memory map need real files. A stamp, written last, says the copy is complete. A file is only
  * moved into place after its size and SHA-256 match the manifest, so a half copy is never used.
+ * When the bundled model is missing or is not the pinned one, an earlier copy is deleted, so an older model never
+ * stays installed.
  */
 internal class SearchAssetInstaller(
     private val assets: AssetOpener,
@@ -66,7 +68,10 @@ internal class SearchAssetInstaller(
         val model = AssetManifest.read(assets, MODEL_ASSETS)
         val index = AssetManifest.read(assets, INDEX_ASSETS)
         return when (val planned = InstallPlan.build(model, index, searchDir, modelSha256)) {
-            is LoadOutcome.Failed -> Installation(fresh = false, modelFailure = planned)
+            is LoadOutcome.Failed -> {
+                clean()
+                Installation(fresh = false, modelFailure = planned)
+            }
 
             is LoadOutcome.Loaded -> {
                 val plan = planned.value

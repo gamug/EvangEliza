@@ -61,7 +61,7 @@ class FileSearchModelLoaderTest {
         val outcome = load()
 
         assertTrue(outcome is LoadOutcome.Loaded)
-        assertEquals(File(folder.root, "intfloat-multilingual-e5-small_quantized.onnx"), opened)
+        assertEquals(File(folder.root, "model_quantized.onnx"), opened)
     }
 
     @Test
