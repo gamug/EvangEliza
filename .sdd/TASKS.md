@@ -1037,7 +1037,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ## WI-027 — AI provider presets and adapters
 
-- [ ] **Done** (checked only when every task below is checked)
+- [x] **Done** (checked only when every task below is checked)
 
 ### TASK-092 — Approve the serialization library and the provider presets
 
@@ -1065,7 +1065,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-095 — Write the Anthropic adapter
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-027
 - **Depends on:** TASK-094
 - **Acceptance criteria:** AC-FR023-01, AC-FR021-01

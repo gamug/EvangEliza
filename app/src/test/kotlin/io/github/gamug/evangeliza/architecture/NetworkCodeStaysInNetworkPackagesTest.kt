@@ -10,18 +10,20 @@ private const val APP_MAIN = "app/src/main/kotlin/io/github/gamug/evangeliza"
 /** The only folders under the app package that may name a network API. */
 private val NETWORK_DIRS = listOf("data/download", "data/provider")
 
-/** The only folder that may name the header that carries the Reader's key (adr-007). */
+/** The only folder that may name the headers that carry the Reader's key (adr-007). */
 private val KEY_HEADER_DIRS = listOf("data/provider")
 
 private val NETWORK_NAMES =
     listOf("okhttp3", "java.net.", "javax.net.", "HttpURLConnection", "android.net.")
 
-private const val KEY_HEADER = "Authorization"
 private const val UPLOAD_TOKEN = "HF_TOKEN"
+
+/** Header names ignore case in HTTP, so the scan does too. */
+private val KEY_HEADERS = listOf("Authorization", "x-api-key")
 
 /**
  * FR-014, structural part: network code lives in the download and provider packages only, only the
- * provider package names the key header, and no source names the upload token.
+ * provider package names the key headers, and no source names the upload token.
  * SearchSourcesHaveNoNetworkTest covers the search code.
  */
 class NetworkCodeStaysInNetworkPackagesTest {
@@ -40,11 +42,14 @@ class NetworkCodeStaysInNetworkPackagesTest {
         return dirs.any { relative.startsWith("$it/") }
     }
 
-    private fun offenders(files: List<File>, names: List<String>): List<String> =
-        files.flatMap { file ->
-            val text = file.readText()
-            names.filter { it in text }.map { "${file.name}: $it" }
-        }
+    private fun offenders(
+        files: List<File>,
+        names: List<String>,
+        ignoreCase: Boolean = false
+    ): List<String> = files.flatMap { file ->
+        val text = file.readText()
+        names.filter { text.contains(it, ignoreCase) }.map { "${file.name}: $it" }
+    }
 
     @Test
     fun everyNetworkFolderExistsAndHoldsSources() {
@@ -65,10 +70,10 @@ class NetworkCodeStaysInNetworkPackagesTest {
     }
 
     @Test
-    fun onlyTheProviderFolderNamesTheKeyHeader() {
+    fun onlyTheProviderFolderNamesTheKeyHeaders() {
         val files = sources().filterNot { it.isIn(KEY_HEADER_DIRS) }
 
-        assertEquals(emptyList<String>(), offenders(files, listOf(KEY_HEADER)))
+        assertEquals(emptyList<String>(), offenders(files, KEY_HEADERS, ignoreCase = true))
     }
 
     @Test

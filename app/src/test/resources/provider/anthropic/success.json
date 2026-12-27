@@ -1,0 +1,23 @@
+{
+  "id": "msg_fixture_0001",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "Pienso en el pasaje enviado.",
+      "signature": "fixture"
+    },
+    {
+      "type": "text",
+      "text": "Dios amó tanto al mundo que dio a su Hijo único [v:43-3-16]."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 120,
+    "output_tokens": 40
+  }
+}

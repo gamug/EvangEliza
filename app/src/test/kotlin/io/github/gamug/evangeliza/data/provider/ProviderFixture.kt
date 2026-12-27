@@ -1,8 +1,10 @@
 package io.github.gamug.evangeliza.data.provider
 
 import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.Secret
 import io.github.gamug.evangeliza.domain.provider.AdapterKind
+import io.github.gamug.evangeliza.domain.provider.AiProvider
 import io.github.gamug.evangeliza.domain.provider.ChatAnswer
 import io.github.gamug.evangeliza.domain.provider.ChatRequest
 import io.github.gamug.evangeliza.domain.provider.ProviderPreset
@@ -34,19 +36,26 @@ internal const val ANSWER_TEXT = "Dios amó tanto al mundo que dio a su Hijo ún
 internal const val PARTIAL_TEXT = "Dios amó tanto al mundo que dio"
 
 private const val ASK_TIMEOUT_MILLIS = 30_000L
-private const val EXPECTED_PRESETS = 3
+private const val OPENAI_COMPATIBLE_PRESETS = 3
+private const val ANTHROPIC_PRESETS = 1
 
-/** Test helper: the presets served by the OpenAI-compatible adapter; there must be three. */
-internal fun openAiPresets(): List<ProviderPreset> =
-    ProviderPresets.all.filter { it.adapter == AdapterKind.OPENAI_COMPATIBLE }
-        .also { assertEquals(EXPECTED_PRESETS, it.size) }
+/** Test helper: the presets served by the adapter of [kind]; their number is fixed. */
+internal fun presetsOf(kind: AdapterKind): List<ProviderPreset> {
+    val expected = when (kind) {
+        AdapterKind.OPENAI_COMPATIBLE -> OPENAI_COMPATIBLE_PRESETS
+        AdapterKind.ANTHROPIC -> ANTHROPIC_PRESETS
+    }
+    return ProviderPresets.all.filter { it.adapter == kind }
+        .also { assertEquals("presets of $kind", expected, it.size) }
+}
 
-/** Test helper: runs [block] once per OpenAI-compatible preset, each with its own server. */
-internal fun eachPreset(
+/** Test helper: runs [block] once per preset of [kind], each with its own server. */
+internal fun eachPresetOf(
+    kind: AdapterKind,
     client: () -> OkHttpClient = { ProviderHttpClient.create() },
     block: (ProviderFixture) -> Unit
 ) {
-    openAiPresets().forEach { preset ->
+    presetsOf(kind).forEach { preset ->
         val fixture = ProviderFixture(preset, client())
         try {
             block(fixture)
@@ -68,13 +77,17 @@ internal class ProviderFixture(
     val server = MockWebServer().also { it.start() }
     val code: String get() = preset.code
     val path: String = preset.url.toHttpUrl().encodedPath
-    private val provider: OpenAiCompatibleProvider
+    private val provider: AiProvider
     private var stopped = false
 
     init {
         val url = server.url(path).newBuilder().apply { if (host != null) host(host) }.build()
         val target = preset.copy(url = url.toString())
-        provider = OpenAiCompatibleProvider(target, ProviderHttp(lazy { client }, Dispatchers.IO))
+        val http = ProviderHttp(lazy { client }, Dispatchers.IO)
+        provider = when (preset.adapter) {
+            AdapterKind.OPENAI_COMPATIBLE -> OpenAiCompatibleProvider(target, http)
+            AdapterKind.ANTHROPIC -> AnthropicProvider(target, http)
+        }
     }
 
     val request = ChatRequest(INSTRUCTIONS, QUESTION)
@@ -105,6 +118,12 @@ internal class ProviderFixture(
     }
 
     fun failureOf(key: String = FAKE_KEY): DomainException = failure { askNow(key) }
+
+    fun assertFails(expected: ErrorCode, key: String = FAKE_KEY) {
+        val error = failureOf(key)
+        assertEquals("$code: error code", expected, error.code)
+        assertClean(error, key)
+    }
 
     fun takeRequest(): RecordedRequest =
         requireNotNull(server.takeRequest(WAIT_SECONDS, TimeUnit.SECONDS)) { "$code: no request" }
