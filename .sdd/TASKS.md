@@ -1049,7 +1049,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-093 — Write the provider interface and preset table
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-027
 - **Depends on:** TASK-087, TASK-092
 - **Acceptance criteria:** AC-FR023-01

@@ -8,5 +8,8 @@ enum class ErrorCode(val code: String) {
     NETWORK("network"),
     STORAGE_FULL("storage_full"),
     DATA_DAMAGED("data_damaged"),
-    TIMEOUT("timeout")
+    TIMEOUT("timeout"),
+    AUTHENTICATION("authentication"),
+    RATE_LIMIT("rate_limit"),
+    SERVER("server")
 }
