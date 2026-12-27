@@ -1,0 +1,23 @@
+{
+  "id": "chatcmpl-oa-0002",
+  "object": "chat.completion",
+  "created": 1767000001,
+  "model": "gpt-6-luna",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Dios amó tanto al mundo que dio",
+        "refusal": null
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 120,
+    "completion_tokens": 40,
+    "total_tokens": 160
+  }
+}

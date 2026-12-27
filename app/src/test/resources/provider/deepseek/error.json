@@ -1,0 +1,8 @@
+{
+  "error": {
+    "message": "error-body-marker: the request was rejected",
+    "type": "authentication_error",
+    "param": null,
+    "code": "invalid_request_error"
+  }
+}

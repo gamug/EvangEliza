@@ -1,0 +1,21 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Dios amó tanto al mundo que dio a su Hijo único [v:43-3-16].",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1767000000,
+  "model": "gemini-3.8-flash",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 120,
+    "completion_tokens": 40,
+    "total_tokens": 160
+  },
+  "id": "gemini-fixture-0001"
+}

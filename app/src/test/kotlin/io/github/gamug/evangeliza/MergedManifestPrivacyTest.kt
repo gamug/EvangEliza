@@ -12,9 +12,9 @@ import org.w3c.dom.Element
 
 /**
  * Reads the merged debug and release manifests, so a library cannot add a permission or a telemetry component
- * unseen (FR-014, TASK-140). Changing [ALLOWED_PERMISSIONS] is a privacy decision: INTERNET is declared only for
- * the vector download (TASK-087). FR-014 still holds because no telemetry component is present and the search code
- * names no network API.
+ * unseen (FR-014, TASK-140). Changing [ALLOWED_PERMISSIONS] is a privacy decision: INTERNET is declared for the
+ * vector download (TASK-087) and the AI provider requests (WI-027); only data/download and data/provider use it.
+ * FR-014 still holds because no telemetry component is present and the search code names no network API.
  */
 class MergedManifestPrivacyTest {
     private val properties = listOf(DEBUG_PROPERTY, RELEASE_PROPERTY)

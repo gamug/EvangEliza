@@ -1057,7 +1057,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-094 — Write the OpenAI-compatible adapter
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-027
 - **Depends on:** TASK-093
 - **Acceptance criteria:** AC-FR023-01, AC-FR021-01

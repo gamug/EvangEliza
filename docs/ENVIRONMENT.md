@@ -492,8 +492,8 @@ The indexes of the versions that are not bundled (`rv_1909`, `rv_1858`) are down
 - The only source of addresses is `app/src/main/assets/vectors/manifest.properties` (TASK-086). A manifest entry is used only if its URL starts with `https://huggingface.co/datasets/`, its size is above zero, its SHA-256 is 64 lower-case hex digits and its index format has major version 1.
 - The files live in the app's private storage: `files/vectors/<code>.vec` (verified) and `files/vectors/<code>.vec.part` (partial). To start over on a phone, run `adb shell run-as io.github.gamug.evangeliza rm -r files/vectors` (a debug build).
 - A download resumes from the partial file with a `Range` request. A file is installed only after the size, the SHA-256 and the adr-019 header and payload checks pass; it is then moved into place in one step.
-- `android.permission.INTERNET` is declared only for this download. `ACCESS_NETWORK_STATE` stays removed (TASK-088 decides). The code that names network APIs lives in `data/download` only (`NetworkCodeStaysInDownloadTest`).
-- The app sends no token and no authorization header: the dataset is public. `HF_TOKEN` is for uploads only and never ships in the app.
+- `android.permission.INTERNET` is declared for this download and the AI provider requests (WI-027). `ACCESS_NETWORK_STATE` stays removed (TASK-088 decides). The code that names network APIs lives only in `data/download` and `data/provider` (`NetworkCodeStaysInNetworkPackagesTest`).
+- A download sends no token and no authorization header: the dataset is public. `HF_TOKEN` is for uploads only and never ships in the app.
 - Timeouts and retries: 15 s to connect, 30 s without data, 4 attempts, with 1, 2 and 4 s between them. When the attempts run out because of the connection, the download is "interrupted" and the partial file is kept; after server errors the partial file is deleted.
 - Downloads run only while the app process lives; there is no background service.
 - The phone check (airplane mode, pause, resume, interrupted connection) is on the WI-025 end-of-WI checklist.
@@ -505,6 +505,9 @@ The addresses and models of the four AI providers (DeepSeek, OpenAI, Gemini, Cla
 - Changing a model is a one-line edit of that table plus its test (`ProviderPresetsTest`). The names change often: recheck them before each release.
 - The default provider is DeepSeek, a constant tested against `DEFAULT_LLM_PROVIDER` in `.env.example`. The build does not read `.env`; the default key is injected by TASK-096.
 - The adapters parse answers with kotlinx.serialization 1.13.0 and its Gradle plugin (adr-021).
+- The adapters live in `data/provider` with their own HTTP client: 60 s for the whole call, no redirects and no resend. Only that package may name the key header.
+- Error mapping: offline or a failed connection is NETWORK, no answer in 60 s is TIMEOUT, 401 and 403 are AUTHENTICATION, 429 is RATE_LIMIT, and any other status or an unreadable or empty answer is SERVER. An answer that was cut off is returned with `truncated` set.
+- The test fixtures in `app/src/test/resources/provider` are hand-written from the documented shapes of each provider. They are not live recordings.
 
 ## Testing on the phone over USB
 
