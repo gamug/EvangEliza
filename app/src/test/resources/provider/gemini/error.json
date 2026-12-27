@@ -1,0 +1,9 @@
+[
+  {
+    "error": {
+      "code": 400,
+      "message": "error-body-marker: the request was rejected",
+      "status": "INVALID_ARGUMENT"
+    }
+  }
+]

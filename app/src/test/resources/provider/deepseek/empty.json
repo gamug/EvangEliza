@@ -1,0 +1,23 @@
+{
+  "id": "chatcmpl-ds-0003",
+  "object": "chat.completion",
+  "created": 1767000002,
+  "model": "deepseek-flash",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning_content": "Pienso mucho tiempo."
+      },
+      "logprobs": null,
+      "finish_reason": "length"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 120,
+    "completion_tokens": 40,
+    "total_tokens": 160
+  }
+}

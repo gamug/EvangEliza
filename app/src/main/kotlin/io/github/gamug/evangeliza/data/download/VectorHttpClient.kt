@@ -8,7 +8,10 @@ private const val CONNECT_TIMEOUT_SECONDS = 15L
 private const val READ_TIMEOUT_SECONDS = 30L
 private const val USER_AGENT = "Evangeliza"
 
-/** Data layer: the one HTTP client of the app. It sends no credentials, no cookies and keeps no cache (FR-014). */
+/**
+ * Data layer: the HTTP client for vector downloads. It sends no credentials, no cookies and keeps
+ * no cache (FR-014).
+ */
 internal object VectorHttpClient {
     fun create(): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)

@@ -1,0 +1,24 @@
+{
+  "id": "chatcmpl-ds-0001",
+  "object": "chat.completion",
+  "created": 1767000000,
+  "model": "deepseek-flash",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Dios amó tanto al mundo que dio a su Hijo único [v:43-3-16].",
+        "reasoning_content": "Pienso en el pasaje enviado."
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 120,
+    "completion_tokens": 40,
+    "total_tokens": 160
+  },
+  "system_fingerprint": "fp_fixture"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "chatcmpl-oa-0001",
+  "object": "chat.completion",
+  "created": 1767000000,
+  "model": "gpt-6-luna",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Dios amó tanto al mundo que dio a su Hijo único [v:43-3-16].",
+        "refusal": null,
+        "annotations": []
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 120,
+    "completion_tokens": 40,
+    "total_tokens": 160,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_fixture"
+}
