@@ -505,8 +505,9 @@ The addresses and models of the four AI providers (DeepSeek, OpenAI, Gemini, Cla
 - Changing a model is a one-line edit of that table plus its test (`ProviderPresetsTest`). The names change often: recheck them before each release.
 - The default provider is DeepSeek, a constant tested against `DEFAULT_LLM_PROVIDER` in `.env.example`. The build does not read `.env`; the default key is injected by TASK-096.
 - The adapters parse answers with kotlinx.serialization 1.13.0 and its Gradle plugin (adr-021).
-- The adapters live in `data/provider` with their own HTTP client: 60 s for the whole call, no redirects and no resend. Only that package may name the key header.
-- Error mapping: offline or a failed connection is NETWORK, no answer in 60 s is TIMEOUT, 401 and 403 are AUTHENTICATION, 429 is RATE_LIMIT, and any other status or an unreadable or empty answer is SERVER. An answer that was cut off is returned with `truncated` set.
+- The adapters live in `data/provider` with their own HTTP client: 60 s for the whole call, no redirects and no resend. Only that package may name the key headers (`Authorization` and `x-api-key`).
+- `OpenAiCompatibleProvider` serves DeepSeek, OpenAI and Gemini. `AnthropicProvider` serves Claude: it sends the key in `x-api-key`, the header `anthropic-version: 2026-10-21`, the instructions in the top-level `system` field and `max_tokens` 4096 (a constant in that file). It returns the joined text blocks and ignores the others, such as thinking.
+- Error mapping: offline or a failed connection is NETWORK, no answer in 60 s is TIMEOUT, 401 and 403 are AUTHENTICATION, 429 is RATE_LIMIT, and any other status or an unreadable or empty answer is SERVER. An answer that was cut off is returned with `truncated` set. Both adapters use this mapping. SERVER therefore includes 402 (billing) and 529 (overloaded), so its Spanish text must not promise that waiting helps.
 - The test fixtures in `app/src/test/resources/provider` are hand-written from the documented shapes of each provider. They are not live recordings.
 
 ## Testing on the phone over USB

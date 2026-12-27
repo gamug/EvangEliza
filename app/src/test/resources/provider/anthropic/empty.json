@@ -1,0 +1,19 @@
+{
+  "id": "msg_fixture_0003",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "Pienso en el pasaje enviado.",
+      "signature": "fixture"
+    }
+  ],
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 120,
+    "output_tokens": 40
+  }
+}
