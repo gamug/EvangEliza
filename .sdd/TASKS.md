@@ -1418,3 +1418,15 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Depends on:** TASK-145
 - **Acceptance criteria:** AC-FR013-05, AC-FR013-06
 - **Action:** Build the Play size stand-in again with the base model and record the base module size against the Play limits (`docs/spikes/rsk-018-play-size.md`, `docs/ENVIRONMENT.md`). Prepare one phone checklist for the S24 FE (warm p95 within 2 seconds under the 4 GB limit, model load time, peak memory) and run it with the user, one pass at the end of the Work Item. If the base module or the 4 GB check fails, stop and propose a new ADR (asset pack, or a return to the small model). Verify: the numbers are recorded in the documents above and in the CHANGELOG, and the gate passes.
+
+## WI-042 — Upgrade the SDD skill from template v1 to v2.0.1
+
+- [ ] **Done** (checked only when every task below is checked)
+
+### TASK-147 — Upgrade the skill, the constitution, the SDD files and CI to v2.0.1
+
+- [ ] **Done**
+- **Work Item:** WI-042
+- **Depends on:** TASK-019
+- **Acceptance criteria:** AC-FR001-03, AC-FR001-06
+- **Action:** Follow "Upgrading a v1 fork to v2" in the README of the template at v2.0.1, with the answers recorded in adr-022. Verify: the exit criteria of WI-042.

@@ -922,3 +922,34 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 - **Rejected Options**: Extending `JsonReader`: no typed encoding and every new field is more hand-written code to test. Moshi or Gson: reflection or an annotation processor (KSP or kapt) for a small gain, against the adr-007 decision.
 - **Traceability**: `FR-021`, `FR-023`, `FR-024`, `FR-025`, `UC-005`, `UC-006`, `WI-027`, `TASK-092`, `TASK-093`, `adr-007`, `adr-013`
 - **External Docs**: https://github.com/Kotlin/kotlinx.serialization, https://kotlinlang.org/docs/serialization.html, https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json/maven-metadata.xml
+
+### `adr-022`: Upgrade the SDD template to v2.0.1 and replace the staged workflow with agent tiers
+
+- **Status**: Proposed
+- **Proposed on**: 2026-12-27
+- **Approved by**: N/A
+- **Approved on**: N/A
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: `adr-011`
+- **Superseded By**: N/A
+- **Context**: The project was initialized with template v1 and amended to constitution 2.0.0, including its own staged workflow (adr-011). Template v2.0.1 redefines guarantees on approvals, delivery, reviews, long processes, agent roles and interface design, and adds a CI check of the SDD files (`validate_sdd.py`).
+- **Decision Drivers**:
+  - **Business goal**: Traceable changes, at a controlled cost, that the user can overturn.
+  - **Technical constraint**: The constitution is rendered from `config.yaml` and the skill's template; v2 has new required keys.
+  - **Quality attribute**: The state of Work Items and page approvals is checked by CI, not by memory.
+- **Considered Options**:
+  1. Upgrade to v2.0.1 with agent tiers and the Interface design section on
+  2. Upgrade with agent tiers off and keep adr-011 as a local template edit
+  3. Stay on v1
+- **Decision**: Option 1, by the user's answers of 2026-12-27. The constitution becomes 3.0.0 (MAJOR). Agent tiers replace the stages of adr-011: cheap = haiku, medium = sonnet, strong = opus. The interface section is on, and the existing pages in `docs/design` are kept. At least 2 review rounds on every pull request (`review.min_rounds` = 2). The commit and pull request trailers are empty. `long_running.progress_library` is `none` as the user answered; the index builder takes several minutes and has no resume, so its next change must add progress and resume or the answer must be revisited. `validate_sdd.py tracking` and `design` run in CI. One local template edit stays: the shared source and test folders in the Source line.
+- **Consequences (Positive)**: Only the user's own answer approves an ADR; choices the documents do not state are listed in each pull request; finished work has one checked record; reviews have a separate role; models can change without an amendment.
+- **Consequences (Trade-offs)**: A planning pull request per Work Item and at least two review rounds each; every upload needs approval; screens changed by later Work Items need v2 screen views and a new approval; the savings of the tiers are not measured; the staged workflow's rule that a one-line fix may skip Design is gone.
+- **Mitigation**: Cost lines in each pull request; Work Items already in progress finish without tiers and interface rules; the pre-commit gate stays in the hooks and CI; the preservation list of the project's own rules is recorded in this ADR before it is accepted.
+- **Rejected Options**: Option 2: two overlapping workflows and a larger local difference from the template. Option 3: no check of the SDD files and no further template updates.
+- **Traceability**: `FR-001`, `WI-042`, `TASK-147`, `AC-FR001-03`, `AC-FR001-06`, `adr-011`
+- **External Docs**: https://github.com/gamug/sdd-template/releases/tag/v2.0.1

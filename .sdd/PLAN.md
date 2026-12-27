@@ -573,6 +573,16 @@ Release 1. Added on 2026-12-26 from adr-020 (Accepted 2026-12-21) and constituti
 
 **Exit criteria:** The app, the index builder and the hosted indexes use `multilingual-e5-base`; tokenizer parity reports 0 mismatches; the quality report is updated for all three versions; the Play install size and the 4 GB warm p95 are measured and recorded; the gate passes.
 
+### WI-042 — Upgrade the SDD skill from template v1 to v2.0.1
+
+**Parent:** FR-001  
+**Depends on:** WI-007  
+**Acceptance criteria:** AC-FR001-03, AC-FR001-06
+
+Added on 2026-12-27 at the user's request. Take `skills/sdd-init` from template v2.0.1, answer the new configuration keys, amend the constitution to 3.0.0 (adr-022), bring the `.sdd/` files to the v2 shape, and run `validate_sdd.py` in CI. No application code changes. The design is in the conversation of 2026-12-27; the preservation list of the project's own rules is part of adr-022.
+
+**Exit criteria:** adr-022 is `Accepted` by the user; `validate_config.py check` and `render --verify`, `validate_sdd.py tracking` and `design`, the regression tests and the pre-commit gate pass; every `[SKIP]` line of `design` was read and confirmed; every project rule in adr-022's preservation list still has a home.
+
 ## Planning rules
 
 - `TASKS.md` must contain the tasks for these Work Items, with one explicit parent WI per task.
