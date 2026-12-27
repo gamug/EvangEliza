@@ -457,7 +457,7 @@ Add the provider interface in `domain` and the preset table of URL, model, and a
 - Alternatives from the same pages: OpenAI `gpt-6.2-sol` ($2 input, $10 output per 1M tokens; `gpt-6-luna` costs $0.10 and $0.50) and `gpt-6.3-astra` (flagship); Gemini `gemini-3.5-flash-lite` and `gemini-3.6-flash`; Claude `claude-sonnet-5-6` ($2 and $10; Haiku 5.5 is from $0.10 and $0.50) and `claude-opus-5-6`. DeepSeek `deepseek-chat` and `deepseek-reasoner` are marked deprecated in its docs.
 - Model names change often: the contract tests use recorded answers, so a retired name shows up when the table is refreshed, not in CI. The table is rechecked before each release.
 - The dependency (kotlinx.serialization 1.13.0 and its plugin 2.5.0) is adr-021, Accepted on 2026-12-27.
-- Open for TASK-093 (a design decision, not made here): `NetworkCodeStaysInDownloadTest` lets only `data/download` name OkHttp, and `ErrorCode` has no authentication, rate limit or server codes. The Design stage proposes where the adapters live and which codes to add, and asks the user if it changes the architecture.
+- The error codes are decided in TASK-093: AUTHENTICATION, RATE_LIMIT and SERVER are added; offline is NETWORK and timeout is TIMEOUT. Where the adapters live (`NetworkCodeStaysInDownloadTest` lets only `data/download` name OkHttp) is still open and the user decides it before TASK-094.
 
 **Exit criteria:** The contract tests pass for the four presets and coverage passes.
 

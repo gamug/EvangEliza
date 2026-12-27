@@ -11,6 +11,7 @@ plugins {
     // Applied by core: a pure Kotlin/JVM module compiles Kotlin with the Kotlin JVM plugin (adr-013).
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.ksp) apply false
