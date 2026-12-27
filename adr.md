@@ -886,3 +886,39 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 - **Rejected Options**: Small plus rerank: slower and on average less accurate than the base model alone. Base plus rerank: 4 to 5 more points, but p95 of about 0.8 s to 2 s at 2 threads, a further 119 MB, and Android killed the app once under memory pressure. Lowering the threshold only: leaves quality as it is (the threshold itself is still open).
 - **Traceability**: `FR-013`, `FR-015`, `WI-026`, `TASK-091`, `AC-FR013-02`, `RSK-001`, `RSK-005`, `RSK-018`
 - **External Docs**: https://huggingface.co/Xenova/multilingual-e5-base, https://huggingface.co/intfloat/multilingual-e5-base; `docs/evaluation/search-quality.md`
+
+### `adr-021`: Add kotlinx.serialization and its Gradle plugin for the LLM provider adapters
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-27
+- **Approved by**: gamug
+- **Approved on**: 2026-12-27
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: adr-007 already decides to call LLM providers with OkHttp and kotlinx.serialization, but the library and its compiler plugin are not in the project yet (`gradle/libs.versions.toml` has OkHttp only). WI-027 needs them to build and read the JSON of the provider requests and answers.
+- **Decision Drivers**:
+  - **Business goal**: Let the Reader ask one question to any of four providers without writing four JSON parsers by hand.
+  - **Technical constraint**: Kotlin 2.5.0 and Gradle lockfiles; no annotation processor beyond what exists; no network library change; all versions in `gradle/libs.versions.toml`.
+  - **Quality attribute**: Typed, tested request and response shapes, with unknown JSON fields ignored so a provider adding a field does not break the app.
+- **Considered Options**:
+  1. kotlinx.serialization (JSON) with its Kotlin compiler plugin
+  2. The hand-written JSON reader of `core` (`JsonReader`), extended for the provider answers
+  3. Moshi or Gson (reflection or code generation)
+- **Decision**: Adopt option 1.
+  - Library: `org.jetbrains.kotlinx:kotlinx-serialization-json` 1.13.0, Apache 2.0, the latest stable release on Maven Central on 2026-12-27.
+  - Gradle plugin: `org.jetbrains.kotlin.plugin.serialization` 2.5.0, the same version as the Kotlin plugin in the catalog (adr-013: the Kotlin plugins stay on one version). Apache 2.0.
+  - Both go in `gradle/libs.versions.toml` and the lockfiles (TASK-093). The JSON is configured to ignore unknown keys and never to encode defaults that carry a key.
+  - Only the provider code (the `domain` interface models and the adapters) uses it; `core` keeps its own reader for the tokenizer files, and no existing code changes.
+  - The app build is checked after the change: the lockfiles, `./gradlew dependencies`, and the full gate. If 1.13.0 and Kotlin 2.5.0 do not build together, the next lower stable version is used and this ADR is amended.
+- **Consequences (Positive)**: Typed models and tests for the four request and answer formats; one JSON configuration for all adapters; adding a provider needs no new parser. The library is first-party Kotlin (JetBrains) and has no reflection at run time.
+- **Consequences (Trade-offs)**: A new compiler plugin and one runtime dependency (about 1 MB before shrinking) in the app; a small increase of the build time; the lockfiles change.
+- **Mitigation**: The plugin uses the Kotlin version of the catalog, so a Kotlin upgrade updates both. Contract tests with recorded answers (WI-027) catch provider format changes; unknown keys are ignored.
+- **Rejected Options**: Extending `JsonReader`: no typed encoding and every new field is more hand-written code to test. Moshi or Gson: reflection or an annotation processor (KSP or kapt) for a small gain, against the adr-007 decision.
+- **Traceability**: `FR-021`, `FR-023`, `FR-024`, `FR-025`, `UC-005`, `UC-006`, `WI-027`, `TASK-092`, `TASK-093`, `adr-007`, `adr-013`
+- **External Docs**: https://github.com/Kotlin/kotlinx.serialization, https://kotlinlang.org/docs/serialization.html, https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json/maven-metadata.xml

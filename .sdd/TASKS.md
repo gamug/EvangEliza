@@ -1041,7 +1041,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 
 ### TASK-092 — Approve the serialization library and the provider presets
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-027
 - **Depends on:** TASK-087
 - **Acceptance criteria:** AC-FR023-01

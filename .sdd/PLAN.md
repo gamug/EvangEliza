@@ -146,7 +146,7 @@ The design left some decisions open. Each row below records the designer's recom
 | Q13 | In-app license note text | The license header of each CSV, verbatim (`bible_version.license_note`), including the rights holder's contact details for Reina Valera Gómez 2004 | Approved by the user on 2026-12-17 (WI-018/TASK-061) |
 | Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Default, pending user approval in WI-028/TASK-096 |
 | Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Default, pending user approval in WI-028/TASK-096 |
-| Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Default, pending user approval in WI-027/TASK-092 |
+| Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Decided 2026-12-27 (TASK-092): one default per provider, see the WI-027 section |
 | Q17 | Charlar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
 | Q18 | Normalization of ñ | ñ stays distinct from n | Approved by the user on 2026-12-16 (WI-015/TASK-047, adr-016) |
 | Q19 | Test query set and top-5 threshold | The assistant drafts about 30 queries with expected verse IDs, the user approves the set in WI-026/TASK-089, and the threshold is 100% of the set with the expected reference in the top 5 | Approved by the user on 2026-12-15 (WI-007/TASK-019); the set itself was approved on 2026-12-19 (WI-026/TASK-089) |
@@ -443,6 +443,21 @@ The user approves the Spanish test query set, with expected verse IDs, and the p
 **Acceptance criteria:** AC-FR023-01, AC-FR021-01
 
 Add the provider interface in `domain` and the preset table of URL, model, and adapter for DeepSeek, OpenAI, Google Gemini, and Anthropic Claude, with values the user approves. The OpenAI-compatible adapter serves DeepSeek, OpenAI, and Gemini; the Anthropic adapter is separate (adr-007). Requests time out after 60 s, and failures map to domain errors (offline, authentication, rate limit, timeout, server). Contract tests replay recorded responses that contain no key. Default, pending user approval in TASK-092: the user chooses the model of each provider from its current documentation (Q16).
+
+**Preset values (TASK-092, approved by gamug on 2026-12-27, read from the official documentation on 2026-12-27):**
+
+| Provider | Adapter | Base URL and endpoint | Model | Source |
+| --- | --- | --- | --- | --- |
+| DeepSeek (default) | OpenAI-compatible | `https://api.deepseek.com`, `/chat/completions`, Bearer key | `deepseek-flash` | https://api-docs.deepseek.com/quick_start/your_first_api_call |
+| OpenAI | OpenAI-compatible | `https://api.openai.com/v1`, `/chat/completions`, Bearer key | `gpt-6-luna` | https://developers.openai.com/api/docs/models/gpt-6-luna |
+| Google Gemini | OpenAI-compatible | `https://generativelanguage.googleapis.com/v1beta/openai/`, `chat/completions`, Bearer key | `gemini-3.8-flash` | https://ai.google.dev/gemini-api/docs/openai |
+| Anthropic Claude | Anthropic | `https://api.anthropic.com/v1/messages`, headers `x-api-key` and `anthropic-version: 2026-10-21` | `claude-haiku-5-5` | https://platform.claude.com/docs/en/api/versioning |
+
+- The user answered "leave this as options, one default each": one model per provider in the table, with the others kept here as alternatives; changing a model is a one-line edit of the preset table. FR-023 stays as written (the Reader does not see the model).
+- Alternatives from the same pages: OpenAI `gpt-6.2-sol` ($2 input, $10 output per 1M tokens; `gpt-6-luna` costs $0.10 and $0.50) and `gpt-6.3-astra` (flagship); Gemini `gemini-3.5-flash-lite` and `gemini-3.6-flash`; Claude `claude-sonnet-5-6` ($2 and $10; Haiku 5.5 is from $0.10 and $0.50) and `claude-opus-5-6`. DeepSeek `deepseek-chat` and `deepseek-reasoner` are marked deprecated in its docs.
+- Model names change often: the contract tests use recorded answers, so a retired name shows up when the table is refreshed, not in CI. The table is rechecked before each release.
+- The dependency (kotlinx.serialization 1.13.0 and its plugin 2.5.0) is adr-021, Accepted on 2026-12-27.
+- Open for TASK-093 (a design decision, not made here): `NetworkCodeStaysInDownloadTest` lets only `data/download` name OkHttp, and `ErrorCode` has no authentication, rate limit or server codes. The Design stage proposes where the adapters live and which codes to add, and asks the user if it changes the architecture.
 
 **Exit criteria:** The contract tests pass for the four presets and coverage passes.
 
