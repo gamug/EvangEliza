@@ -2,6 +2,8 @@
 
 This document is the UX/UI design of Release 1 (FR-027, WI-013). TASK-032 creates only the Decisions section, from the brainstorming session with the user. The screen inventory, the visual system, the per-screen specifications and the mockups are written in the later tasks of WI-013 (TASK-033 and after), and only after the user confirms this section.
 
+Line numbers of `.sdd/` files cited in this document refer to commit fa2796a (before the SDD v2 upgrade of WI-042). Do not renumber them.
+
 ## Decisions
 
 Every answer below was given by the user on 2026-12-15 in the TASK-032 brainstorming session, one question group at a time. Answers marked "recommended" were the option the assistant recommended, and the user chose it. Decisions that depend on a later approval are listed under "Open items".
