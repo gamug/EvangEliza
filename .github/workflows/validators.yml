@@ -65,8 +65,9 @@ jobs:
       - name: Hook and secret-rule self-test
         run: sh scripts/test-hooks.sh
 
-  # Repository checks kept by docs/PRODUCT.md section 8 (CI): the discovery sample check and the regression
-  # tests, including the one-paragraph-per-line Markdown check. They are not app quality gates and do not run in the hooks.
+  # Gate 7 and Gate 8 are constitution gates (validate_sdd.py tracking and design). The other steps are repository checks kept by
+  # docs/PRODUCT.md section 8 (CI): the discovery sample check and the regression tests, including the one-paragraph-per-line
+  # Markdown check. They are not app quality gates and do not run in the hooks.
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -87,3 +88,7 @@ jobs:
         run: python skills/sdd-init/scripts/validate_discovery.py skills/sdd-init/examples/sample-discovery-output.md
       - name: Run regression tests
         run: uv run --no-project --with-requirements skills/sdd-init/scripts/requirements.txt python -m unittest discover -s tests -v
+      - name: "Gate 7: SDD tracking"
+        run: python scripts/validate_sdd.py tracking
+      - name: "Gate 8: SDD design"
+        run: python scripts/validate_sdd.py design

@@ -11,7 +11,7 @@ This document explains how to reproduce the Evangeliza development environment f
 | Android SDK | Accepted licenses | `D:\Android\Sdk` on the developer machine, found through `sdk.dir` in the git-ignored `local.properties` or through `ANDROID_HOME`. The Android Gradle Plugin downloads platform 37.1 and build-tools 36.0.0 on the first build. |
 | gitleaks | 8.x | The `GITLEAKS_VERSION` in `.github/workflows/validators.yml`. |
 | Network | Needed on the first run | Gradle distribution, dependencies, JDK and SDK packages. |
-| Python 3.10+ and uv | Only for the SDD tooling, the 16 KB check and the tokenizer oracle | Used by `skills/sdd-init` and by `scripts/check_16kb_alignment.py` (standard library only), not by the app. `scripts/tokenizer_oracle.py` also needs the package `tokenizers` 0.23.3 on Python 3.10+, on the developer machine only and never in CI or the hooks (adr-014, Q6). |
+| Python 3.10+ and uv | Only for the SDD tooling, the 16 KB check and the tokenizer oracle | Used by `skills/sdd-init` (template v2.0.1), by `scripts/validate_sdd.py` and by `scripts/check_16kb_alignment.py` (standard library only), not by the app. `scripts/tokenizer_oracle.py` also needs the package `tokenizers` 0.23.3 on Python 3.10+, on the developer machine only and never in CI or the hooks (adr-014, Q6). |
 | bundletool | 1.18.3 | Only for the Play size measurement (WI-011), on the developer machine only, never in CI, the hooks or the app. Optional: the app builds and every gate passes without it. Needs the JDK above. See the section `Play size measurement (bundletool)`. |
 
 ## Reproduce the environment
@@ -673,7 +673,7 @@ The `quality-gates` job runs on GitHub-hosted Ubuntu, in the order of the consti
 - The lockfile check: `./gradlew dependencies :app:dependencies :core:dependencies :index-builder:dependencies --write-locks` must leave the five `*.lockfile` files unchanged. The `:app`, `:core` and `:index-builder` tasks are needed because the root task does not resolve the module projects.
 - The hook and secret-rule self-test: `sh scripts/test-hooks.sh`.
 
-The `test` job stays from the SDD template. It validates the discovery sample and runs the regression tests, including the one-paragraph-per-line Markdown check. `docs/PRODUCT.md` section 8 keeps these checks; they are not app quality gates and never run in the hooks.
+The `test` job stays from the SDD template, on Python 3.10 and 3.x. It validates the discovery sample, runs the regression tests (including the one-paragraph-per-line Markdown check), and then runs `python scripts/validate_sdd.py tracking` and `python scripts/validate_sdd.py design` as gates 7 and 8 of the constitution. `docs/PRODUCT.md` section 8 keeps these checks; they are not app quality gates and never run in the hooks.
 
 All actions are pinned to commit SHAs. Dependabot proposes updates to the actions, the Python tooling and the Gradle dependencies. A Gradle update is an architecture change: it needs an ADR and approval before merge, and the lockfiles must be regenerated.
 

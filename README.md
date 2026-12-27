@@ -23,7 +23,7 @@ The sources of truth are [`docs/PRODUCT.md`](./docs/PRODUCT.md), [`adr.md`](./ad
 
 Work is traced as FR > WI > Task: every Work Item belongs to a functional requirement, and every task belongs to one Work Item.
 
-Every task that changes code or configuration goes through four stages (`adr-011`): Read, Design, Code, Verify. Verify runs the pre-commit gate.
+Work follows the agent tiers of the constitution (3.0.0, `adr-022`): a Reader, a Manager, Designers, a Developer and a Reviewer on `haiku`, `sonnet` and `opus`, started by the main session (the Coordinator). Each Work Item has a planning pull request, and each pull request gets at least two commented review rounds. `python scripts/validate_sdd.py tracking` and `design` check the SDD files in CI.
 
 Commits follow Conventional Commits with the traceability suffix, and the `commit-msg` hook checks it:
 
@@ -42,14 +42,14 @@ Approval from the owner is needed before a new dependency, an architecture or AD
 ├── gradle/                     # Version catalog and wrapper
 ├── lint.xml                    # Android Lint configuration
 ├── .editorconfig               # ktlint rules
-├── scripts/                    # init.sh (environment) and test-hooks.sh (hook self-test)
+├── scripts/                    # init.sh (environment) and test-hooks.sh (hook self-test) and validate_sdd.py (SDD checks)
 ├── .githooks/                  # commit-msg, pre-commit and pre-push hooks
 ├── .github/workflows/validators.yml  # CI: quality gates and template checks
 ├── .github/dependabot.yml      # Dependency update proposals
 ├── docs/                       # PRODUCT.md and ENVIRONMENT.md
 ├── .sdd/                       # Constitution, specification, plan, tasks and changelog
 ├── adr.md                      # Architecture decision records
-├── skills/sdd-init/            # Initialization tooling from the SDD template
+├── skills/sdd-init/            # SDD template v2.0.1 (config, constitution render, validators)
 └── tests/                      # Tests of that tooling and the Markdown format check
 ```
 

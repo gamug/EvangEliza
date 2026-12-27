@@ -32,6 +32,12 @@ FRAGMENTS = (
 )
 USER_SOURCE = "user, 2026-01-15"
 PLAIN_SCALAR = re.compile(r"^[\w./-]+$")
+# Keys whose value rule rejects the generic sample.
+SAMPLE_VALUES = {
+    "review.min_rounds": "2",
+    "code_git.commit_trailer": "x commit-trailer",
+    "code_git.pr_trailer": "x pr-trailer",
+}
 
 
 def read(path):
@@ -56,6 +62,8 @@ def sample_value(spec, name="item"):
     def field_values(fields):
         return {field: sample_value(field_spec) for field, field_spec in fields.items()}
 
+    if validate_config.is_switch(spec):
+        return "true"
     if spec["kind"] == validate_config.SCALAR:
         return name
     if spec["kind"] == validate_config.LIST:
@@ -97,7 +105,7 @@ class Project:
         self.product = read(SAMPLE).replace("\r\n", "\n")
         _, self.required = validate_config.load_template(TEMPLATE)
         self.values = {
-            key: sample_value(spec, "x-" + key.replace(".", "-"))
+            key: SAMPLE_VALUES.get(key, sample_value(spec, "x-" + key.replace(".", "-")))
             for key, spec in self.required.items()
         }
         self.values["governance.ratified"] = "2026-01-15"

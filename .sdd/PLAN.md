@@ -14,7 +14,8 @@ The acceptance criteria `AC-FR001-01` through `AC-FR001-06` are defined in [`SPE
 
 **Parent:** FR-001  
 **Depends on:** none  
-**Acceptance criteria:** AC-FR001-01
+**Acceptance criteria:** AC-FR001-01  
+**Status:** done
 
 Run [`SKILL.md`](../skills/sdd-init/SKILL.md) through all six phases. Collect the user's problem definition, actors, workflows, requirements, user stories, stack evaluation, ADRs, environment and governance decisions, risks, and roadmap in `docs/PRODUCT.md`, built from the skill's `templates/product-template.md`, and seed the root `adr.md` from its ADRs. Discovery runs first: no other FR-001 work starts before it, and `validate_config.py` refuses to run until `docs/PRODUCT.md` is approved; it does not check `adr.md`, so the acceptance of the seeded ADRs is a manual exit criterion below.
 
@@ -26,7 +27,8 @@ The skill must ask focused questions interactively. It must not guess missing in
 
 **Parent:** FR-001  
 **Depends on:** WI-001 (approved `docs/PRODUCT.md` and accepted seeded ADRs)  
-**Acceptance criteria:** AC-FR001-02
+**Acceptance criteria:** AC-FR001-02  
+**Status:** done
 
 Build root `config.yaml` from scratch with `validate_config.py scaffold`, which lists every key required by the generic `$SKILL_DIR/memory/constitution.md` template and the PRODUCT.md section each one usually comes from.
 
@@ -42,7 +44,8 @@ Every value and its source is recorded in the `Configuration Decisions` table of
 
 **Parent:** FR-001  
 **Depends on:** WI-002  
-**Acceptance criteria:** AC-FR001-03
+**Acceptance criteria:** AC-FR001-03  
+**Status:** done
 
 Render `.sdd/constitution.md` from root `config.yaml` and the immutable `$SKILL_DIR/memory/constitution.md` template with `validate_config.py render`. Rendering re-runs `check` and fails on any missing value or leftover placeholder; no questions are asked in this WI. The rendered file is never edited by hand: any later `config.yaml` change updates its `Configuration Decisions` row and re-runs `render`.
 
@@ -54,7 +57,8 @@ Then create or update all SDD objects under `.sdd/`—`SPEC.md`, `PLAN.md`, `TAS
 
 **Parent:** FR-001  
 **Depends on:** WI-003  
-**Acceptance criteria:** AC-FR001-04
+**Acceptance criteria:** AC-FR001-04  
+**Status:** done
 
 Create the directories, configuration locations, documentation locations, environment templates, container metadata, and other non-programmatic dependencies selected in `docs/PRODUCT.md`. Do not implement application source code in this WI.
 
@@ -64,7 +68,8 @@ Create the directories, configuration locations, documentation locations, enviro
 
 **Parent:** FR-001  
 **Depends on:** WI-004  
-**Acceptance criteria:** AC-FR001-05
+**Acceptance criteria:** AC-FR001-05  
+**Status:** done
 
 Set up the development environment using the approach selected in `docs/PRODUCT.md`: devcontainer, Docker, host tooling, or an explicitly approved no-container setup. Configure runtimes, package managers, services, environment variables, quality tools, and CI prerequisites as applicable.
 
@@ -74,7 +79,8 @@ Set up the development environment using the approach selected in `docs/PRODUCT.
 
 **Parent:** FR-001  
 **Depends on:** WI-005  
-**Acceptance criteria:** AC-FR001-06
+**Acceptance criteria:** AC-FR001-06  
+**Status:** done
 
 Create the automation needed to reproduce the environment setup from a clean checkout. Prefer `scripts/init.sh` when compatible with the approved environment; otherwise use the project-appropriate equivalent and document why. Configure the fork's pre-commit hook and `.github/workflows/validators.yml` with the project's own quality gates. The discovery and configuration validators serve initialization only and are not part of them.
 
@@ -84,7 +90,8 @@ Create the automation needed to reproduce the environment setup from a clean che
 
 **Parent:** FR-001  
 **Depends on:** WI-006  
-**Acceptance criteria:** AC-FR001-03
+**Acceptance criteria:** AC-FR001-03  
+**Status:** done
 
 Add the Phase 0 and Release 1 Work Items and tasks to this plan and to `TASKS.md`, give every Release 1 requirement acceptance criteria with stable `AC-FRnnn-nn` IDs in `SPEC.md`, and record the Phase 0 pass criteria. Each criterion either cites a user-story scenario from section 3 of `docs/PRODUCT.md` or is a new GIVEN-WHEN-THEN scenario written only from the use-case flows and approved by the user. `docs/PRODUCT.md` is not edited. No product source code is written in this WI.
 
@@ -162,7 +169,8 @@ The design left some decisions open. Each row below records the designer's recom
 
 **Parent:** FR-013  
 **Depends on:** WI-007  
-**Acceptance criteria:** AC-FR013-03
+**Acceptance criteria:** AC-FR013-03  
+**Status:** done
 
 Pin the multilingual-e5-small int8 ONNX export (repository, revision, file, SHA-256, license, tokenizer files) and the `onnxruntime-android` version. Check that every native library in the APK is 16 KB aligned, and run one embedding on an emulator with 16 KB pages. The model file is never committed. Report: `docs/spikes/rsk-014-onnx-16kb.md`. Approved by the user on 2026-12-15: the 16 KB check runs on an emulator with a 16 KB page system image (Q2).
 
@@ -172,7 +180,8 @@ Pin the multilingual-e5-small int8 ONNX export (repository, revision, file, SHA-
 
 **Parent:** FR-013  
 **Depends on:** WI-008 (the pinned export of TASK-020)  
-**Acceptance criteria:** AC-FR013-04
+**Acceptance criteria:** AC-FR013-04  
+**Status:** done
 
 Create the shared `core` module after its ADR is accepted, and wire its tests, lint, and 80% coverage into the existing gate command. Generate reference token IDs with the Python oracle that adr-005 allows, on the developer machine only. Implement the tokenizer in Kotlin as production code, and compare it with the oracle over every verse of the three versions and the test queries. Report: `docs/spikes/rsk-006-tokenizer-parity.md`. Defaults: the shared `core` module is a pure Kotlin/JVM module (Q7, approved by the user on 2026-12-15 in TASK-022, adr-013), and the Python oracle package (`tokenizers` 0.23.3, adr-014) is installed on the developer machine only and never in CI or hooks (Q6, approved by the user on 2026-12-15 and named in TASK-023). Parity means zero token-ID mismatches over every verse and test query (Q4, approved by the user on 2026-12-15 in WI-007/TASK-019).
 
@@ -182,7 +191,8 @@ Create the shared `core` module after its ADR is accepted, and wire its tests, l
 
 **Parent:** FR-013  
 **Depends on:** WI-008, WI-009  
-**Acceptance criteria:** AC-FR013-05
+**Acceptance criteria:** AC-FR013-05  
+**Status:** done
 
 Build the ONNX embedding wrapper in `app` and the int8 cosine top-k scan in `core`. Measure model load, tokenize plus embed, the scan over synthetic vectors of the RVG 2004 verse count (on the heap and memory-mapped), and peak memory on the reference device with an instrumented test. Report: `docs/spikes/rsk-001-search-latency.md`. Its heap-versus-memory-mapped results feed the index format decision in WI-021. Approved by the user on 2026-12-15: the reference device is a Samsung Galaxy S24 FE (8 GB) with the memory of the app limited to simulate a 4 GB phone (Q2, amended by the user on 2026-12-15 in WI-013/TASK-032), and the pass rule is a warm p95 within 2 seconds with the model preloaded off the UI thread, with the cold first query reported (Q3).
 
@@ -192,7 +202,8 @@ Build the ONNX embedding wrapper in `app` and the int8 cosine top-k scan in `cor
 
 **Parent:** FR-013  
 **Depends on:** WI-008  
-**Acceptance criteria:** AC-FR013-06
+**Acceptance criteria:** AC-FR013-06  
+**Status:** done
 
 Record Google Play's current size limits from the official documentation, with URLs and the access date. Build a release bundle with the pinned model, the RVG 2004 text, and a vectors file of the expected size, then measure it with bundletool. Prototype an install-time asset pack only if the base module is over the limit. Report: `docs/spikes/rsk-018-play-size.md`. Approved by the user on 2026-12-15: pass means fitting Google Play's documented hard limits, with no extra download-size target (Q5).
 
@@ -202,7 +213,8 @@ Record Google Play's current size limits from the official documentation, with U
 
 **Parent:** FR-013  
 **Depends on:** WI-008, WI-009, WI-010, WI-011  
-**Acceptance criteria:** AC-FR013-03, AC-FR013-04, AC-FR013-05, AC-FR013-06
+**Acceptance criteria:** AC-FR013-03, AC-FR013-04, AC-FR013-05, AC-FR013-06  
+**Status:** done
 
 Consolidate the four verdicts, make sure every failure has a decided ADR, present the result to the user, and record the go or no-go. Apply the outcome to the affected Release 1 Work Items: index access mode in WI-021, asset delivery in WI-034.
 
@@ -214,7 +226,8 @@ Consolidate the four verdicts, make sure every failure has a decided ADR, presen
 
 **Parent:** FR-027  
 **Depends on:** WI-007  
-**Acceptance criteria:** AC-FR027-03
+**Acceptance criteria:** AC-FR027-03  
+**Status:** done
 
 Produce the approved UX/UI design for Release 1 in two parts: `docs/DESIGN.md`, and a set of very stylized, detailed, modern, and aesthetic HTML mockups under `docs/design/`. It is design only, so no product code is written, and it may run during Phase 0 (Q21, decided by the user).
 
@@ -257,7 +270,8 @@ Brainstorming questions (TASK-032), asked one group at a time with options and a
 
 **Parent:** FR-027  
 **Depends on:** WI-012, WI-013  
-**Acceptance criteria:** AC-FR027-01, AC-FR004-01
+**Acceptance criteria:** AC-FR027-01, AC-FR004-01  
+**Status:** done
 
 After the foundation ADR is accepted, add the UI and test libraries and set up the following:
 - the `ui`, `domain`, and `data` packages
@@ -275,7 +289,8 @@ The ADR also records the settings storage (Q9) and the unit-test database runner
 
 **Parent:** FR-002  
 **Depends on:** WI-014  
-**Acceptance criteria:** AC-FR002-01, AC-FR009-01
+**Acceptance criteria:** AC-FR002-01, AC-FR009-01  
+**Status:** done
 
 Propose and get approval for Room schema v1, which holds the Bible tables and every Release 1 user table keyed by the `b-c-v` verse ID (adr-009), and for the Bible text delivery (Q8). Then add:
 - Room, KSP, and the Room Gradle plugin
@@ -291,7 +306,8 @@ A build without the local `bible/` folder still passes. Defaults, pending user a
 
 **Parent:** FR-003  
 **Depends on:** WI-015  
-**Acceptance criteria:** AC-FR003-01, AC-FR003-02, AC-FR002-01
+**Acceptance criteria:** AC-FR003-01, AC-FR003-02, AC-FR002-01  
+**Status:** done
 
 Add the domain reading repository and use cases, the chapter screen with verse numbers and previous and next chapter, the book, chapter, and verse picker, the passage-not-available message (UC-001-EX1), and the one-time four-tabs card. Previous and next stay within one book; the chapter swipe of WI-037 follows the same rule.
 
@@ -299,9 +315,11 @@ Add the domain reading repository and use cases, the chapter screen with verse n
 
 ### WI-037 — Reader: chapter swipe and free text selection
 
-**Parent:** FR-047, FR-048  
+**Parent:** FR-047  
+**Also covers:** FR-048  
 **Depends on:** WI-016  
-**Acceptance criteria:** AC-FR047-01, AC-FR047-02, AC-FR047-03, AC-FR048-01, AC-FR048-02, AC-FR048-03
+**Acceptance criteria:** AC-FR047-01, AC-FR047-02, AC-FR047-03, AC-FR048-01, AC-FR048-02, AC-FR048-03  
+**Status:** done
 
 Decided by the user on 2026-12-17, reversing the 2026-12-16 "no swipe" decision. A horizontal swipe on the reading area moves to the next or previous chapter of the same book, like Anterior and Siguiente, which stay. A long-press on the chapter text starts a free text selection with two handles and a toolbar. Copiar and Compartir use the format of Copiar versículo. Buscar appears with WI-024 (TASK-127) and needs no network. The copy format, clipboard, share, and snackbar code is reused by WI-020.
 
@@ -311,7 +329,8 @@ Decided by the user on 2026-12-17, reversing the 2026-12-16 "no swipe" decision.
 
 **Parent:** FR-049  
 **Depends on:** WI-037  
-**Acceptance criteria:** AC-FR049-01, AC-FR050-01, AC-FR051-01
+**Acceptance criteria:** AC-FR049-01, AC-FR050-01, AC-FR051-01  
+**Status:** done
 
 Decided by the user on 2026-12-18. Charlar becomes one screen that replaces the Buscar tab: the bottom bar becomes Leer, Charlar, and Ajustes, and Buscar is the default offline mode of Charlar. The effort modes are Buscar (offline exact words and references, with no network, key, or vectors; amended on 2026-12-18 in WI-039, which removed meaning search from Buscar), Buscar en detalle (the provider expands the queries, at most 3 rounds and 60 seconds in total per FR-021, and the single-pass answer of FR-018 is its first round), and Pensamiento profundo (offline knowledge graph plus the provider). Buscar results appear as result cards in the chat. The graph and Pensamiento profundo ship in Release 4 (FR-050, WI-040) and are shown disabled in Release 1 ("llega en una versión posterior"). Crear prédica turns selected messages into a plain text, shown as a message in the chat with Copiar and Compartir (amended in WI-039), and creates no sermon project (FR-051), which overlaps the Release 2 sermon features without replacing them. This Work Item records the decision only: `FR-049` to `FR-051` and their criteria in `.sdd/SPEC.md`, this plan and `.sdd/TASKS.md`, the CHANGELOG, and `docs/PRODUCT.md` (amended with the user's approval). The names Buscar en detalle, Pensamiento profundo, and Crear prédica are not added to the protected names. No code is written.
 
@@ -321,7 +340,8 @@ Decided by the user on 2026-12-18. Charlar becomes one screen that replaces the 
 
 **Parent:** FR-049  
 **Depends on:** WI-038  
-**Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01
+**Acceptance criteria:** AC-FR027-03, AC-FR049-01, AC-FR051-01  
+**Status:** done
 
 Design before code. Update `docs/DESIGN.md` and the mockups under `docs/design/` for the single screen: S-11 is retired and merged into S-13, the S-12 download card moves into S-13 and shows in Buscar en detalle and Pensamiento profundo, which use vectors (Buscar uses none), and S-13 gains the effort list below the chat box, the Buscar result cards, the disabled Pensamiento profundo, and the message-selection state (Copiar, Compartir, Crear prédica, with the prédica shown as a chat message, so there is no S-25 screen). The tab is named Charlar (the name Argumentar is dropped everywhere). S-14 shows only before the first message in an AI mode, the bottom bar has three tabs, and the S-03 card copy changes. The user approves the design in TASK-131. No UI or backend task of WI-024, WI-025 (the card parts), or WI-029 to WI-032 starts before that approval.
 
@@ -331,7 +351,8 @@ Design before code. Update `docs/DESIGN.md` and the mockups under `docs/design/`
 
 **Parent:** FR-004  
 **Depends on:** WI-016  
-**Acceptance criteria:** AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR005-02
+**Acceptance criteria:** AC-FR004-01, AC-FR004-02, AC-FR005-01, AC-FR005-02  
+**Status:** done
 
 Theme and font-size settings apply immediately and persist. The reading position is recorded when the Reader leaves a passage and restored at launch, and the reading history opens a passage (UC-001-ALT1).
 
@@ -341,7 +362,8 @@ Theme and font-size settings apply immediately and persist. The reading position
 
 **Parent:** FR-006  
 **Depends on:** WI-017  
-**Acceptance criteria:** AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01
+**Acceptance criteria:** AC-FR006-01, AC-FR006-02, AC-FR007-01, AC-FR007-02, AC-FR008-01, AC-FR009-01  
+**Status:** done
 
 The active version is a persisted setting that the reader uses now and that search and chat consume in their Work Items. The switch limit is 2 seconds (user, 2026-12-17). Before switching, the verse count and the book list of the version are compared with its import record; the CSV SHA-256 is not recomputed. The version list shows each license note. Selecting Reina Valera 1858 shows the New Testament alert and filters every book picker. If a version cannot be loaded, the previous version stays and "No se pudo cargar esta versión" is displayed. Approved by the user on 2026-12-17 (TASK-061, Q13): each license note is the license header of its CSV, verbatim as stored in `bible_version.license_note`; for Reina Valera Gómez 2004 it includes the rights holder's contact details.
 
@@ -351,7 +373,8 @@ The active version is a persisted setting that the reader uses now and that sear
 
 **Parent:** FR-011  
 **Depends on:** WI-015  
-**Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR011-03, AC-FR011-04, AC-FR012-01, AC-FR026-01
+**Acceptance criteria:** AC-FR011-01, AC-FR011-02, AC-FR011-03, AC-FR011-04, AC-FR012-01, AC-FR026-01  
+**Status:** done
 
 Room schema v2 with Migration 1 to 2 (adr-017): notes per verse range and highlights on exact words of a version. Decisions of the user (2026-12-17): highlights from another version are kept; removing on whole verses removes only the selected verses; removing or recoloring a note highlight affects all of it; a bookmark and a note share a list row only when the note is exactly that verse; a note body is at most 200,000 characters.
 
@@ -363,7 +386,8 @@ Add the repository for bookmarks, highlights, and notes, keyed by verse ID. Each
 
 **Parent:** FR-010  
 **Depends on:** WI-016, WI-019, WI-037  
-**Acceptance criteria:** AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01
+**Acceptance criteria:** AC-FR010-01, AC-FR010-02, AC-FR011-01, AC-FR011-02, AC-FR012-01  
+**Status:** done
 
 The verse menu offers the seven FR-010 actions with their verbatim labels, plus Compartir as an eighth action (screen decision Q1 in docs/DESIGN.md), and opens within 200 ms. Copiar versículo and Compartir work and reuse the copy format and the clipboard and share code of WI-037. Guardar, Resaltar, and Añadir nota show on the verse (the exact words in the version where they were selected, the whole verses in the other versions, as amended in FR-011), can be removed, and display "No se pudo guardar" on failure. Preguntar a la IA and Buscar pasajes relacionados are wired in WI-031 and WI-024. Approved by the user on 2026-12-17 in TASK-068: Añadir a sermón is shown and disabled with the line "Llegará en una próxima versión" (Q11); a simple bookmarks and notes list is built, without highlights (Q12); a plain tap on a verse opens the menu, while a long press on the verse number still selects the whole verse (TASK-125) and the menu follows the selection; AC-FR010-01 was amended (eight actions), and US-003 SCENARIO 1 is read with the per-version highlight rule of FR-011 (recorded in SPEC.md; `docs/PRODUCT.md` is unchanged).
 
@@ -373,7 +397,8 @@ The verse menu offers the seven FR-010 actions with their verbatim labels, plus 
 
 **Parent:** FR-013  
 **Depends on:** WI-012, WI-015  
-**Acceptance criteria:** AC-FR013-01, AC-FR045-02
+**Acceptance criteria:** AC-FR013-01, AC-FR045-02  
+**Status:** done
 
 Propose index file format v1 as an ADR that clarifies the storage wording of adr-004. The WI-010 results (RSK-001, 2026-12-18) choose **memory-mapped** access; the ADR must say so, because the adr-004 title says in memory and its decision text says memory-mapped. The header holds a magic value, format version, model ID, dimension, preprocessing version, vector count, the verse-ID table, and the int8 vectors with their scales. Then:
 - implement the reader, writer, and header check in `core`
@@ -386,7 +411,8 @@ Propose index file format v1 as an ADR that clarifies the storage wording of adr
 
 **Parent:** FR-038  
 **Depends on:** WI-015  
-**Acceptance criteria:** AC-FR038-01, AC-FR038-02
+**Acceptance criteria:** AC-FR038-01, AC-FR038-02  
+**Status:** done
 
 Build the 1858 and 1909 old-spelling map from candidates found in the text, with the user reviewing the list. Normalizer v2 bumps the normalization version, and the app re-normalizes stored versions at launch. Add the exact-text query on the normalized column. The query mechanism, a scan or FTS, is chosen by measurement, and FTS needs schema approval.
 
@@ -396,7 +422,8 @@ Build the 1858 and 1909 old-spelling map from candidates found in the text, with
 
 **Parent:** FR-013  
 **Depends on:** WI-021, WI-022  
-**Acceptance criteria:** AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR016-01, AC-FR017-01
+**Acceptance criteria:** AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR016-01, AC-FR017-01  
+**Status:** done
 
 Load the model and index off the UI thread, check the metadata, and show the unavailable state with "La búsqueda no está disponible" in the AI modes while reading and Buscar keep working. Semantic retrieval serves Buscar en detalle and Pensamiento profundo only (amended in WI-039). Add:
 - the search use case: "query: " prefix, top-N with N configurable (default 15), for the active version
@@ -410,7 +437,8 @@ Load the model and index off the UI thread, check the metadata, and show the una
 
 **Parent:** FR-015  
 **Depends on:** WI-020, WI-023, WI-039  
-**Acceptance criteria:** AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR038-01, AC-FR013-01, AC-FR017-01, AC-FR048-04, AC-FR049-01
+**Acceptance criteria:** AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR038-01, AC-FR013-01, AC-FR017-01, AC-FR048-04, AC-FR049-01  
+**Status:** done
 
 The Buscar tab is removed (decided on 2026-12-18, WI-038). The Charlar screen has an effort router and opens in Buscar mode, which runs the local reference and exact-word search with no network, provider, key, or vectors and shows the results as cards in the chat. Each card shows the reference, the verse text with the matched words marked, and an open-chapter button, in Bible order, as designed (WI-039); there is no relevance indicator. The bottom bar shows three tabs (TASK-139). A direct reference opens the passage and the results are listed as well. Buscar pasajes relacionados in the verse menu opens Charlar in the mode decided in TASK-131 (open question: Buscar has no meaning search). Buscar in the reader's selection toolbar appears with this Work Item and opens Charlar in Buscar mode with the selection in the input (TASK-127).
 
@@ -420,7 +448,8 @@ The Buscar tab is removed (decided on 2026-12-18, WI-038). The Charlar screen ha
 
 **Parent:** FR-045  
 **Depends on:** WI-018, WI-024  
-**Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01
+**Acceptance criteria:** AC-FR045-01, AC-FR045-02, AC-FR046-01  
+**Status:** done
 
 The user uploads the 1909 and 1858 index files to the public Hugging Face dataset repository by hand. HF_TOKEN never enters the repository or any script. A committed manifest records each file's URL, size, and SHA-256. The downloader uses OkHttp with Range resume, timeouts, and bounded exponential retries, and checks the SHA-256 and the header before an atomic move. The UI offers the download, as a card in Charlar in the AI modes that use vectors (S-13, designed in WI-039), when a version without vectors is selected, shows progress and failure reasons, and keeps reading and exact search available. Default, pending user approval in TASK-086: the user uploads by hand and names the dataset repository (Q22). The ONNX Runtime AAR had already merged INTERNET and ACCESS_NETWORK_STATE and its own telemetry component into the app (found on 2026-12-19); TASK-140 removes them and switches the telemetry off, and the downloader then declares INTERNET itself, so that search can never use it.
 
@@ -430,17 +459,56 @@ The user uploads the 1909 and 1858 index files to the public Hugging Face datase
 
 **Parent:** FR-013  
 **Depends on:** WI-023  
-**Acceptance criteria:** AC-FR013-02, AC-FR015-01
+**Acceptance criteria:** AC-FR013-02, AC-FR015-01  
+**Interface work:** earlier  
+**Status:** in progress
 
 The user approves the Spanish test query set, with expected verse IDs, and the pass threshold. A local JVM evaluation harness in `index-builder` reuses the `core` ranking. Tune the fusion and, if needed, the embedding preprocessing; a preprocessing change means a new index format version and a rebuild. Calibrate the relevance indicator if the design shows one (Buscar no longer does, WI-039; `RSK-005`, `RSK-015`). Report: `docs/evaluation/search-quality.md`. Approved by the user on 2026-12-15: the old-spelling quality check of `docs/PRODUCT.md` is measured here before release and is not added to Phase 0 (Q24). The test query set and its top-5 threshold are decided by the user on 2026-12-15 (Q19): the assistant drafts about 30 queries, the user approves the set in TASK-089, and the threshold is 100% of the set.
 
 **Exit criteria:** The report shows the top-5 metric met for all three versions.
 
+#### Progress
+
+##### 2026-12-19 — Spanish search test query set approved (TASK-089)
+
+- The user approved a 40-query Spanish set on 2026-12-19 (34 drafted plus 6 paraphrase queries), with expected verse IDs only, in `index-builder/src/test/resources/eval/search-queries-es.tsv`. Pass threshold: 100% of the set (Q19).
+- 13 Old Testament verse IDs do not exist in RV 1858 (New Testament only); the TASK-090 harness skips them and does not score a query for a version that has none of its expected IDs (32 of 40 queries are scored for 1858). Expected verse for "El perdón de los enemigos" is Mateo 5:44 and Lucas 6:27-28 (chosen by the assistant, approved with the set).
+- New `SearchQuerySetParser` (index-builder main, reused by TASK-090) with error reasons and line numbers; tests `SearchQuerySetTest`, `SearchQuerySetParserErrorsTest`, `SearchQuerySetIdErrorsTest`, including a check that every approved query is in the tokenizer parity queries file.
+- The parity queries file keeps its 43 edge-case queries and gains the 38 approved queries it lacked (81 lines). Oracle regenerated; `./gradlew :core:tokenizerParity` reported 0 mismatches on rv_1858, rv_1909, rvg_2004 and the 81 queries (Verdict: PASS). The RSK-001 latency benchmark reads the same file, so a re-run would use 81 queries, not 43.
+- Plan Q19 row, ENVIRONMENT.md and the RSK-006 spike note updated.
+
+##### 2026-12-19 — Search evaluation harness (TASK-090)
+
+- New local task `./gradlew :index-builder:evaluateSearch` scores the approved 40-query set per version in three modes: semantic (Int8CosineScan over the real index and model, query prepared as the app does), exact (JVM mirror of the app's whole-word scan, Bible order) and hybrid (core `ReciprocalRankFusion` over semantic top 15 and exact 15). It prints the top-5 hit rate and the misses (query, expected IDs, top-5 IDs only, never verse text) and writes `index-builder/build/reports/search-eval/search-eval.md`.
+- Decision without a dialog: HYBRID is the headline mode for the AC-FR013-02 verdict (it is the retrieval the AI modes will use; semantic and exact are informational). One constant (`HEADLINE_MODE`) changes it.
+- Scoring rule: expected IDs a version lacks are skipped; a query with none left is not scored (rv_1858 scores 32 of 40); any remaining expected ID in the top 5 is a hit. Options by Gradle property: rrfK, exactRanks (TIED or IN_ORDER), semanticTopN, exactLimit, evalFailOnMiss (default false: exit 0 on misses so TASK-091 can tune; setup errors exit nonzero). The pinned-model check moved from `IndexBuildRunner` to `checkPinnedModel` (same messages); `SearchEvalMainKt` is excluded from jacoco like `IndexBuilderMainKt`.
+- First real run (rrfK=60, TIED): hybrid hit rate 45.0% (rvg_2004), 45.0% (rv_1909), 53.1% (rv_1858); semantic 42.5% / 47.5% / 53.1%; exact 17.5% / 15.0% / 18.8%. The 100% threshold is not met; calibration is TASK-091. Tested: `-Pevangeliza.rrfK=1 -Pevangeliza.exactRanks=IN_ORDER` changes the settings line, `evalFailOnMiss=true` exits 1, an empty index folder fails with 'Index file not found'.
+- docs/ENVIRONMENT.md: new section 'Evaluating search quality (TASK-090)'.
+
+##### 2026-12-19 — Preprocessing experiments and first quality report (TASK-091, part 1; task stays open)
+
+- New local task `./gradlew :index-builder:evaluatePreprocessing`: compares experimental preprocessing variants (v1 control, float scan, query/passage prefix swaps, normalized text, one-verse context window) with the TASK-090 evaluator. Float embeddings are cached under `index-builder/build/experiments/` in a private format the app cannot load; nothing is uploaded or shipped, and preprocessing version 1 (adr-019) is unchanged.
+- Result: no variant gets near the 100% threshold. The v1 control reproduces the baseline exactly; int8 costs nothing; swapping the prefixes loses 7-12 points; context windows lose about 20 points; normalized text adds 3-5 points to the hybrid rate (about 50%). The fusion constant (1-100) and candidate pools make no difference. Misses are real misses, not near misses.
+- Written to `docs/evaluation/search-quality.md`. TASK-091 is NOT ticked: the threshold decision (Q19) and the relevance-indicator calibration wait for the user (keep 100% and change model/retrieval design, or revise the threshold and set).
+
+##### 2026-12-19 — Candidate recall and rerank measurement (TASK-091, part 2; task stays open)
+
+- Local measurement with the current embedding model: recall of an expected verse at 100 candidates is 84.4% (rv_1858) and 75.0% (rv_1909). A multilingual cross-encoder (`mmarco-mMiniLMv2-L12`, int8, 118 MB, downloaded to the git-ignored `models/` with the user's approval) lifts top-5 to 62.5% and 65.0% with 50 candidates. A larger embedding model was excluded by the user to keep the app light. Results in `docs/evaluation/search-quality.md`. TASK-091 stays open for the threshold or query-set decision.
+
+##### 2026-12-19 — Expected verses broadened to whole passages (TASK-091, part 3; task stays open)
+
+- On the user's request the 40 approved queries now expect whole passages (506 verse IDs; the query file accepts ranges `book-chapter-first..last`). The assistant chose the passages; the user can review them in PR. rv_1858 scores 33 of 40. Hybrid top-5: rvg_2004 57.5%, rv_1909 55.0%, rv_1858 66.7%. With the local cross-encoder over 20 to 50 candidates: 65-70%. The threshold stays unmet; see `docs/evaluation/search-quality.md`.
+
+##### 2026-12-21 — Model comparison on the phone and adr-020 (TASK-091, part 4; task stays open)
+
+- Small, base and cross-encoder rerank were compared for quality on the developer machine and for time and memory on the S24 FE. The user approved adr-020 on 2026-12-21: `multilingual-e5-base` int8 without rerank, superseding adr-004 and adr-012. Implementation waits for a constitution amendment and planned tasks. Results in `docs/evaluation/search-quality.md`. TASK-091 stays open for the threshold and the relevance indicator.
+
 ### WI-027 — AI provider presets and adapters
 
 **Parent:** FR-023  
 **Depends on:** WI-025 (OkHttp)  
-**Acceptance criteria:** AC-FR023-01, AC-FR021-01
+**Acceptance criteria:** AC-FR023-01, AC-FR021-01  
+**Status:** done
 
 Add the provider interface in `domain` and the preset table of URL, model, and adapter for DeepSeek, OpenAI, Google Gemini, and Anthropic Claude, with values the user approves. The OpenAI-compatible adapter serves DeepSeek, OpenAI, and Gemini; the Anthropic adapter is separate (adr-007). Requests time out after 60 s, and failures map to domain errors (offline, authentication, rate limit, timeout, server). Contract tests replay recorded responses that contain no key. Default, pending user approval in TASK-092: the user chooses the model of each provider from its current documentation (Q16).
 
@@ -465,9 +533,11 @@ Add the provider interface in `domain` and the preset table of URL, model, and a
 
 **Parent:** FR-024  
 **Depends on:** WI-017, WI-027  
-**Acceptance criteria:** AC-FR024-01, AC-FR024-02, AC-FR025-01, AC-FR025-02
+**Acceptance criteria:** AC-FR024-01, AC-FR024-02, AC-FR025-01, AC-FR025-02  
+**Interface work:** none  
+**Status:** pending
 
-An ADR for the security boundary covers the key encryption (Q14) and the default key injection (Q15). A user key overrides the default key, and a blank field falls back to the default. The key never appears in logs, exceptions, error messages, or the chat. The Settings AI screen holds the provider list and a masked key field, and an authentication error points the Reader back to it (UC-006-EX1). Defaults, pending user approval in TASK-096: Android Keystore AES-GCM for the key encryption (Q14), and Gradle reads `LLM_API_KEY` from the environment for release builds only, with an empty default for debug and CI builds (Q15).
+An ADR for the security boundary covers the key encryption (Q14) and the default key injection (Q15). A user key overrides the default key, and a blank field falls back to the default. The key never appears in logs, exceptions, error messages, or the chat. The Settings AI screen holds the provider list and a masked key field, and an authentication error points the Reader back to it (UC-006-EX1); the user decided on 2026-12-27 that the screen itself is built in WI-044 (TASK-099), after the design of WI-043, so this Work Item keeps the logic. Defaults, pending user approval in TASK-096: Android Keystore AES-GCM for the key encryption (Q14), and Gradle reads `LLM_API_KEY` from the environment for release builds only, with an empty default for debug and CI builds (Q15).
 
 **Exit criteria:** The redaction tests pass, the Keystore round trip passes on an emulator, CI builds with an empty default key, and the gate passes.
 
@@ -475,7 +545,9 @@ An ADR for the security boundary covers the key encryption (Q14) and the default
 
 **Parent:** FR-018  
 **Depends on:** WI-023, WI-027, WI-039  
-**Acceptance criteria:** AC-FR018-01, AC-FR022-01, AC-FR026-01, AC-FR049-02
+**Acceptance criteria:** AC-FR018-01, AC-FR022-01, AC-FR026-01, AC-FR049-02  
+**Interface work:** none  
+**Status:** pending
 
 Retrieval takes the top-K verses plus surrounding verses from the active version and tags each one `[v:b-c-v]` (adr-008), with K and the context window approved by the user. The user writes or approves the Análisis bíblico instructions in Spanish. The request builder sends only those instructions, the question, and the tagged verses. Default, pending user approval in TASK-100: the top-K and the context window are proposed from the token budget and the user approves them (Q17). Buscar en detalle (TASK-133) asks the provider for at most 3 expanded queries per round, runs them on the local indexes, merges and dedupes the verses, and sends one synthesis request under the same instructions, in at most 3 rounds and 60 seconds in total; one round is one provider call that returns at most 3 expanded queries, and the run adds exactly one synthesis request, so at most 4 provider calls per question; the single-pass answer is round 1.
 
@@ -485,7 +557,9 @@ Retrieval takes the top-K verses plus surrounding verses from the active version
 
 **Parent:** FR-019  
 **Depends on:** WI-029  
-**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR020-02, AC-FR051-02
+**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR020-02, AC-FR051-02  
+**Interface work:** none  
+**Status:** pending
 
 The app extracts tags from the answer, keeps only the tags it sent, and builds an answer model of text segments and verified citations, for the AI effort modes and for Crear prédica. Every other tag is dropped (adr-008). A hermetic citation-integrity test set of recorded or synthetic answers proves that 100% of rendered citations were sent. Approved by the user on 2026-12-15: a hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
 
@@ -494,8 +568,10 @@ The app extracts tags from the answer, keeps only the tags it sent, and builds a
 ### WI-031 — Charlar: AI modes, citations, and Crear prédica
 
 **Parent:** FR-021  
-**Depends on:** WI-024, WI-028, WI-030, WI-039  
-**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-02
+**Depends on:** WI-024, WI-028, WI-030, WI-039, WI-043, WI-044  
+**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-02  
+**Interface work:** code  
+**Status:** pending
 
 The chat shows the question and the answer, with verified citations as interactive elements and a preview that opens the chapter. Failures, including the 60-second timeout, show the reason in Spanish and keep the question for retry. Preguntar a la IA in the verse menu opens this screen. The AI effort modes are added to the Charlar screen of WI-024: Buscar en detalle, and Pensamiento profundo shown disabled until Release 4. Offline, Buscar still works and the AI modes show the error of US-005 SCENARIO 3. The Reader can select messages and use Crear prédica, which shows the plain text as a chat message with Copiar and Compartir and keeps the selection for a retry when the request fails.
 
@@ -504,8 +580,10 @@ The chat shows the question and the answer, with verified citations as interacti
 ### WI-032 — Saved chats and history controls
 
 **Parent:** FR-034  
-**Depends on:** WI-031  
-**Acceptance criteria:** AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03
+**Depends on:** WI-031, WI-043  
+**Acceptance criteria:** AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03  
+**Interface work:** code  
+**Status:** pending
 
 Conversations, with their effort mode, and the prédicas are stored only while "Guardar historial" is on. The Reader can list, open, and delete one conversation, or use Borrar todo with confirmation. If deletion fails, the data is kept and an error is shown.
 
@@ -515,7 +593,9 @@ Conversations, with their effort mode, and the prédicas are stored only while "
 
 **Parent:** FR-026  
 **Depends on:** WI-025, WI-032  
-**Acceptance criteria:** AC-FR026-01, AC-FR014-02, AC-FR027-01, AC-FR027-02
+**Acceptance criteria:** AC-FR026-01, AC-FR014-02, AC-FR027-01, AC-FR027-02  
+**Interface work:** none  
+**Status:** pending
 
 Audit the app and add tests: the manifest permissions, no account, no analytics or crash SDK, network calls only to the provider and the vector host, the request payload, and search with no network. Then audit the Spanish UI and run an end-to-end smoke test on an API 26 emulator.
 
@@ -525,7 +605,9 @@ Audit the app and add tests: the manifest permissions, no account, no analytics 
 
 **Parent:** FR-027  
 **Depends on:** WI-026, WI-033, WI-041  
-**Acceptance criteria:** AC-FR027-02, AC-FR003-01, AC-FR013-01, AC-FR013-02, AC-FR020-02
+**Acceptance criteria:** AC-FR027-02, AC-FR003-01, AC-FR013-01, AC-FR013-02, AC-FR020-02  
+**Interface work:** none  
+**Status:** pending
 
 Configure the release build (R8 rules, version code, and the asset delivery chosen in WI-011: the base module, with no asset pack, per RSK-018) and add a check that HF_TOKEN is not in the bundle (`RSK-008`). Set up Play App Signing with an upload key kept outside the repository. Then verify the release candidate on the reference device and an API 26 emulator. Report: `docs/releases/release-1.md`.
 
@@ -535,7 +617,9 @@ Configure the release build (R8 rules, version code, and the asset delivery chos
 
 **Parent:** FR-008  
 **Depends on:** WI-034  
-**Acceptance criteria:** AC-FR008-01, AC-FR008-02
+**Acceptance criteria:** AC-FR008-01, AC-FR008-02  
+**Interface work:** none  
+**Status:** pending
 
 Publish the Spanish store listing that the user approved, with the license note of each version. The user hosts the privacy policy and fills in the Data safety form. The user caps the provider's spending and issues a fresh default key (`RSK-009`) and confirms that the free, non-profit distribution complies (`RSK-010`). Release through internal testing, then production.
 
@@ -545,17 +629,35 @@ Publish the Spanish store listing that the user approved, with the license note 
 
 **Parent:** FR-027  
 **Depends on:** WI-014  
-**Acceptance criteria:** AC-FR027-02
+**Acceptance criteria:** AC-FR027-02  
+**Interface work:** earlier  
+**Status:** in progress
 
 Bring the Play delivery path forward so every UI task can be checked on the user's phone from a real Play install. TASK-119 sets up the upload key (kept outside the repository), Play App Signing and the first manual upload to internal testing. TASK-120 automates that upload from CI, and it needs its own ADR and the user's approval of the CI and secrets changes. The Play Console account is a personal account, so production still needs the closed test that Google requires for new personal accounts. WI-034 and WI-035 reuse this signing setup. Before any upload that contains licensed Bible text (from WI-015), the user confirms that the license allows the testers' copies.
 
 **Exit criteria:** A signed build installs from Play internal testing on the reference phone, the procedure is documented, and the CI upload exists or the user has deferred it.
 
+#### Progress
+
+##### 2026-12-16 — Testing strategy and the Play internal testing channel (planning)
+
+- On 2026-12-16 the user created a personal Google Play Console account and asked to settle the testing strategy before TASK-045. The user chose: JVM unit tests on every task, a manual device checklist on every UI task (replacing the Compose previews, so no preview dependency is added), manual upload of signed builds to Play internal testing now, and automation of the upload from CI as a later task on the roadmap.
+- Added WI-036 with TASK-119 (the upload key outside the repository, Play App Signing, the first manual internal testing release; needs the user's approval of the secrets handling) and TASK-120 (CI upload; needs its own ADR and approval of the CI and secrets changes). Updated the verification rules in `PLAN.md`, the TASK-045 action and verify line, and TASK-114 reuse is noted in the WI-036 text.
+- The application ID `io.github.gamug.evangeliza` becomes permanent at the first upload. A personal account needs a closed test before production. Licensed Bible text is never uploaded without the user's confirmation.
+- Verification: `validate_config.py check`, `render --verify` and `python -m unittest discover -s tests` pass.
+
+##### 2026-12-16 — TASK-119 paused, testing over USB
+
+- On 2026-12-16 the Play Console identity verification of the user's personal account was still pending, so no app could be created. The user paused TASK-119. The work is kept on `feat/wi-036-task-119` (PR #34, open): the signing config, the procedure and a signed bundle that was built and verified, not uploaded.
+- The user chose to test the app with the debug APK over USB meanwhile. `docs/ENVIRONMENT.md` describes it, and the local `CLAUDE.md` (git-ignored) records how to resume TASK-119.
+
 ### WI-040 — Offline Bible knowledge graph for Pensamiento profundo
 
 **Parent:** FR-050  
-**Depends on:** WI-015, WI-029, WI-031  
-**Acceptance criteria:** AC-FR050-01, AC-FR050-02
+**Depends on:** WI-015, WI-029, WI-031, WI-043  
+**Acceptance criteria:** AC-FR050-01, AC-FR050-02  
+**Interface work:** code  
+**Status:** pending
 
 Release 4. Planned with WI-038 and started when Release 4 starts. In Release 1 Pensamiento profundo is shown disabled. TASK-134 chooses the dataset and its license (candidates: STEPBible TIPNR, Nave's Topical Bible, OpenBible.info cross-references) with the user, and records the decision in this section; the size on the device and in the Play bundle counts against `RSK-018`. TASK-135 proposes adr-018 for the graph store (default: a read-only asset database built by `index-builder`, queried with SQLite `WITH RECURSIVE`; the alternative is Room schema v3) and stops until the user accepts it. Then the graph store, the importer, the traversal queries, and the Pensamiento profundo mode are built, and every reference in the request is backed by a sent verse.
 
@@ -567,14 +669,55 @@ Release 4. Planned with WI-038 and started when Release 4 starts. In Release 1 P
 
 **Parent:** FR-013  
 **Depends on:** WI-026  
-**Acceptance criteria:** AC-FR013-02, AC-FR013-03, AC-FR013-04, AC-FR013-05, AC-FR013-06
+**Acceptance criteria:** AC-FR013-02, AC-FR013-03, AC-FR013-04, AC-FR013-05, AC-FR013-06  
+**Status:** done
 
 Release 1. Added on 2026-12-26 from adr-020 (Accepted 2026-12-21) and constitution 2.0.0: the on-device embedding model becomes `Xenova/multilingual-e5-base` int8 (279 MB, 768 dimensions), with no rerank step. The index format of adr-019 and preprocessing version 1 do not change; the model identity and the dimension do, so every index is rebuilt and installed indexes of the small model are rejected (`MODEL_MISMATCH`). Order: tokenizer parity first, then the pinned identity and the index builder, then the app, then the indexes and their upload, then the quality report, then the size and device checks. Each task is one pull request. The user uploads the new index files to the Hugging Face dataset (or instructs the assistant to, with the token read inside a script and never printed), and the hosted small-model files are replaced only after the user's approval. This Work Item does not close WI-026: the Q19 threshold and the relevance indicator stay open there (TASK-091). Phone measurements are collected in one checklist at the end (TASK-146). If the base module or the 4 GB device check fails, the work stops and a new ADR is proposed (asset pack, or a return to the small model), as adr-020 states.
 
 **Exit criteria:** The app, the index builder and the hosted indexes use `multilingual-e5-base`; tokenizer parity reports 0 mismatches; the quality report is updated for all three versions; the Play install size and the 4 GB warm p95 are measured and recorded; the gate passes.
 
+### WI-042 — Upgrade the SDD skill from template v1 to v2.0.1
+
+**Parent:** FR-001  
+**Depends on:** WI-007  
+**Acceptance criteria:** AC-FR001-03, AC-FR001-06  
+**Status:** done
+
+Added on 2026-12-27 at the user's request. Take `skills/sdd-init` from template v2.0.1, answer the new configuration keys, amend the constitution to 3.0.0 (adr-022), bring the `.sdd/` files to the v2 shape, and run `validate_sdd.py` in CI. No application code changes. The design is in the conversation of 2026-12-27; the preservation list of the project's own rules is part of adr-022.
+
+**Exit criteria:** adr-022 is `Accepted` by the user; `validate_config.py check` and `render --verify`, `validate_sdd.py tracking` and `design`, the regression tests and the pre-commit gate pass; every `[SKIP]` line of `design` was read and confirmed; every project rule in adr-022's preservation list still has a home.
+
+### WI-043 — Bring the screens of the AI modes to the v2 design shape
+
+**Parent:** FR-019  
+**Also covers:** FR-020, FR-021, FR-023, FR-024, FR-025, FR-034, FR-035, FR-049, FR-051  
+**Depends on:** WI-039, WI-042  
+**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-02, AC-FR049-03, AC-FR051-01  
+**Interface work:** design  
+**Status:** pending
+
+Added on 2026-12-27 (plan A, chosen by the user) because the constitution 3.0.0 does not let a Work Item that writes interface code start before its design Work Item is done. The approved mockups of `docs/DESIGN.md` and `docs/design/` (approved by gamug on 2026-12-16 and 2026-12-18, see `docs/DESIGN.md`) stay as they are. This Work Item converts only the screens that the open Work Items still change into the v2 page shape: the Charlar screen with its effort modes, the citation preview, the answer sheet, the Settings AI screen, the saved chats list, the privacy settings, and the verse menu with Preguntar a la IA (TASK-108). It creates `docs/design/screens/`, `design.css`, `design-choices.html`, `ux-stories.md` and `decisions.md`, and updates `docs/design/index.html`. Every page approval stays `pending` until the user answers after seeing the page. This Work Item writes no interface code. Code Work Items WI-031 and WI-032 (and WI-044, WI-040) depend on it.
+
+**Exit criteria:** Every requirement it covers has a screen view, and the user has approved every page in `docs/design/decisions.md`.
+
+### WI-044 — Settings AI screen
+
+**Parent:** FR-024  
+**Also covers:** FR-023  
+**Depends on:** WI-028, WI-043  
+**Acceptance criteria:** AC-FR023-01, AC-FR024-01  
+**Interface work:** code  
+**Status:** pending
+
+Added on 2026-12-27 (plan A, chosen by the user). TASK-099 moves here from WI-028 so that WI-028 keeps its logic tasks (TASK-096 to TASK-098) and the screen waits for the design of WI-043. Build the approved provider list and masked key field, with confirmation and an entry point that an authentication error can open. WI-031 depends on this Work Item through TASK-105.
+
+**Exit criteria:** The Settings AI screen matches the approved page, US-006 SCENARIO 1 passes on an emulator, `connectedDebugAndroidTest` passes, and the gate passes.
+
 ## Planning rules
 
 - `TASKS.md` must contain the tasks for these Work Items, with one explicit parent WI per task.
 - Work Items and tasks must be completed in dependency order.
+- Every Work Item has a `**Status:**` line: `pending`, `in progress`, or `done`. It is `done` exactly when the Work Item is in `CHANGELOG.md`.
 - Material ambiguity is a question for the user, not an implementation guess.
+- When `.sdd/constitution.md` has an "Agent tiers" section, the Manager's split of a Work Item into tasks, and the `Tier` and `Trivial` choice of each task, are reviewed in the planning pull request before the first task starts. The user can overrule them.
+- When `.sdd/constitution.md` has an "Interface design" section, the design Work Item is planned before any Work Item that writes interface code, and each of those Work Items depends on it. A screen added after it is done gets a new design Work Item of the same shape.

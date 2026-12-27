@@ -16,7 +16,7 @@ FR-001 does not define the project's purpose, scope, product, stack, or architec
 
 ### Product requirements (FR-002 to FR-051)
 
-The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PRODUCT.md), which holds the authoritative EARS statements, and are numbered from `FR-002`. The table repeats them with their release from the roadmap in section 7. Their Work Items are planned in [`PLAN.md`](./PLAN.md): WI-008 to WI-039 cover Phase 0 and Release 1, and the Work Items of later releases are added when each release starts.
+The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PRODUCT.md), which holds the authoritative EARS statements, and are numbered from `FR-002`. The table repeats them with their release from the roadmap in section 7. Their Work Items are planned in [`PLAN.md`](./PLAN.md): WI-008 to WI-039 cover Phase 0 and Release 1, WI-043 designs the screens of the AI modes and WI-044 builds the Settings AI screen, and the Work Items of later releases are added when each release starts.
 
 | Requirement | Statement | Priority | Use case | Release | Acceptance scenarios |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -78,6 +78,208 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 `FR-011` was amended by the user on 2026-12-17 (WI-019); the `FR-011` text in `docs/PRODUCT.md` was not changed. On the same day (WI-020/TASK-068) the user decided that `US-003` SCENARIO 1, "highlighted in every version", is read with that rule: the selected words are highlighted in the version where they were selected, and the verses that hold them in the other versions. `AC-FR010-01` was changed to "the seven actions of FR-010 and Compartir".
 
 Acceptance scenarios for the product requirements are the GIVEN-WHEN-THEN scenarios of the user stories `US-001` to `US-013` in section 3 of `docs/PRODUCT.md` and the `AC-FRnnn-nn` criteria defined below. `FR-039` (Release 4) has no scenario yet and needs one before its release is accepted.
+
+Each requirement below carries `**Interface:** yes` when a person sees or uses it through the interface and `**Interface:** no` otherwise (constitution, Interface design). `FR-026` and `FR-050` are `no`: the first is a rule about where data is kept and the second is the offline graph, whose only screen is the `Pensamiento profundo` mode that `FR-049` covers.
+
+### FR-002 — Local Bible text
+
+**Interface:** yes
+
+### FR-003 — Open a book and chapter
+
+**Interface:** yes
+
+### FR-004 — Reading themes and font size
+
+**Interface:** yes
+
+### FR-005 — Reading history and last position
+
+**Interface:** yes
+
+### FR-006 — Active Bible version
+
+**Interface:** yes
+
+### FR-007 — Reina Valera 1858 is New Testament only
+
+**Interface:** yes
+
+### FR-008 — License notes
+
+**Interface:** yes
+
+### FR-009 — Version load failure
+
+**Interface:** yes
+
+### FR-010 — Verse menu
+
+**Interface:** yes
+
+### FR-011 — Bookmarks, highlights and notes
+
+**Interface:** yes
+
+### FR-012 — Failed local write
+
+**Interface:** yes
+
+### FR-013 — On-device semantic retrieval
+
+**Interface:** yes
+
+### FR-014 — Offline search and privacy
+
+**Interface:** yes
+
+### FR-015 — Buscar results
+
+**Interface:** yes
+
+### FR-016 — Bible reference queries
+
+**Interface:** yes
+
+### FR-017 — Search unavailable
+
+**Interface:** yes
+
+### FR-018 — Questions in Buscar en detalle
+
+**Interface:** yes
+
+### FR-019 — Verified citations
+
+**Interface:** yes
+
+### FR-020 — Unverified citations
+
+**Interface:** yes
+
+### FR-021 — Provider failures and retry
+
+**Interface:** yes
+
+### FR-022 — Análisis bíblico rules
+
+**Interface:** yes
+
+### FR-023 — AI provider selection
+
+**Interface:** yes
+
+### FR-024 — Own API key
+
+**Interface:** yes
+
+### FR-025 — API key secrecy
+
+**Interface:** yes
+
+### FR-026 — Data stays on the device
+
+**Interface:** no
+
+### FR-027 — Spanish interface on Android 8.0
+
+**Interface:** yes
+
+### FR-028 — Create a sermon
+
+**Interface:** yes
+
+### FR-029 — Sermon sections
+
+**Interface:** yes
+
+### FR-030 — Añadir a sermón
+
+**Interface:** yes
+
+### FR-031 — Suggested outline
+
+**Interface:** yes
+
+### FR-032 — Accept suggested sections
+
+**Interface:** yes
+
+### FR-033 — Explorar contexto
+
+**Interface:** yes
+
+### FR-034 — Save AI conversations
+
+**Interface:** yes
+
+### FR-035 — Delete conversations
+
+**Interface:** yes
+
+### FR-036 — Cross-reference labels
+
+**Interface:** yes
+
+### FR-037 — Modo Predicación
+
+**Interface:** yes
+
+### FR-038 — Exact-text matches
+
+**Interface:** yes
+
+### FR-039 — Cross-reference attribution
+
+**Interface:** yes
+
+### FR-040 — Search scope
+
+**Interface:** yes
+
+### FR-041 — Temas y personajes
+
+**Interface:** yes
+
+### FR-042 — Verses of a topic or person
+
+**Interface:** yes
+
+### FR-043 — Traducido por IA label
+
+**Interface:** yes
+
+### FR-044 — Dataset attribution
+
+**Interface:** yes
+
+### FR-045 — Vector download
+
+**Interface:** yes
+
+### FR-046 — Vector download failure
+
+**Interface:** yes
+
+### FR-047 — Chapter swipe
+
+**Interface:** yes
+
+### FR-048 — Free text selection
+
+**Interface:** yes
+
+### FR-049 — Charlar effort modes
+
+**Interface:** yes
+
+### FR-050 — Offline knowledge graph
+
+**Interface:** no
+
+### FR-051 — Message selection and Crear prédica
+
+**Interface:** yes
 
 ## Acceptance criteria
 

@@ -4,8 +4,12 @@ Configuration Builder, Validator, and Constitution Renderer
 
 The constitution template (memory/constitution.md in the skill) is the contract for
 the root config.yaml: every {{key}}, {{#each key}}, and {{#if key}} placeholder
-is a key the project must decide. Decisions come from the approved
-docs/PRODUCT.md; the source of every value is recorded in its
+is a key the project must decide. Keys inside an {{#if}} that is off need no
+value or source; an empty optional key still needs its row. A root key that is
+tested and never used inside its own block is a switch: exactly true or false.
+One that is used inside it is a presence test: any value, or empty to leave the
+block out. Using it both inside and outside is a template error. Decisions come
+from the approved docs/PRODUCT.md; the source of every value is recorded in its
 "Configuration Decisions" table.
 
 Usage (from the project root; $SKILL_DIR is the directory containing SKILL.md):
@@ -18,8 +22,9 @@ Modes:
               PRODUCT.md section each one usually comes from, and append an
               empty "## Configuration Decisions" table to docs/PRODUCT.md.
     check     Fail on missing or empty keys, missing item fields, keys without
-              a verifiable recorded source, and recorded values that differ
-              from config.yaml (collections as compact JSON).
+              a verifiable recorded source (all only where the {{#if}} is on),
+              and recorded values that differ from config.yaml (collections as
+              compact JSON).
     render    Run check, then render .sdd/constitution.md. Fails if any
               placeholder is left. --verify only compares the rendered output
               with the existing file and fails when it is out of date.
@@ -34,6 +39,7 @@ Options (before the mode):
 """
 
 import argparse
+import copy
 import datetime
 import json
 import os
@@ -69,6 +75,51 @@ SCALAR = "scalar"
 LIST = "list"
 MAP = "map"
 
+SWITCH_VALUES = ("true", "false")
+# {key: (predicate, accepted_text)} for keys whose active value is restricted.
+# A trailer is a whole line, so a bare "no" or "none" is a mistake.
+TRAILER_RULE = (
+    lambda value: len(value.split()) >= 2 and value.isprintable() and "`" not in value,
+    "one full line without backticks, or empty for none",
+)
+# Near misses of the two special values, and answers that name no library.
+NOT_A_LIBRARY = ("none", "own code", "no", "yes", "true", "false", "n/a")
+# Answers that name no model.
+NOT_A_MODEL = ("none", "no", "yes", "true", "false", "n/a", "cheap", "medium", "strong")
+MODEL_RULE = (
+    lambda value: value == value.strip() and value.isprintable() and "`" not in value and "|" not in value
+    and value.lower() not in NOT_A_MODEL,
+    "a model name without backticks or |",
+)
+KINDS_RULE = (
+    lambda value: all(isinstance(kind, str) and validate_discovery.is_interface_kind(kind)
+                      and "|" not in kind for kind in value)
+    and len({kind.lower() for kind in value}) == len(value),
+    "interface kinds such as web pages, each once, without commas, backticks or |",
+)
+VALUE_RULES = {
+    "code_git.commit_trailer": TRAILER_RULE,
+    "code_git.pr_trailer": TRAILER_RULE,
+    "review.min_rounds": (
+        lambda value: re.fullmatch(r"[1-9][0-9]*", value) is not None and value != "1",
+        "an integer of 2 or more",
+    ),
+    # The value renders inside backticks.
+    "long_running.progress_library": (
+        lambda value: value in ("none", "own code")
+        or (value == value.strip() and value.isprintable() and "`" not in value
+            and value.lower() not in NOT_A_LIBRARY),
+        "a library name without backticks, own code, or none",
+    ),
+    "agents.tiers.cheap": MODEL_RULE,
+    "agents.tiers.medium": MODEL_RULE,
+    "agents.tiers.strong": MODEL_RULE,
+    "ui.kinds": KINDS_RULE,
+}
+
+# What the row of an empty optional key may hold.
+NO_VALUE = NULL_VALUES + ("none", "[]", "{}", '""', "''")
+
 # Where the discovery workflow records each top-level decision.
 SOURCE_HINTS = {
     "project": "Dev Environment Setup / Governance & Workflow",
@@ -76,9 +127,12 @@ SOURCE_HINTS = {
     "project_structure": "Dev Environment Setup",
     "naming": "Use Cases / Functional Requirements",
     "agent": "Governance & Workflow",
+    "long_running": "Dev Environment Setup",
+    "ui": "Executive Summary & Vision",
     "commands": "Dev Environment Setup",
     "quality": "Governance & Workflow",
     "code_git": "Governance & Workflow",
+    "review": "Governance & Workflow",
     "known_constraints": "Risk Assessment / Architecture Decision Records",
     "domain_sections": "Use Cases / Functional Requirements / ADRs",
     "governance": "Governance & Workflow",
@@ -148,19 +202,58 @@ def parse(template: str):
     return root
 
 
-def new_spec(kind, optional):
-    return {"kind": kind, "fields": {}, "optional": optional}
+def new_spec(kind):
+    """uses and tests hold one guard tuple per occurrence: the enclosing {{#if}} keys."""
+    return {"kind": kind, "fields": {}, "uses": [], "tests": [], "switch": False}
 
 
-def scan(nodes, required=None, item=None, optional=False, field_optional=False):
+def is_switch(spec) -> bool:
+    return spec["switch"]
+
+
+def classify(required):
+    """Mark the switches: tested root keys never used inside their own block."""
+    for key, spec in required.items():
+        if not spec["tests"]:
+            continue
+        inside = [key in guards for guards in spec["uses"]]
+        if any(inside) and not all(inside):
+            raise TemplateError(f"'{key}' is used both inside and outside its own {{{{#if {key}}}}} block")
+        spec["switch"] = not any(inside)
+        if spec["switch"] and spec["kind"] != SCALAR:
+            raise TemplateError(
+                f"'{key}' is a switch (true or false), so it cannot also be a list or mapping; "
+                f"use it inside its own {{{{#if {key}}}}} block"
+            )
+
+
+def root_guards(guards):
+    """Drop this and this.* guards: they only mean something inside their own {{#each}}."""
+    return tuple(guard for guard in guards if guard != "this" and not guard.startswith("this."))
+
+
+def scan(nodes, required=None, item=None, guards=()):
     """Collect {key: spec} for every root key the template uses.
 
     item is the spec of the enclosing {{#each}} (its "fields" receive
-    {{this.field}} and {{#each this.field}} names). Keys inside {{#if}} are
-    optional: they may be absent, empty, or false. Item fields are optional
-    only under an {{#if}} inside the item itself.
+    {{this.field}} and {{#each this.field}} names). guards are the enclosing
+    {{#if}} keys. Each occurrence records them, as a use ({{key}} and
+    {{#each key}}) or a test ({{#if key}}), so that a key is needed only when
+    every guard of one of its occurrences is on.
+
+    A this or this.* guard is ignored for a root key, even when the key also has a root
+    guard: we over-ask on purpose, so the key is needed although every item
+    turns that block off.
+
+    A tested root key is a presence test when it is used inside its own block
+    and a switch (exactly true or false) otherwise; both is a TemplateError, and
+    so is a switch used as a list or mapping.
+    The switch rule applies to root keys only: {{#if this.field}} is always a
+    presence test (empty or false turns it off; any other text, including "no",
+    turns it on). A bare {{#if this}} records no key.
     """
-    if required is None:
+    top = required is None
+    if top:
         required = {}
     for node in nodes:
         kind, name = node[0], node[1]
@@ -172,32 +265,40 @@ def scan(nodes, required=None, item=None, optional=False, field_optional=False):
                     item["kind"] = MAP
             elif name.startswith("this."):
                 if item is not None:
-                    item["fields"].setdefault(name[len("this."):], new_spec(SCALAR, field_optional))
+                    spec = item["fields"].setdefault(name[len("this."):], new_spec(SCALAR))
+                    spec["uses"].append(guards)
             elif name != "this":
                 if not KEY_PATTERN.match(name):
                     raise TemplateError(f"Invalid placeholder: {{{{{name}}}}}")
-                required.setdefault(name, new_spec(SCALAR, optional))
+                required.setdefault(name, new_spec(SCALAR))["uses"].append(root_guards(guards))
             continue
+        if kind == "if" and name == "this":
+            scan(node[2], required, item, guards + (name,))
+            continue
+        default = LIST if kind == "each" else SCALAR
         if name.startswith("this."):
             if item is None:
                 raise TemplateError(f"{{{{#{kind} {name}}}}} outside an each block")
-            spec = item["fields"].setdefault(
-                name[len("this."):], new_spec(LIST if kind == "each" else SCALAR, field_optional or kind == "if")
-            )
+            spec = item["fields"].setdefault(name[len("this."):], new_spec(default))
+            own_guards = guards
         else:
             if not KEY_PATTERN.match(name):
                 raise TemplateError(f"Invalid block key: {name}")
-            default = LIST if kind == "each" else SCALAR
-            spec = required.setdefault(name, new_spec(default, optional or kind == "if"))
+            spec = required.setdefault(name, new_spec(default))
+            own_guards = root_guards(guards)
         if kind == "each":
+            spec["uses"].append(own_guards)
             if spec["kind"] == SCALAR:
                 spec["kind"] = LIST
-            scan(node[2], required, spec, optional, False)
+            scan(node[2], required, spec, root_guards(guards))
         else:
-            scan(node[2], required, item, True, True)
+            spec["tests"].append(own_guards)
+            scan(node[2], required, item, guards + (name,))
     for spec in required.values():
         if spec["kind"] == SCALAR and spec["fields"]:
             spec["kind"] = LIST
+    if top:
+        classify(required)
     return required
 
 
@@ -261,9 +362,7 @@ def render_nodes(nodes, config, scope):
         elif kind == "var":
             output.append(format_value(resolve(node[1], config, scope), node[1]))
         elif kind == "if":
-            found, value = (True, resolve(node[1], config, scope)) if node[1].startswith("this") \
-                else lookup(config, node[1])
-            if found and not is_absent(value):
+            if is_on(node[1], config, scope["item"]):
                 output.append(render_nodes(node[2], config, scope))
         else:
             collection = resolve(node[1], config, scope)
@@ -290,11 +389,68 @@ def is_empty(value) -> bool:
 
 
 def is_absent(value) -> bool:
-    """An optional ({{#if}}) value that turns its block off."""
+    """A value that turns its {{#if}} block off: keys inside it need no value or source.
+
+    This does not judge switches: guard_view is what turns an invalid switch off.
+    """
     return is_empty(value) or value is False or (isinstance(value, str) and value.strip() == "false")
 
 
-def check_value(key, value, spec, issues):
+def is_on(guard, config, item=None) -> bool:
+    """Whether {{#if guard}} is on. A missing key or item field is off."""
+    if guard == "this":
+        value = item
+    elif guard.startswith("this."):
+        value = item.get(guard[len("this."):]) if isinstance(item, dict) else None
+    else:
+        value = lookup(config, guard)[1]
+    return not is_absent(value)
+
+
+def is_active(occurrences, config, item=None) -> bool:
+    """Whether any occurrence has all its guards on."""
+    return any(all(is_on(guard, config, item) for guard in guards) for guards in occurrences)
+
+
+def needs_value(spec, config, item=None) -> bool:
+    return is_active(spec["uses"], config, item)
+
+
+def is_asked(spec, config, item=None) -> bool:
+    """An asked key is used or tested by an active part of the template."""
+    return is_active(spec["uses"] + spec["tests"], config, item)
+
+
+def is_switch_value(value) -> bool:
+    return isinstance(value, bool) or value in SWITCH_VALUES
+
+
+def guard_view(config, required):
+    """config as the guards see it: an asked, invalid switch is off.
+
+    Its error is then the only one reported for its block. Repeats so that a
+    switch inside an invalid switch's block stops being asked.
+    """
+    switches = [key for key, spec in required.items() if is_switch(spec)]
+    view = config
+    for _ in switches:
+        invalid = [
+            key for key in switches
+            if is_asked(required[key], view) and not is_switch_value(lookup(config, key)[1])
+        ]
+        view = copy.deepcopy(config)
+        for key in invalid:
+            found, _value = lookup(view, key)
+            if found:
+                *parents, name = key.split(".")
+                node = view
+                for part in parents:
+                    node = node[part]
+                node[name] = "false"
+    return view
+
+
+def check_value(key, value, spec, config, issues):
     kind = spec["kind"]
     if kind == LIST and not isinstance(value, list):
         issues.append(f"Expected a list: {key}")
@@ -311,25 +467,44 @@ def check_value(key, value, spec, issues):
     for item_name, item in items:
         for field, field_spec in spec["fields"].items():
             field_key = f"{key}[{item_name}].{field}"
-            if not isinstance(item, dict) or is_empty(item.get(field)):
-                if not field_spec["optional"]:
-                    issues.append(f"Missing field: {field_key}")
+            if not is_asked(field_spec, config, item):
                 continue
-            check_value(field_key, item[field], field_spec, issues)
+            field_value = item.get(field) if isinstance(item, dict) else None
+            if not needs_value(field_spec, config, item) and is_absent(field_value):
+                continue
+            if is_empty(field_value):
+                issues.append(f"Missing field: {field_key}")
+                continue
+            check_value(field_key, field_value, field_spec, config, issues)
 
 
 def check_required(config, required) -> list:
     issues = []
+    guards = guard_view(config, required)
     for key, spec in sorted(required.items()):
+        if not is_asked(spec, guards):
+            continue
         found, value = lookup(config, key)
-        if spec["optional"] and (not found or is_absent(value)):
+        if is_switch(spec):
+            accepted = f"(accepted: {', '.join(SWITCH_VALUES)})"
+            if not found:
+                issues.append(f"Missing key: {key} {accepted}")
+            elif not is_switch_value(value):
+                issues.append(f"Invalid value for {key}: {value!r} {accepted}")
+            continue
+        if not needs_value(spec, guards) and (not found or is_absent(value)):
             continue
         if not found:
             issues.append(f"Missing key: {key}")
         elif is_empty(value):
             issues.append(f"Empty value: {key}")
         else:
-            check_value(key, value, spec, issues)
+            before = len(issues)
+            check_value(key, value, spec, guards, issues)
+            if key in VALUE_RULES and len(issues) == before:
+                predicate, accepted_text = VALUE_RULES[key]
+                if not predicate(value):
+                    issues.append(f"Invalid value for {key}: {value!r} (accepted: {accepted_text})")
     return issues
 
 
@@ -478,7 +653,10 @@ def check_decisions(config, required, product) -> list:
     if rows is None:
         return [f"docs/PRODUCT.md has no '## {DECISIONS_HEADING}' table. Run scaffold."]
     first_approved_on = validate_discovery.first_approval_date(product)
+    guards = guard_view(config, required)
     for key, spec in sorted(required.items()):
+        if not is_asked(spec, guards):
+            continue
         if key not in rows:
             issues.append(f"No {DECISIONS_HEADING} row for: {key}")
             continue
@@ -517,6 +695,9 @@ def check_decisions(config, required, product) -> list:
         else:
             issues.extend(check_user_date(key, source, first_approved_on))
         if not found or is_empty(value):
+            # A required key is already reported; an optional one would silently leave its text out.
+            if not (needs_value(spec, guards) or is_switch(spec)) and recorded.lower() not in NO_VALUE:
+                issues.append(f"Recorded value for {key} ({recorded!r}) differs from config.yaml (no value); for no value, write none in the row")
             continue
         if isinstance(value, (list, dict)):
             try:
@@ -548,11 +729,24 @@ def build_tree(required):
 
 
 def is_spec(node) -> bool:
-    return isinstance(node, dict) and "kind" in node and "optional" in node
+    return isinstance(node, dict) and "kind" in node and "uses" in node
 
 
-def describe(spec) -> str:
-    optional = " (optional)" if spec["optional"] else ""
+def describe(key, spec) -> str:
+    optional = ""
+    # Tested, and only ever used inside its own block: it may be left empty.
+    if spec["tests"] and not is_switch(spec):
+        optional += " (optional)"
+    conditions = [tuple(g for g in guards if g != key) for guards in spec["uses"] + spec["tests"]]
+    if all(conditions):
+        optional += " (only when " + " or ".join(
+            " and ".join(guards) + (" is on" if len(guards) == 1 else " are on")
+            for guards in dict.fromkeys(conditions)
+        ) + ")"
+    if is_switch(spec):
+        return " or ".join(SWITCH_VALUES) + optional
+    if key in VALUE_RULES:
+        optional += f" (accepted: {VALUE_RULES[key][1]})"
     if spec["kind"] == SCALAR:
         return f"value{optional}"
     fields = ", ".join(spec["fields"])
@@ -561,7 +755,7 @@ def describe(spec) -> str:
     return f"map{optional} of <name>: " + (f"{{{fields}}}" if fields else "<value>")
 
 
-def render_skeleton(tree, indent=0) -> str:
+def render_skeleton(tree, indent=0, prefix="") -> str:
     lines = []
     pad = "  " * indent
     for name, node in tree.items():
@@ -569,10 +763,10 @@ def render_skeleton(tree, indent=0) -> str:
         if is_spec(node):
             empty = {SCALAR: "", LIST: " []", MAP: " {}"}[node["kind"]]
             source = f"; PRODUCT.md: {hint}" if hint else ""
-            lines.append(f"{pad}{name}:{empty}  # {describe(node)}{source}")
+            lines.append(f"{pad}{name}:{empty}  # {describe(prefix + name, node)}{source}")
         else:
             lines.append(f"{pad}{name}:" + (f"  # PRODUCT.md: {hint}" if hint else ""))
-            lines.append(render_skeleton(node, indent + 1))
+            lines.append(render_skeleton(node, indent + 1, f"{prefix}{name}."))
     return "\n".join(lines)
 
 
