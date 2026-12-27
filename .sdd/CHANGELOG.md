@@ -17,6 +17,16 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 
 `PRs` may be `none` only for `FR-001` Work Items. Open the last pull request first, then add its number here in a follow-up commit. `validate_sdd.py tracking` fails on the commit before the number is added; only the head of the pull request has to pass. A closed Work Item is not reopened: further work gets a new one.
 
+## WI-042 — Upgrade the SDD skill from template v1 to v2.0.1
+
+- **FR:** FR-001
+- **Tasks:** TASK-147
+- **Acceptance criteria:** AC-FR001-03, AC-FR001-06
+- **PRs:** #126
+- **Completed:** 2026-12-27
+- **Evidence:** after the upgrade `validate_config.py check` (53 keys) and `render --verify` pass, `validate_sdd.py tracking` passes (31 closed, 13 open) and `design` passes with 39 `[SKIP]` lines read and listed in the pull request, and 321 regression tests pass (two new ones guard the local template edit and the copied script); two review rounds: round 1 no blockers, round 2 one blocker (`ui.kinds` was recorded as the user's answer before he gave it), resolved by his answer the same day.
+- Template v2.0.1 (commit 14f19e95efc52c8d2fba8c5aa64d46aaed8942c9) taken into `skills/sdd-init`; adr-022 accepted by gamug on 2026-12-27 (constitution 3.0.0, agent tiers replace the staged workflow of adr-011, the two SDD gates run in CI); the 30 finished Work Items were converted to this changelog from the Git history; the design Work Items WI-043 and WI-044 are planned and no page approval is recorded.
+
 ## WI-027 — AI provider presets and adapters
 
 - **FR:** FR-023

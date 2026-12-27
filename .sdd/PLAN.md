@@ -681,7 +681,7 @@ Release 1. Added on 2026-12-26 from adr-020 (Accepted 2026-12-21) and constituti
 **Parent:** FR-001  
 **Depends on:** WI-007  
 **Acceptance criteria:** AC-FR001-03, AC-FR001-06  
-**Status:** in progress
+**Status:** done
 
 Added on 2026-12-27 at the user's request. Take `skills/sdd-init` from template v2.0.1, answer the new configuration keys, amend the constitution to 3.0.0 (adr-022), bring the `.sdd/` files to the v2 shape, and run `validate_sdd.py` in CI. No application code changes. The design is in the conversation of 2026-12-27; the preservation list of the project's own rules is part of adr-022.
 
