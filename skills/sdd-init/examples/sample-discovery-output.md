@@ -13,6 +13,7 @@
 - **Vision**: An AI-driven web application where users upload FITS files, the system parses the spectral data, runs deep learning inference (ResNet1D), and shows an interactive spectral flux curve with classification probabilities.
 - **Success Metrics**: Flux and wavelength data extracted within 1.5 seconds of an upload (`FR-002`); every classification returned as structured JSON with category and confidence scores (`FR-003`).
 - **Personas**: Astronomical Researcher and Data Analyst: upload FITS files, review classifications, and confirm spectral features visually.
+- **User interface**: web pages
 
 ---
 
@@ -62,7 +63,8 @@
 
 - **Card**: As an astronomical researcher, I want to view an interactive chart of wavelength vs. flux for my uploaded dataset, so that I can visually confirm spectral line features alongside model classification results.
 - **Priority**: Must Have
-- **Traceability**: `FR-002`, `FR-003`, `UC-001`
+- **Traceability**: `FR-002`, `FR-003`, `FR-004`, `FR-006`, `UC-001`
+- **Interface**: `FR-002`, `FR-003`, `FR-004`, `FR-006`
 
 #### Acceptance Criteria (Given-When-Then)
 ```gherkin
@@ -112,6 +114,7 @@ Evaluating Backend API Framework Options:
 - **Runtimes and version managers**: `pyenv` (Python 3.12.2), `nvm` (Node 20 LTS for frontend tools).
 - **Environment isolation**: Docker Compose running the local FastAPI server and a PostgreSQL test instance.
 - **Local services**: PostgreSQL test instance, started with `docker compose up -d`.
+- **Long processes**: `none`. No planned process can take more than one minute.
 - **Editor configuration**: Shared `.vscode/settings.json` and recommended extensions for Python, Ruff, and Docker.
 - **Configuration variables**: `.env.example` lists every required key; local values live in `.env`, which stays out of Git.
 - **Code quality**: `ruff` for linting and formatting, `mypy` for static type enforcement.
@@ -146,8 +149,8 @@ Impact and Probability use 1 (Low) to 3 (High); Score = Impact × Probability. A
 
 ## 8. Governance & Workflow
 
-- **Version control**: integration branch `main`; no direct commits to it. Unrelated work on an in-flight pull request goes to a new branch after asking the user.
-- **Commits**: Conventional Commits, enforced by `commitizen`; hooks and CI scan for secrets with `gitleaks`.
+- **Version control**: integration branch `main`; no direct commits to it. Unrelated work on an in-flight pull request goes to a new branch after asking the user. Every pull request gets at least 2 review rounds before merge.
+- **Commits**: Conventional Commits with the `[FR][WI][TASK]` suffix, enforced by `commitizen`; hooks and CI scan for secrets with `gitleaks`. No trailer line ends commit messages or pull request descriptions.
 - **CI**: `.github/workflows/validators.yml` (inherited from the template) also runs `ruff check`, `ruff format --check`, `mypy`, and `pytest -q`, in that order.
 - **Tool configuration**: `pyproject.toml` is the single configuration for `ruff`, `mypy`, and `pytest`; tests mirror `src/` under `tests/` and stay hermetic.
 - **Coding agent**: Claude Code, instruction file `CLAUDE.md` (created with `/init`, tracked in Git), which must reference `.sdd/constitution.md` and `.sdd/SPEC.md`.
@@ -162,4 +165,4 @@ Impact and Probability use 1 (Low) to 3 (High); Score = Impact × Probability. A
 - **Approved by**: Product Owner (example)
 - **First approved on**: 2026-01-15
 - **Approved on**: 2026-01-15
-- **Approved content**: `sha256:887bfc89d3a5896d56e2e950b3c6fedcc47f0b6a6177fc96c674fce8a40ef819`
+- **Approved content**: `sha256:7154d798da5800fef9ae312a38101f85a36d460195670b48119021bd7e873f1a`

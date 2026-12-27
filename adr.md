@@ -314,7 +314,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 
 ### `adr-011`: Run every development through a staged agent workflow with Haiku, Opus, and Sonnet
 
-- **Status**: Accepted
+- **Status**: Superseded
 - **Proposed on**: 2026-12-15
 - **Approved by**: gamug
 - **Approved on**: 2026-12-15
@@ -325,7 +325,7 @@ Live ADR log. Rules: the constitution's Architecture decisions section. Discover
 - **Deprecated on**: N/A
 - **Deprecation reason**: N/A
 - **Supersedes**: N/A
-- **Superseded By**: N/A
+- **Superseded By**: `adr-022`
 - **Context**: Development is done with a coding agent. Reading files, designing, and writing code need different strengths, and one model doing all three spends the most expensive model on bulk reading and the cheapest on design decisions.
 - **Decision Drivers**:
   - **Business goal**: Reliable, reviewable changes at a controlled cost for a free app.
@@ -925,10 +925,10 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 
 ### `adr-022`: Upgrade the SDD template to v2.0.1 and replace the staged workflow with agent tiers
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Proposed on**: 2026-12-27
-- **Approved by**: N/A
-- **Approved on**: N/A
+- **Approved by**: gamug
+- **Approved on**: 2026-12-27
 - **Rejected by**: N/A
 - **Rejected on**: N/A
 - **Rejection reason**: N/A
@@ -950,6 +950,14 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 - **Consequences (Positive)**: Only the user's own answer approves an ADR; choices the documents do not state are listed in each pull request; finished work has one checked record; reviews have a separate role; models can change without an amendment.
 - **Consequences (Trade-offs)**: A planning pull request per Work Item and at least two review rounds each; every upload needs approval; screens changed by later Work Items need v2 screen views and a new approval; the savings of the tiers are not measured; the staged workflow's rule that a one-line fix may skip Design is gone.
 - **Mitigation**: Cost lines in each pull request; Work Items already in progress finish without tiers and interface rules; the pre-commit gate stays in the hooks and CI; the preservation list of the project's own rules is recorded in this ADR before it is accepted.
+- **Preservation list**: Every project rule below keeps a home after the upgrade.
+  - **Kept in `config.yaml` keys that the constitution renders, unchanged**: the six domain sections, the eight known constraints, the approval list (dependency, architecture or ADR, data or schema, CI, hooks or secrets), no force-push and no hard reset or discarding of changes without approval, the instruction-file rules, leaving the tree on the pushed pull request branch, no direct commits to `master`, unrelated work in its own pull request, the commands, hooks, gitleaks and lockfile rules, the Spanish naming map, and the amendment log in `.sdd/CHANGELOG.md`. The six quality gates stay in their order, and the two SDD gates are appended.
+  - **Kept as a local edit of the template**: the shared `core` source and test folders in the Source line of `skills/sdd-init/memory/constitution.md`, guarded by `tests/test_local_template_edits.py`.
+  - **Kept outside the template**: the discovery sample check and the Markdown format test in CI, the hook self-test, the lockfile check, SHA-pinned actions, the Dependabot rule that Gradle updates need an ADR, the 16 KB alignment and tokenizer oracle tests, the rule that `.env` is never read and `HF_TOKEN` is for uploads only (each upload now needs its own approval), the paused TASK-119 note, the device checklist for each interface pull request, phone tests once at the end of a Work Item, and the uppercase decision comment.
+  - **Carried into the new agent files**: the reader cites `path:line`, the designer names the files it re-reads, and the developer stops and reports a gap instead of redesigning.
+  - **Exception to "invented data"**: short public-domain Reina Valera excerpts stay allowed in fixtures and design pages, because the tokenizer and search tests need real spelling. This is recorded in `project_structure.tests` and was approved by gamug on 2026-12-27.
+  - **Lost or weakened, accepted by gamug on 2026-12-27**: (1) "a typo, comment or one-line fix may skip Design": now only a `Trivial` task skips the Manager, and it still gets two review rounds; (2) changing models or agent files was a constitution amendment, and now needs only the user's decision; (3) the explicit Verify stage is no longer a constitution stage, and the gate stays in the hooks and in CI; (4) the `Action` texts of finished tasks leave `.sdd/TASKS.md` and stay in Git history.
+  - **Known conflicts to resolve in later Work Items**: `long_running.progress_library` is `none` as the user answered, but the index builder takes several minutes, shows only a count and has no resume, so its next change must add progress and resume or the answer must be revisited; `docs/DESIGN.md` cites line numbers of `.sdd/` files that become stale.
 - **Rejected Options**: Option 2: two overlapping workflows and a larger local difference from the template. Option 3: no check of the SDD files and no further template updates.
 - **Traceability**: `FR-001`, `WI-042`, `TASK-147`, `AC-FR001-03`, `AC-FR001-06`, `adr-011`
-- **External Docs**: https://github.com/gamug/sdd-template/releases/tag/v2.0.1
+- **External Docs**: https://github.com/gamug/sdd-template/releases/tag/v2.0.1, template commit 14f19e95efc52c8d2fba8c5aa64d46aaed8942c9

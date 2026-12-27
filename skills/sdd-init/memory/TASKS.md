@@ -2,9 +2,18 @@
 
 Task register for the hierarchy `FR-001 > WI > Task` defined in [`PLAN.md`](./PLAN.md). Every task has exactly one parent Work Item.
 
+**Completed Work Items:** none
+
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. A Work Item is checked only when every task under it is checked, in the same change as its last task. This register is immutable, so progress is not tracked before TASK-010: TASK-010 carries it into `.sdd/TASKS.md`, checks TASK-001 through TASK-009 and the Work Items they complete (WI-001 and WI-002), and WI-003 is checked when TASK-010 is. Progress is tracked there from then on. Work Items and tasks added to `.sdd/TASKS.md` carry the same boxes and follow the same rule.
+Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. This register is immutable, so progress is not tracked before TASK-010, which carries it into `.sdd/TASKS.md`; progress is tracked there from then on. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added there carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
+
+When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `FR-002` onward also carries the two lines below once its Work Item is designed; they are not filled in before the design. Without that section, leave both out. Tasks of a Work Item that had already started when the section was turned on do not carry them.
+
+```text
+- **Tier:** cheap, medium, or strong (`medium` when Trivial is yes); one-line reason
+- **Trivial:** yes or no; one-line reason
+```
 
 ## WI-001 — Run the discovery skill and create PRODUCT.md
 
@@ -68,7 +77,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-002
 - **Depends on:** TASK-006
 - **Acceptance criteria:** AC-FR001-02
-- **Action:** This task is the only place configuration questions are asked. For every value `docs/PRODUCT.md` does not state, ask a context-rich question. A value the document only implies is proposed to the user and confirmed, never written silently. Record each answer in the table with source `user, YYYY-MM-DD`. Propose `.github/workflows/validators.yml` as `quality.ci_file`: the project's quality gates replace the template's maintenance steps in that workflow, so it stays the single CI file.
+- **Action:** During initialization, this task is the only place configuration questions are asked. For every value `docs/PRODUCT.md` does not state, ask a context-rich question. A value the document only implies is proposed to the user and confirmed, never written silently. Record each answer in the table with source `user, YYYY-MM-DD`. Propose `.github/workflows/validators.yml` as `quality.ci_file`: the project's quality gates replace the template's maintenance steps in that workflow, so it stays the single CI file. Propose `python scripts/validate_sdd.py tracking` and `python scripts/validate_sdd.py design` as two of the gates in `quality.ci_gate_order`; TASK-015 installs them. If `docs/PRODUCT.md` does not state `long_running.progress_library`, ask which processes can take more than one minute and which library shows their progress. The answer is a library name, `own code` for no library, or `none` only when the user confirms that there is no such process. When the answer is a library that no `Accepted` ADR covers, add a `Proposed` ADR to `adr.md` and name both in the question, so one decision answers both. Ask about agent tiers as "The agent tiers question" in `$SKILL_DIR/SKILL.md` describes: show the tiers, the flow, the risks, that the design has been used in one real project, where it worked well, and that its savings have not been measured, before asking for `agents.enabled`, and ask for the three models only after `true`. Set the `ui` keys as "The interface keys" in `$SKILL_DIR/SKILL.md` describes.
 
 ### TASK-008 — Validate config.yaml
 
@@ -96,7 +105,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-003
 - **Depends on:** TASK-009
 - **Acceptance criteria:** AC-FR001-03
-- **Action:** Create or update `.sdd/SPEC.md`, `.sdd/PLAN.md`, `.sdd/TASKS.md`, and `.sdd/CHANGELOG.md` to match the approved `docs/PRODUCT.md` and preserve traceability. Keep `FR-001` and its Work Items as the initialization requirement and add the product requirements from `docs/PRODUCT.md`, which are numbered from `FR-002`. Carry this task register into `.sdd/TASKS.md` with TASK-001 through TASK-009, WI-001, and WI-002 checked; progress is tracked there from now on. Finish with `validate_config.py render --verify`.
+- **Action:** Create or update `.sdd/SPEC.md`, `.sdd/PLAN.md`, `.sdd/TASKS.md`, and `.sdd/CHANGELOG.md` to match the approved `docs/PRODUCT.md` and preserve traceability. Keep `FR-001` and its Work Items as the initialization requirement and add the product requirements from `docs/PRODUCT.md`, which are numbered from `FR-002`. Carry this task register into `.sdd/TASKS.md` without WI-001, WI-002, and WI-003: this task completes the last of them, so record all three in `.sdd/CHANGELOG.md` with `PRs: none`, list them in the `Completed Work Items` line, and set their `Status` to `done` in `.sdd/PLAN.md`. WI-004 to WI-006 stay open. When `.sdd/constitution.md` has an "Interface design" section, write `**Interface:** yes` under the heading of every product requirement in `.sdd/SPEC.md` that a story's `Interface` line in `docs/PRODUCT.md` names, or that the user confirmed in TASK-007 when the document has no such lines, and `**Interface:** no` under every other one; then add the design Work Item to `.sdd/PLAN.md` and `.sdd/TASKS.md`, replacing the "Interface design Work Item" section of each template with the filled shape. Give every product Work Item in `.sdd/PLAN.md` its `**Interface work:**` line, and name the design Work Item in the `Depends on` line of each one whose value is `code`. Without that constitution section, leave out the lines and both template sections. Progress is tracked there from now on. Finish with `validate_config.py render --verify`, `python "$SKILL_DIR/scripts/validate_sdd.py" tracking`, and `python "$SKILL_DIR/scripts/validate_sdd.py" design`; all three must pass.
 
 ## WI-004 — Create folders and non-programmatic dependencies
 
@@ -128,7 +137,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-005
 - **Depends on:** TASK-012
 - **Acceptance criteria:** AC-FR001-05
-- **Action:** Configure the approved devcontainer, Docker, host-only, or explicitly no-container environment.
+- **Action:** Configure the approved devcontainer, Docker, host-only, or explicitly no-container environment. If this task adds a long process, it also creates the shared progress helper the constitution describes; otherwise it creates none. Install the library named in `long_running.progress_library` with the other approved dependencies, once an `Accepted` ADR covers it, unless the value is `none` or `own code`.
 
 ### TASK-014 — Run baseline environment checks
 
@@ -148,7 +157,7 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Work Item:** WI-006
 - **Depends on:** TASK-014
 - **Acceptance criteria:** AC-FR001-06
-- **Action:** Create `scripts/init.sh` or the approved equivalent to reproduce the environment from a clean checkout. Configure the project's pre-commit hook (the configured `quality.commit_hook`, which also enforces the commit convention) and its CI workflow with the project's own quality gates. The discovery and configuration validators serve initialization only; they are run during WI-001 to WI-003 and are not part of the project's hook or CI.
+- **Action:** Create `scripts/init.sh` or the approved equivalent to reproduce the environment from a clean checkout. Configure the project's pre-commit hook (the configured `quality.commit_hook`, which also enforces the commit convention) and its CI workflow with the project's own quality gates. Copy `$SKILL_DIR/scripts/validate_sdd.py` to `scripts/validate_sdd.py` unchanged and run `python scripts/validate_sdd.py tracking` and `python scripts/validate_sdd.py design` as CI steps, on pull requests and on pushes to the integration branch. Install both in every project: `design` checks nothing until `.sdd/constitution.md` has an "Interface design" section. It needs only Python 3.10 or later: a CI job that runs it sets up Python 3.10 or later if it does not already have it. The discovery and configuration validators serve initialization only; they are run during WI-001 to WI-003 and are not part of the project's hook or CI. If this task adds a long process, it also creates the shared progress helper the constitution describes; otherwise it creates none.
 
 ### TASK-016 — Verify reproducibility and document recovery
 
@@ -157,3 +166,49 @@ Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x
 - **Depends on:** TASK-015
 - **Acceptance criteria:** AC-FR001-06
 - **Action:** Re-run initialization, verify actionable failures, and document the recovery/reproduction procedure for contributors.
+
+## Interface design Work Item
+
+Used only when `.sdd/constitution.md` has an "Interface design" section. TASK-010 replaces this section in `.sdd/TASKS.md` with the Work Item below. The IDs are examples: use the next free ones, the Work Item ID and parent from `.sdd/PLAN.md`, and all of its acceptance criteria in every task.
+
+```text
+## WI-007 — Design the interface with the user
+
+- [ ] **Done** (checked only when every task below is checked)
+
+### TASK-017 — Collect the UX stories
+
+- [ ] **Done**
+- **Work Item:** WI-007
+- **Depends on:** TASK-016
+- **Acceptance criteria:** AC-FR002-01, AC-FR004-01
+- **Action:** Set up `docs/design/` and write `ux-stories.md` as step 1 of `$SKILL_DIR/references/07-ux-ui-design.md` describes, never copying over an existing file.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+
+### TASK-018 — Hold the design session
+
+- [ ] **Done**
+- **Work Item:** WI-007
+- **Depends on:** TASK-017
+- **Acceptance criteria:** AC-FR002-01, AC-FR004-01
+- **Action:** Ask the user about every item in step 2 of the guide, one decision at a time, and record each answer in `docs/design/decisions.md`. Draft pages made during the session may be part of this pull request, with `pending` rows.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+
+### TASK-019 — Build the pages
+
+- [ ] **Done**
+- **Work Item:** WI-007
+- **Depends on:** TASK-018
+- **Acceptance criteria:** AC-FR002-01, AC-FR004-01
+- **Action:** Build every new or changed page as step 3 of the guide describes, each with a `pending` row in `docs/design/decisions.md`. Ask the user about anything the answers do not settle.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+
+### TASK-020 — Get the user's approval
+
+- [ ] **Done**
+- **Work Item:** WI-007
+- **Depends on:** TASK-019
+- **Acceptance criteria:** AC-FR002-01, AC-FR004-01
+- **Action:** Present the pages, change what the user rejects, and record the approval of every page as step 4 of the guide describes. This task is not done while any row in `docs/design/decisions.md` is `pending`.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+```

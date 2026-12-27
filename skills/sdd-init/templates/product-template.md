@@ -16,6 +16,7 @@
 - **Vision**: [Solution overview and value proposition]
 - **Success Metrics**: [Measurable KPIs]
 - **Personas**: [Persona: role, key goals, main pain points]
+- **User interface**: [Kinds separated by commas, e.g., web pages, dashboard; or `none`]
 
 ---
 
@@ -57,6 +58,7 @@
 - **Card**: As a [persona], I want [goal], so that [benefit].
 - **Priority**: Must Have
 - **Traceability**: `FR-002`
+- **Interface**: [The requirements above that a person sees or uses on a screen, or `none`; leave this line out when section 1 says there is no interface]
 
 #### Acceptance Criteria (Given-When-Then)
 ```gherkin
@@ -106,6 +108,7 @@ SCENARIO: [Scenario name]
 - **Runtimes and version managers**: [Language runtimes and how their versions are pinned]
 - **Environment isolation**: [Devcontainer, Docker, host-only, or no-container, and why]
 - **Local services**: [Services the project needs locally and the command that starts them, or none]
+- **Long processes**: [Processes that can take more than one minute on real inputs, and the library that shows their progress; `own code` for no library, or `none` when there is no such process]
 - **Editor configuration**: [Shared workspace settings and recommended extensions]
 - **Configuration variables**: [Environment example file and where local values live]
 - **Code quality**: [Linters, formatters, type checkers]
@@ -134,12 +137,12 @@ Impact and Probability use 1 (Low) to 3 (High); Score = Impact × Probability. A
 
 > Fragment: [`dev-environment-checklist.md`](./dev-environment-checklist.md), "Governance & Workflow".
 
-- **Version control**: [Integration branch, direct-commit policy, unrelated work on an in-flight PR]
-- **Commits**: [Hook enforcing the template's commit convention; secret scanner run by hooks and CI]
-- **CI**: [Ordered quality gates added to `.github/workflows/validators.yml`]
+- **Version control**: [Integration branch, direct-commit policy, unrelated work on an in-flight PR, minimum review rounds per pull request (2 or more)]
+- **Commits**: [Hook enforcing the template's commit convention; secret scanner run by hooks and CI; line ending every commit message and every pull request description (leave empty for none)]
+- **CI**: [Ordered quality gates added to `.github/workflows/validators.yml`, including `python scripts/validate_sdd.py tracking` and `python scripts/validate_sdd.py design`]
 - **Tool configuration**: [Canonical configuration per tool; test layout and fixture policy]
 - **Coding agent**: [Framework, instruction file, init command, tracked in Git, files it must reference]
-- **Agent limits**: [Changes needing approval, destructive-history boundary, whether agents leave the tree on the pushed PR branch]
+- **Agent limits**: [Changes needing approval in addition to the constitution's fixed must-ask list, destructive-history boundary, whether agents leave the tree on the pushed PR branch]
 - **Naming**: [Established terms that must not be renamed]
 - **Governance**: [Initial constitution version, ratification date, amendment log location]
 
