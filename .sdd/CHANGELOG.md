@@ -13,6 +13,8 @@ Closed Work Items, newest first. The change that finishes a Work Item's last tas
 - **Evidence:** test counts, report files, or real-run results
 ```
 
+The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041) is the local merge date (UTC-5) of the pull request that finished the last task; GitHub shows UTC, which is one day later for some of them.
+
 `PRs` may be `none` only for `FR-001` Work Items. Open the last pull request first, then add its number here in a follow-up commit. `validate_sdd.py tracking` fails on the commit before the number is added; only the head of the pull request has to pass. A closed Work Item is not reopened: further work gets a new one.
 
 ## WI-027 — AI provider presets and adapters
