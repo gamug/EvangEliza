@@ -152,6 +152,26 @@ Measured on 2026-12-26 with `./gradlew :index-builder:evaluateSearch` (defaults:
 - **Threshold.** The 100% target of Q19 is still not met: 11, 14 and 7 queries miss in the top 5. The misses are the same kind as before (story titles such as the Ten Commandments or the prodigal son, and abstract topics such as "Dar con alegría"). The decision on the threshold stays with the user in TASK-091.
 - **Not done here.** No rerank, no change to the fusion settings, no change to the expected passages (they still wait for the user review).
 
+## Shipped app on the phone, base model (TASK-146, 2026-12-26)
+
+Samsung SM-S721B (S24 FE, 7224 MB RAM reported, so the 4 GB case is simulated), debug build of `master` after PR #120, USB powered, battery 45%. `SearchLatencyBenchmarkTest` with `-e rounds 5 -e ballastTargetAvailMb 1500 -e ortThreads 2` (the ballast held free memory at 1496 MB, the 4 GB stand-in), 81 queries, 405 warm samples; the log and `files/bench/W41.txt` hold numbers only.
+
+| Measure | Result | Limit |
+| --- | --- | --- |
+| Warm search p95, vectors on the heap | 82 ms (p50 57 ms, max 107 ms) | 2000 ms (AC-FR013-05) |
+| Warm search p95, vectors memory-mapped | 85 ms (p50 59 ms, max 110 ms) | 2000 ms |
+| Warm embedding p95 | 38 ms | none |
+| Model load, tokenizer load | 948 ms, 1586 ms | none |
+| First search after the load | 99 ms (heap), 84 ms (mapped) | 3000 ms (comparison limit) |
+| Peak memory | peak RSS 1884 MB with a 1216 MB ballast, so about 670 MB for the app (native 477 MB, Java heap 95 MB, PSS 504 MB) | 800 MB above the baseline (comparison limit) |
+| Low-memory kill, thermal status | none; thermal status 1 at start and at end | none |
+| Embedder correctness (`OnnxEmbedderDeviceTest`) | OK; 768 values, unit norm, cosine 0.9958 with the RSK-014 reference | at least 0.99 |
+
+- The four model files on the phone match the adr-020 hashes, the first start installed the five search files, and the user confirmed that Buscar returns verses in `rvg_2004`, `rv_1909` and `rv_1858`, including the two downloaded indexes (the hosted files replaced in TASK-144 were accepted).
+- Compared with WI-026 (base, 2 threads, no ballast): p95 70 ms there, 82 ms here; with free memory near 1500 MB WI-026 saw about 247 ms and here it is 82 ms. The difference was not investigated; both are far below the 2000 ms limit.
+- Verdict: the 4 GB stand-in check passes. The cosine is lower than on the emulator (0.99999999) because the phone runs other kernels; the 0.99 limit is unchanged.
+- A real 4 GB phone was not available. The ballast is a stand-in for its free memory, not its CPU or memory bandwidth.
+
 ## Decision (2026-12-21)
 
 The user approved adr-020: `multilingual-e5-base` (int8) without a rerank step. The constitution amendment (2.0.0) and WI-041 followed; the app, the tokenizer, the indexes and the hosted files now use the base model.
@@ -160,5 +180,5 @@ The user approved adr-020: `multilingual-e5-base` (int8) without a rerank step. 
 
 - The 100% threshold (Q19, decided on 2026-12-15) is not met by any measured setup. The user has not revised it, so AC-FR013-02 stays unmet.
 - The relevance indicator calibration (AC-FR015-01, DESIGN W-7).
-- Not measured with the base model: the Play download size and a 4 GB device (TASK-146). Hybrid ranking is measured in TASK-145 and the Kotlin tokenizer parity in TASK-141.
+- Measured with the base model in WI-041: hybrid ranking (TASK-145), Kotlin tokenizer parity (TASK-141), the Play download size and the 4 GB stand-in on the phone (TASK-146). A real 4 GB device has not been tested.
 - The broadened expected passages still wait for the user's review, so the quality numbers can move.

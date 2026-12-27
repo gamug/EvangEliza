@@ -572,7 +572,7 @@ Notes:
 
 ## Phone checklist for WI-041 (TASK-146, run once on the S24 FE)
 
-Run this one pass after the WI-041 code is merged. Use the debug install over USB, and never `connectedDebugAndroidTest` on the phone (it uninstalls the app). Record the numbers, then the assistant writes them into `docs/evaluation/search-quality.md` ("On-phone time and memory") and the CHANGELOG. Limits: AC-FR013-05 warm p95 up to 2000 ms with free memory limited to about 1500 MB (the 4 GB case); the earlier comparison limits (warm p95 up to 500 ms at 2 threads, first search up to 3 s, peak memory up to 800 MB above the baseline, no thermal throttling) are the stricter reference.
+Run this one pass after the WI-041 code is merged (done on 2026-12-26, results in `docs/evaluation/search-quality.md`, "Shipped app on the phone"). Use the debug install over USB, and never `connectedDebugAndroidTest` on the phone (it uninstalls the app). Record the numbers, then the assistant writes them into `docs/evaluation/search-quality.md` ("On-phone time and memory") and the CHANGELOG. Limits: AC-FR013-05 warm p95 up to 2000 ms with free memory limited to about 1500 MB (the 4 GB case); the earlier comparison limits (warm p95 up to 500 ms at 2 threads, first search up to 3 s, peak memory up to 800 MB above the baseline, no thermal throttling) are the stricter reference.
 
 1. Build and install: `./gradlew :app:installDebug :app:installDebugAndroidTest` with `ANDROID_SERIAL=R5CY3216GCT` (the phone). The first start copies the model and the index (about 300 MB) into the app storage, so keep free space for them.
 2. Push the base model as in "Search latency benchmark" (the four files and `parity-queries.txt`) and check the three hashes there against adr-020.
