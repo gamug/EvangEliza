@@ -8,7 +8,13 @@ One row for every HTML page in `docs/design/`. `Status` is `pending` or `approve
 | :--- | :--- | :--- | :--- |
 | `index.html` | pending | N/A | N/A |
 | `design-choices.html` | pending | N/A | N/A |
-| `screens/screen.html` | pending | N/A | N/A |
+| `screens/charlar.html` | pending | N/A | N/A |
+| `screens/citation-preview.html` | pending | N/A | N/A |
+| `screens/answer-sheet.html` | pending | N/A | N/A |
+| `screens/settings-ai.html` | pending | N/A | N/A |
+| `screens/saved-chats.html` | pending | N/A | N/A |
+| `screens/settings-privacy.html` | pending | N/A | N/A |
+| `screens/verse-menu.html` | pending | N/A | N/A |
 
 ## Answers
 
