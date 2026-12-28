@@ -842,7 +842,7 @@ Added on 2026-12-27 (plan A, chosen by the user) because the constitution 3.0.0 
 **Interface work:** code  
 **Status:** in progress
 
-Added on 2026-12-27 (plan A, chosen by the user). TASK-099 moves here from WI-028 so that WI-028 keeps its logic tasks (TASK-096 to TASK-098) and the screen waits for the design of WI-043. It builds S-21 as `docs/design/screens/settings-ai.html` shows it, with the answers 18 to 28 in `docs/design/decisions.md`. The page changes are answers 18, 19, 21, 22 and 28; answer 21 needs a new frame. WI-031 depends on this Work Item through TASK-105. It adds no dependency, Room schema change, ADR change or CI change.
+Added on 2026-12-27 (plan A, chosen by the user). TASK-099 moves here from WI-028 so that WI-028 keeps its logic tasks (TASK-096 to TASK-098) and the screen waits for the design of WI-043. It builds S-21 as `docs/design/screens/settings-ai.html` shows it, with the answers 18 to 28 in `docs/design/decisions.md`. The page changes are answers 18, 19, 21, 22 and 28; answer 21 needs a new frame. Until the TASK-099 pull request sets the `settings-ai` approval row back to `pending`, that row still says `approved` for the page as it stands today. WI-031 depends on this Work Item through TASK-105. It adds no dependency, Room schema change, ADR change or CI change.
 
 **Audit (2026-12-28):** `ProviderPresets`, `ProviderKeys`, the `setting` table, `SettingsTopBar`, `SettingsNoticeHost` and the Ajustes graph exist. Missing: the stored provider choice, the screen, its route and the IA row.
 
