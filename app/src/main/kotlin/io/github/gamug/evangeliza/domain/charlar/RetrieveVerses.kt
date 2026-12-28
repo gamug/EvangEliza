@@ -34,8 +34,14 @@ class RetrieveVerses(
     suspend operator fun invoke(query: String, versionCode: String): QueryVerses {
         val limit = preferences.maxResults()
         return when (val meaning = semantic(query, versionCode, limit)) {
-            is SemanticSearchResult.Found ->
-                fuse(meaning.matches.map { it.id }, exactList(query, versionCode, limit))
+            is SemanticSearchResult.Found -> {
+                val exactResult = exactList(query, versionCode, limit)
+                if (exactResult == null) {
+                    QueryVerses.Unavailable
+                } else {
+                    fuse(meaning.matches.map { it.id }, exactResult)
+                }
+            }
 
             is SemanticSearchResult.Unavailable ->
                 if (meaning.reason == UnavailableReason.INDEX_NOT_INSTALLED) {
@@ -48,8 +54,8 @@ class RetrieveVerses(
         }
     }
 
-    private fun fuse(semanticIds: List<VerseId>, exactResult: ExactSearchResult?): QueryVerses {
-        val exactIds = exactResult?.takeUnless {
+    private fun fuse(semanticIds: List<VerseId>, exactResult: ExactSearchResult): QueryVerses {
+        val exactIds = exactResult.takeUnless {
             it.cutOff || it.tooManyWords
         }?.matches.orEmpty().map { it.id }
         val total = maxOf(semanticIds.size + exactIds.size, 1)

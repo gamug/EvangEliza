@@ -221,14 +221,11 @@ class RetrieveVersesTest {
     }
 
     @Test
-    fun aFailingExactSearchLeavesTheSemanticListAlone() = runTest {
+    fun aFailingExactSearchIsUnavailableEvenWhenMeaningSearchFoundVerses() = runTest {
         setK(SMALL_K)
         stored.failure = DomainException(ErrorCode.STORAGE, "read failed")
 
-        val ids = found()
-
-        assertEquals(SMALL_K, ids.size)
-        assertEquals(v(1), ids.first())
+        assertEquals(QueryVerses.Unavailable, retrieve()("fe", VERSION))
     }
 
     @Test
