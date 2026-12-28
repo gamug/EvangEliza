@@ -4,11 +4,14 @@ import io.github.gamug.evangeliza.AppContainer
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
+import io.github.gamug.evangeliza.domain.Secret
 import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
+import io.github.gamug.evangeliza.domain.provider.ProviderKeys
+import io.github.gamug.evangeliza.domain.provider.UserKeyRepository
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.search.EffortRouter
@@ -55,7 +58,18 @@ class FakeAppContainer(
         EffortRouter(SearchBuscar(resolve, exact, readingRepository, searchPreferences, logger))
     }
     override var vectorDownloads: VectorDownloads = NoVectorDownloads
+    override val providerKeys: ProviderKeys =
+        ProviderKeys(NoUserKeys, defaultKey = "", logger = logger)
     override val debugDiagnostics: Boolean = false
+}
+
+/** Test helper: no key is ever saved. */
+private object NoUserKeys : UserKeyRepository {
+    override suspend fun get(providerCode: String): Secret? = null
+
+    override suspend fun put(providerCode: String, key: Secret) = Unit
+
+    override suspend fun remove(providerCode: String) = Unit
 }
 
 /** Test helper: nothing is downloadable. */

@@ -11,4 +11,7 @@ interface SettingDao {
 
     @Query("INSERT OR REPLACE INTO setting(key, value) VALUES(:key, :value)")
     suspend fun put(key: String, value: String)
+
+    @Query("DELETE FROM setting WHERE key = :key")
+    suspend fun delete(key: String)
 }

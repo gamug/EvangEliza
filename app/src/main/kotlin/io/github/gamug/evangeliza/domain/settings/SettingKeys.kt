@@ -9,7 +9,10 @@ enum class TabsCardState(val code: String) {
     DISMISSED("dismissed")
 }
 
-/** Every key of the settings store. */
+/**
+ * Every key of the settings store. Rows named `ai.user_key.*` hold encrypted API keys; they belong to
+ * the key store (data/keys) and no key here may use that prefix.
+ */
 object SettingKeys {
     val TabsCard = SettingKey<TabsCardState>(
         name = "onboarding.tabs_card",

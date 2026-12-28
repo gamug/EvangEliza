@@ -199,6 +199,8 @@ adb shell sha256sum /data/local/tmp/evangeliza-models-base/model_quantized.onnx
 
 Run the instrumented test and read the result. Connect only that emulator, or set `ANDROID_SERIAL`; never run it on a phone.
 
+The instrumented tests that need no phone (for example the Keystore round trip, `AndroidKeystoreKeySourceTest`) run on the read-only emulator on port 5580: `ANDROID_SERIAL=emulator-5580 ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.gamug.evangeliza.data.keys.AndroidKeystoreKeySourceTest`. Never use the phone or `emulator-5554` for them.
+
 ```bash
 ./gradlew connectedDebugAndroidTest
 adb logcat -d -s Rsk014Spike
