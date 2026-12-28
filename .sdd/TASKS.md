@@ -53,7 +53,10 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-030
 - **Depends on:** TASK-102
 - **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR051-02
-- **Action:** Parse the tags in the answer and keep only the tags that were sent. Build an answer model of text segments and verified citations. Drop every other tag and count the dropped ones for the designed notice. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Tier:** medium; the rules are fully specified in the plan and the code is pure
+- **Trivial:** no; it adds three files and a contract that WI-031 and TASK-138 use
+- **Action:** In `domain/charlar` add `CheckedAnswer.kt` (`Citation`, `AnswerPart`, `AnswerBlock`, `AnswerSection`, `CheckedAnswer`), `CitationTags.kt` (the tag layer, reused by TASK-138) and `CheckCitations.kt` (the structure layer), with the parsing rules written in the WI-030 section of `.sdd/PLAN.md`. Keep only the tags that were sent, build the answer model of text blocks and verified citations, drop every other tag and count the different dropped tags for the designed notice. Write each test and see it fail first. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ### TASK-104 — Build the citation integrity test set
 
@@ -61,7 +64,10 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-030
 - **Depends on:** TASK-103
 - **Acceptance criteria:** AC-FR020-02, AC-FR051-02
-- **Action:** Add hermetic fixtures of provider answers: valid tags, invented tags, malformed tags, tags outside the sent set, and tags valid in another version. Add a test asserting that 100% of the rendered citations were sent. One manual live run per provider is recorded in the release report of TASK-115 (Q23, approved by the user on 2026-12-15). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Tier:** medium; a Trivial task runs at medium
+- **Trivial:** yes; it changes only tests, fixtures and `.sdd/` status and needs no new decision (if a fixture exposes a parser defect, it returns to the Manager)
+- **Action:** Add hermetic synthetic answers under `app/src/test/resources/charlar/integrity/` (valid tags, invented tags, malformed tags, tags outside the sent set, tags valid in another version, the example tags of the instructions, a full-format answer, a prose reference, a truncated answer and a sermon-like answer) and `CitationIntegrityTest.kt` with a table of expected citations and dropped counts, a check that every file has a row and every row a file, and the assertion that 100% of the citations in the checked answer were sent with the sent text. Verse text is a short public-domain excerpt, never licensed text. Check that TASK-115 names the manual live run per provider (Q23, approved by the user on 2026-12-15). Close WI-030. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ## WI-031 — Charlar: AI modes, citations, and Crear prédica
 
