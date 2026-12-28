@@ -595,4 +595,38 @@ class CheckCitationsTest {
             check("[" + " ".repeat(100_000), truncated)
         }
     }
+
+    // marks at the start of a line
+
+    @Test
+    fun aNumberThatIsNotAListMarkKeepsItsDigits() {
+        assertEquals(explanation("P[3.5 años]{}"), shape(check("3.5 años")))
+        assertEquals(explanation("P[En 2024.]{}"), shape(check("En 2024.")))
+        assertEquals(explanation("P[1  Juan]{}"), shape(check("1  Juan")))
+    }
+
+    @Test
+    fun aNumberMarkOfSeveralDigitsIsRemoved() {
+        assertEquals(listOf("INTERPRETATION", "P[A]{}"), shape(check("10. Interpretación\nA")))
+        assertEquals(listOf("TRADITIONS", "P[A]{}"), shape(check("12) Tradiciones\nA")))
+    }
+
+    @Test
+    fun marksAfterIndentationAreRemoved() {
+        assertEquals(listOf("INTERPRETATION", "P[A]{}"), shape(check("  - Interpretación\nA")))
+        assertEquals(listOf("TRADITIONS", "P[A]{}"), shape(check("   1. Tradiciones\nA")))
+        assertEquals(explanation("P[item]{}"), shape(check("  - item")))
+    }
+
+    @Test
+    fun anAsteriskBulletBeforeAHeadingStartsThePart() {
+        assertEquals(listOf("INTERPRETATION", "P[A]{}"), shape(check("* Interpretación\nA")))
+        assertEquals(listOf("TRADITIONS", "P[A]{}"), shape(check("* Tradiciones\nA")))
+    }
+
+    @Test
+    fun aLineOfOnlyTwoDashesIsNotARuleAndEndsTheParagraph() {
+        assertEquals(explanation("P[A]{}", "P[B]{}"), shape(check("A\n--\nB")))
+        assertEquals(explanation("P[A]{}", "P[B]{}"), shape(check("A\n-\nB")))
+    }
 }

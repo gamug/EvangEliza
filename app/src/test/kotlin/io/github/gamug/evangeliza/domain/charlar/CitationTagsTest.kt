@@ -328,4 +328,18 @@ class CitationTagsTest {
         tags.check("(".repeat(100_000) + "[v:49-2-8]" + ")".repeat(100_000))
         tags.check("[v:49-2-8]".repeat(100_000))
     }
+
+    @Test
+    fun aYNeedsASpaceOnEachSideToSeparateTwoTags() {
+        assertEquals(listOf("49-2-8", "49-2-9"), ids(tags.check("[v:49-2-8],y [v:49-2-9]")))
+        assertEquals(listOf("49-2-8", "49-2-9"), ids(tags.check("[v:49-2-8] y,[v:49-2-9]")))
+        assertEquals(listOf("49-2-8+49-2-9"), ids(tags.check("[v:49-2-8] y [v:49-2-9]")))
+    }
+
+    @Test
+    fun aYGluedToTheTagThatFollowsItStaysInTheText() {
+        assertEquals("Casa y", tags.check("Casa y[v:43-3-16]").text)
+        assertEquals("y", tags.check("y[v:43-3-16]").text)
+        assertEquals("Casa", tags.check("Casa y [v:43-3-16]").text)
+    }
 }
