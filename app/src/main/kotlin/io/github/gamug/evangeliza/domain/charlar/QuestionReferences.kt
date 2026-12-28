@@ -103,5 +103,5 @@ class QuestionReferences(
     private fun String.trimEdges(): String = trim { !it.isLetterOrDigit() }
 }
 
-// Java's \s is ASCII only; non-breaking and other Unicode spaces separate words too.
-private val SEPARATORS = Regex("[\\s\\p{Zs}]+")
+// Java's \s is ASCII only; non-breaking, zero-width and other Unicode spaces separate words too.
+private val SEPARATORS = Regex("[\\s\\p{Zs}\\u200B\\uFEFF]+")

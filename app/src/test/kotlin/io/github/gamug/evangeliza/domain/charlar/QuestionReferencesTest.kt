@@ -262,6 +262,44 @@ class QuestionReferencesTest {
     }
 
     @Test
+    fun aFailedChapterReadIsNotRepeatedForTheSameChapter() = runTest {
+        reading.broken.add(ChapterRef(JOHN, 3))
+
+        assertTrue(read("Juan 3:16 y Juan 3:18").isEmpty())
+        assertEquals(listOf(ChapterRef(JOHN, 3)), reading.reads)
+    }
+
+    @Test
+    fun theWordsOfAPassageWithoutVersesAreStillUsedUp() = runTest {
+        reading.broken.add(ChapterRef(JOHN, 3))
+
+        assertEquals(verses(JOHN, 4, 1..1), read("Juan 3:16 3:16 Juan 4:1"))
+        assertEquals(listOf(ChapterRef(JOHN, 3), ChapterRef(JOHN, 4)), reading.reads)
+    }
+
+    @Test
+    fun aBrokenFirstJohnPassageIsNotReadAgainAsJohn() = runTest {
+        reading.broken.add(ChapterRef(FIRST_JOHN, 4))
+
+        assertTrue(read("1 Juan 4:7").isEmpty())
+        assertEquals(listOf(ChapterRef(FIRST_JOHN, 4)), reading.reads)
+    }
+
+    @Test
+    fun zeroWidthSpacesSeparateWords() = runTest {
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Juan\u200B3:16"))
+        assertEquals(listOf(id(JOHN, 3, 16)), read("\uFEFFJuan\uFEFF3:16"))
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Mira\u200BJuan 3:16"))
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Mira\uFEFFJuan 3:16"))
+    }
+
+    @Test
+    fun aLongQuestionOfOutOfRangeReferencesFinishesWithNothing() = runTest {
+        assertTrue(read("Juan 3:99 ".repeat(300)).isEmpty())
+        assertTrue(reading.reads.isEmpty())
+    }
+
+    @Test
     fun aFailingVerseCountGivesNothingAndDoesNotCrash() = runTest {
         reading.failCounts = true
 
@@ -274,7 +312,7 @@ class QuestionReferencesTest {
     }
 
     @Test
-    fun theNamedVersesGoFirstWithoutContextWhenBuildingPassages() = runTest {
+    fun namedVersesAreStoredWithoutContextAndTheResultIsInBibleOrder() = runTest {
         val named = read("¿Qué significa Juan 3:16?")
 
         val sent = BuildPassages(reading)(RVG, listOf(id(GENESIS, 1, 5)), named)
