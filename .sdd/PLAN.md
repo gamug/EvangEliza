@@ -536,7 +536,7 @@ Add the provider interface in `domain` and the preset table of URL, model, and a
 **Depends on:** WI-017, WI-027  
 **Acceptance criteria:** AC-FR024-01, AC-FR024-02, AC-FR025-01, AC-FR025-02  
 **Interface work:** none  
-**Status:** pending
+**Status:** done
 
 This Work Item holds the logic only. The Settings AI screen is WI-044 (TASK-099), after the design of WI-043. The approach is adr-023 (security boundary and secrets handling), which must be `Accepted` before any of it is implemented. It adds no dependency, no Room schema change, and no CI change. The user chose these options on 2026-12-27, all the Manager's recommendations: Android Keystore AES-256-GCM (Q14), ciphertext in rows of the existing `setting` table, one key per provider (X-15), the default key from `LLM_API_KEY` for release builds only (Q15), a release build without the variable stops, and an unreadable saved key fails with the authentication error.
 

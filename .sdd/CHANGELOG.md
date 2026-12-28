@@ -17,6 +17,31 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 
 `PRs` may be `none` only for `FR-001` Work Items. Open the last pull request first, then add its number here in a follow-up commit. `validate_sdd.py tracking` fails on the commit before the number is added; only the head of the pull request has to pass. A closed Work Item is not reopened: further work gets a new one.
 
+## WI-028 — API keys: encrypted storage, default key, and redaction
+
+- **FR:** FR-024
+- **Tasks:** TASK-096, TASK-097, TASK-098
+- **Acceptance criteria:** AC-FR024-01, AC-FR024-02, AC-FR025-01, AC-FR025-02
+- **PRs:** #127, #128, #129, #130
+- **Completed:** 2026-12-27
+- **Evidence:** the gate with `jacocoCoverageVerification` and the androidTest compile pass on each task with `LLM_API_KEY` unset; the instrumented Keystore test (3 tests) passed on the read-only emulator `evangeliza-api26` on port 5580; a release build without a valid `LLM_API_KEY` stops at `:app:generateReleaseBuildConfig` and a padded fake value builds, checked by hand; the redaction tests run both adapters and `ProviderKeys` through every error code; no live provider call was made (Q23 stays open).
+
+### 2026-12-27 — Planning pull request (#127)
+
+- Planned under constitution 3.0.0 with the Manager's design and the user's six answers: Keystore AES-256-GCM, ciphertext in `setting` rows, one key per provider (X-15), the default key from `LLM_API_KEY` for release builds only, a release build without a valid key stops, and an unreadable saved key fails with the authentication error. TASK-099 stays in WI-044.
+
+### 2026-12-27 — Key ADR and default key injection (TASK-096, #128)
+
+- adr-023 accepted by gamug on 2026-12-27. `buildFeatures.buildConfig` is on and `BuildConfig.DEFAULT_LLM_KEY` is read lazily through a Gradle provider for the release variant (trimmed, printable ASCII, no quote or backslash; the value is never printed); debug and CI builds get an empty key even when the variable is set. The full gate never reaches `generateReleaseBuildConfig`. `test`, `check`, `build` and `assemble` need the variable; no workflow or hook runs them.
+
+### 2026-12-27 — Encrypted key store and key resolution (TASK-097, #129)
+
+- `SecretCipher`, `UserKeyRepository`, `KeySource` and `ProviderKeys` in `domain`; `AesGcmSecretCipher`, `KeyGuard`, `AndroidKeystoreKeySource` and `RoomUserKeyRepository` in `data/keys` (rows `ai.user_key.<provider>` of the `setting` table; one new DAO delete query; no schema change, no dependency). An unreadable saved key is kept, reported as `UNREADABLE`, and never replaced by the included key. Unchecked Keystore failures map to `STORAGE` on encrypt and to unreadable on decrypt.
+
+### 2026-12-27 — Redaction (TASK-098, #130)
+
+- `KnownSecrets` (nothing is removed until the process ends) feeds `RedactingLogger` with the default key and each saved or resolved user key; `DefaultAppContainer` shares one registry and takes a `secretCipher` seam for tests. Guard tests keep the Android log, HTTP logging interceptors, `reveal()` and the key row prefix in known places. Passed on to WI-044 and WI-031: call `ProviderKeys` off the main thread, never log the key field, and decide whether the screen rejects control characters before saving.
+
 ## WI-042 — Upgrade the SDD skill from template v1 to v2.0.1
 
 - **FR:** FR-001
