@@ -39,3 +39,11 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 15 | 2026-12-28 | Whether the answer sheet and the citation preview need a designed failure state | No: copy and share are system actions and a cited verse was already sent from the device, so it can be read | answer-sheet, citation-preview |
 | 16 | 2026-12-28 | Whether Settings > IA and Settings > Privacidad need a loading state | No: both read local data and appear at once | settings-ai, settings-privacy |
 | 17 | 2026-12-28 | Whether the citation preview needs an empty state | No: it opens only from a verified citation chip, so it always has a verse | citation-preview |
+| 18 | 2026-12-28 | What the remove-key dialog says for OpenAI, Gemini and Anthropic, which have no included key | "Se borrará tu clave de este dispositivo. Este proveedor necesita tu clave." (DeepSeek keeps the approved text) | settings-ai |
+| 19 | 2026-12-28 | How a Reader with an unreadable key returns to the included key | "Quitar mi clave" shows in the UNREADABLE state too (adds to answer 14) | settings-ai |
+| 20 | 2026-12-28 | What happens to an unsaved typed key when the provider changes | It is cleared once the change is saved, so a key is never saved for the wrong provider | settings-ai |
+| 21 | 2026-12-28 | What Settings > IA shows when the saved provider cannot be read | The list with none marked, no status line and the key controls disabled; tapping a provider tries again; no new wording | settings-ai |
+| 22 | 2026-12-28 | The back label when Settings > IA is opened from Charlar | "Volver a Charlar" (back returns to the chat) | settings-ai |
+| 23 | 2026-12-28 | How a removed key is confirmed | The status line changes and TalkBack announces it; no snackbar | settings-ai |
+| 24 | 2026-12-28 | Whether screenshots and the recents preview are blocked on Settings > IA | No: the key is masked unless the Reader reveals it | settings-ai |
+| 25 | 2026-12-28 | When the "El proveedor rechazó la clave" banner goes away | After a key is saved or removed, or the provider changes | settings-ai |
