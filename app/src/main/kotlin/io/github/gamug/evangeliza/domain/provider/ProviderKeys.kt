@@ -23,7 +23,7 @@ class ProviderKeys(
     private val defaultKey: String,
     private val defaultProviderCode: String = ProviderPresets.default.code,
     private val logger: AppLogger,
-    private val knownSecrets: KnownSecrets = KnownSecrets()
+    private val knownSecrets: KnownSecrets
 ) {
     init {
         // The default key is masked from the start, whether or not it is ever resolved.

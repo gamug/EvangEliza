@@ -4,10 +4,14 @@ import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.domain.LogLevel
 import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.Secret
+import io.github.gamug.evangeliza.domain.SecretCipher
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.download.DownloadState
+import io.github.gamug.evangeliza.domain.provider.ProviderPresets
 import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
 import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -104,8 +108,30 @@ class DefaultAppContainerTest {
     }
 
     @Test
+    fun theLoggerMasksAUserKeySavedThroughTheContainer() = runBlocking {
+        val key = "fake-user-key-for-tests-redaction"
+        val withCipher =
+            DefaultAppContainer(RuntimeEnvironment.getApplication(), secretCipher = PlainCipher)
+        withCipher.providerKeys.save(ProviderPresets.default, key)
+        ShadowLog.clear()
+
+        withCipher.logger.log(LogLevel.ERROR, "tag", "message $key", mapOf("f" to key))
+
+        val written = ShadowLog.getLogs().joinToString("\n") { "${it.tag} ${it.msg}" }
+        assertTrue(written.contains("message ***"))
+        assertFalse(written.contains(key))
+    }
+
+    @Test
     fun returnsSameInstancesOnEachRead() {
         assertSame(container.dispatchers, container.dispatchers)
         assertSame(container.logger, container.logger)
     }
+}
+
+/** Test helper: keeps the text readable, so the container wiring runs without the Keystore. */
+private object PlainCipher : SecretCipher {
+    override suspend fun encrypt(plain: Secret, context: String) = plain.reveal()
+
+    override suspend fun decrypt(stored: String, context: String) = Secret(stored)
 }

@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.domain.provider
 
 import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
+import io.github.gamug.evangeliza.domain.KnownSecrets
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.testing.FakeUserKeyRepository
 import io.github.gamug.evangeliza.testing.RecordingLogSink
@@ -22,7 +23,8 @@ class ProviderKeysFailureRedactionTest {
     private val sink = RecordingLogSink()
     private val repository = FakeUserKeyRepository()
     private val preset = ProviderPresets.default
-    private val keys = ProviderKeys(repository, "", logger = RedactingLogger(sink))
+    private val keys =
+        ProviderKeys(repository, "", logger = RedactingLogger(sink), knownSecrets = KnownSecrets())
 
     private fun storageFailure(): () -> Unit {
         repository.failPuts = true

@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.AppContainer
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
+import io.github.gamug.evangeliza.domain.KnownSecrets
 import io.github.gamug.evangeliza.domain.Secret
 import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
@@ -59,7 +60,7 @@ class FakeAppContainer(
     }
     override var vectorDownloads: VectorDownloads = NoVectorDownloads
     override val providerKeys: ProviderKeys =
-        ProviderKeys(NoUserKeys, defaultKey = "", logger = logger)
+        ProviderKeys(NoUserKeys, defaultKey = "", logger = logger, knownSecrets = KnownSecrets())
     override val debugDiagnostics: Boolean = false
 }
 
