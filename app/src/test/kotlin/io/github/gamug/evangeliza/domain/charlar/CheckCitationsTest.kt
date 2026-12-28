@@ -326,6 +326,19 @@ class CheckCitationsTest {
     }
 
     @Test
+    fun consecutiveTagsSeparatedByAPeriodAreTwoQuotes() {
+        assertEquals(
+            explanation("Q{49-2-8}", "Q{49-2-9}"),
+            shape(check("[v:49-2-8]. [v:49-2-9]"))
+        )
+    }
+
+    @Test
+    fun consecutiveTagsSeparatedByACommaAreOneQuote() {
+        assertEquals(explanation("Q{49-2-8+49-2-9}"), shape(check("[v:49-2-8], [v:49-2-9]")))
+    }
+
+    @Test
     fun quoteLinesWithMarksAndPunctuationAreQuotes() {
         for (line in listOf(
             "- [v:49-2-8]",
