@@ -20,6 +20,7 @@ class FakeUserKeyRepository : UserKeyRepository {
 
     override suspend fun put(providerCode: String, key: Secret) {
         if (failPuts) throw DomainException(ErrorCode.STORAGE, "keystore failed")
+        unreadable.remove(providerCode)
         keys[providerCode] = key.reveal()
     }
 

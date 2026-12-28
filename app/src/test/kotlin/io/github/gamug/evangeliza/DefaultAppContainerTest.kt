@@ -44,7 +44,7 @@ class DefaultAppContainerTest {
     }
 
     @Test
-    fun wiresTheProviderKeysWithoutTouchingTheKeystore() {
+    fun wiresTheProviderKeysOnce() {
         assertSame(container.providerKeys, container.providerKeys)
     }
 

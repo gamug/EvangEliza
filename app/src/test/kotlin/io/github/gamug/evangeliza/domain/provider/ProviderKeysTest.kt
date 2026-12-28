@@ -127,6 +127,19 @@ class ProviderKeysTest {
     }
 
     @Test
+    fun theReaderEntersTheKeyAgainAfterAnUnreadableOne() = runBlocking {
+        repository.keys["deepseek"] = "damaged"
+        repository.unreadable.add("deepseek")
+        val keys = keys()
+        assertEquals(KeySource.UNREADABLE, keys.source(deepseek))
+
+        keys.save(deepseek, USER_KEY)
+
+        assertEquals(KeySource.USER, keys.source(deepseek))
+        assertEquals(USER_KEY, resolve(deepseek, keys))
+    }
+
+    @Test
     fun anUnreadableKeyIsLoggedWithCodesOnly() = runBlocking {
         repository.keys["deepseek"] = "damaged"
         repository.unreadable.add("deepseek")

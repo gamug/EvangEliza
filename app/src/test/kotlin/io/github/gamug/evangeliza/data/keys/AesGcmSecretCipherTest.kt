@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.Secret
 import java.security.GeneralSecurityException
+import java.security.ProviderException
 import java.util.Base64
 import javax.crypto.SecretKey
 import kotlinx.coroutines.runBlocking
@@ -17,6 +18,8 @@ import org.junit.Test
 private const val KEY = "fake-key-for-tests"
 private const val PROVIDER = "deepseek"
 private const val PREFIX = "1:"
+private const val IV_BYTES = 12
+private const val TAG_BYTES = 16
 
 class AesGcmSecretCipherTest {
     private val keys = TestAesKeys()
@@ -125,6 +128,43 @@ class AesGcmSecretCipherTest {
         val error = failure { other.decrypt(stored, PROVIDER) }
 
         assertEquals(ErrorCode.AUTHENTICATION, error.code)
+    }
+
+    @Test
+    fun aRuntimeKeystoreFailureIsStorageWhenEncrypting() {
+        val broken =
+            object : AesKeys {
+                override fun forEncryption(): SecretKey = throw ProviderException("keystore died")
+
+                override fun existing(): SecretKey = throw ProviderException("keystore died")
+            }
+
+        val error = failure { AesGcmSecretCipher(broken).encrypt(Secret(KEY), PROVIDER) }
+
+        assertEquals(ErrorCode.STORAGE, error.code)
+        assertFalse(KEY in error.stackTraceToString())
+    }
+
+    @Test
+    fun aRuntimeKeystoreFailureIsUnreadableWhenDecrypting() {
+        val stored = encrypt()
+        val broken =
+            object : AesKeys {
+                override fun forEncryption(): SecretKey = throw ProviderException("keystore died")
+
+                override fun existing(): SecretKey = throw ProviderException("keystore died")
+            }
+
+        val error = failure { AesGcmSecretCipher(broken).decrypt(stored, PROVIDER) }
+
+        assertEquals(ErrorCode.AUTHENTICATION, error.code)
+    }
+
+    @Test
+    fun theStoredTextHoldsAnIvAndTheCiphertextWithItsTag() {
+        val bytes = Base64.getDecoder().decode(encrypt().removePrefix(PREFIX))
+
+        assertEquals(IV_BYTES + KEY.length + TAG_BYTES, bytes.size)
     }
 
     @Test

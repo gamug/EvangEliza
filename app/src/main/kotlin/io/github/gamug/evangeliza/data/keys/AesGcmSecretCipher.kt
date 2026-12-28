@@ -5,6 +5,7 @@ import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.Secret
 import io.github.gamug.evangeliza.domain.SecretCipher
 import java.security.GeneralSecurityException
+import java.security.ProviderException
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
@@ -28,7 +29,9 @@ internal class AesGcmSecretCipher(private val keys: AesKeys) : SecretCipher {
         val sealed = cipher.doFinal(plain.reveal().encodeToByteArray())
         VERSION_PREFIX + Base64.getEncoder().encodeToString(cipher.iv + sealed)
     } catch (e: GeneralSecurityException) {
-        throw DomainException(ErrorCode.STORAGE, "The provider key could not be encrypted", e)
+        throw cannotEncrypt(e)
+    } catch (e: ProviderException) {
+        throw cannotEncrypt(e)
     }
 
     override suspend fun decrypt(stored: String, context: String): Secret = try {
@@ -45,9 +48,14 @@ internal class AesGcmSecretCipher(private val keys: AesKeys) : SecretCipher {
         Secret(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES).decodeToString())
     } catch (e: GeneralSecurityException) {
         throw unreadable(e)
+    } catch (e: ProviderException) {
+        throw unreadable(e)
     } catch (e: IllegalArgumentException) {
         throw unreadable(e)
     }
+
+    private fun cannotEncrypt(cause: Exception) =
+        DomainException(ErrorCode.STORAGE, "The provider key could not be encrypted", cause)
 
     private fun unreadable(cause: Exception) =
         DomainException(ErrorCode.AUTHENTICATION, "The saved provider key cannot be read", cause)
