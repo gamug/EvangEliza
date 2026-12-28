@@ -34,7 +34,10 @@ object RetrievalLimits {
     /** The expansion rounds, with their local searches, must end by this time; a running round is dropped. */
     val ROUNDS_DEADLINE: Duration = 40.seconds
 
-    /** What the synthesis request keeps of [RUN_LIMIT] at least. */
+    /**
+     * What the synthesis request keeps of [RUN_LIMIT] at least. It documents the split: the rounds end by
+     * [ROUNDS_DEADLINE], so 60 s minus 40 s is left for the answer. The pipeline does not read it.
+     */
     val ANSWER_RESERVE: Duration = 20.seconds
 
     /** Expansion rounds in one run. */

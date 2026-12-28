@@ -17,6 +17,17 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 
 `PRs` may be `none` only for `FR-001` Work Items. Open the last pull request first, then add its number here in a follow-up commit. `validate_sdd.py tracking` fails on the commit before the number is added; only the head of the pull request has to pass. A closed Work Item is not reopened: further work gets a new one.
 
+## WI-029 — Charlar retrieval, Buscar en detalle, and Análisis bíblico instructions
+
+- **FR:** FR-018
+- **Tasks:** TASK-100, TASK-101, TASK-102, TASK-133, TASK-152
+- **Acceptance criteria:** AC-FR018-01, AC-FR021-02, AC-FR022-01, AC-FR026-01, AC-FR049-02
+- **PRs:** #131, #132, #133, #134, #135, #136
+- **Completed:** 2026-12-28
+- **Evidence:** the gate with `jacocoCoverageVerification` and the androidTest compile pass on every task; about 150 JVM tests in `domain/charlar` plus 10 merge tests in `core` (payloads compared as whole strings, call counts, the 40 s round cut-off and the 60 s limit with virtual time, every provider error code, cancellation, and a logger that never holds the question, a verse or the answer); the two approved Spanish texts are pinned by SHA-256 and were checked byte for byte against the plan; the debug APK holds the three resource files (checked by hand with `unzip -l`); each task had two review rounds with mutation checks, and real CI was green on all six pull requests. Nothing is wired to a screen yet: WI-031 connects `AskInDetail` and builds the provider factory.
+
+Open choices for the user, recorded in the WI-029 section of the plan under "Open choices" and not decided here: whether to collapse line breaks in the question (a question can imitate the verse block), a cap on the words scanned for references, and the status texts for failures the design table lacks (`SERVER`, `STORAGE`, `UNKNOWN`, a truncated answer, for WI-043).
+
 ## WI-028 — API keys: encrypted storage, default key, and redaction
 
 - **FR:** FR-024

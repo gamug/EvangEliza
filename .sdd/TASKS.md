@@ -4,7 +4,7 @@ Task register for the hierarchy `FR > WI > Task` defined in [`PLAN.md`](./PLAN.m
 
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-037, WI-038, WI-039, WI-041, WI-042
+**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-037, WI-038, WI-039, WI-041, WI-042
 
 Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added to this register carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
 
@@ -42,65 +42,6 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Depends on:** TASK-090
 - **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 - **Action:** Tune the fusion constant. If needed, change the embedding preprocessing (a new preprocessing version, the TASK-072 ADR updated, and the indexes rebuilt with approval). Calibrate the relevance indicator in the designed form. Write `docs/evaluation/search-quality.md` with the per-version results and the verdict. Verify: `./gradlew :index-builder:evaluateSearch` output is in the report; the gate passes.
-
-## WI-029 — Charlar retrieval, Buscar en detalle, and Análisis bíblico instructions
-
-- [ ] **Done** (checked only when every task below is checked)
-
-### TASK-100 — Store the approved retrieval limits and the Análisis bíblico instructions
-
-- [x] **Done**
-- **Work Item:** WI-029
-- **Depends on:** TASK-082, TASK-095, TASK-131
-- **Acceptance criteria:** AC-FR018-01, AC-FR022-01
-- **Tier:** medium; small code whose values and texts the user already approved
-- **Trivial:** no; it adds several files and rests on the user's approval
-- **Action:** The user approved the limits (Q17) and the two Spanish texts on 2026-12-28; they are recorded in the WI-029 section of `.sdd/PLAN.md`. Add `RetrievalLimits` and the two approved texts, word for word, as resource files, with `CharlarInstructions` to read them (UTF-8, CRLF read as LF, a clear error when a file is missing). Set the Work Item to `in progress`. Tests: each text is not blank and its hash matches the approved one; a CRLF copy reads the same. The debug APK was checked once by hand with `unzip -l` (the three files are inside); no automated test reads the APK. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-101 — Write the retrieval with context and tags
-
-- [x] **Done**
-- **Work Item:** WI-029
-- **Depends on:** TASK-082, TASK-095, TASK-100
-- **Acceptance criteria:** AC-FR018-01
-- **Tier:** medium; the design fixes the rules, the types and the tests
-- **Trivial:** no; it changes `core` and `app` and other tasks depend on its types
-- **Action:** Add `ReciprocalRankFusion.merge` in `core`, and `VerseTag`, `SentVerses`, `RetrieveVerses` and `BuildPassages` in `domain/charlar`, as the WI-029 design says: K per query from the S-20 setting, the approved number of passages and surrounding verses in the active version, the character limit, exact text only when the vectors are not installed, a cut-off exact list left out of the fusion, and each verse tagged `[v:b-c-v]` (adr-008). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-152 — Include the verses named in the question
-
-- [x] **Done**
-- **Work Item:** WI-029
-- **Depends on:** TASK-101
-- **Acceptance criteria:** AC-FR018-01
-- **Tier:** medium; it reuses `ResolveReference` with a fixed rule
-- **Trivial:** no; it adds a rule that decides which verses are sent
-- **Action:** Add `QuestionReferences`, which finds references such as "Juan 3:16", "1 Juan 4:7-8" or "Salmo 23" inside a question and returns their verses in the active version, at most the approved number. `BuildPassages` puts them first. Tests: a reference at the start, in the middle and at the end; "1 Juan 4:7" is not read as "Juan 4:7"; a trailing "?"; a book the version lacks; a number that is not a reference; a chapter longer than the limit. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-102 — Add the Análisis bíblico instructions and the request builder
-
-- [x] **Done**
-- **Work Item:** WI-029
-- **Depends on:** TASK-101
-- **Acceptance criteria:** AC-FR022-01, AC-FR026-01
-- **Tier:** medium; a small builder with an exact expected output
-- **Trivial:** no; it decides what leaves the device
-- **Action:** Add `CharlarRequests` with the expansion and synthesis requests of the WI-029 design. The synthesis request contains only the Spanish instructions approved in TASK-100, the question, and the tagged verses; the expansion request contains only its approved text and the question. Tests compare each whole payload with the expected text. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-133 — Write the Buscar en detalle pipeline
-
-- [ ] **Done**
-- **Work Item:** WI-029
-- **Depends on:** TASK-102, TASK-132, TASK-152
-- **Acceptance criteria:** AC-FR049-02, AC-FR022-01, AC-FR021-02
-- **Tier:** medium; the design fixes the steps, limits, outcomes and tests
-- **Trivial:** no; it joins several parts under a time limit
-- **Action:** Add `ExpandedQueries` (reads the queries from the provider's answer) and `AskInDetail`, which asks the provider for at most 3 expanded queries per round, runs each on the local indexes, merges and dedupes the `[v:b-c-v]` verses with their context within the limits approved in TASK-100, and builds one synthesis request under the Análisis bíblico instructions. One round is one provider call that returns at most 3 expanded queries; the run has at most 3 rounds plus exactly one synthesis request, so at most 4 provider calls per question, and the whole run follows the time budget of the WI-029 design (60 s clock, rounds end by 40 s, at least 20 s for the answer; AC-FR021-02 closes in WI-031 with the screen). The single-pass answer of FR-018 is round 1. A failure is returned as an outcome with its error code; keeping the question for retry is TASK-107. Tests assert every payload sent to the provider, the call counts, the time limit with virtual time, each outcome, cancellation, and that no log holds the question, a verse or the answer. This is the last task of WI-029, so it closes the Work Item. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ## WI-030 — Citation verification and integrity test
 
