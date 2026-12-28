@@ -536,7 +536,7 @@ Add the provider interface in `domain` and the preset table of URL, model, and a
 **Depends on:** WI-017, WI-027  
 **Acceptance criteria:** AC-FR024-01, AC-FR024-02, AC-FR025-01, AC-FR025-02  
 **Interface work:** none  
-**Status:** pending
+**Status:** done
 
 This Work Item holds the logic only. The Settings AI screen is WI-044 (TASK-099), after the design of WI-043. The approach is adr-023 (security boundary and secrets handling), which must be `Accepted` before any of it is implemented. It adds no dependency, no Room schema change, and no CI change. The user chose these options on 2026-12-27, all the Manager's recommendations: Android Keystore AES-256-GCM (Q14), ciphertext in rows of the existing `setting` table, one key per provider (X-15), the default key from `LLM_API_KEY` for release builds only (Q15), a release build without the variable stops, and an unreadable saved key fails with the authentication error.
 
@@ -568,7 +568,7 @@ The default key is a `String` constructor parameter of `ProviderKeys`, wired in 
 
 **Risks:** `RSK-009` stays open: the default key can be extracted from a release build, so it is capped at the provider and rotated each release (TASK-117). A Keystore that loses its key makes the Reader enter the key again. From TASK-096 on, every release bundle, including the one of TASK-119, contains the default key and needs `LLM_API_KEY`.
 
-**Passed on:** WI-044 designs who saves the chosen provider (UC-006 step 6, X-14; proposed for TASK-099), and the status line for the two states the approved S-21 does not show: `MISSING` for the default provider (a debug build without a key; X-16 shows "Este proveedor necesita tu clave" only for other providers) and `UNREADABLE` (a saved key the phone can no longer decrypt; "Usando tu clave" would be wrong, and the banner "El proveedor rechazó la clave" is slightly wrong for a local failure). If the text needs a design change, WI-043 amends the page and the user approves it. Before the TASK-119 upload, the user caps the included key at the provider.
+**Passed on:** the callers of `ProviderKeys` (WI-031, WI-044) call it off the main thread, because it reads and writes the database and decrypts. WI-044 decides whether the screen rejects control characters before it saves a key (today `headerValue()` rejects them later, as `AUTHENTICATION`). WI-044 designs who saves the chosen provider (UC-006 step 6, X-14; proposed for TASK-099), and the status line for the two states the approved S-21 does not show: `MISSING` for the default provider (a debug build without a key; X-16 shows "Este proveedor necesita tu clave" only for other providers) and `UNREADABLE` (a saved key the phone can no longer decrypt; "Usando tu clave" would be wrong, and the banner "El proveedor rechazó la clave" is slightly wrong for a local failure). If the text needs a design change, WI-043 amends the page and the user approves it. Before the TASK-119 upload, the user caps the included key at the provider.
 
 **Verification:** JVM tests for the cipher, the repository (Robolectric), the resolution, and redaction; an instrumented Keystore round trip on the read-only emulator on port 5580, never on the phone or `emulator-5554`; and the release field checked with a fake value.
 

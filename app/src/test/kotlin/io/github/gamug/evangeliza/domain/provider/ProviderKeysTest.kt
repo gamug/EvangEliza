@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.domain.provider
 
 import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
+import io.github.gamug.evangeliza.domain.KnownSecrets
 import io.github.gamug.evangeliza.domain.Secret
 import io.github.gamug.evangeliza.testing.FakeUserKeyRepository
 import io.github.gamug.evangeliza.testing.RecordingAppLogger
@@ -21,8 +22,13 @@ class ProviderKeysTest {
     private val deepseek = ProviderPresets.byCode("deepseek")!!
     private val openai = ProviderPresets.byCode("openai")!!
 
-    private fun keys(defaultKey: String = DEFAULT_KEY) =
-        ProviderKeys(repository, defaultKey, ProviderPresets.default.code, logger)
+    private fun keys(defaultKey: String = DEFAULT_KEY) = ProviderKeys(
+        repository,
+        defaultKey,
+        ProviderPresets.default.code,
+        logger,
+        KnownSecrets()
+    )
 
     private fun resolve(preset: ProviderPreset, keys: ProviderKeys = keys()): String =
         runBlocking { keys.resolve(preset).reveal() }
@@ -32,7 +38,8 @@ class ProviderKeysTest {
 
     @Test
     fun theDefaultProviderIsTheOneOfThePresetsByDefault() {
-        val keys = ProviderKeys(repository, DEFAULT_KEY, logger = logger)
+        val keys =
+            ProviderKeys(repository, DEFAULT_KEY, logger = logger, knownSecrets = KnownSecrets())
 
         assertEquals(DEFAULT_KEY, resolve(deepseek, keys))
     }
@@ -176,7 +183,8 @@ class ProviderKeysTest {
 
             override suspend fun remove(providerCode: String) = Unit
         }
-        val keys = ProviderKeys(failing, DEFAULT_KEY, logger = logger)
+        val keys =
+            ProviderKeys(failing, DEFAULT_KEY, logger = logger, knownSecrets = KnownSecrets())
 
         val error = assertThrows(DomainException::class.java) {
             runBlocking { keys.source(deepseek) }

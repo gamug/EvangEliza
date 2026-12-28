@@ -31,7 +31,10 @@ import io.github.gamug.evangeliza.data.settings.RoomSettingsRepository
 import io.github.gamug.evangeliza.data.versions.RoomVersionRepository
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
+import io.github.gamug.evangeliza.domain.KnownSecrets
 import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.Secret
+import io.github.gamug.evangeliza.domain.SecretCipher
 import io.github.gamug.evangeliza.domain.annotations.AnnotationWrites
 import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.annotations.Bookmarks
@@ -65,9 +68,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
 /** Composition root: the only place that wires data implementations to domain interfaces. */
-class DefaultAppContainer(private val application: Application) : AppContainer {
+class DefaultAppContainer(
+    private val application: Application,
+    private val defaultKey: String = BuildConfig.DEFAULT_LLM_KEY,
+    // A seam for tests: the real cipher needs the Android Keystore, which Robolectric lacks.
+    private val secretCipher: SecretCipher = AesGcmSecretCipher(AndroidKeystoreKeySource())
+) : AppContainer {
     override val dispatchers: DispatcherProvider = DefaultDispatcherProvider()
-    override val logger: AppLogger = RedactingLogger(AndroidLogSink())
+
+    // Shared by the logger and the keys: a key the keys class hands out is masked in every log.
+    private val knownSecrets = KnownSecrets().also { it.register(Secret(defaultKey)) }
+
+    override val logger: AppLogger = RedactingLogger(AndroidLogSink(), knownSecrets::snapshot)
 
     private val database by lazy { DatabaseFactory.build(application) }
 
@@ -171,11 +183,11 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
     }
 
     override val providerKeys: ProviderKeys by lazy {
-        val cipher = AesGcmSecretCipher(AndroidKeystoreKeySource())
         ProviderKeys(
-            repository = RoomUserKeyRepository(database.settingDao(), cipher),
-            defaultKey = BuildConfig.DEFAULT_LLM_KEY,
-            logger = logger
+            repository = RoomUserKeyRepository(database.settingDao(), secretCipher),
+            defaultKey = defaultKey,
+            logger = logger,
+            knownSecrets = knownSecrets
         )
     }
 

@@ -4,7 +4,7 @@ Task register for the hierarchy `FR > WI > Task` defined in [`PLAN.md`](./PLAN.m
 
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-037, WI-038, WI-039, WI-041, WI-042
+**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-037, WI-038, WI-039, WI-041, WI-042
 
 Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added to this register carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
 
@@ -42,43 +42,6 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Depends on:** TASK-090
 - **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 - **Action:** Tune the fusion constant. If needed, change the embedding preprocessing (a new preprocessing version, the TASK-072 ADR updated, and the indexes rebuilt with approval). Calibrate the relevance indicator in the designed form. Write `docs/evaluation/search-quality.md` with the per-version results and the verdict. Verify: `./gradlew :index-builder:evaluateSearch` output is in the report; the gate passes.
-
-## WI-028 — API keys: encrypted storage, default key, and redaction
-
-- [ ] **Done** (checked only when every task below is checked)
-
-### TASK-096 — Propose the key storage and default key ADR, then inject the default key
-
-- [x] **Done**
-- **Work Item:** WI-028
-- **Depends on:** TASK-095
-- **Acceptance criteria:** AC-FR024-02
-- **Tier:** medium; the design is decided and the build change is small, but it handles a secret
-- **Trivial:** no; it needs the user's decision on an ADR and changes several files
-- **Action:** Add adr-023 with `Status: Proposed`, covering the key encryption (Q14), where the ciphertext is stored, one key per provider (X-15), the default key injection (Q15), and an unreadable stored key, as in the WI-028 design. Present it and stop until the user decides. Once it is `Accepted`, in the same pull request (which stays open until then): enable `buildFeatures.buildConfig` and add `BuildConfig.DEFAULT_LLM_KEY` as designed (release only, read through a Gradle provider, trimmed, validated, value never printed), and update the Q14 and Q15 rows of `.sdd/PLAN.md` and `docs/ENVIRONMENT.md` (the default key line, the release steps of "Play internal testing", and the measurement build). Also record in adr-023 that a release build without the variable stops (Q-E). Verify: a unit test asserts that the debug field is empty, and the same test is run once by hand with `LLM_API_KEY` set in the environment (a manual check, because CI never sets the variable); a dry run of the full gate command shows no `generateReleaseBuildConfig`; `./gradlew :app:generateReleaseBuildConfig` fails without the variable and with a malformed value, without printing it, and succeeds with a fake value, whose generated file is then deleted; the gate passes with `LLM_API_KEY` unset.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-097 — Write the encrypted key store and key resolution
-
-- [x] **Done**
-- **Work Item:** WI-028
-- **Depends on:** TASK-096
-- **Acceptance criteria:** AC-FR024-01, AC-FR024-02
-- **Tier:** medium; careful implementation of a clear design on a platform API
-- **Trivial:** no; it adds a security boundary across `domain`, `data`, and the container
-- **Action:** Add `SecretCipher`, `UserKeyRepository`, and `ProviderKeys` with their implementations as in the WI-028 design, and expose `ProviderKeys` in `AppContainer`. JVM tests cover: user key over default; blank save and removal return to the default; default key only for the default provider; no key gives `AUTHENTICATION`; one key per provider; the stored row does not contain the key; two encryptions of the same key differ; a changed ciphertext or another provider's row does not decrypt; an unreadable key is kept and does not fall back; a failed save keeps the previous key; and, with MockWebServer, the request header carries the user key. An instrumented test checks the Keystore round trip, also with a new cipher instance, and that decrypting without the Keystore key fails without creating one. If the JVM coverage gate fails for the thin `AndroidKeyStore` class, exclude only that class in `coveredClassTree` of `app/build.gradle.kts` and state the reason there. Add a line to `docs/ENVIRONMENT.md` on the read-only emulator on port 5580 (never the phone or `emulator-5554`). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the instrumented test class with `ANDROID_SERIAL=emulator-5580`; the gate passes.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-098 — Redact keys everywhere
-
-- [ ] **Done**
-- **Work Item:** WI-028
-- **Depends on:** TASK-097
-- **Acceptance criteria:** AC-FR025-01, AC-FR025-02
-- **Tier:** medium; a small registry and guard tests from a clear design
-- **Trivial:** no; it changes the logger wiring, `ProviderKeys`, and several guard tests
-- **Action:** Add `KnownSecrets`, wire it into `RedactingLogger` in the container, and register the default key at start-up and user keys on save and resolve. Add the four guard tests of the WI-028 design. Tests run both adapters and `ProviderKeys` through every failure with a fake key and assert that the key is absent from the log output, the message, the causes, the stack trace, the request body, and the `ChatAnswer`. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `gitleaks detect`; the gate passes. This task finishes the Work Item, so its pull request also closes WI-028 (CHANGELOG entry, `Completed Work Items`, `Status: done`).
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ## WI-029 — Charlar retrieval, Buscar en detalle, and Análisis bíblico instructions
 

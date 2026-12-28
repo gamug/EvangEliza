@@ -31,6 +31,8 @@ class RedactingLoggerScrubTest {
         assertFalse(text.contains("sk-test-123"))
         assertTrue(text.contains("IllegalStateException"))
         assertTrue(text.contains("code=unknown"))
+        // The cause is part of the stack trace, and its message is masked, not dropped.
+        assertTrue(text.contains("Caused by: java.lang.RuntimeException: ***"))
     }
 
     @Test

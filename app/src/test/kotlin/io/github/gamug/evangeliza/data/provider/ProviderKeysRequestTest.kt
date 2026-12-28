@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.data.provider
 
+import io.github.gamug.evangeliza.domain.KnownSecrets
 import io.github.gamug.evangeliza.domain.provider.AdapterKind
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
 import io.github.gamug.evangeliza.domain.provider.ProviderPresets
@@ -15,7 +16,12 @@ private const val DEFAULT_KEY = "fake-default-key-for-tests"
 /** The key that [ProviderKeys] resolves is the one the provider sends in its header. */
 class ProviderKeysRequestTest {
     private val keys =
-        ProviderKeys(FakeUserKeyRepository(), DEFAULT_KEY, logger = RecordingAppLogger())
+        ProviderKeys(
+            FakeUserKeyRepository(),
+            DEFAULT_KEY,
+            logger = RecordingAppLogger(),
+            knownSecrets = KnownSecrets()
+        )
 
     @Test
     fun theRequestHeaderCarriesTheUserKey() =
