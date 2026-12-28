@@ -253,7 +253,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-148 — Collect the UX stories of the AI modes
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-043
 - **Depends on:** TASK-147
 - **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-02, AC-FR049-03, AC-FR051-01
