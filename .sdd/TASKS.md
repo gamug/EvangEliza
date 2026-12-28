@@ -71,7 +71,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-152 — Include the verses named in the question
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-029
 - **Depends on:** TASK-101
 - **Acceptance criteria:** AC-FR018-01
