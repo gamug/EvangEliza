@@ -9,6 +9,8 @@ import io.github.gamug.evangeliza.domain.info
 import io.github.gamug.evangeliza.domain.provider.ChatAnswer
 import io.github.gamug.evangeliza.domain.provider.ChatRequest
 import io.github.gamug.evangeliza.domain.warn
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "AskInDetail"
@@ -121,6 +123,8 @@ class AskInDetail(
                 if (round > 1) onPhase(DetallePhase.EXPANDING)
                 val result = withTimeoutOrNull(maxOf(deadlineLeft(), 0L)) { runRound(round > 1) }
                 if (result == null) {
+                    // A timeout that wins a race with the caller's cancellation must not hide it.
+                    currentCoroutineContext().ensureActive()
                     logger.info(TAG, "round cut off", mapOf("round" to round))
                     cut = true
                 } else {
@@ -160,6 +164,7 @@ class AskInDetail(
             } else {
                 null
             }
+            if (answer == null) currentCoroutineContext().ensureActive()
             return if (answer == null) {
                 val fields = mapOf("rounds" to rounds, "ms" to elapsed())
                 logger.warn(TAG, "run limit passed", fields)

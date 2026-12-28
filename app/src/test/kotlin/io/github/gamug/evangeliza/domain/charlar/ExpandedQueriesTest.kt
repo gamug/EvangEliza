@@ -23,6 +23,16 @@ class ExpandedQueriesTest {
     }
 
     @Test
+    fun aLineWithOnlyNumberingIsDropped() {
+        assertEquals(listOf("fe"), ExpandedQueries.parse("1.\n2)\n3. \nfe"))
+    }
+
+    @Test
+    fun quotesAroundANumberedLineAreRemovedFirst() {
+        assertEquals(listOf("fe"), ExpandedQueries.parse("\"1. fe\""))
+    }
+
+    @Test
     fun aNumberThatIsPartOfTheQueryIsKept() {
         assertEquals(listOf("2 reyes 5"), ExpandedQueries.parse("2 reyes 5"))
     }

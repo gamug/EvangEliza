@@ -13,7 +13,7 @@ import io.github.gamug.evangeliza.core.text.TextNormalizer
  * list. The queries are the Reader's own words, so nothing here logs.
  */
 object ExpandedQueries {
-    private val LEADING = Regex("^(?:[\\s\\-*\\u2022\\u2013\\u2014]+|\\d+[.)]\\s)+")
+    private val LEADING = Regex("^(?:[\\s\\-*\\u2022\\u2013\\u2014]+|\\d+[.)](?:\\s|$))+")
     private const val QUOTES = "\"'\u00AB\u00BB\u201C\u201D\u2018\u2019"
 
     fun parse(answerText: String, exclude: Collection<String> = emptyList()): List<String> {
@@ -28,7 +28,7 @@ object ExpandedQueries {
     }
 
     private fun clean(line: String): String =
-        line.trim().replace(LEADING, "").trim().trim { it in QUOTES }.trim()
+        line.trim().trim { it in QUOTES }.replace(LEADING, "").trim().trim { it in QUOTES }.trim()
 
     private fun usable(query: String): Boolean = query.isNotEmpty() &&
         query.length <= RetrievalLimits.MAX_QUERY_CHARACTERS &&

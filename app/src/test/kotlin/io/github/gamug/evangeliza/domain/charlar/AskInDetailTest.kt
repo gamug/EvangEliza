@@ -5,6 +5,8 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.provider.ChatAnswer
 import io.github.gamug.evangeliza.domain.provider.ChatRequest
+import io.github.gamug.evangeliza.domain.reading.ChapterRef
+import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.domain.search.ExactTextRepository
 import io.github.gamug.evangeliza.domain.search.ResolveReference
@@ -29,6 +31,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -127,7 +130,7 @@ class AskInDetailTest {
     )
     private val phases = mutableListOf<DetallePhase>()
 
-    private fun TestScope.detail(): AskInDetail {
+    private fun TestScope.detail(repository: ReadingRepository = reading): AskInDetail {
         val preferences = SearchPreferences(settings, logger)
         return AskInDetail(
             RetrieveVerses(
@@ -135,7 +138,7 @@ class AskInDetailTest {
                 SearchExactText(store),
                 preferences
             ),
-            BuildPassages(reading),
+            BuildPassages(repository),
             QuestionReferences(ResolveReference(reading, logger), reading),
             logger,
             now = { testScheduler.currentTime }
@@ -336,6 +339,70 @@ class AskInDetailTest {
         assertEquals(3, provider.requests.size)
         val sent = (outcome as DetalleOutcome.Answered).sent
         assertEquals(ids(1, 1..5), sent.verses.map { it.id })
+    }
+
+    @Test
+    fun aCutRoundDropsTheQueriesItAlreadyCompleted() = runTest {
+        store.byWords[QUESTION] = ids(1, 1..3)
+        store.byWords["bueno"] = ids(2, 3..3)
+        store.byWords["lento"] = ids(3, 3..3)
+        store.delays["lento"] = 50 * SECOND
+        val provider = scripted("uno", "bueno\nlento")
+
+        val outcome = execute(provider)
+
+        assertEquals(listOf("que es la fe", "uno", "bueno", "lento"), store.searched.take(4))
+        val sent = (outcome as DetalleOutcome.Answered).sent
+        assertEquals(ids(1, 1..5), sent.verses.map { it.id })
+    }
+
+    @Test
+    fun foundVersesThatCannotBeReadGiveNoVersesAndNoSynthesis() = runTest {
+        store.byWords[QUESTION] = ids(1, 1..3)
+        val broken = object : ReadingRepository by reading {
+            override suspend fun verses(versionCode: String, ref: ChapterRef): List<Verse> =
+                throw DomainException(ErrorCode.STORAGE, "cannot read")
+        }
+        val provider = scripted()
+
+        val outcome = detail(broken)(QUESTION, VERSION, provider) { phases.add(it) }
+
+        assertEquals(DetalleOutcome.NoVerses, outcome)
+        assertEquals(3, provider.expansionCalls)
+        assertEquals(0, provider.synthesisCalls)
+    }
+
+    @Test
+    fun cancellingTheCallerAtTheDeadlineRethrowsInsteadOfDroppingTheRound() = runTest {
+        store.byWords[QUESTION] = ids(1, 1..3)
+        val provider = Provider { _, _ -> awaitCancellation() }
+        val job = async(start = CoroutineStart.UNDISPATCHED) { execute(provider) }
+        launch {
+            delay(40 * SECOND)
+            job.cancel()
+        }
+
+        advanceUntilIdle()
+
+        assertTrue(job.isCancelled)
+        assertEquals(1, provider.requests.size)
+    }
+
+    @Test
+    fun cancellingTheCallerAtTheRunLimitRethrowsInsteadOfTimingOut() = runTest {
+        store.byWords[QUESTION] = ids(1, 1..12)
+        val provider = Provider { _, request ->
+            if (isSynthesis(request)) awaitCancellation() else ChatAnswer("")
+        }
+        val job = async(start = CoroutineStart.UNDISPATCHED) { execute(provider) }
+        launch {
+            delay(60 * SECOND)
+            job.cancel()
+        }
+
+        advanceUntilIdle()
+
+        assertTrue(job.isCancelled)
     }
 
     @Test
