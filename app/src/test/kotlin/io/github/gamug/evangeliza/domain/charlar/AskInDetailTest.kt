@@ -129,6 +129,7 @@ class AskInDetailTest {
         fakeVersion(VERSION, listOf(bookInfo(1, 5, "Génesis"), bookInfo(43, 21, "Juan")), 16)
     )
     private val phases = mutableListOf<DetallePhase>()
+    private var skew = 0L
 
     private fun TestScope.detail(repository: ReadingRepository = reading): AskInDetail {
         val preferences = SearchPreferences(settings, logger)
@@ -141,7 +142,7 @@ class AskInDetailTest {
             BuildPassages(repository),
             QuestionReferences(ResolveReference(reading, logger), reading),
             logger,
-            now = { testScheduler.currentTime }
+            now = { testScheduler.currentTime + skew }
         )
     }
 
@@ -339,6 +340,42 @@ class AskInDetailTest {
         assertEquals(3, provider.requests.size)
         val sent = (outcome as DetalleOutcome.Answered).sent
         assertEquals(ids(1, 1..5), sent.verses.map { it.id })
+    }
+
+    @Test
+    fun noRoundStartsWhenExactlyFortySecondsHavePassed() = runTest {
+        store.byWords["uno"] = ids(1, 1..3)
+        val provider = Provider { _, request ->
+            if (isSynthesis(request)) {
+                ChatAnswer("respuesta")
+            } else {
+                skew = 40 * SECOND
+                ChatAnswer("uno")
+            }
+        }
+
+        val outcome = execute(provider)
+
+        assertEquals(1, provider.expansionCalls)
+        assertEquals(1, provider.synthesisCalls)
+        assertTrue(outcome is DetalleOutcome.Answered)
+        assertEquals(
+            listOf(DetallePhase.EXPANDING, DetallePhase.SEARCHING, DetallePhase.WRITING),
+            phases
+        )
+        assertTrue(logger.calls.none { it.message == "round cut off" })
+    }
+
+    @Test
+    fun theMergeCutsAtTwentyVersesAcrossTheQuestionAndTheQueries() = runTest {
+        store.byWords[QUESTION] = ids(2, 1..15)
+        store.byWords["uno"] = ids(1, 1..15)
+        val provider = scripted("uno")
+
+        val outcome = execute(provider)
+
+        val sent = (outcome as DetalleOutcome.Answered).sent.verses.map { it.id }
+        assertEquals(ids(1, 1..12) + ids(2, 1..12), sent)
     }
 
     @Test

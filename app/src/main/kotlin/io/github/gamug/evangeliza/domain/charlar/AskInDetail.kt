@@ -121,6 +121,7 @@ class AskInDetail(
             var cut = false
             while (!cut && round <= RetrievalLimits.MAX_ROUNDS && wanted(round)) {
                 if (round > 1) onPhase(DetallePhase.EXPANDING)
+                // A TimeoutCancellationException thrown by the provider would propagate as cancellation.
                 val result = withTimeoutOrNull(maxOf(deadlineLeft(), 0L)) { runRound(round > 1) }
                 if (result == null) {
                     // A timeout that wins a race with the caller's cancellation must not hide it.
