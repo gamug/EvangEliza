@@ -1,0 +1,67 @@
+package io.github.gamug.evangeliza.domain.charlar
+
+import io.github.gamug.evangeliza.domain.provider.ChatRequest
+import io.github.gamug.evangeliza.domain.reading.Verse
+
+/**
+ * Domain layer (WI-029): the only place that builds a [ChatRequest] for Charlar, so it is the one place that decides
+ * what leaves the device. A request holds the approved instructions, the question and the tagged verses, and nothing
+ * else: no version name or code, no earlier message, no setting, no identifier, no device data and no key.
+ */
+object CharlarRequests {
+    private const val PASSAGE_BREAK = "\n\n"
+
+    /**
+     * The query-expansion request: [CharlarInstructions.expansion] for round 1, or [CharlarInstructions.expansionAgain]
+     * when [again]; the content is the [question] without leading and trailing whitespace.
+     */
+    fun expansion(question: String, again: Boolean): ChatRequest = ChatRequest(
+        instructions = if (again) {
+            CharlarInstructions.expansionAgain
+        } else {
+            CharlarInstructions.expansion
+        },
+        content = question.trim()
+    )
+
+    /**
+     * The synthesis request: [CharlarInstructions.analisisBiblico] and the content
+     * `Pregunta:\n<question>\n\nVersículos:\n<block>`. The block has one line per verse, `VerseTag.of(id) + " " +
+     * text` with the text verbatim, in the Bible order of [sent]. Lines of one passage are joined by a line break and
+     * passages by a blank line, with no trailing line break. A new passage starts wherever a verse is not the
+     * immediate next verse of the previous one: same book, same chapter and verse number plus one (so consecutive
+     * verses across a chapter boundary are two passages). The block is the length counted by [PassageSizing.lineLength]
+     * minus the last line break, plus one character for each blank line between passages.
+     *
+     * @throws IllegalArgumentException when [sent] holds no verse: with no verses there is no synthesis request.
+     */
+    fun synthesis(question: String, sent: SentVerses): ChatRequest {
+        require(sent.verses.isNotEmpty()) { "A synthesis request needs at least one verse" }
+        return ChatRequest(
+            instructions = CharlarInstructions.analisisBiblico,
+            content = "Pregunta:\n" + question.trim() + "\n\nVersículos:\n" + block(sent.verses)
+        )
+    }
+
+    private fun block(verses: List<Verse>): String =
+        passages(verses).joinToString(PASSAGE_BREAK) { passage ->
+            passage.joinToString("\n") { VerseTag.of(it.id) + " " + it.text }
+        }
+
+    private fun passages(verses: List<Verse>): List<List<Verse>> {
+        val result = mutableListOf<MutableList<Verse>>()
+        for (verse in verses) {
+            val last = result.lastOrNull()?.last()
+            if (last != null && follows(last, verse)) {
+                result.last().add(verse)
+            } else {
+                result.add(mutableListOf(verse))
+            }
+        }
+        return result
+    }
+
+    private fun follows(previous: Verse, next: Verse): Boolean = next.id.book == previous.id.book &&
+        next.id.chapter == previous.id.chapter &&
+        next.id.verse == previous.id.verse + 1
+}
