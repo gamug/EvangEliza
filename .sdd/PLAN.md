@@ -827,7 +827,7 @@ Added on 2026-12-27 at the user's request. Take `skills/sdd-init` from template 
 **Depends on:** WI-039, WI-042  
 **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01  
 **Interface work:** design  
-**Status:** pending
+**Status:** in progress
 
 Added on 2026-12-27 (plan A, chosen by the user) because the constitution 3.0.0 does not let a Work Item that writes interface code start before its design Work Item is done. The approved mockups of `docs/DESIGN.md` and `docs/design/` (approved by gamug on 2026-12-16 and 2026-12-18, see `docs/DESIGN.md`) stay as they are. This Work Item converts only the screens that the open Work Items still change into the v2 page shape: the Charlar screen with its effort modes, the citation preview, the answer sheet, the Settings AI screen, the saved chats list, the privacy settings, and the verse menu with Preguntar a la IA (TASK-108). It creates `docs/design/screens/`, `design.css`, `design-choices.html`, `ux-stories.md` and `decisions.md`, and updates `docs/design/index.html`. Every page approval stays `pending` until the user answers after seeing the page. This Work Item writes no interface code. Code Work Items WI-031 and WI-032 (and WI-044, WI-040) depend on it.
 

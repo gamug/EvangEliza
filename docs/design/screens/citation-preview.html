@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evangeliza: Citation preview (screen view v2)</title>
+<meta name="sdd-covers" content="US-005 FR-019 FR-020 AC-FR019-01 AC-FR020-01">
+<link rel="stylesheet" href="../design.css">
+</head>
+<body data-theme="light">
+<svg class="sprite" aria-hidden="true" focusable="false">
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></symbol>
+<symbol id="i-chev-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"></path></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14v10H10l-5 4z"></path></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"></path></symbol>
+</svg>
+<nav class="dnav" aria-label="Design pages"><a href="../index.html">All screens</a><a href="#filled">Filled</a><a href="#empty">Empty</a><a href="#loading">Loading</a><a href="#error">Error</a></nav>
+<main class="dmain">
+<h1>Vista previa de cita</h1>
+<p class="dlead">Screen view v2 of S-15 (WI-043). It converts the approved flat mockup <code>citation-preview.html</code>. App text is in Spanish and copied from the approved v1 page; the notes are in English. The sample data is invented, and the Reina Valera 1909 verses are the documented public-domain exception to invented data (adr-022, approved by gamug on 2026-12-27). Themes light, dark and sepia are shown by <code>data-theme</code> on each frame. The sample answer is written for this page and is not model output.</p>
+<section class="state" id="filled" aria-labelledby="filled-h">
+<h2 id="filled-h">Filled</h2>
+<p class="state-note">The preview that opens when a «Verificada» chip of an answer is tapped: one verse, and two joined verses.</p>
+<div class="stage">
+<figure class="figure">
+<div class="frame is-tall" data-theme="light" lang="es">
+<div class="topbar"><button class="iconbtn" type="button" aria-label="Abrir chats guardados"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button><div class="topbar-title"><h1>Charlar</h1><span class="topbar-sub">Reina Valera 1909</span></div></div><div class="chat" role="log" aria-label="Conversación"><div class="bubble bubble-user">¿Qué enseña la Biblia sobre la fe y las obras?</div><div class="bubble bubble-assistant"><p class="bubble-label"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-sparkle"></use></svg> Análisis bíblico</p><p>La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio.</p><blockquote class="quote"><span class="sr">Cita, Efesios 2:8. </span><sup aria-hidden="true">8</sup>Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios:</blockquote><div class="cites"><button class="cite-chip" type="button" aria-label="Efesios 2:8, Verificada. Ver vista previa"><span>Efesios 2:8</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></button></div><p>Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien.</p><div class="cites"><button class="cite-chip" type="button" aria-label="Efesios 2:9-10, Verificada. Ver vista previa"><span>Efesios 2:9-10</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></button></div></div></div><div class="modebar"><button class="mode-chip" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Modo: Buscar en detalle. Cambiar modo"><span>Buscar en detalle</span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chev-down"></use></svg></button></div><div class="composer"><div class="composer-input is-placeholder" role="textbox" aria-multiline="true" aria-label="Pregunta">Escribe tu pregunta sobre la Biblia</div><button class="iconbtn send-btn" type="button" aria-label="Enviar pregunta" disabled><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></button></div><nav class="tabbar" aria-label="Navegación principal"><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> Leer</button><button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Charlar</button><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg> Ajustes</button></nav><div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pref-Efesios2-8"><div class="grab"></div><div class="sheet-head"><div><h3 id="pref-Efesios2-8">Efesios 2:8</h3><p class="sheet-ref">Reina Valera 1909 <span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></p></div><button class="iconbtn" type="button" aria-label="Cerrar vista previa"><svg class="ic" aria-hidden="true"><use href="#i-close"></use></svg></button></div><p class="reading"><sup aria-hidden="true">8</sup><span class="sr">Versículo 8. </span>Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios:</p><div class="sheet-actions"><button class="btn btn-block" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-book"></use></svg> Abrir capítulo</button></div></div>
+</div>
+<figcaption>Vista previa de «Efesios 2:8» (AC-FR019-01): el versículo verificado con su referencia y su versión, y Abrir capítulo, que abre el lector en ese capítulo y versículo. El texto sigue el tamaño de lectura. Solo las citas comprobadas son chips (AC-FR020-01); una cita no recuperada no es un enlace y no abre nada.</figcaption>
+</figure>
+<figure class="figure">
+<div class="frame is-tall" data-theme="dark" lang="es">
+<div class="topbar"><button class="iconbtn" type="button" aria-label="Abrir chats guardados"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button><div class="topbar-title"><h1>Charlar</h1><span class="topbar-sub">Reina Valera 1909</span></div></div><div class="chat" role="log" aria-label="Conversación"><div class="bubble bubble-user">¿Qué enseña la Biblia sobre la fe y las obras?</div><div class="bubble bubble-assistant"><p class="bubble-label"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-sparkle"></use></svg> Análisis bíblico</p><p>La Biblia enseña que la salvación es un regalo de Dios que se recibe por la fe, y que las obras son el fruto de esa fe, no su precio.</p><blockquote class="quote"><span class="sr">Cita, Efesios 2:8. </span><sup aria-hidden="true">8</sup>Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios:</blockquote><div class="cites"><button class="cite-chip" type="button" aria-label="Efesios 2:8, Verificada. Ver vista previa"><span>Efesios 2:8</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></button></div><p>Pablo añade que nadie puede presumir de haber ganado la salvación, y que los creyentes fueron creados para hacer el bien.</p><div class="cites"><button class="cite-chip" type="button" aria-label="Efesios 2:9-10, Verificada. Ver vista previa"><span>Efesios 2:9-10</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></button></div></div></div><div class="modebar"><button class="mode-chip" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Modo: Buscar en detalle. Cambiar modo"><span>Buscar en detalle</span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chev-down"></use></svg></button></div><div class="composer"><div class="composer-input is-placeholder" role="textbox" aria-multiline="true" aria-label="Pregunta">Escribe tu pregunta sobre la Biblia</div><button class="iconbtn send-btn" type="button" aria-label="Enviar pregunta" disabled><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></button></div><nav class="tabbar" aria-label="Navegación principal"><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> Leer</button><button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Charlar</button><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg> Ajustes</button></nav><div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pref-Efesios2-9-10"><div class="grab"></div><div class="sheet-head"><div><h3 id="pref-Efesios2-9-10">Efesios 2:9-10</h3><p class="sheet-ref">Reina Valera 1909 <span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></p></div><button class="iconbtn" type="button" aria-label="Cerrar vista previa"><svg class="ic" aria-hidden="true"><use href="#i-close"></use></svg></button></div><p class="reading"><sup aria-hidden="true">9</sup><span class="sr">Versículo 9. </span>No por obras, para que nadie se gloríe. <sup aria-hidden="true">10</sup><span class="sr">Versículo 10. </span>Porque somos hechura suya, criados en Cristo Jesús para buenas obras, las cuales Dios preparó para que anduviésemos en ellas.</p><div class="sheet-actions"><button class="btn btn-block" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-book"></use></svg> Abrir capítulo</button></div></div>
+</div>
+<figcaption>Versículos seguidos: dos etiquetas seguidas forman un solo chip «Efesios 2:9-10» y la vista previa muestra los dos versículos (AC-FR019-01).</figcaption>
+</figure>
+</div>
+</section>
+<section class="state" id="empty" aria-labelledby="empty-h">
+<h2 id="empty-h">Empty</h2>
+<p class="state-note">No empty state.</p>
+<p class="state-na">Not applicable: the preview opens only from a «Verificada» chip, and a chip exists only for a verse the app sent and found, so a preview with no verse cannot be reached. The approved v1 mockup has no such state.</p>
+</section>
+<section class="state" id="loading" aria-labelledby="loading-h">
+<h2 id="loading-h">Loading</h2>
+<p class="state-note">No loading state.</p>
+<p class="state-na">Not applicable in the approved v1 mockup: its states are chip, default and range only. The verse text is already in the answer and is read from the device. Open question for the user (see the report): confirm there is no loading state.</p>
+</section>
+<section class="state" id="error" aria-labelledby="error-h">
+<h2 id="error-h">Error</h2>
+<p class="state-note">No error state.</p>
+<p class="state-na">Not applicable in the approved v1 mockup: it has no failure state, and an AI provider failure is shown in Charlar before any chip exists (see charlar.html). Open question for the user (see the report): confirm that a verse that cannot be read from the device needs no designed message.</p>
+</section>
+</main>
+</body>
+</html>

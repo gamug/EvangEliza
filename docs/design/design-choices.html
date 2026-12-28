@@ -1,31 +1,150 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Design choices</title>
-  <link rel="stylesheet" href="design.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evangeliza: design choices</title>
+<link rel="stylesheet" href="design.css">
 </head>
-<body>
-  <nav aria-label="Design pages">
-    <a href="index.html">All screens</a>
-  </nav>
-  <main>
-    <h1>Design choices</h1>
-    <h2>Colours</h2>
-    <ul>
-      <li><span class="swatch" style="background: var(--color-text)"></span> Text: [value and use]</li>
-      <li><span class="swatch" style="background: var(--color-background)"></span> Background: [value and use]</li>
-      <li><span class="swatch" style="background: var(--color-accent)"></span> Accent: [value and use]</li>
-      <li><span class="swatch" style="background: var(--color-error)"></span> Error: [value and use]</li>
-    </ul>
-    <h2>Type</h2>
-    <p>[Typeface, sizes, and weights, each shown in use]</p>
-    <h2>Spacing</h2>
-    <p>[The spacing steps and where each is used]</p>
-    <h2>Components</h2>
-    <p><button type="button">[Button label]</button></p>
-    <p>[Every other component the screens use, in each of its states]</p>
-  </main>
+<body data-theme="light">
+<svg class="sprite" aria-hidden="true" focusable="false">
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></symbol>
+<symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></symbol>
+<symbol id="i-chev-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"></path></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l4 4"></path></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14v10H10l-5 4z"></path></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"></path></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6zM9 10h6M9 14h6"></path></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"></rect><path d="M5 16V5a1 1 0 0 1 1-1h9"></path></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"></path></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></symbol>
+<symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5M12 16v.5"></path></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 11v5M12 8v.5"></path></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4"></path></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"></path></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h4L19 9l-4-4L5 15z"></path></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"></path></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.2"></circle><circle cx="12" cy="12" r="1.2"></circle><circle cx="12" cy="18.5" r="1.2"></circle></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"></circle><path d="M11.5 12H20M17 12v3M20 12v2"></path></symbol>
+</svg>
+<nav class="dnav" aria-label="Design pages"><a href="index.html">All screens</a><a href="#colours">Colours</a><a href="#type">Type</a><a href="#spacing">Spacing</a><a href="#components">Components</a></nav>
+<main class="dmain">
+<h1>Design choices</h1>
+<p class="dlead">The colours, type, spacing and components of the Evangeliza design pages. They are the tokens of the approved v1 mockups (<code>docs/DESIGN.md</code>, Visual system) with the component classes that the v2 screen views of WI-043 use. Every page loads <code>design.css</code> and nothing else: no remote font, script or image. App text is in Spanish; the notes are in English. Sample data is invented. The Reina Valera 1909 verses are the documented public-domain exception to invented data (adr-022, approved by gamug on 2026-12-27), and each one is kept short.</p>
+<section class="state" id="colours" aria-labelledby="colours-h">
+<h2 id="colours-h">Colours</h2>
+<p class="state-note">Three themes, chosen with <code>data-theme</code> on a page, a section or a frame. Error and success are never shown by colour alone: each comes with an icon and text.</p>
+<div class="theme-panel" data-theme="light" lang="es">
+<h3>Claro (light)</h3>
+<ul class="swatches">
+<li class="swatch"><span class="swatch-chip" style="background: var(--bg)"></span><span class="swatch-name">Fondo (bg)</span><span class="swatch-hex">#fbf7f0</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--surface)"></span><span class="swatch-name">Superficie (surface)</span><span class="swatch-hex">#fffdf8</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--ink)"></span><span class="swatch-name">Texto (ink)</span><span class="swatch-hex">#2a2220</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--muted)"></span><span class="swatch-name">Texto atenuado (muted)</span><span class="swatch-hex">#7a6c66</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--accent)"></span><span class="swatch-name">Acento (accent)</span><span class="swatch-hex">#7b1e2f</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--on-accent)"></span><span class="swatch-name">Sobre el acento (on-accent)</span><span class="swatch-hex">#fff7ee</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--line)"></span><span class="swatch-name">Línea (line)</span><span class="swatch-hex">#e8dfd2</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--error)"></span><span class="swatch-name">Error (error)</span><span class="swatch-hex">#b3261e</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--success)"></span><span class="swatch-name">Éxito (success)</span><span class="swatch-hex">#2e6b3a</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--warning)"></span><span class="swatch-name">Aviso (warning)</span><span class="swatch-hex">#8a5a00</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--selection)"></span><span class="swatch-name">Selección (selection)</span><span class="swatch-hex">#e4d0cd</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--hl-y)"></span><span class="swatch-name">Resaltado amarillo (hl-y)</span><span class="swatch-hex">#f7e7a1</span></li>
+</ul>
+</div>
+<div class="theme-panel" data-theme="dark" lang="es">
+<h3>Oscuro (dark)</h3>
+<ul class="swatches">
+<li class="swatch"><span class="swatch-chip" style="background: var(--bg)"></span><span class="swatch-name">Fondo (bg)</span><span class="swatch-hex">#17120f</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--surface)"></span><span class="swatch-name">Superficie (surface)</span><span class="swatch-hex">#211a16</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--ink)"></span><span class="swatch-name">Texto (ink)</span><span class="swatch-hex">#ece2d6</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--muted)"></span><span class="swatch-name">Texto atenuado (muted)</span><span class="swatch-hex">#a89a8e</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--accent)"></span><span class="swatch-name">Acento (accent)</span><span class="swatch-hex">#e08a97</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--on-accent)"></span><span class="swatch-name">Sobre el acento (on-accent)</span><span class="swatch-hex">#2a0d14</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--line)"></span><span class="swatch-name">Línea (line)</span><span class="swatch-hex">#372c25</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--error)"></span><span class="swatch-name">Error (error)</span><span class="swatch-hex">#ffab91</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--success)"></span><span class="swatch-name">Éxito (success)</span><span class="swatch-hex">#9ccc9c</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--warning)"></span><span class="swatch-name">Aviso (warning)</span><span class="swatch-hex">#e6c07a</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--selection)"></span><span class="swatch-name">Selección (selection)</span><span class="swatch-hex">#3b2827</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--hl-y)"></span><span class="swatch-name">Resaltado amarillo (hl-y)</span><span class="swatch-hex">#403714</span></li>
+</ul>
+</div>
+<div class="theme-panel" data-theme="sepia" lang="es">
+<h3>Sepia (sepia)</h3>
+<ul class="swatches">
+<li class="swatch"><span class="swatch-chip" style="background: var(--bg)"></span><span class="swatch-name">Fondo (bg)</span><span class="swatch-hex">#f1e4c8</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--surface)"></span><span class="swatch-name">Superficie (surface)</span><span class="swatch-hex">#f7ecd4</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--ink)"></span><span class="swatch-name">Texto (ink)</span><span class="swatch-hex">#3b2d1e</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--muted)"></span><span class="swatch-name">Texto atenuado (muted)</span><span class="swatch-hex">#73624b</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--accent)"></span><span class="swatch-name">Acento (accent)</span><span class="swatch-hex">#7b1e2f</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--on-accent)"></span><span class="swatch-name">Sobre el acento (on-accent)</span><span class="swatch-hex">#fff4e2</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--line)"></span><span class="swatch-name">Línea (line)</span><span class="swatch-hex">#dccaa4</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--error)"></span><span class="swatch-name">Error (error)</span><span class="swatch-hex">#b3261e</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--success)"></span><span class="swatch-name">Éxito (success)</span><span class="swatch-hex">#2e6b3a</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--warning)"></span><span class="swatch-name">Aviso (warning)</span><span class="swatch-hex">#7a5000</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--selection)"></span><span class="swatch-name">Selección (selection)</span><span class="swatch-hex">#dcc0ac</span></li>
+<li class="swatch"><span class="swatch-chip" style="background: var(--hl-y)"></span><span class="swatch-name">Resaltado amarillo (hl-y)</span><span class="swatch-hex">#ecd37c</span></li>
+</ul>
+</div>
+</section>
+<section class="state" id="type" aria-labelledby="type-h">
+<h2 id="type-h">Type</h2>
+<p class="state-note">System font stacks only. The interface uses <code>system-ui</code>; the Bible text and quotes use a serif stack (Georgia first). Sizes scale with <code>--ui-scale</code>.</p>
+<div class="theme-panel" data-theme="light" lang="es"><table class="spec"><thead><tr><th>Token</th><th>Size / line</th><th>Use</th><th>Sample</th></tr></thead><tbody>
+<tr><td><code>--type-title-lg</code></td><td>22 / 28, 600</td><td>Page title</td><td style="font: var(--type-title-lg)">Charlar</td></tr>
+<tr><td><code>--type-title</code></td><td>16 / 24, 600</td><td>Top bar title</td><td style="font: var(--type-title)">Charlar</td></tr>
+<tr><td><code>--type-subtitle</code></td><td>15 / 20, 600</td><td>Banner title, list title</td><td style="font: var(--type-subtitle)">No se pudo obtener la respuesta</td></tr>
+<tr><td><code>--type-body</code></td><td>14 / 20, 400</td><td>Chat text, buttons</td><td style="font: var(--type-body)">Escribe tu pregunta sobre la Biblia</td></tr>
+<tr><td><code>--type-body-sm</code></td><td>13 / 18, 400</td><td>Banners, notes</td><td style="font: var(--type-body-sm)">Tu pregunta sigue aquí.</td></tr>
+<tr><td><code>--type-caption</code></td><td>12 / 16, 400</td><td>Reasons, meta</td><td style="font: var(--type-caption)">Motivo: no hay conexión a internet.</td></tr>
+<tr><td><code>--type-label</code></td><td>11 / 16, 400</td><td>Labels, tab names</td><td style="font: var(--type-label)">Reina Valera 1909</td></tr>
+<tr><td><code>--type-read-quote</code></td><td>17 / 1.5, 400, serif</td><td>Quote block</td><td style="font: var(--type-read-quote)">Porque por gracia sois salvos por la fe</td></tr>
+<tr><td><code>--type-read-body</code></td><td>19 / 1.5, 400, serif</td><td>Reader text</td><td style="font: var(--type-read-body)">Y dijo Dios: Sea la luz</td></tr>
+</tbody></table></div>
+</section>
+<section class="state" id="spacing" aria-labelledby="spacing-h">
+<h2 id="spacing-h">Spacing</h2>
+<p class="state-note">Steps of the spacing scale, the corner radii and the touch target. Every button, chip and icon button is at least 48 by 48 dp.</p>
+<div class="theme-panel" data-theme="light"><table class="spec"><thead><tr><th>Token</th><th>Value</th><th>Shown</th><th>Used for</th></tr></thead><tbody>
+<tr><td><code>--space-2xs</code></td><td>2 px</td><td><span class="space-bar" style="width: var(--space-2xs)"></span></td><td>Gap between title and body</td></tr>
+<tr><td><code>--space-xs</code></td><td>4 px</td><td><span class="space-bar" style="width: var(--space-xs)"></span></td><td>Gap between buttons, top bar padding</td></tr>
+<tr><td><code>--space-sm</code></td><td>8 px</td><td><span class="space-bar" style="width: var(--space-sm)"></span></td><td>Gap inside chips and rows</td></tr>
+<tr><td><code>--space-md</code></td><td>12 px</td><td><span class="space-bar" style="width: var(--space-md)"></span></td><td>Padding of notes and cards</td></tr>
+<tr><td><code>--space-lg</code></td><td>16 px</td><td><span class="space-bar" style="width: var(--space-lg)"></span></td><td>Screen edge, banner padding</td></tr>
+<tr><td><code>--space-xl</code></td><td>24 px</td><td><span class="space-bar" style="width: var(--space-xl)"></span></td><td>Dialog padding, empty state</td></tr>
+<tr><td><code>--space-2xl</code></td><td>32 px</td><td><span class="space-bar" style="width: var(--space-2xl)"></span></td><td>Between page sections</td></tr>
+<tr><td><code>--space-3xl</code></td><td>48 px</td><td><span class="space-bar" style="width: var(--space-3xl)"></span></td><td>Empty state vertical, target size</td></tr>
+</tbody></table>
+<p class="frame-note">Radii: 4 px (chip detail), 8 px, 12 px (buttons, notes), 16 px (banners, bubbles), 24 px (sheet, dialog), full (citation chips). Touch target: <code>--target</code> 48 px. Top bar 56 px, tab bar 64 px.</p>
+</div>
+</section>
+<section class="state" id="components" aria-labelledby="components-h">
+<h2 id="components-h">Components</h2>
+<p class="state-note">Each component in its states, in the light theme. The dark and sepia panels repeat the ones whose colours change the most.</p>
+<div class="theme-panel" data-theme="light" lang="es">
+<div class="component"><h3>Buttons</h3><p class="frame-note">Primary, outline, danger and text. A disabled button has opacity .45.</p><div class="component-row"><button class="btn" type="button">Reintentar</button><button class="btn-outline" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-copy"></use></svg> Copiar</button><button class="btn-danger" type="button">Borrar todo</button><button class="btn-text" type="button">Detalles</button><button class="btn" type="button" disabled>Reintentar</button></div></div>
+<div class="component"><h3>Top bar</h3><p class="frame-note">Menu button, title and version; in message selection it shows the count and the actions.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px"><div class="topbar"><button class="iconbtn" type="button" aria-label="Abrir chats guardados"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button><div class="topbar-title"><h1>Charlar</h1><span class="topbar-sub">Reina Valera 1909</span></div></div><div class="topbar" role="toolbar" aria-label="Mensajes seleccionados"><button class="iconbtn" type="button" aria-label="Cancelar selección"><svg class="ic" aria-hidden="true"><use href="#i-close"></use></svg></button><span class="topbar-count">2 seleccionados</span><button class="iconbtn" type="button" aria-label="Copiar mensajes"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg></button></div></div></div></div>
+<div class="component"><h3>Chat bubbles</h3><p class="frame-note">The user bubble keeps the question as typed, line breaks included. The assistant text has no bubble border. A selected bubble has the selection colour and an accent outline.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px; padding-top: 12px"><div class="bubble bubble-user">¿Qué enseña la Biblia
+sobre la fe y las obras?</div><div class="bubble bubble-user is-selected">Mensaje seleccionado</div><div class="bubble bubble-assistant"><p class="bubble-label"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-sparkle"></use></svg> Análisis bíblico</p><p>La salvación es un regalo de Dios.</p></div></div></div></div>
+<div class="component"><h3>Effort-mode chip and list</h3><p class="frame-note">The chip under the question box shows the mode. In the list, Pensamiento profundo is disabled with its reason.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px"><div class="modebar"><button class="mode-chip" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Modo: Buscar en detalle. Cambiar modo"><span>Buscar en detalle</span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chev-down"></use></svg></button></div><div class="mode-list"><button class="mode-option" type="button" role="option" aria-selected="true"><span class="mode-main"><span class="mode-name">Buscar</span><span class="mode-desc">Palabras exactas y referencias, en tu teléfono y sin conexión.</span></span><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg></button><div><button class="mode-option is-off" type="button" role="option" aria-selected="false" aria-disabled="true" aria-label="Pensamiento profundo, no disponible, llega en una versión posterior"><span class="mode-main"><span class="mode-name">Pensamiento profundo</span></span></button><span class="mode-reason">llega en una versión posterior</span></div></div></div></div></div>
+<div class="component"><h3>Composer and send button</h3><p class="frame-note">The send button is disabled (opacity .45) until the box has a letter or digit. There is no length limit and no counter.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px"><div class="composer"><div class="composer-input is-placeholder" role="textbox" aria-multiline="true" aria-label="Pregunta">Escribe tu pregunta sobre la Biblia</div><button class="iconbtn send-btn" type="button" aria-label="Enviar pregunta" disabled><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></button></div><div class="composer"><div class="composer-input" role="textbox" aria-multiline="true" aria-label="Pregunta">¿Y qué dice sobre la gracia?</div><button class="iconbtn send-btn" type="button" aria-label="Enviar pregunta"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></button></div></div></div></div>
+<div class="component"><h3>Failure banner</h3><p class="frame-note">Error banner with icon, title, reason, body and actions. The question stays in its bubble.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px"><div class="banner is-error" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-error"></use></svg><div class="banner-main"><span class="banner-title">No se pudo obtener la respuesta</span><span class="banner-reason">Motivo: el proveedor de IA tuvo un error.</span><span class="banner-body">Inténtalo de nuevo en unos minutos. Tu pregunta sigue aquí.</span><div class="banner-actions"><button class="btn" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-retry"></use></svg> Reintentar</button></div></div></div><div style="height: 12px"></div></div></div></div>
+<div class="component"><h3>Notice line, dropped-citation note and note card</h3><p class="frame-note">The notice line sits under an answer and has no button. The dropped-citation note has a Detalles button, collapsed or expanded. The note card holds the Tradiciones section.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px; padding-top: 12px"><div class="notice-line"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-info"></use></svg><span>La respuesta quedó incompleta porque el proveedor la cortó.</span></div><div class="dropped-note"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-info"></use></svg><span>Se omitieron 2 citas que no pudieron verificarse</span><button class="btn-text" type="button" aria-expanded="false">Detalles</button></div><div class="dropped-note"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-info"></use></svg><span>Se omitió 1 cita que no pudo verificarse</span><button class="btn-text" type="button" aria-expanded="true">Ocultar detalles</button><p class="dropped-more">La IA citó 1 versículo que no estaba entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas.</p></div><div style="padding: 0 16px 16px"><div class="note-card" role="note"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><div><span class="note-card-title">Tradiciones</span>Las tradiciones cristianas no coinciden en cómo se relacionan la fe y las obras en la justificación. Esta respuesta no presenta ninguna de esas posturas como enseñanza universal de la Biblia.</div></div></div></div></div></div>
+<div class="component"><h3>Citation chip and quote block</h3><p class="frame-note">A checked citation is a 48 dp pill with «Verificada»; a static chip (inside a sheet) is not a button. The quote block shows the verse with its number.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px; padding: 12px 16px"><blockquote class="quote"><span class="sr">Cita, Efesios 2:8. </span><sup aria-hidden="true">8</sup>Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios:</blockquote><div class="cites"><button class="cite-chip" type="button" aria-label="Efesios 2:8, Verificada. Ver vista previa"><span>Efesios 2:8</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></button><button class="cite-chip" type="button" aria-label="Santiago 2:17, Verificada. Ver vista previa"><span>Santiago 2:17</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></button></div><div class="cites"><span class="cite-chip is-static"><span>Efesios 2:8</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></span></div></div></div></div>
+<div class="component"><h3>Sheet, scrim and dialog</h3><p class="frame-note">Bottom sheet with a grab handle over a scrim, and a centred dialog. The pages show them open.</p><div class="component-row"><div class="frame" style="max-width: 412px; min-height: 300px"><div class="scrim"></div><div class="sheet"><div class="grab"></div><h3>Efesios 2:8</h3><div class="sheet-ref">Reina Valera 1909</div><div class="cites"><span class="cite-chip is-static"><span>Efesios 2:8</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></span></div><div class="sheet-actions"><button class="btn" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-book"></use></svg> Abrir capítulo</button></div></div></div><div class="frame" style="max-width: 412px; min-height: 300px"><div class="scrim"></div><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b"><h3 id="dlg-t">¿Borrar todos los chats?</h3><p id="dlg-b">Se borrarán 3 chats de este dispositivo. No se puede deshacer.</p><div class="dialog-actions"><button class="btn-text" type="button">Cancelar</button><button class="btn-danger" type="button">Borrar todo</button></div></div></div></div></div>
+<div class="component"><h3>List row and switch row</h3><p class="frame-note">A 64 dp row with title, subtitle and meta; a switch row with the switch off and on.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px"><ul class="list"><li><div class="list-row"><span class="row-main"><span class="row-title">Fe y obras</span><span class="row-sub">Buscar en detalle</span></span><span class="row-meta">28 dic</span></div></li><li><div class="switch-row"><span class="row-main"><span class="row-title">Guardar historial</span><span class="row-sub">Guarda tus chats en este dispositivo.</span></span><span class="switch is-on" role="switch" aria-checked="true" aria-label="Guardar historial"></span></div></li><li><div class="switch-row"><span class="row-main"><span class="row-title">Guardar historial</span></span><span class="switch" role="switch" aria-checked="false" aria-label="Guardar historial"></span></div></li></ul></div></div></div>
+<div class="component"><h3>Loading skeleton and spinner</h3><p class="frame-note">Skeleton lines while Buscar runs; the spinner with a status line while the answer is written.</p><div class="component-row"><div class="frame is-compact" style="max-width: 412px; padding: 12px 16px"><span class="skeleton" style="width: 40%"></span><span class="skeleton" style="width: 95%"></span><span class="skeleton" style="width: 70%"></span><div class="prep" role="status"><span class="spinner" aria-hidden="true"></span><span>Escribiendo la respuesta…</span></div></div></div></div>
+</div>
+<div class="theme-panel" data-theme="dark" lang="es">
+<h3>dark</h3><div class="component-row"><button class="btn" type="button">Reintentar</button><button class="btn-outline" type="button">Copiar</button><button class="btn-danger" type="button">Borrar todo</button><button class="btn-text" type="button">Detalles</button><button class="btn" type="button" disabled>Reintentar</button></div><div class="frame is-compact" style="max-width: 412px; margin-top: 12px"><div class="banner is-error" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-error"></use></svg><div class="banner-main"><span class="banner-title">No se pudo obtener la respuesta</span><span class="banner-reason">Motivo: no hay conexión a internet.</span><span class="banner-body">Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo.</span><div class="banner-actions"><button class="btn" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-retry"></use></svg> Reintentar</button></div></div></div><div class="cites" style="padding: 12px 16px 0"><button class="cite-chip" type="button" aria-label="Efesios 2:8, Verificada. Ver vista previa"><span>Efesios 2:8</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></button></div></div></div>
+<div class="theme-panel" data-theme="sepia" lang="es">
+<h3>sepia</h3><div class="component-row"><button class="btn" type="button">Reintentar</button><button class="btn-outline" type="button">Copiar</button><button class="btn-danger" type="button">Borrar todo</button><button class="btn-text" type="button">Detalles</button><button class="btn" type="button" disabled>Reintentar</button></div><div class="frame is-compact" style="max-width: 412px; margin-top: 12px"><div class="banner is-error" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-error"></use></svg><div class="banner-main"><span class="banner-title">No se pudo obtener la respuesta</span><span class="banner-reason">Motivo: no hay conexión a internet.</span><span class="banner-body">Tu pregunta sigue aquí. Conéctate y vuelve a intentarlo.</span><div class="banner-actions"><button class="btn" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-retry"></use></svg> Reintentar</button></div></div></div><div class="cites" style="padding: 12px 16px 0"><button class="cite-chip" type="button" aria-label="Efesios 2:8, Verificada. Ver vista previa"><span>Efesios 2:8</span><span class="cite-ok"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"></use></svg> Verificada</span></button></div></div></div>
+</section>
+</main>
 </body>
 </html>

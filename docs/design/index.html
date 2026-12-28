@@ -341,6 +341,45 @@ footer{margin-top:32px;color:var(--muted);font-size:13px}
 </li>
 </ul>
 </section>
+<section aria-labelledby="g-v2">
+<h2 id="g-v2">Pantallas v2 de los modos de IA</h2>
+<p class="after">Vistas de pantalla de WI-043 con los estados Lleno, Vacío, Cargando y Error, con datos inventados. Los versículos de Reina Valera 1909 son la excepción documentada de dominio público (adr-022). Están pendientes de aprobación en <a href="decisions.md">decisions.md</a>. <a href="design-choices.html">Decisiones de diseño: colores, tipografía, espacios y componentes</a>.</p>
+<ul class="cards">
+<li class="card"><a class="open" href="screens/charlar.html"><span class="sid">S-13</span><span class="ctitle">Charlar</span></a><span class="file">screens/charlar.html</span><span class="acs">Buscar, Buscar en detalle, respuesta con citas verificadas, fallos y Crear prédica.. AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR025-02, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01</span><details><summary>Estados (4)</summary><ul class="states"><li><a href="screens/charlar.html#filled">Lleno</a></li><li><a href="screens/charlar.html#empty">Vacío</a></li><li><a href="screens/charlar.html#loading">Cargando</a></li><li><a href="screens/charlar.html#error">Error</a></li></ul></details></li>
+<li class="card"><a class="open" href="screens/citation-preview.html"><span class="sid">S-15</span><span class="ctitle">Vista previa de cita</span></a><span class="file">screens/citation-preview.html</span><span class="acs">Hoja con el versículo comprobado y Abrir capítulo.. AC-FR019-01</span><details><summary>Estados (4)</summary><ul class="states"><li><a href="screens/citation-preview.html#filled">Lleno</a></li><li><a href="screens/citation-preview.html#empty">Vacío</a></li><li><a href="screens/citation-preview.html#loading">Cargando</a></li><li><a href="screens/citation-preview.html#error">Error</a></li></ul></details></li>
+<li class="card"><a class="open" href="screens/answer-sheet.html"><span class="sid">S-24</span><span class="ctitle">Hoja de la respuesta</span></a><span class="file">screens/answer-sheet.html</span><span class="acs">Hoja con la respuesta y Copiar, Compartir y Guardar.. AC-FR019-01, AC-FR034-01</span><details><summary>Estados (4)</summary><ul class="states"><li><a href="screens/answer-sheet.html#filled">Lleno</a></li><li><a href="screens/answer-sheet.html#empty">Vacío</a></li><li><a href="screens/answer-sheet.html#loading">Cargando</a></li><li><a href="screens/answer-sheet.html#error">Error</a></li></ul></details></li>
+<li class="card"><a class="open" href="screens/settings-ai.html"><span class="sid">S-21</span><span class="ctitle">Ajustes de IA</span></a><span class="file">screens/settings-ai.html</span><span class="acs">Lista de proveedores y clave propia enmascarada.. AC-FR023-01, AC-FR024-01, AC-FR025-02</span><details><summary>Estados (4)</summary><ul class="states"><li><a href="screens/settings-ai.html#filled">Lleno</a></li><li><a href="screens/settings-ai.html#empty">Vacío</a></li><li><a href="screens/settings-ai.html#loading">Cargando</a></li><li><a href="screens/settings-ai.html#error">Error</a></li></ul></details></li>
+<li class="card"><a class="open" href="screens/saved-chats.html"><span class="sid">S-16</span><span class="ctitle">Chats guardados</span></a><span class="file">screens/saved-chats.html</span><span class="acs">Cajón con los chats, borrar uno y Borrar todo.. AC-FR034-01, AC-FR034-02, AC-FR035-02</span><details><summary>Estados (4)</summary><ul class="states"><li><a href="screens/saved-chats.html#filled">Lleno</a></li><li><a href="screens/saved-chats.html#empty">Vacío</a></li><li><a href="screens/saved-chats.html#loading">Cargando</a></li><li><a href="screens/saved-chats.html#error">Error</a></li></ul></details></li>
+<li class="card"><a class="open" href="screens/settings-privacy.html"><span class="sid">S-22</span><span class="ctitle">Privacidad</span></a><span class="file">screens/settings-privacy.html</span><span class="acs">Guardar historial y Borrar todo con diálogo.. AC-FR035-01, AC-FR035-03</span><details><summary>Estados (4)</summary><ul class="states"><li><a href="screens/settings-privacy.html#filled">Lleno</a></li><li><a href="screens/settings-privacy.html#empty">Vacío</a></li><li><a href="screens/settings-privacy.html#loading">Cargando</a></li><li><a href="screens/settings-privacy.html#error">Error</a></li></ul></details></li>
+<li class="card"><a class="open" href="screens/verse-menu.html"><span class="sid">S-08</span><span class="ctitle">Menú del versículo</span></a><span class="file">screens/verse-menu.html</span><span class="acs">La acción Preguntar a la IA.. AC-FR010-01</span><details><summary>Estados (4)</summary><ul class="states"><li><a href="screens/verse-menu.html#filled">Lleno</a></li><li><a href="screens/verse-menu.html#empty">Vacío</a></li><li><a href="screens/verse-menu.html#loading">Cargando</a></li><li><a href="screens/verse-menu.html#error">Error</a></li></ul></details></li>
+</ul>
+<h2 id="g-v2-flujos">Flujos principales de los modos de IA</h2>
+<h3>Hacer una pregunta y abrir una cita verificada</h3>
+<ol>
+<li><a href="screens/charlar.html#empty">Chat nuevo en Buscar en detalle</a></li>
+<li><a href="screens/charlar.html#loading">Esperar la respuesta</a></li>
+<li><a href="screens/charlar.html#filled">Respuesta con citas verificadas</a></li>
+<li><a href="screens/citation-preview.html#filled">Vista previa de la cita</a></li>
+<li><a href="screens/answer-sheet.html#filled">Hoja de la respuesta</a></li>
+</ol>
+<h3>Preguntar a la IA desde un versículo</h3>
+<ol>
+<li><a href="screens/verse-menu.html#filled">Menú del versículo</a></li>
+<li><a href="screens/charlar.html#empty">Chat nuevo con la referencia en la caja</a></li>
+</ol>
+<h3>Fallo del proveedor y ajustes de IA</h3>
+<ol>
+<li><a href="screens/charlar.html#error">Banner de fallo con Reintentar</a></li>
+<li><a href="screens/settings-ai.html#filled">Abrir ajustes de IA</a></li>
+<li><a href="screens/settings-ai.html#error">Fallo en ajustes de IA</a></li>
+</ol>
+<h3>Controlar los chats guardados</h3>
+<ol>
+<li><a href="screens/saved-chats.html#filled">Cajón de chats guardados</a></li>
+<li><a href="screens/settings-privacy.html#filled">Privacidad: Guardar historial y Borrar todo</a></li>
+<li><a href="screens/settings-privacy.html#error">Fallo al borrar</a></li>
+</ol>
+</section>
 </main>
 <footer>Índice de TASK-041. Abre cada archivo en un navegador; no hace falta conexión.</footer>
 </div>

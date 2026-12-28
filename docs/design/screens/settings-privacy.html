@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evangeliza: Settings privacy (screen view v2)</title>
+<meta name="sdd-covers" content="US-010 FR-034 FR-035 AC-FR034-01 AC-FR035-01 AC-FR035-03">
+<link rel="stylesheet" href="../design.css">
+</head>
+<body data-theme="light">
+<svg class="sprite" aria-hidden="true" focusable="false">
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"></path></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14v10H10l-5 4z"></path></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></symbol>
+<symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5M12 16v.5"></path></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 11v5M12 8v.5"></path></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"></path></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"></path></symbol>
+</svg>
+<nav class="dnav" aria-label="Design pages"><a href="../index.html">All screens</a><a href="#filled">Filled</a><a href="#empty">Empty</a><a href="#loading">Loading</a><a href="#error">Error</a></nav>
+<main class="dmain">
+<h1>Ajustes de privacidad</h1>
+<p class="dlead">Screen view v2 of S-22 (WI-043). It converts the approved flat mockup <code>settings-privacy.html</code>. App text is in Spanish and copied from the approved v1 page; the notes are in English. The sample data is invented, and the Reina Valera 1909 verses are the documented public-domain exception to invented data (adr-022, approved by gamug on 2026-12-27). Themes light, dark and sepia are shown by <code>data-theme</code> on each frame. This screen shows no Scripture. Borrar todo deletes only the saved chats; bookmarks, highlights and notes do not change.</p>
+<section class="state" id="filled" aria-labelledby="filled-h">
+<h2 id="filled-h">Filled</h2>
+<p class="state-note">The privacy card, Guardar historial on and off, and the Borrar todo confirmation.</p>
+<div class="stage">
+<figure class="figure">
+<div class="frame is-tall" data-theme="light" lang="es">
+<div class="topbar"><button class="iconbtn" type="button" aria-label="Volver a Ajustes"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg></button><div class="topbar-title"><h1>Privacidad</h1></div></div><div class="frame-body"><div class="list-h" role="heading" aria-level="2">Tus datos</div><section class="card" aria-label="Tus datos"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><div class="banner-main"><span class="banner-body">Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo.</span><span class="banner-body">No necesitas una cuenta.</span><span class="banner-body">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA.</span><span class="banner-body">Tus búsquedas no salen del dispositivo.</span></div></section><div class="list-h" role="heading" aria-level="2">Chats</div><button class="switch-row" type="button" role="switch" aria-checked="true"><span class="row-main"><span class="row-title">Guardar historial</span><span class="row-sub">Guarda tus chats en este dispositivo.</span></span><span class="switch is-on" aria-hidden="true"></span></button><button class="list-row is-danger" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg><span class="row-main"><span class="row-title">Borrar todo</span><span class="row-sub">Borra los 3 chats guardados.</span></span></button></div><nav class="tabbar" aria-label="Navegación principal"><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> Leer</button><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Charlar</button><button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg> Ajustes</button></nav>
+</div>
+<figcaption>La tarjeta explica que los datos se quedan en el dispositivo y que no hace falta una cuenta. Guardar historial viene activado y Borrar todo cuenta los tres chats guardados (AC-FR034-01, AC-FR035-01).</figcaption>
+</figure>
+<figure class="figure">
+<div class="frame is-tall" data-theme="dark" lang="es">
+<div class="topbar"><button class="iconbtn" type="button" aria-label="Volver a Ajustes"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg></button><div class="topbar-title"><h1>Privacidad</h1></div></div><div class="frame-body"><div class="list-h" role="heading" aria-level="2">Tus datos</div><section class="card" aria-label="Tus datos"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><div class="banner-main"><span class="banner-body">Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo.</span><span class="banner-body">No necesitas una cuenta.</span><span class="banner-body">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA.</span><span class="banner-body">Tus búsquedas no salen del dispositivo.</span></div></section><div class="list-h" role="heading" aria-level="2">Chats</div><button class="switch-row" type="button" role="switch" aria-checked="false"><span class="row-main"><span class="row-title">Guardar historial</span><span class="row-sub">Los chats nuevos no se guardarán.</span></span><span class="switch" aria-hidden="true"></span></button><button class="list-row is-danger" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg><span class="row-main"><span class="row-title">Borrar todo</span><span class="row-sub">Borra los 3 chats guardados.</span></span></button></div><nav class="tabbar" aria-label="Navegación principal"><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> Leer</button><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Charlar</button><button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg> Ajustes</button></nav>
+</div>
+<figcaption>Guardar historial apagado (AC-FR034-01): el subtítulo cambia, los chats ya guardados se conservan y no se abre ningún diálogo.</figcaption>
+</figure>
+<figure class="figure">
+<div class="frame is-tall" data-theme="sepia" lang="es">
+<div class="topbar"><button class="iconbtn" type="button" aria-label="Volver a Ajustes"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg></button><div class="topbar-title"><h1>Privacidad</h1></div></div><div class="frame-body"><div class="list-h" role="heading" aria-level="2">Tus datos</div><section class="card" aria-label="Tus datos"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><div class="banner-main"><span class="banner-body">Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo.</span><span class="banner-body">No necesitas una cuenta.</span><span class="banner-body">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA.</span><span class="banner-body">Tus búsquedas no salen del dispositivo.</span></div></section><div class="list-h" role="heading" aria-level="2">Chats</div><button class="switch-row" type="button" role="switch" aria-checked="true"><span class="row-main"><span class="row-title">Guardar historial</span><span class="row-sub">Guarda tus chats en este dispositivo.</span></span><span class="switch is-on" aria-hidden="true"></span></button><button class="list-row is-danger" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg><span class="row-main"><span class="row-title">Borrar todo</span><span class="row-sub">Borra los 3 chats guardados.</span></span></button></div><nav class="tabbar" aria-label="Navegación principal"><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> Leer</button><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Charlar</button><button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg> Ajustes</button></nav><div class="scrim"></div><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="pa-t" aria-describedby="pa-b"><h3 id="pa-t">¿Borrar todos los chats?</h3><p id="pa-b">Se borrarán 3 chats de este dispositivo. No se puede deshacer.</p><div class="dialog-actions"><button class="btn-text" type="button">Cancelar</button><button class="btn-danger" type="button">Borrar todo</button></div></div>
+</div>
+<figcaption>Confirmar Borrar todo (AC-FR035-01): el mismo diálogo que en Chats guardados; Cancelar queda enfocado.</figcaption>
+</figure>
+</div>
+</section>
+<section class="state" id="empty" aria-labelledby="empty-h">
+<h2 id="empty-h">Empty</h2>
+<p class="state-note">No saved chats left.</p>
+<div class="stage">
+<figure class="figure">
+<div class="frame is-tall" data-theme="light" lang="es">
+<div class="topbar"><button class="iconbtn" type="button" aria-label="Volver a Ajustes"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg></button><div class="topbar-title"><h1>Privacidad</h1></div></div><div class="frame-body"><div class="list-h" role="heading" aria-level="2">Tus datos</div><section class="card" aria-label="Tus datos"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><div class="banner-main"><span class="banner-body">Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo.</span><span class="banner-body">No necesitas una cuenta.</span><span class="banner-body">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA.</span><span class="banner-body">Tus búsquedas no salen del dispositivo.</span></div></section><div class="list-h" role="heading" aria-level="2">Chats</div><button class="switch-row" type="button" role="switch" aria-checked="true"><span class="row-main"><span class="row-title">Guardar historial</span><span class="row-sub">Guarda tus chats en este dispositivo.</span></span><span class="switch is-on" aria-hidden="true"></span></button><button class="list-row is-danger" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg><span class="row-main"><span class="row-title">Borrar todo</span><span class="row-sub">No hay chats guardados.</span></span></button></div><nav class="tabbar" aria-label="Navegación principal"><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> Leer</button><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Charlar</button><button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg> Ajustes</button></nav><div class="snack" role="status" aria-live="polite">Se borraron todos los chats</div>
+</div>
+<figcaption>Todo borrado (AC-FR035-01): como la lista no está en esta pantalla, un aviso confirma el borrado; Borrar todo queda desactivado y dice «No hay chats guardados.».</figcaption>
+</figure>
+</div>
+</section>
+<section class="state" id="loading" aria-labelledby="loading-h">
+<h2 id="loading-h">Loading</h2>
+<p class="state-note">No loading state.</p>
+<p class="state-na">Not applicable in the approved v1 mockup: the page is static text and two controls. It shows a chat count («Borra los 3 chats guardados.»); whether reading that count needs a designed wait is an open question for the user (see the report).</p>
+</section>
+<section class="state" id="error" aria-labelledby="error-h">
+<h2 id="error-h">Error</h2>
+<p class="state-note">A deletion fails and the data is kept.</p>
+<div class="stage">
+<figure class="figure">
+<div class="frame is-tall" data-theme="light" lang="es">
+<div class="topbar"><button class="iconbtn" type="button" aria-label="Volver a Ajustes"><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg></button><div class="topbar-title"><h1>Privacidad</h1></div></div><div class="frame-body"><div class="list-h" role="heading" aria-level="2">Tus datos</div><section class="card" aria-label="Tus datos"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><div class="banner-main"><span class="banner-body">Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo.</span><span class="banner-body">No necesitas una cuenta.</span><span class="banner-body">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA.</span><span class="banner-body">Tus búsquedas no salen del dispositivo.</span></div></section><div class="list-h" role="heading" aria-level="2">Chats</div><button class="switch-row" type="button" role="switch" aria-checked="true"><span class="row-main"><span class="row-title">Guardar historial</span><span class="row-sub">Guarda tus chats en este dispositivo.</span></span><span class="switch is-on" aria-hidden="true"></span></button><button class="list-row is-danger" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg><span class="row-main"><span class="row-title">Borrar todo</span><span class="row-sub">Borra los 3 chats guardados.</span></span></button></div><nav class="tabbar" aria-label="Navegación principal"><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg> Leer</button><button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chat"></use></svg> Charlar</button><button class="tab" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg> Ajustes</button></nav><div class="snack is-error" role="status" aria-live="polite"><svg class="ic" aria-hidden="true"><use href="#i-error"></use></svg><span>No se pudo borrar</span><button class="btn-text" type="button">Reintentar</button></div>
+</div>
+<figcaption>Fallo al borrar (AC-FR035-03): los datos se conservan, «Borra los 3 chats guardados.» no cambia y Reintentar repite el borrado.</figcaption>
+</figure>
+</div>
+</section>
+</main>
+</body>
+</html>
