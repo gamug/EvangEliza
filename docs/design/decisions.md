@@ -47,3 +47,6 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 23 | 2026-12-28 | How a removed key is confirmed | The status line changes and TalkBack announces it; no snackbar | settings-ai |
 | 24 | 2026-12-28 | Whether screenshots and the recents preview are blocked on Settings > IA | No: the key is masked unless the Reader reveals it | settings-ai |
 | 25 | 2026-12-28 | When the "El proveedor rechazó la clave" banner goes away | After a key is saved or removed, or the provider changes | settings-ai |
+| 26 | 2026-12-28 | Where the chosen AI provider is saved | A row `ai.provider` in the existing `setting` table, like the theme; no new table or migration | settings-ai |
+| 27 | 2026-12-28 | What Settings > IA does with a typed key that has characters no provider accepts | Save it as today; the first question fails as the authentication error and leads back to the screen; no new wording | settings-ai |
+| 28 | 2026-12-28 | What the rejected-key banner says for OpenAI, Gemini and Anthropic, which have no included key | "Revisa tu clave." (DeepSeek keeps "Revisa tu clave o vuelve a la clave incluida.") | settings-ai |
