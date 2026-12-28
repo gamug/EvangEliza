@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza
 
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
+import io.github.gamug.evangeliza.domain.LogLevel
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.download.DownloadState
@@ -16,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.shadows.ShadowLog
 
 @RunWith(RobolectricTestRunner::class)
 class DefaultAppContainerTest {
@@ -85,6 +87,20 @@ class DefaultAppContainerTest {
             DownloadState.NotDownloadable,
             container.vectorDownloads.state("rvg_2004").value
         )
+    }
+
+    @Test
+    fun theLoggerMasksTheDefaultKeyFromStartUp() {
+        val key = "fake-default-key-for-tests-redaction"
+        val withKey = DefaultAppContainer(RuntimeEnvironment.getApplication(), defaultKey = key)
+        ShadowLog.clear()
+
+        // Not even providerKeys is read: the key is masked before anything resolves it.
+        withKey.logger.log(LogLevel.ERROR, "tag-$key", "message $key", mapOf("f" to key))
+
+        val written = ShadowLog.getLogs().joinToString("\n") { "${it.tag} ${it.msg}" }
+        assertTrue(written.contains("message ***"))
+        assertFalse(written.contains(key))
     }
 
     @Test
