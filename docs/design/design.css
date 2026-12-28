@@ -1466,3 +1466,8 @@ button:focus-visible {
   font: var(--type-caption);
   color: var(--muted);
 }
+
+.action-label {
+  font: var(--type-body);
+  color: var(--ink);
+}
