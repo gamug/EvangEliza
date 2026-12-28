@@ -15,7 +15,9 @@ object RetrievalLimits {
     const val CONTEXT_VERSES = 2
 
     /**
-     * Hard limit of the tagged verse block, in characters (about 6,000 tokens). 20 passages of 5 verses at the
+     * Limit of the tagged verse block, in characters (about 6,000 tokens). It is not strict: the blank lines the
+     * request builder puts between separate passages are not counted, so the block can pass it by at most one
+     * character for each gap between passages. 20 passages of 5 verses at the
      * measured 139 characters each (mean verse plus tag and line break) come to about 13,900, so overlaps keep the
      * block under it.
      */

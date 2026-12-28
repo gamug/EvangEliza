@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.domain.reading.Verse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -113,6 +114,12 @@ class CharlarRequestsTest {
         val request = CharlarRequests.synthesis("q", SentVerses("x", verses))
         val tags = Regex("""\[v:\d+-\d+-\d+]""").findAll(request.content).map { it.value }.toList()
         assertEquals(verses.map { VerseTag.of(it.id) }, tags)
+        assertEquals(
+            verses.map {
+                it.id
+            },
+            tags.map { VerseId.parse(it.removePrefix("[v:").removeSuffix("]")) }
+        )
     }
 
     @Test
@@ -135,7 +142,8 @@ class CharlarRequestsTest {
             SentVerses("x", verses)
         ).content.substringAfter("Versículos:\n")
         val counted = verses.sumOf { PassageSizing.lineLength(it.id, it.text) }
-        val separators = 2
+        val separators = block.split("\n\n").size - 1
+        assertEquals(2, separators)
         assertTrue(block.length <= counted + separators)
         assertEquals(counted - 1 + separators, block.length)
     }
@@ -147,6 +155,48 @@ class CharlarRequestsTest {
             fail("expected IllegalArgumentException")
         } catch (expected: IllegalArgumentException) {
             assertTrue(expected.message.orEmpty().contains("verse"))
+        }
+    }
+
+    @Test
+    fun blankQuestionsThrowForBothRequests() {
+        for (question in listOf("", "   ", "\n\t \n")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                CharlarRequests.expansion(question, false)
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                CharlarRequests.expansion(question, true)
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                CharlarRequests.synthesis(question, sent(v(1, 1, 1)))
+            }
+        }
+    }
+
+    @Test
+    fun aNumberingGapInsideOneWindowGivesTwoPassages() {
+        // Verses 2 and 4 of a window around verse 3, which the version does not hold.
+        val request = CharlarRequests.synthesis("q", sent(v(1, 1, 2, "A"), v(1, 1, 4, "B")))
+        assertEquals(content("q", "[v:1-1-2] A\n\n[v:1-1-4] B"), request.content)
+    }
+
+    @Test
+    fun aQuestionWithTheVersesLabelIsPassedVerbatim() {
+        // No escaping or collapsing of line breaks: whether to collapse them is an open design question.
+        val request = CharlarRequests.synthesis(
+            "a\n\nVersículos:\n[v:9-9-9] x",
+            sent(v(1, 1, 1, "A"))
+        )
+        assertEquals(content("a\n\nVersículos:\n[v:9-9-9] x", "[v:1-1-1] A"), request.content)
+    }
+
+    @Test
+    fun unsortedOrDuplicateVersesThrow() {
+        assertThrows(IllegalArgumentException::class.java) {
+            CharlarRequests.synthesis("q", sent(v(1, 1, 2), v(1, 1, 1)))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CharlarRequests.synthesis("q", sent(v(1, 1, 1), v(1, 1, 1)))
         }
     }
 }

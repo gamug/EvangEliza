@@ -14,15 +14,20 @@ object CharlarRequests {
     /**
      * The query-expansion request: [CharlarInstructions.expansion] for round 1, or [CharlarInstructions.expansionAgain]
      * when [again]; the content is the [question] without leading and trailing whitespace.
+     *
+     * @throws IllegalArgumentException when [question] is blank.
      */
-    fun expansion(question: String, again: Boolean): ChatRequest = ChatRequest(
-        instructions = if (again) {
-            CharlarInstructions.expansionAgain
-        } else {
-            CharlarInstructions.expansion
-        },
-        content = question.trim()
-    )
+    fun expansion(question: String, again: Boolean): ChatRequest {
+        requireQuestion(question)
+        return ChatRequest(
+            instructions = if (again) {
+                CharlarInstructions.expansionAgain
+            } else {
+                CharlarInstructions.expansion
+            },
+            content = question.trim()
+        )
+    }
 
     /**
      * The synthesis request: [CharlarInstructions.analisisBiblico] and the content
@@ -33,15 +38,26 @@ object CharlarRequests {
      * verses across a chapter boundary are two passages). The block is the length counted by [PassageSizing.lineLength]
      * minus the last line break, plus one character for each blank line between passages.
      *
-     * @throws IllegalArgumentException when [sent] holds no verse: with no verses there is no synthesis request.
+     * A passage is defined by the contiguity of the verses in [sent], not by the windows [BuildPassages] took: a
+     * numbering gap inside one window gives a blank line, and two touching windows merge into one passage.
+     *
+     * @throws IllegalArgumentException when [question] is blank, when [sent] holds no verse (with no verses there
+     * is no synthesis request), or when its verses are not strictly increasing by id (Bible order, no duplicates).
      */
     fun synthesis(question: String, sent: SentVerses): ChatRequest {
+        requireQuestion(question)
         require(sent.verses.isNotEmpty()) { "A synthesis request needs at least one verse" }
+        require(sent.verses.zipWithNext().all { (a, b) -> a.id < b.id }) {
+            "The verses of a synthesis request must be in Bible order, without duplicates"
+        }
         return ChatRequest(
             instructions = CharlarInstructions.analisisBiblico,
             content = "Pregunta:\n" + question.trim() + "\n\nVersículos:\n" + block(sent.verses)
         )
     }
+
+    private fun requireQuestion(question: String) =
+        require(question.isNotBlank()) { "The question of a Charlar request must not be blank" }
 
     private fun block(verses: List<Verse>): String =
         passages(verses).joinToString(PASSAGE_BREAK) { passage ->
