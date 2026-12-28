@@ -47,13 +47,16 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done** (checked only when every task below is checked)
 
-### TASK-096 — Propose the key storage and default key ADR
+### TASK-096 — Propose the key storage and default key ADR, then inject the default key
 
 - [ ] **Done**
 - **Work Item:** WI-028
 - **Depends on:** TASK-095
 - **Acceptance criteria:** AC-FR024-02
-- **Action:** Add an ADR with `Status: Proposed` (security boundary and secrets handling) covering the key encryption (Q14; default, pending user approval in this task: Android Keystore AES-GCM, a platform API with no dependency) and the default key injection (Q15; default, pending user approval in this task: release builds read `LLM_API_KEY` from the environment, and debug and CI builds use an empty default). Stop until it is accepted. Verify: the gate passes.
+- **Tier:** medium; the design is decided and the build change is small, but it handles a secret
+- **Trivial:** no; it needs the user's decision on an ADR and changes several files
+- **Action:** Add adr-023 with `Status: Proposed`, covering the key encryption (Q14), where the ciphertext is stored, one key per provider (X-15), the default key injection (Q15), and an unreadable stored key, as in the WI-028 design. Present it and stop until the user decides. Once it is `Accepted`, in the same pull request: add `BuildConfig.DEFAULT_LLM_KEY` as designed (release only, lazy, validated, value never printed), and update the Q14 and Q15 rows of `.sdd/PLAN.md` and `docs/ENVIRONMENT.md` (the default key line, the release steps of "Play internal testing", and the measurement build). Verify: a unit test asserts that the debug field is empty; `./gradlew :app:generateReleaseBuildConfig` fails without the variable and with a malformed value, without printing it, and succeeds with a fake value, whose generated file is then deleted; the gate passes with `LLM_API_KEY` unset.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ### TASK-097 — Write the encrypted key store and key resolution
 
@@ -61,7 +64,10 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-028
 - **Depends on:** TASK-096
 - **Acceptance criteria:** AC-FR024-01, AC-FR024-02
-- **Action:** A user key overrides the default key, and a blank field uses the default. Encryption sits behind a `domain` interface: JVM tests use a fake, and an instrumented test checks the Keystore round trip. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Tier:** medium; careful implementation of a clear design on a platform API
+- **Trivial:** no; it adds a security boundary across `domain`, `data`, and the container
+- **Action:** Add `SecretCipher`, `UserKeyRepository`, and `ProviderKeys` with their implementations as in the WI-028 design, and expose `ProviderKeys` in `AppContainer`. JVM tests cover: user key over default; blank save and removal return to the default; default key only for the default provider; no key gives `AUTHENTICATION`; one key per provider; the stored row does not contain the key; two encryptions of the same key differ; a changed ciphertext or another provider's row does not decrypt; an unreadable key is kept and does not fall back; a failed save keeps the previous key; and, with MockWebServer, the request header carries the user key. An instrumented test checks the Keystore round trip, also with a new cipher instance, and that decrypting without the Keystore key fails without creating one. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the instrumented test class with `ANDROID_SERIAL=emulator-5580`; the gate passes.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ### TASK-098 — Redact keys everywhere
 
@@ -69,7 +75,10 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-028
 - **Depends on:** TASK-097
 - **Acceptance criteria:** AC-FR025-01, AC-FR025-02
-- **Action:** No HTTP body or header logging of `Authorization` or the key headers. Errors and exceptions carry no key. Tests format every error type with a fake key and assert that the key is absent from the logs, messages, and chat output. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `gitleaks detect`; the gate passes.
+- **Tier:** medium; a small registry and guard tests from a clear design
+- **Trivial:** no; it changes the logger wiring, `ProviderKeys`, and several guard tests
+- **Action:** Add `KnownSecrets`, wire it into `RedactingLogger` in the container, and register the default key at start-up and user keys on save and resolve. Add the four guard tests of the WI-028 design. Tests run both adapters and `ProviderKeys` through every failure with a fake key and assert that the key is absent from the log output, the message, the causes, the stack trace, the request body, and the `ChatAnswer`. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `gitleaks detect`; the gate passes. This task finishes the Work Item, so its pull request also closes WI-028 (CHANGELOG entry, `Completed Work Items`, `Status: done`).
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ## WI-029 — Charlar retrieval, Buscar en detalle, and Análisis bíblico instructions
 

@@ -537,9 +537,43 @@ Add the provider interface in `domain` and the preset table of URL, model, and a
 **Interface work:** none  
 **Status:** pending
 
-An ADR for the security boundary covers the key encryption (Q14) and the default key injection (Q15). A user key overrides the default key, and a blank field falls back to the default. The key never appears in logs, exceptions, error messages, or the chat. The Settings AI screen holds the provider list and a masked key field, and an authentication error points the Reader back to it (UC-006-EX1); the user decided on 2026-12-27 that the screen itself is built in WI-044 (TASK-099), after the design of WI-043, so this Work Item keeps the logic. Defaults, pending user approval in TASK-096: Android Keystore AES-GCM for the key encryption (Q14), and Gradle reads `LLM_API_KEY` from the environment for release builds only, with an empty default for debug and CI builds (Q15).
+This Work Item holds the logic only. The Settings AI screen is WI-044 (TASK-099), after the design of WI-043. The approach is adr-023 (security boundary and secrets handling), which must be `Accepted` before any of it is implemented. It adds no dependency, no Room schema change, and no CI change. The user chose these options on 2026-12-27, all the Manager's recommendations: Android Keystore AES-256-GCM (Q14), ciphertext in rows of the existing `setting` table, one key per provider (X-15), the default key from `LLM_API_KEY` for release builds only (Q15), a release build without the variable stops, and an unreadable saved key fails with the authentication error.
 
-**Exit criteria:** The redaction tests pass, the Keystore round trip passes on an emulator, CI builds with an empty default key, and the gate passes.
+**Audit (2026-12-27):** `Secret`, `RedactingLogger`, and the provider adapters exist. The adapters already map every failure to a `DomainException` without the key, and no HTTP logging exists. Missing: key storage, key resolution, the default key in the build, known secrets in the logger, and guard tests.
+
+**Default key (TASK-096).** `BuildConfig.DEFAULT_LLM_KEY` is a generated field. In the release variant it comes lazily from the environment variable `LLM_API_KEY`, so it is read only when the release `BuildConfig` is generated. In every other variant it is the empty string, even when the variable is set. A release build with a blank value, or with a character that is not printable ASCII or is a quote or a backslash, stops with a message that names the variable and never its value. The build does not read `.env`.
+
+**Encryption (TASK-097).** `SecretCipher` is a `domain` interface: `encrypt(plain: Secret, context: String): String` and `decrypt(stored: String, context: String): Secret`, both suspending. The implementation is in `data/keys`: AES-256-GCM, no padding, a new IV chosen by the cipher for each encryption, and the provider code as associated data, so a row copied to another provider does not decrypt. The stored text is `1:` followed by Base64 of the IV and the ciphertext; `1` is the format version. One Keystore key, alias `evangeliza.api_keys.v1`, serves every provider. It needs no user authentication, and its creation is serialized so that two callers cannot replace it. Decryption never creates a key. The source of the `SecretKey` is a constructor parameter, so JVM tests run the real AES-GCM code with an ordinary key and only the Keystore source needs a device.
+
+**Storage (TASK-097).** `UserKeyRepository` is a `domain` interface (get, put, remove by provider code). Its Room implementation in `data/keys` writes ciphertext to the existing `setting` table under `ai.user_key.<provider code>` and adds a delete query to `SettingDao`. The key is encrypted first and written in one statement, so a failed save keeps the previous key (UC-006, Failure). The manifest already excludes the app from backup.
+
+**Resolution (TASK-097).** `ProviderKeys` in `domain/provider` is the only entry point for WI-044 and WI-031:
+
+- `save(preset, key)` trims surrounding whitespace and stores the key; a blank key removes the stored one, so the default applies (AC-FR024-02).
+- `remove(preset)` deletes the stored key.
+- `source(preset)` returns `USER`, `INCLUDED`, or `MISSING`, for the status line of S-21. It never returns the key.
+- `resolve(preset)` returns the user key if there is one; otherwise the default key if the preset is the default provider and the default key is not blank (X-16); otherwise it throws `AUTHENTICATION` before any request.
+
+A stored key that cannot be decrypted is never deleted and never replaced by the default key. `source` returns `USER`, `resolve` throws `AUTHENTICATION`, and the failure is logged with its code and the provider code. A Keystore failure while saving is `STORAGE`.
+
+**Redaction (TASK-098).** A thread-safe `KnownSecrets` registry in `domain` feeds `RedactingLogger`. It holds the default key from start-up, and each user key from the moment it is saved or resolved until the process ends, including replaced keys. This is a second barrier; the first is that no message, exception, or cause contains a key. Guard tests keep it so:
+
+- only `AndroidLogSink` writes to the Android log or standard output;
+- no source names an HTTP logging interceptor;
+- `Secret.reveal()` is called only from an explicit list of files;
+- every `ErrorCode` is formatted with a fake key, from `ErrorCode.entries`, so a new code without a case fails.
+
+**Choices the documents do not state:** the default key injection is done in TASK-096, not TASK-097; the default key is registered as a known secret like user keys; replaced keys stay registered until the process ends; saving a blank key removes the stored one (S-21 disables the button when the field is blank); surrounding whitespace is trimmed on save and other malformed characters are rejected later by `headerValue()` as `AUTHENTICATION`; the answer text is not scrubbed because the key goes only in a header.
+
+**Risks:** `RSK-009` stays open: the default key can be extracted from a release build, so it is capped at the provider and rotated each release (TASK-117). A Keystore that loses its key makes the Reader enter the key again. From TASK-096 on, every release bundle, including the one of TASK-119, contains the default key and needs `LLM_API_KEY`.
+
+**Passed on:** WI-044 designs who saves the chosen provider (UC-006 step 6, X-14; proposed for TASK-099), and shows "Este proveedor necesita tu clave" for the default provider in a debug build, where `source` is `MISSING`. Before the TASK-119 upload, the user caps the included key at the provider.
+
+**Verification:** JVM tests for the cipher, the repository (Robolectric), the resolution, and redaction; an instrumented Keystore round trip on the read-only emulator on port 5580, never on the phone or `emulator-5554`; and the release field checked with a fake value.
+
+**Rollback:** revert the pull requests. Leftover `ai.user_key.*` rows hold only ciphertext and nothing reads them. If a default key was published, revoke it at the provider.
+
+**Exit criteria:** The redaction tests pass, the Keystore round trip passes on an emulator, CI builds with an empty default key, a release build without `LLM_API_KEY` stops with a clear message, and the gate passes.
 
 ### WI-029 — Charlar retrieval, Buscar en detalle, and Análisis bíblico instructions
 
