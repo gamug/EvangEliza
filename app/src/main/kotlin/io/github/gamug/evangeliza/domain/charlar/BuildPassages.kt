@@ -42,8 +42,8 @@ class BuildPassages(private val reading: ReadingRepository) {
     ): SentVerses {
         val chapters = ChapterCache(reading, versionCode)
         val block = Block()
-        val room = fill(block, chapters, named.distinct(), 0, RetrievalLimits.MAX_NAMED_VERSES)
-        if (room) {
+        val fitted = fill(block, chapters, named.distinct(), 0, RetrievalLimits.MAX_NAMED_VERSES)
+        if (fitted) {
             fill(
                 block,
                 chapters,
@@ -67,16 +67,16 @@ class BuildPassages(private val reading: ReadingRepository) {
         maxCount: Int
     ): Boolean {
         var count = 0
-        var room = true
+        var fitted = true
         val pending = ids.iterator()
-        while (room && count < maxCount && pending.hasNext()) {
+        while (fitted && count < maxCount && pending.hasNext()) {
             val window = chapters.window(pending.next(), context)
             if (window.isNotEmpty()) {
-                room = block.add(window)
+                fitted = block.add(window)
                 count++
             }
         }
-        return room
+        return fitted
     }
 
     /** The chapters read so far; a chapter that cannot be read counts as empty. */

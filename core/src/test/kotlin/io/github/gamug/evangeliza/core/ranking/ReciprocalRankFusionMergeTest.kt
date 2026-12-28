@@ -44,6 +44,31 @@ class ReciprocalRankFusionMergeTest {
     }
 
     @Test
+    fun theVerseIdBreaksATieWhenTheInputIsInReverseIdOrder() {
+        assertEquals(
+            listOf(b, c),
+            ReciprocalRankFusion.merge(listOf(listOf(c), listOf(b)), BIG_LIMIT)
+        )
+        val ascending = (1..5).flatMap { book -> (1..10).map { VerseId(book, 1, it) } }
+        val reversed = ascending.reversed().map { listOf(it) }
+        assertEquals(ascending, ReciprocalRankFusion.merge(reversed, BIG_LIMIT))
+    }
+
+    @Test
+    fun theVerseIdTieBreakOrdersByBookThenChapterThenVerse() {
+        val late = VerseId(2, 1, 1)
+        val middle = VerseId(1, 2, 1)
+        val early = VerseId(1, 1, 5)
+
+        val result = ReciprocalRankFusion.merge(
+            listOf(listOf(late), listOf(middle), listOf(early)),
+            BIG_LIMIT
+        )
+
+        assertEquals(listOf(early, middle, late), result)
+    }
+
+    @Test
     fun aRepeatedIdInsideOneListKeepsItsFirstRank() {
         val repeated = ReciprocalRankFusion.merge(listOf(listOf(a, b, a)), BIG_LIMIT)
         val clean = ReciprocalRankFusion.merge(listOf(listOf(a, b)), BIG_LIMIT)

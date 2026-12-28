@@ -55,9 +55,11 @@ class RetrieveVerses(
     }
 
     private fun fuse(semanticIds: List<VerseId>, exactResult: ExactSearchResult): QueryVerses {
-        val exactIds = exactResult.takeUnless {
-            it.cutOff || it.tooManyWords
-        }?.matches.orEmpty().map { it.id }
+        val exactIds = if (exactResult.cutOff || exactResult.tooManyWords) {
+            emptyList()
+        } else {
+            exactResult.matches.map { it.id }
+        }
         val total = maxOf(semanticIds.size + exactIds.size, 1)
         val fused = ReciprocalRankFusion.fuse(
             semanticIds,

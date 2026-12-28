@@ -220,6 +220,20 @@ class BuildPassagesTest {
     }
 
     @Test
+    fun namedVersesDoNotTakeSlotsFromTheTwentyFoundOnes() = runTest {
+        val named = (1..5).map { id(1, 2, it) } + id(1, 2, 9)
+        val ranked = listOf(id(1, 2, 9)) + (0 until 24).map { id(1, 3, 3 + 5 * it) }
+
+        val result = ids(ranked, named)
+
+        // Chapter 2: the five named verses and the window 7 to 10 of the found verse 9 (also named, stored once).
+        // Chapter 3: the 19 other found verses with their context, verses 1 to 95.
+        val expected = (1..5).map { id(1, 2, it) } + (7..10).map { id(1, 2, it) } +
+            (1..95).map { id(1, 3, it) }
+        assertEquals(expected, result)
+    }
+
+    @Test
     fun nothingRankedGivesNothing() = runTest {
         assertTrue(ids(emptyList()).isEmpty())
     }

@@ -28,11 +28,13 @@ import io.github.gamug.evangeliza.testing.TestIndexes
 import io.github.gamug.evangeliza.testing.bookInfo
 import io.github.gamug.evangeliza.testing.fakeVersion
 import java.nio.ByteBuffer
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 private const val VERSION = "rvg_2004"
@@ -67,6 +69,7 @@ private class FirstAxisEncoder(private val failure: Throwable? = null) : QueryEn
 private class StoredVerses(var verses: List<VerseId> = emptyList()) : ExactTextRepository {
     val limits = mutableListOf<Int>()
     var failure: DomainException? = null
+    var cancel = false
 
     override suspend fun findVerses(
         versionCode: String,
@@ -74,6 +77,7 @@ private class StoredVerses(var verses: List<VerseId> = emptyList()) : ExactTextR
         limit: Int
     ): List<Verse> {
         limits.add(limit)
+        if (cancel) throw CancellationException("cancelled")
         failure?.let { throw it }
         return verses.take(limit).map { Verse(it, "texto") }
     }
@@ -238,5 +242,42 @@ class RetrieveVersesTest {
         setK(SMALL_K + 1)
         assertEquals(SMALL_K + 1, found().size)
         assertEquals(listOf(SMALL_K + 2), stored.limits)
+    }
+
+    @Test
+    fun cancellationOfTheExactSearchIsNotSwallowed() = runTest {
+        stored.cancel = true
+
+        try {
+            retrieve()("fe", VERSION)
+            fail("expected CancellationException")
+        } catch (expected: CancellationException) {
+            assertEquals("cancelled", expected.message)
+        }
+    }
+
+    @Test
+    fun cancellationOfTheExactSearchWithoutTheVectorsIsNotSwallowed() = runTest {
+        search.answer = { SearchEngineState.Unavailable(UnavailableReason.INDEX_NOT_INSTALLED) }
+        stored.cancel = true
+
+        try {
+            retrieve()("fe", VERSION)
+            fail("expected CancellationException")
+        } catch (expected: CancellationException) {
+            assertEquals("cancelled", expected.message)
+        }
+    }
+
+    @Test
+    fun cancellationOfTheSemanticSearchIsNotSwallowed() = runTest {
+        search.answer = { throw CancellationException("cancelled") }
+
+        try {
+            retrieve()("fe", VERSION)
+            fail("expected CancellationException")
+        } catch (expected: CancellationException) {
+            assertEquals("cancelled", expected.message)
+        }
     }
 }
