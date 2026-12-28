@@ -199,4 +199,12 @@ class CharlarRequestsTest {
             CharlarRequests.synthesis("q", sent(v(1, 1, 1), v(1, 1, 1)))
         }
     }
+
+    @Test
+    fun anInnerCarriageReturnIsKeptVerbatim() {
+        // Normalising line breaks is an open design choice; for now the question is passed as it is.
+        val request = CharlarRequests.synthesis("a\r\nb", sent(v(1, 1, 1, "A")))
+        assertEquals(content("a\r\nb", "[v:1-1-1] A"), request.content)
+        assertEquals("a\r\nb", CharlarRequests.expansion(" a\r\nb ", false).content)
+    }
 }

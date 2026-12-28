@@ -15,6 +15,10 @@ object CharlarRequests {
      * The query-expansion request: [CharlarInstructions.expansion] for round 1, or [CharlarInstructions.expansionAgain]
      * when [again]; the content is the [question] without leading and trailing whitespace.
      *
+     * The caller must check that the question is not blank first; the require is a last-resort invariant (an
+     * IllegalArgumentException must never reach the Reader). The question length is not limited here (WI-031 and
+     * WI-043 own the limit). An inner `\r\n` of the question is kept as it is, with no normalisation.
+     *
      * @throws IllegalArgumentException when [question] is blank.
      */
     fun expansion(question: String, again: Boolean): ChatRequest {
@@ -40,6 +44,10 @@ object CharlarRequests {
      *
      * A passage is defined by the contiguity of the verses in [sent], not by the windows [BuildPassages] took: a
      * numbering gap inside one window gives a blank line, and two touching windows merge into one passage.
+     *
+     * The caller must check that the question is not blank first; the require is a last-resort invariant (an
+     * IllegalArgumentException must never reach the Reader). The question length is not limited here (WI-031 and
+     * WI-043 own the limit). An inner `\r\n` of the question is kept as it is, with no normalisation.
      *
      * @throws IllegalArgumentException when [question] is blank, when [sent] holds no verse (with no verses there
      * is no synthesis request), or when its verses are not strictly increasing by id (Bible order, no duplicates).
