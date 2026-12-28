@@ -60,7 +60,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-101 — Write the retrieval with context and tags
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-029
 - **Depends on:** TASK-082, TASK-095, TASK-100
 - **Acceptance criteria:** AC-FR018-01

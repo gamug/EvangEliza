@@ -55,6 +55,32 @@ object ReciprocalRankFusion {
         return fused.sortedWith(ORDER).take(limit)
     }
 
+    /**
+     * Merges the rankings of several queries into at most [limit] verse ids, best first. Each verse scores the sum of
+     * `1 / (k + rank)` over every list that holds it, so a verse several queries find rises; every list weighs the
+     * same. A repeated id inside one list keeps its first rank. Ties on score break by the smaller best rank, then
+     * by verse id.
+     */
+    fun merge(rankings: List<List<VerseId>>, limit: Int, k: Int = DEFAULT_K): List<VerseId> {
+        require(limit >= 1) { "limit must be at least 1: $limit" }
+        require(k >= 1) { "k must be at least 1: $k" }
+        val scores = HashMap<VerseId, Double>()
+        val best = HashMap<VerseId, Int>()
+        for (ranking in rankings) {
+            for ((id, rank) in positions(ranking)) {
+                scores.merge(id, contribution(rank, k), Double::plus)
+                best.merge(id, rank, ::minOf)
+            }
+        }
+        return scores.keys
+            .sortedWith(
+                compareByDescending<VerseId> { scores.getValue(it) }
+                    .thenBy { best.getValue(it) }
+                    .thenBy { it }
+            )
+            .take(limit)
+    }
+
     private fun positions(ids: List<VerseId>): Map<VerseId, Int> {
         val ranks = LinkedHashMap<VerseId, Int>()
         ids.forEachIndexed { index, id -> ranks.putIfAbsent(id, index + FIRST_RANK) }
