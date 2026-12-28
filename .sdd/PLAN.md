@@ -151,8 +151,8 @@ The design left some decisions open. Each row below records the designer's recom
 | Q11 | Añadir a sermón in Release 1 | Shown and disabled, with an explanation | Approved by the user on 2026-12-17 (WI-020/TASK-068) |
 | Q12 | Bookmarks and notes list in Release 1 | Yes, a simple list | Approved by the user on 2026-12-17 (WI-020/TASK-068) |
 | Q13 | In-app license note text | The license header of each CSV, verbatim (`bible_version.license_note`), including the rights holder's contact details for Reina Valera Gómez 2004 | Approved by the user on 2026-12-17 (WI-018/TASK-061) |
-| Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Default, pending user approval in WI-028/TASK-096 |
-| Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Default, pending user approval in WI-028/TASK-096 |
+| Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Chosen by the user on 2026-12-27; adr-023 pending acceptance in TASK-096 |
+| Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Chosen by the user on 2026-12-27; adr-023 pending acceptance in TASK-096 |
 | Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Decided 2026-12-27 (TASK-092): one default per provider, see the WI-027 section |
 | Q17 | Charlar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
 | Q18 | Normalization of ñ | ñ stays distinct from n | Approved by the user on 2026-12-16 (WI-015/TASK-047, adr-016) |
@@ -532,6 +532,7 @@ Add the provider interface in `domain` and the preset table of URL, model, and a
 ### WI-028 — API keys: encrypted storage, default key, and redaction
 
 **Parent:** FR-024  
+**Also covers:** FR-025  
 **Depends on:** WI-017, WI-027  
 **Acceptance criteria:** AC-FR024-01, AC-FR024-02, AC-FR025-01, AC-FR025-02  
 **Interface work:** none  
@@ -541,9 +542,9 @@ This Work Item holds the logic only. The Settings AI screen is WI-044 (TASK-099)
 
 **Audit (2026-12-27):** `Secret`, `RedactingLogger`, and the provider adapters exist. The adapters already map every failure to a `DomainException` without the key, and no HTTP logging exists. Missing: key storage, key resolution, the default key in the build, known secrets in the logger, and guard tests.
 
-**Default key (TASK-096).** `BuildConfig.DEFAULT_LLM_KEY` is a generated field. In the release variant it comes lazily from the environment variable `LLM_API_KEY`, so it is read only when the release `BuildConfig` is generated. In every other variant it is the empty string, even when the variable is set. A release build with a blank value, or with a character that is not printable ASCII or is a quote or a backslash, stops with a message that names the variable and never its value. The build does not read `.env`.
+**Default key (TASK-096).** `BuildConfig.DEFAULT_LLM_KEY` is a generated field. This needs `buildFeatures { buildConfig = true }` in `app/build.gradle.kts`, which is a build change covered by adr-023 (the file has only `compose = true` today). In the release variant the value comes from the environment variable `LLM_API_KEY` through a Gradle provider (`providers.environmentVariable`) attached with `androidComponents.onVariants`, so it is read only when the release `BuildConfig` is generated and never at configuration time; TASK-096 checks that this works with the pinned Android Gradle Plugin. In every other variant it is the empty string, even when the variable is set. The value is trimmed of surrounding whitespace first (a trailing newline in a CI secret is harmless). A release build with a blank value, or with a character that is not printable ASCII or is a quote or a backslash, stops at `:app:generateReleaseBuildConfig` with a message that names the variable and never its value. The gate (`lint`, `assembleDebug`, tests) does not generate the release `BuildConfig` (checked on 2026-12-27 with `./gradlew lint --dry-run`: no release task), so CI and the gate pass with the variable unset. The build does not read `.env`.
 
-**Encryption (TASK-097).** `SecretCipher` is a `domain` interface: `encrypt(plain: Secret, context: String): String` and `decrypt(stored: String, context: String): Secret`, both suspending. The implementation is in `data/keys`: AES-256-GCM, no padding, a new IV chosen by the cipher for each encryption, and the provider code as associated data, so a row copied to another provider does not decrypt. The stored text is `1:` followed by Base64 of the IV and the ciphertext; `1` is the format version. One Keystore key, alias `evangeliza.api_keys.v1`, serves every provider. It needs no user authentication, and its creation is serialized so that two callers cannot replace it. Decryption never creates a key. The source of the `SecretKey` is a constructor parameter, so JVM tests run the real AES-GCM code with an ordinary key and only the Keystore source needs a device.
+**Encryption (TASK-097).** `SecretCipher` is a `domain` interface: `encrypt(plain: Secret, context: String): String` and `decrypt(stored: String, context: String): Secret`, both suspending. The implementation is in `data/keys`: AES-256-GCM, no padding, a new IV chosen by the cipher for each encryption, and the provider code as associated data, so a row copied to another provider does not decrypt. The stored text is `1:` followed by Base64 of the IV and the ciphertext; `1` is the format version. One Keystore key, alias `evangeliza.api_keys.v1`, serves every provider. It needs no user authentication, and its creation is serialized with one lock (a `synchronized` block around get-or-create) so that two callers cannot replace it; a test starts two callers at once. The class that talks to `AndroidKeyStore` stays thin and is covered by the instrumented test, so the JVM coverage gate is met by the cipher logic that takes the key source as a parameter; if the gate still fails, the thin class is excluded in `build.gradle.kts` with the reason stated. Decryption never creates a key. The source of the `SecretKey` is a constructor parameter, so JVM tests run the real AES-GCM code with an ordinary key and only the Keystore source needs a device.
 
 **Storage (TASK-097).** `UserKeyRepository` is a `domain` interface (get, put, remove by provider code). Its Room implementation in `data/keys` writes ciphertext to the existing `setting` table under `ai.user_key.<provider code>` and adds a delete query to `SettingDao`. The key is encrypted first and written in one statement, so a failed save keeps the previous key (UC-006, Failure). The manifest already excludes the app from backup.
 
@@ -551,23 +552,23 @@ This Work Item holds the logic only. The Settings AI screen is WI-044 (TASK-099)
 
 - `save(preset, key)` trims surrounding whitespace and stores the key; a blank key removes the stored one, so the default applies (AC-FR024-02).
 - `remove(preset)` deletes the stored key.
-- `source(preset)` returns `USER`, `INCLUDED`, or `MISSING`, for the status line of S-21. It never returns the key.
+- `source(preset)` returns `USER`, `INCLUDED`, `MISSING`, or `UNREADABLE`, for the status line of S-21. It never returns the key.
 - `resolve(preset)` returns the user key if there is one; otherwise the default key if the preset is the default provider and the default key is not blank (X-16); otherwise it throws `AUTHENTICATION` before any request.
 
-A stored key that cannot be decrypted is never deleted and never replaced by the default key. `source` returns `USER`, `resolve` throws `AUTHENTICATION`, and the failure is logged with its code and the provider code. A Keystore failure while saving is `STORAGE`.
+A stored key that cannot be decrypted is never deleted and never replaced by the default key. `source` returns `UNREADABLE`, `resolve` throws `AUTHENTICATION`, and the failure is logged with its code and the provider code. A Keystore failure while saving is `STORAGE`.
 
 **Redaction (TASK-098).** A thread-safe `KnownSecrets` registry in `domain` feeds `RedactingLogger`. It holds the default key from start-up, and each user key from the moment it is saved or resolved until the process ends, including replaced keys. This is a second barrier; the first is that no message, exception, or cause contains a key. Guard tests keep it so:
 
 - only `AndroidLogSink` writes to the Android log or standard output;
 - no source names an HTTP logging interceptor;
-- `Secret.reveal()` is called only from an explicit list of files;
+- `Secret.reveal()` is called only from an explicit list of main-source files (today `RedactingLogger.kt`, `ProviderErrors.kt`, and the cipher in `data/keys`);
 - every `ErrorCode` is formatted with a fake key, from `ErrorCode.entries`, so a new code without a case fails.
 
-**Choices the documents do not state:** the default key injection is done in TASK-096, not TASK-097; the default key is registered as a known secret like user keys; replaced keys stay registered until the process ends; saving a blank key removes the stored one (S-21 disables the button when the field is blank); surrounding whitespace is trimmed on save and other malformed characters are rejected later by `headerValue()` as `AUTHENTICATION`; the answer text is not scrubbed because the key goes only in a header.
+**Choices the documents do not state:** every TASK of this Work Item is `medium`, including the Keystore one, because the design fixes algorithm, format and tests, and the review rounds and the user's ADR decision are the controls; the read-only emulator on port 5580 is documented in `docs/ENVIRONMENT.md` by TASK-097; the default key injection is done in TASK-096, not TASK-097; the default key is registered as a known secret like user keys; replaced keys stay registered until the process ends; saving a blank key removes the stored one (S-21 disables the button when the field is blank); surrounding whitespace is trimmed on save and other malformed characters are rejected later by `headerValue()` as `AUTHENTICATION`; the answer text is not scrubbed because the key goes only in a header.
 
 **Risks:** `RSK-009` stays open: the default key can be extracted from a release build, so it is capped at the provider and rotated each release (TASK-117). A Keystore that loses its key makes the Reader enter the key again. From TASK-096 on, every release bundle, including the one of TASK-119, contains the default key and needs `LLM_API_KEY`.
 
-**Passed on:** WI-044 designs who saves the chosen provider (UC-006 step 6, X-14; proposed for TASK-099), and shows "Este proveedor necesita tu clave" for the default provider in a debug build, where `source` is `MISSING`. Before the TASK-119 upload, the user caps the included key at the provider.
+**Passed on:** WI-044 designs who saves the chosen provider (UC-006 step 6, X-14; proposed for TASK-099), and the status line for the two states the approved S-21 does not show: `MISSING` for the default provider (a debug build without a key; X-16 shows "Este proveedor necesita tu clave" only for other providers) and `UNREADABLE` (a saved key the phone can no longer decrypt; "Usando tu clave" would be wrong). If the text needs a design change, WI-043 amends the page and the user approves it. Before the TASK-119 upload, the user caps the included key at the provider.
 
 **Verification:** JVM tests for the cipher, the repository (Robolectric), the resolution, and redaction; an instrumented Keystore round trip on the read-only emulator on port 5580, never on the phone or `emulator-5554`; and the release field checked with a fake value.
 
