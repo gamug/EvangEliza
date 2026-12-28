@@ -840,9 +840,27 @@ Added on 2026-12-27 (plan A, chosen by the user) because the constitution 3.0.0 
 **Depends on:** WI-028, WI-043  
 **Acceptance criteria:** AC-FR023-01, AC-FR024-01  
 **Interface work:** code  
-**Status:** pending
+**Status:** in progress
 
-Added on 2026-12-27 (plan A, chosen by the user). TASK-099 moves here from WI-028 so that WI-028 keeps its logic tasks (TASK-096 to TASK-098) and the screen waits for the design of WI-043. Build the approved provider list and masked key field, with confirmation and an entry point that an authentication error can open. WI-031 depends on this Work Item through TASK-105.
+Added on 2026-12-27 (plan A, chosen by the user). TASK-099 moves here from WI-028 so that WI-028 keeps its logic tasks (TASK-096 to TASK-098) and the screen waits for the design of WI-043. It builds S-21 as `docs/design/screens/settings-ai.html` shows it, with the answers 18 to 28 in `docs/design/decisions.md`. The page changes are answers 18, 19, 21, 22 and 28; answer 21 needs a new frame. Until the TASK-099 pull request sets the `settings-ai` approval row back to `pending`, that row still says `approved` for the page as it stands today. WI-031 depends on this Work Item through TASK-105. It adds no dependency, Room schema change, ADR change or CI change.
+
+**Audit (2026-12-28):** `ProviderPresets`, `ProviderKeys`, the `setting` table, `SettingsTopBar`, `SettingsNoticeHost` and the Ajustes graph exist. Missing: the stored provider choice, the screen, its route and the IA row.
+
+**Provider choice (answer 26: a row in `setting`).** `SettingKeys.AiProviderKey` (`ai.provider`) stores the preset code. `ProviderSelection` in `domain/provider` is the only entry point, also for WI-031: `current()` returns the stored preset, or DeepSeek when the row is absent or its code is unknown; `choose(preset)` saves it. Both throw `STORAGE` on failure, so WI-031 never sends a question to a provider the Reader did not choose. `AppContainer` exposes it.
+
+**Screen state.** `AiSettingsViewModel` runs storage and key calls off the main thread through the injected dispatcher, and serializes writes. Until the first read ends, only the top bar shows (no loading state, answer 16). If the stored provider cannot be read, the list shows with none marked, no status line and the key controls disabled; tapping a provider tries again and the failure is logged (answer 21). A provider is marked only after its save succeeds. `USER`, `INCLUDED`, `MISSING` and `UNREADABLE` map to the approved status lines (answers 13 and 14). Reintentar repeats the last failed action.
+
+**Key field.** Single line, masked, password keyboard, no autocorrect, excluded from autofill. TalkBack says "N caracteres" while masked. The typed key lives only in the `ViewModel`, never in saved instance state, a log or a state `toString()`. It is cleared after a successful save and kept after a failed one; a saved provider change clears it (answer 20). A saved key is never read back (X-17) and there is no online check (X-18). A key with characters no provider accepts is saved as today and fails later as the authentication error (answer 27). Screenshots and the recents preview are not blocked (answer 24).
+
+**Removing a key.** The dialog focuses Cancelar. For OpenAI, Gemini and Anthropic it says "Se borrará tu clave de este dispositivo. Este proveedor necesita tu clave." (answer 18). With an unreadable key, "Quitar mi clave" shows too (answer 19). The status line changes and TalkBack announces it; there is no snackbar (answer 23).
+
+**Navigation.** The IA row (`ic_sparkle`) follows Lectura. The route `ajustes/ia` takes an optional "key rejected" argument that shows the banner and focuses the field; the banner says "Revisa tu clave." for OpenAI, Gemini and Anthropic (answer 28) and goes after a key is saved or removed or the provider changes (answer 25). `CharlarNavigation.openAiSettings` navigates to it directly, without switching tabs, so Ajustes is marked as on the page and back pops to the chat; the back label is "Volver a Charlar" when opened that way (answer 22). TASK-107 connects it to the error banner and owns AC-FR021-03.
+
+**Risks:** the masked field is the first one in the app, but it uses the standard Compose password transformation and the design fixes every property, so it stays `medium`; its autofill exclusion and TalkBack text are checked on the emulator. Opening the route from Charlar must survive a tab change and return.
+
+**Rollback:** revert the pull request; a leftover `ai.provider` row is ignored.
+
+**Small choices of this plan (not asked):** names above; the first read of the stored provider runs off the main thread, so the body may be blank for a moment before the list shows; an unknown stored code reads as DeepSeek; the typed key survives rotation but not process death; the key is masked again after a save or provider change; re-tapping the current provider does nothing.
 
 **Exit criteria:** The Settings AI screen matches the approved page, US-006 SCENARIO 1 passes on an emulator, `connectedDebugAndroidTest` passes, and the gate passes.
 
