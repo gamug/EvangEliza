@@ -4,7 +4,7 @@ Task register for the hierarchy `FR > WI > Task` defined in [`PLAN.md`](./PLAN.m
 
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-037, WI-038, WI-039, WI-041, WI-042
+**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-037, WI-038, WI-039, WI-041, WI-042
 
 Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added to this register carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
 
@@ -42,32 +42,6 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Depends on:** TASK-090
 - **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 - **Action:** Tune the fusion constant. If needed, change the embedding preprocessing (a new preprocessing version, the TASK-072 ADR updated, and the indexes rebuilt with approval). Calibrate the relevance indicator in the designed form. Write `docs/evaluation/search-quality.md` with the per-version results and the verdict. Verify: `./gradlew :index-builder:evaluateSearch` output is in the report; the gate passes.
-
-## WI-030 — Citation verification and integrity test
-
-- [ ] **Done** (checked only when every task below is checked)
-
-### TASK-103 — Extract and validate citation tags
-
-- [x] **Done**
-- **Work Item:** WI-030
-- **Depends on:** TASK-102
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR051-02
-- **Tier:** medium; the rules are written in the plan, including precedence, and the code is pure
-- **Trivial:** no; it adds three files and a contract that WI-031 and TASK-138 use
-- **Action:** In `domain/charlar` add `CheckedAnswer.kt` (`Citation`, `AnswerPart`, `AnswerBlock`, `AnswerSection`, `CheckedAnswer`), `CitationTags.kt` (the tag layer, reused by TASK-138) and `CheckCitations.kt` (the structure layer), with the parsing rules written in the WI-030 section of `.sdd/PLAN.md`. Keep only the tags that were sent, build the answer model of text blocks and verified citations, drop every other tag and count the different dropped tags for the designed notice. Write each test and see it fail first. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-104 — Build the citation integrity test set
-
-- [ ] **Done**
-- **Work Item:** WI-030
-- **Depends on:** TASK-103
-- **Acceptance criteria:** AC-FR020-02, AC-FR051-02
-- **Tier:** medium; a Trivial task runs at medium
-- **Trivial:** yes; it changes only tests, fixtures and `.sdd/` status and needs no new decision (the expected counts follow the plan's rules; if a fixture exposes a parser defect, it returns to the Manager)
-- **Action:** Add hermetic synthetic answers under `app/src/test/resources/charlar/integrity/` (valid tags, invented tags, malformed tags, tags outside the sent set, tags valid in another version, the example tags of the instructions, a full-format answer, a prose reference, a truncated answer and a sermon-like answer) and `CitationIntegrityTest.kt` with a table of expected citations and dropped counts, a check that every file has a row and every row a file, the assertion that 100% of the citations in the checked answer were sent with the sent text, and a check that every verse tag exactly matching `\[v:\d+-\d+-\d+\]` in the raw answer is, by a scan independent of the parser, either in a citation's verses, counted in `dropped` (a `[v:049-2-8]` row exercises this branch: the regex accepts it, the exact rule drops it), or removed as a repeat under rule 5, so the assertion is not true by construction; the table is the main test. Verse text is a short public-domain excerpt, never licensed text. Check that TASK-115 names the manual live run per provider (Q23, approved by the user on 2026-12-15). Close WI-030 with a CHANGELOG entry that says AC-FR019-01, AC-FR020-01 and AC-FR051-02 are proven here at logic level and met fully in WI-031. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ## WI-031 — Charlar: AI modes, citations, and Crear prédica
 

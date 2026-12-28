@@ -1,0 +1,3 @@
+Cada versículo empieza con su etiqueta, por ejemplo [v:43-3-16].
+
+Si son varios, escribe una etiqueta detrás de otra: [v:49-2-9][v:49-2-10].
