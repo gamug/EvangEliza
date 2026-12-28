@@ -68,7 +68,7 @@ private fun ids(citation: Citation) = citation.verses.joinToString("+") { it.id.
 class CitationIntegrityTest {
     @Test
     fun everyFileHasARowAndEveryRowAFile() {
-        val files = fixtureFiles().map { it.nameWithoutExtension }
+        val files = fixtureFiles().map { it.nameWithoutExtension }.sorted()
 
         assertEquals(table.keys.sorted(), files)
     }
