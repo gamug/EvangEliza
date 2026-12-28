@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.domain.charlar
 import io.github.gamug.evangeliza.core.bible.VerseId
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
+import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -94,6 +95,9 @@ class CharlarInstructionsTest {
     fun limitsAreConsistent() {
         val parts = RetrievalLimits.ROUNDS_DEADLINE + RetrievalLimits.ANSWER_RESERVE
         assertEquals(RetrievalLimits.RUN_LIMIT, parts)
+        assertEquals(40.seconds, RetrievalLimits.ROUNDS_DEADLINE)
+        assertEquals(20.seconds, RetrievalLimits.ANSWER_RESERVE)
+        assertEquals(60.seconds, RetrievalLimits.RUN_LIMIT)
         assertEquals(20, RetrievalLimits.MAX_PASSAGES)
         assertEquals(2, RetrievalLimits.CONTEXT_VERSES)
         assertEquals(18_000, RetrievalLimits.MAX_CHARACTERS)

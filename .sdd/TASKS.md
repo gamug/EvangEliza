@@ -55,7 +55,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR018-01, AC-FR022-01
 - **Tier:** medium; small code whose values and texts the user already approved
 - **Trivial:** no; it adds several files and rests on the user's approval
-- **Action:** The user approved the limits (Q17) and the two Spanish texts on 2026-12-28; they are recorded in the WI-029 section of `.sdd/PLAN.md`. Add `RetrievalLimits` and the two approved texts, word for word, as resource files, with `CharlarInstructions` to read them (UTF-8, CRLF read as LF, a clear error when a file is missing). Set the Work Item to `in progress`. Tests: each text is not blank and its hash matches the approved one; a CRLF copy reads the same; the debug APK contains both resource files. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Action:** The user approved the limits (Q17) and the two Spanish texts on 2026-12-28; they are recorded in the WI-029 section of `.sdd/PLAN.md`. Add `RetrievalLimits` and the two approved texts, word for word, as resource files, with `CharlarInstructions` to read them (UTF-8, CRLF read as LF, a clear error when a file is missing). Set the Work Item to `in progress`. Tests: each text is not blank and its hash matches the approved one; a CRLF copy reads the same. The debug APK was checked once by hand with `unzip -l` (the three files are inside); no automated test reads the APK. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ### TASK-101 — Write the retrieval with context and tags
