@@ -17,6 +17,17 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 
 `PRs` may be `none` only for `FR-001` Work Items. Open the last pull request first, then add its number here in a follow-up commit. `validate_sdd.py tracking` fails on the commit before the number is added; only the head of the pull request has to pass. A closed Work Item is not reopened: further work gets a new one.
 
+## WI-043 — Bring the screens of the AI modes to the v2 design shape
+
+- **FR:** FR-019
+- **Tasks:** TASK-148, TASK-149, TASK-150, TASK-151
+- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
+- **PRs:** #140, #141, #142, #143
+- **Completed:** 2026-12-28
+- **Evidence:** design only, no app code. `docs/design/ux-stories.md` (US-004, US-005, US-006, US-010), `design.css`, `design-choices.html`, seven screen views in `docs/design/screens/` (charlar, citation-preview, answer-sheet, settings-ai, saved-chats, settings-privacy, verse-menu), the v2 section of `docs/design/index.html`, and 17 dated answers in `docs/design/decisions.md`. All nine pages are `approved` by gamug on 2026-12-28 after the user answered. `validate_sdd.py design` and `tracking` pass; three review rounds on PR #142 (two blockers fixed), two on #140, #141.
+- Decided here and built later: the failure texts for SERVER, UNKNOWN, STORAGE and a truncated answer, the disabled send button for a blank question in every mode, no question length limit, collapsed line breaks in the request (WI-031), and the MISSING and UNREADABLE status of Settings AI (WI-044). The answer sheet has no Guardar button.
+- Not settled here, left as the WI-030 plan words them for WI-031: `[v:49-2-8], es bueno.` leaves `, es bueno.`; `Dios [v:43-3-16](Juan 3:16)` gives `Dios(Juan 3:16)`; a tag repeated between consecutive verses is kept once; `Interpretación.` and `*Interpretación*` are paragraphs.
+
 ## WI-030 — Citation verification and integrity test
 
 - **FR:** FR-019

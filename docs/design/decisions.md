@@ -6,15 +6,15 @@ One row for every HTML page in `docs/design/`. `Status` is `pending` or `approve
 
 | Page | Status | Approved by | Approved on |
 | :--- | :--- | :--- | :--- |
-| `index.html` | pending | N/A | N/A |
-| `design-choices.html` | pending | N/A | N/A |
-| `screens/charlar.html` | pending | N/A | N/A |
-| `screens/citation-preview.html` | pending | N/A | N/A |
-| `screens/answer-sheet.html` | pending | N/A | N/A |
-| `screens/settings-ai.html` | pending | N/A | N/A |
-| `screens/saved-chats.html` | pending | N/A | N/A |
-| `screens/settings-privacy.html` | pending | N/A | N/A |
-| `screens/verse-menu.html` | pending | N/A | N/A |
+| `index.html` | approved | gamug | 2026-12-28 |
+| `design-choices.html` | approved | gamug | 2026-12-28 |
+| `screens/charlar.html` | approved | gamug | 2026-12-28 |
+| `screens/citation-preview.html` | approved | gamug | 2026-12-28 |
+| `screens/answer-sheet.html` | approved | gamug | 2026-12-28 |
+| `screens/settings-ai.html` | approved | gamug | 2026-12-28 |
+| `screens/saved-chats.html` | approved | gamug | 2026-12-28 |
+| `screens/settings-privacy.html` | approved | gamug | 2026-12-28 |
+| `screens/verse-menu.html` | approved | gamug | 2026-12-28 |
 
 ## Answers
 
@@ -31,3 +31,11 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 7 | 2026-12-28 | How Charlar shows an answer where "Interpretación" or "Tradiciones" appears more than once | Keep the model's order: each heading starts its own section and nothing is merged | charlar |
 | 8 | 2026-12-28 | Whether the app collapses the line breaks of a question before sending it (no length limit, answer 6) | Collapse line breaks to single spaces in the request; the chat bubble shows the question as typed; WI-031 builds it with a test, as the plan records | charlar |
 | 9 | 2026-12-28 | Anything the user dislikes in other tools that the AI-mode design must avoid | Nothing new; rely on `docs/DESIGN.md` | all |
+| 10 | 2026-12-28 | What Charlar shows in an AI mode when no provider or key is configured | Reuse the approved AUTHENTICATION banner ("Motivo: el proveedor de IA rechazó la clave. Revisa la clave en Ajustes > IA..."), which opens Settings > IA; no new wording | charlar |
+| 11 | 2026-12-28 | Whether the send button is disabled for a blank question in Buscar too | Yes: disabled (opacity .45) in every mode until the box has a letter or digit | charlar |
+| 12 | 2026-12-28 | Whether the answer sheet keeps Guardar | No: the sheet offers Copiar and Compartir; saved chats are kept by the history setting, not by a button | answer-sheet, charlar |
+| 13 | 2026-12-28 | Settings > IA status line for the default provider with no key in a debug build (MISSING) | Reuse "Este proveedor necesita tu clave" with an empty field | settings-ai |
+| 14 | 2026-12-28 | Settings > IA for a saved key the phone can no longer decrypt (UNREADABLE) | Treated as a missing key: "Este proveedor necesita tu clave" with an empty field so the key is typed again | settings-ai |
+| 15 | 2026-12-28 | Whether the answer sheet and the citation preview need a designed failure state | No: copy and share are system actions and a cited verse was already sent from the device, so it can be read | answer-sheet, citation-preview |
+| 16 | 2026-12-28 | Whether Settings > IA and Settings > Privacidad need a loading state | No: both read local data and appear at once | settings-ai, settings-privacy |
+| 17 | 2026-12-28 | Whether the citation preview needs an empty state | No: it opens only from a verified citation chip, so it always has a verse | citation-preview |
