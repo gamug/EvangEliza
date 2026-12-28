@@ -4,7 +4,7 @@ Task register for the hierarchy `FR > WI > Task` defined in [`PLAN.md`](./PLAN.m
 
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-037, WI-038, WI-039, WI-041, WI-042
+**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043
 
 Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added to this register carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
 
@@ -246,46 +246,6 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Depends on:** TASK-133, TASK-136, TASK-105, TASK-103
 - **Acceptance criteria:** AC-FR050-02
 - **Action:** Combine the graph traversal results with retrieved `[v:b-c-v]` verses of the active version and build the request under the Análisis bíblico instructions, so that every reference in the request is backed by a sent verse. Enable the mode in the effort selector created by TASK-105, and verify its citations with the extraction of TASK-103. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
-
-## WI-043 — Bring the screens of the AI modes to the v2 design shape
-
-- [ ] **Done** (checked only when every task below is checked)
-
-### TASK-148 — Collect the UX stories of the AI modes
-
-- [x] **Done**
-- **Work Item:** WI-043
-- **Depends on:** TASK-147
-- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
-- **Action:** Set up `docs/design/` for the v2 shape and write `ux-stories.md` as step 1 of `$SKILL_DIR/references/07-ux-ui-design.md` describes, never copying over an existing file. Write one block for every story that touches the screens this Work Item converts (charlar, citation-preview, answer-sheet, settings-ai, saved-chats, settings-privacy, and the Preguntar a la IA entry of the verse menu), keeping each story's `US-nnn` ID and adding its acceptance-criteria IDs. Add nothing that is already approved in `docs/DESIGN.md` unless the user asks.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-149 — Hold the design session for the AI-mode screens
-
-- [x] **Done**
-- **Work Item:** WI-043
-- **Depends on:** TASK-148
-- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
-- **Action:** Ask the user about every item in step 2 of the guide for these screens, one decision at a time, and record each answer in `docs/design/decisions.md`. Start from the decisions already approved in `docs/DESIGN.md` (gamug, 2026-12-16 and 2026-12-18) and ask only what the v2 shape adds. Draft pages made during the session may be part of this pull request, with `pending` rows.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-150 — Build the v2 pages of the AI-mode screens
-
-- [x] **Done**
-- **Work Item:** WI-043
-- **Depends on:** TASK-149
-- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
-- **Action:** Build `docs/design/screens/`, `design.css`, `design-choices.html` and the screen views charlar, citation-preview, answer-sheet, settings-ai, saved-chats, settings-privacy and verse-menu (Preguntar a la IA), each naming the requirements it covers in its `sdd-covers` element and each with a `pending` row in `docs/design/decisions.md`. Update `docs/design/index.html`. Use invented data in the new pages, or record the documented exception for the public-domain Reina Valera verses that adr-022 keeps. Ask the user about anything the answers do not settle.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-
-### TASK-151 — Get the user's approval of the AI-mode pages
-
-- [ ] **Done**
-- **Work Item:** WI-043
-- **Depends on:** TASK-150
-- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
-- **Action:** Present the pages, change what the user rejects, and record the approval of every page as step 4 of the guide describes. This task is not done while any row in `docs/design/decisions.md` is `pending`. No approval is recorded before the user has seen the page and answered.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ## WI-044 — Settings AI screen
 

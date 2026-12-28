@@ -6,15 +6,15 @@ One row for every HTML page in `docs/design/`. `Status` is `pending` or `approve
 
 | Page | Status | Approved by | Approved on |
 | :--- | :--- | :--- | :--- |
-| `index.html` | pending | N/A | N/A |
-| `design-choices.html` | pending | N/A | N/A |
-| `screens/charlar.html` | pending | N/A | N/A |
-| `screens/citation-preview.html` | pending | N/A | N/A |
-| `screens/answer-sheet.html` | pending | N/A | N/A |
-| `screens/settings-ai.html` | pending | N/A | N/A |
-| `screens/saved-chats.html` | pending | N/A | N/A |
-| `screens/settings-privacy.html` | pending | N/A | N/A |
-| `screens/verse-menu.html` | pending | N/A | N/A |
+| `index.html` | approved | gamug | 2026-12-28 |
+| `design-choices.html` | approved | gamug | 2026-12-28 |
+| `screens/charlar.html` | approved | gamug | 2026-12-28 |
+| `screens/citation-preview.html` | approved | gamug | 2026-12-28 |
+| `screens/answer-sheet.html` | approved | gamug | 2026-12-28 |
+| `screens/settings-ai.html` | approved | gamug | 2026-12-28 |
+| `screens/saved-chats.html` | approved | gamug | 2026-12-28 |
+| `screens/settings-privacy.html` | approved | gamug | 2026-12-28 |
+| `screens/verse-menu.html` | approved | gamug | 2026-12-28 |
 
 ## Answers
 
