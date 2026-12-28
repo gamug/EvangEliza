@@ -16,6 +16,9 @@ import io.github.gamug.evangeliza.data.download.OkHttpRangeSource
 import io.github.gamug.evangeliza.data.download.VectorDownloader
 import io.github.gamug.evangeliza.data.download.VectorFileLayout
 import io.github.gamug.evangeliza.data.download.VectorManifest
+import io.github.gamug.evangeliza.data.keys.AesGcmSecretCipher
+import io.github.gamug.evangeliza.data.keys.AndroidKeystoreKeySource
+import io.github.gamug.evangeliza.data.keys.RoomUserKeyRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingProgressRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.data.search.RoomExactTextRepository
@@ -40,6 +43,7 @@ import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
+import io.github.gamug.evangeliza.domain.provider.ProviderKeys
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.search.EffortRouter
@@ -163,6 +167,15 @@ class DefaultAppContainer(private val application: Application) : AppContainer {
             vectorFiles,
             applicationScope,
             logger
+        )
+    }
+
+    override val providerKeys: ProviderKeys by lazy {
+        val cipher = AesGcmSecretCipher(AndroidKeystoreKeySource())
+        ProviderKeys(
+            repository = RoomUserKeyRepository(database.settingDao(), cipher),
+            defaultKey = BuildConfig.DEFAULT_LLM_KEY,
+            logger = logger
         )
     }
 

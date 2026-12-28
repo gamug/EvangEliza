@@ -60,7 +60,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-097 — Write the encrypted key store and key resolution
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-028
 - **Depends on:** TASK-096
 - **Acceptance criteria:** AC-FR024-01, AC-FR024-02

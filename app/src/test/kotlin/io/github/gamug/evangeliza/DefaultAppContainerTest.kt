@@ -44,6 +44,11 @@ class DefaultAppContainerTest {
     }
 
     @Test
+    fun wiresTheProviderKeysWithoutTouchingTheKeystore() {
+        assertSame(container.providerKeys, container.providerKeys)
+    }
+
+    @Test
     fun wiresTheReadingProgress() {
         assertSame(container.readingProgress, container.readingProgress)
     }
