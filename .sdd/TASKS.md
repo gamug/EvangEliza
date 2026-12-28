@@ -47,13 +47,16 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done** (checked only when every task below is checked)
 
-### TASK-100 — Approve the retrieval parameters and the Análisis bíblico instructions
+### TASK-100 — Store the approved retrieval limits and the Análisis bíblico instructions
 
 - [ ] **Done**
 - **Work Item:** WI-029
 - **Depends on:** TASK-082, TASK-095, TASK-131
 - **Acceptance criteria:** AC-FR018-01, AC-FR022-01
-- **Action:** This is a user-approval gate. Propose the top-K and the number of surrounding verses from the token budget of the selected providers (default, pending user approval in this task, Q17), and present the Spanish text of the Análisis bíblico instructions, which the user writes or approves. Record the approved values and text in the WI-029 section of `.sdd/PLAN.md`. Verify: the approval is recorded; the gate passes.
+- **Tier:** medium; small code whose values and texts the user already approved
+- **Trivial:** no; it adds several files and rests on the user's approval
+- **Action:** The user approved the limits (Q17) and the two Spanish texts on 2026-12-28; they are recorded in the WI-029 section of `.sdd/PLAN.md`. Add `RetrievalLimits` and the two approved texts, word for word, as resource files, with `CharlarInstructions` to read them (UTF-8, CRLF read as LF, a clear error when a file is missing). Set the Work Item to `in progress`. Tests: each text is not blank and its hash matches the approved one; a CRLF copy reads the same; the debug APK contains both resource files. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ### TASK-101 — Write the retrieval with context and tags
 
@@ -61,7 +64,21 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-029
 - **Depends on:** TASK-082, TASK-095, TASK-100
 - **Acceptance criteria:** AC-FR018-01
-- **Action:** Take the top K verses for the question plus their surrounding verses in the active version (K and the window approved in TASK-100, Q17), each tagged `[v:b-c-v]` (adr-008). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Tier:** medium; the design fixes the rules, the types and the tests
+- **Trivial:** no; it changes `core` and `app` and other tasks depend on its types
+- **Action:** Add `ReciprocalRankFusion.merge` in `core`, and `VerseTag`, `SentVerses`, `RetrieveVerses` and `BuildPassages` in `domain/charlar`, as the WI-029 design says: K per query from the S-20 setting, the approved number of passages and surrounding verses in the active version, the character limit, exact text only when the vectors are not installed, a cut-off exact list left out of the fusion, and each verse tagged `[v:b-c-v]` (adr-008). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+
+### TASK-152 — Include the verses named in the question
+
+- [ ] **Done**
+- **Work Item:** WI-029
+- **Depends on:** TASK-101
+- **Acceptance criteria:** AC-FR018-01
+- **Tier:** medium; it reuses `ResolveReference` with a fixed rule
+- **Trivial:** no; it adds a rule that decides which verses are sent
+- **Action:** Add `QuestionReferences`, which finds references such as "Juan 3:16", "1 Juan 4:7-8" or "Salmo 23" inside a question and returns their verses in the active version, at most the approved number. `BuildPassages` puts them first. Tests: a reference at the start, in the middle and at the end; "1 Juan 4:7" is not read as "Juan 4:7"; a trailing "?"; a book the version lacks; a number that is not a reference; a chapter longer than the limit. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ### TASK-102 — Add the Análisis bíblico instructions and the request builder
 
@@ -69,15 +86,21 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-029
 - **Depends on:** TASK-101
 - **Acceptance criteria:** AC-FR022-01, AC-FR026-01
-- **Action:** The Spanish instruction text approved in TASK-100 is stored as a resource. The request contains only the instructions, the question, and the tagged verses. Tests assert the payload. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Tier:** medium; a small builder with an exact expected output
+- **Trivial:** no; it decides what leaves the device
+- **Action:** Add `CharlarRequests` with the expansion and synthesis requests of the WI-029 design. The synthesis request contains only the Spanish instructions approved in TASK-100, the question, and the tagged verses; the expansion request contains only its approved text and the question. Tests compare each whole payload with the expected text. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ### TASK-133 — Write the Buscar en detalle pipeline
 
 - [ ] **Done**
 - **Work Item:** WI-029
-- **Depends on:** TASK-102, TASK-132
-- **Acceptance criteria:** AC-FR049-02, AC-FR022-01
-- **Action:** A coordinator asks the provider for at most 3 expanded queries per round, runs each on the local indexes, merges and dedupes the `[v:b-c-v]` verses with their context, capped by the token budget approved in TASK-100, and builds one synthesis request under the Análisis bíblico instructions. One round is one provider call that returns at most 3 expanded queries; the run has at most 3 rounds plus exactly one synthesis request, so at most 4 provider calls per question, and the whole run stays within the 60-second limit of FR-021. The single-pass answer of FR-018 is round 1. On a failure the question is kept for retry. Tests assert every payload sent to the provider. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Depends on:** TASK-102, TASK-132, TASK-152
+- **Acceptance criteria:** AC-FR049-02, AC-FR022-01, AC-FR021-02
+- **Tier:** medium; the design fixes the steps, limits, outcomes and tests
+- **Trivial:** no; it joins several parts under a time limit
+- **Action:** Add `ExpandedQueries` (reads the queries from the provider's answer) and `AskInDetail`, which asks the provider for at most 3 expanded queries per round, runs each on the local indexes, merges and dedupes the `[v:b-c-v]` verses with their context within the limits approved in TASK-100, and builds one synthesis request under the Análisis bíblico instructions. One round is one provider call that returns at most 3 expanded queries; the run has at most 3 rounds plus exactly one synthesis request, so at most 4 provider calls per question, and the whole run follows the time budget of the WI-029 design (60 s clock, rounds end by 40 s, at least 20 s for the answer; AC-FR021-02 closes in WI-031 with the screen). The single-pass answer of FR-018 is round 1. A failure is returned as an outcome with its error code; keeping the question for retry is TASK-107. Tests assert every payload sent to the provider, the call counts, the time limit with virtual time, each outcome, cancellation, and that no log holds the question, a verse or the answer. This is the last task of WI-029, so it closes the Work Item. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
 ## WI-030 — Citation verification and integrity test
 
