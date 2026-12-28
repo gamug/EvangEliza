@@ -23,6 +23,10 @@ private const val GENESIS = 1
 private const val PSALMS = 19
 private const val JOHN = 43
 private const val FIRST_JOHN = 62
+private const val FIRST_CORINTHIANS = 46
+private const val FIVE_WORD_BOOK = 58
+private const val SIX_WORD_BOOK = 59
+private const val JUDE = 65
 private const val VERSES = 30
 private const val PSALM_23_VERSES = 6
 
@@ -35,8 +39,16 @@ private class FlakyReading(private val inner: FakeReadingRepository) :
     ReadingRepository by inner {
     val broken = mutableSetOf<ChapterRef>()
     var cancelOn: ChapterRef? = null
+    var failCounts = false
+    val reads = mutableListOf<ChapterRef>()
+
+    override suspend fun verseCount(versionCode: String, ref: ChapterRef): Int {
+        if (failCounts) throw DomainException(ErrorCode.STORAGE, "cannot count")
+        return inner.verseCount(versionCode, ref)
+    }
 
     override suspend fun verses(versionCode: String, ref: ChapterRef): List<Verse> {
+        reads.add(ref)
         if (ref == cancelOn) throw CancellationException("cancelled")
         if (ref in broken) throw DomainException(ErrorCode.STORAGE, "cannot read")
         return inner.verses(versionCode, ref)
@@ -50,7 +62,11 @@ class QuestionReferencesTest {
             bookInfo(GENESIS, 50, "Génesis"),
             bookInfo(PSALMS, 150, "Salmo"),
             bookInfo(JOHN, 21, "Juan"),
-            bookInfo(FIRST_JOHN, 5, "1 Juan")
+            bookInfo(FIRST_JOHN, 5, "1 Juan"),
+            bookInfo(FIRST_CORINTHIANS, 16, "1 Corintios"),
+            bookInfo(FIVE_WORD_BOOK, 5, "Libro de la gran historia"),
+            bookInfo(SIX_WORD_BOOK, 5, "Libro de la gran historia antigua"),
+            bookInfo(JUDE, 1, "Judas")
         ),
         VERSES
     )
@@ -192,6 +208,64 @@ class QuestionReferencesTest {
             listOf(id(GENESIS, 1, 1)),
             read("Juan 3:16 y Génesis 1:1")
         )
+    }
+
+    @Test
+    fun aReferenceOfSixWordsIsReadAndOneOfSevenIsNot() = runTest {
+        assertEquals(listOf(id(FIVE_WORD_BOOK, 2, 3)), read("Libro de la gran historia 2:3"))
+        assertEquals(listOf(id(FIVE_WORD_BOOK, 2, 3)), read("Mira Libro de la gran historia 2:3"))
+        assertTrue(read("Libro de la gran historia antigua 2:3").isEmpty())
+    }
+
+    @Test
+    fun aNonBreakingSpaceSeparatesWordsLikeASpace() = runTest {
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Juan\u00A03:16"))
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Mira Juan\u202F3:16\u2007hoy"))
+        assertEquals(verses(JOHN, 3, 16..18), read("Juan\u00A03:16\u00A0-\u00A018"))
+    }
+
+    @Test
+    fun aTabOrALineBreakSeparatesWords() = runTest {
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Mira\tJuan\t3:16"))
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Mira\nJuan\r\n3:16\n"))
+    }
+
+    @Test
+    fun theSameChapterIsReadOnceForTwoReferencesInIt() = runTest {
+        read("Juan 3:16 y Juan 3:18 y otra vez Juan 3:16")
+
+        assertEquals(listOf(ChapterRef(JOHN, 3)), reading.reads)
+    }
+
+    @Test
+    fun aBookOfOneChapterTakesALoneNumberAsAVerse() = runTest {
+        assertEquals(listOf(id(JUDE, 1, 3)), read("Judas 3"))
+    }
+
+    @Test
+    fun aDotBetweenChapterAndVerseAndAnAbbreviatedBookAreRead() = runTest {
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Jn 3.16"))
+        assertEquals(listOf(id(FIRST_CORINTHIANS, 13, 4)), read("1 Co. 13:4"))
+    }
+
+    @Test
+    fun aRangeAcrossChaptersWithAColonIsRead() = runTest {
+        val first = verses(GENESIS, 1, 1..VERSES) + verses(GENESIS, 2, 1..3)
+
+        assertEquals(first.take(RetrievalLimits.MAX_NAMED_VERSES), read("Génesis 1:1-2:3"))
+        assertEquals(verses(JOHN, 3, 30..30) + verses(JOHN, 4, 1..3), read("Juan 3:30-4:3"))
+    }
+
+    @Test
+    fun theBookNameMayBeInCapitals() = runTest {
+        assertEquals(listOf(id(JOHN, 3, 16)), read("JUAN 3:16"))
+    }
+
+    @Test
+    fun aFailingVerseCountGivesNothingAndDoesNotCrash() = runTest {
+        reading.failCounts = true
+
+        assertTrue(read("Juan 3:16 y Génesis 1:1").isEmpty())
     }
 
     @Test
