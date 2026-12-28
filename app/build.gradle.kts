@@ -254,7 +254,9 @@ androidComponents {
                     BuildConfigField("String", "\"\"", "Debug and CI builds carry no key")
                 }
             }
-        variant.buildConfigFields?.put("DEFAULT_LLM_KEY", defaultKey)
+        checkNotNull(variant.buildConfigFields) {
+            "buildConfigFields is not available: enable buildFeatures.buildConfig (adr-023)"
+        }.put("DEFAULT_LLM_KEY", defaultKey)
         val suffix = variant.name.replaceFirstChar { it.uppercase() }
         val release = variant.buildType == "release"
         val merged = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
