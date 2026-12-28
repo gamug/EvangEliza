@@ -33,7 +33,7 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 9 | 2026-12-28 | Anything the user dislikes in other tools that the AI-mode design must avoid | Nothing new; rely on `docs/DESIGN.md` | all |
 | 10 | 2026-12-28 | What Charlar shows in an AI mode when no provider or key is configured | Reuse the approved AUTHENTICATION banner ("Motivo: el proveedor de IA rechazó la clave. Revisa la clave en Ajustes > IA..."), which opens Settings > IA; no new wording | charlar |
 | 11 | 2026-12-28 | Whether the send button is disabled for a blank question in Buscar too | Yes: disabled (opacity .45) in every mode until the box has a letter or digit | charlar |
-| 12 | 2026-12-28 | Whether the answer sheet keeps Guardar | No: the sheet offers Copiar and Compartir (and Crear prédica where Charlar offers it); saved chats follow the history setting | answer-sheet, charlar |
+| 12 | 2026-12-28 | Whether the answer sheet keeps Guardar | No: the sheet offers Copiar and Compartir; saved chats are kept by the history setting, not by a button | answer-sheet, charlar |
 | 13 | 2026-12-28 | Settings > IA status line for the default provider with no key in a debug build (MISSING) | Reuse "Este proveedor necesita tu clave" with an empty field | settings-ai |
 | 14 | 2026-12-28 | Settings > IA for a saved key the phone can no longer decrypt (UNREADABLE) | Treated as a missing key: "Este proveedor necesita tu clave" with an empty field so the key is typed again | settings-ai |
 | 15 | 2026-12-28 | Whether the answer sheet and the citation preview need a designed failure state | No: copy and share are system actions and a cited verse was already sent from the device, so it can be read | answer-sheet, citation-preview |
