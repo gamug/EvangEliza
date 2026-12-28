@@ -676,7 +676,7 @@ Escribe como máximo 3 consultas de búsqueda que ayuden a encontrar los versíc
 **Depends on:** WI-029  
 **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR020-02, AC-FR051-02  
 **Interface work:** none  
-**Status:** pending
+**Status:** in progress
 
 The app extracts tags from the answer, keeps only the tags it sent, and builds an answer model of text segments and verified citations, for the AI effort modes and for Crear prédica. Every other tag is dropped (adr-008). A hermetic citation-integrity test set of recorded or synthetic answers proves that 100% of rendered citations were sent. Approved by the user on 2026-12-15: a hermetic test set is the gate, plus one manual live run per provider recorded in the release report (Q23).
 

@@ -49,7 +49,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-103 — Extract and validate citation tags
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-030
 - **Depends on:** TASK-102
 - **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR051-02
