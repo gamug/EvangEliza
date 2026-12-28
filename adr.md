@@ -961,3 +961,42 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 - **Rejected Options**: Option 2: two overlapping workflows and a larger local difference from the template. Option 3: no check of the SDD files and no further template updates.
 - **Traceability**: `FR-001`, `WI-042`, `TASK-147`, `AC-FR001-03`, `AC-FR001-06`, `adr-011`
 - **External Docs**: https://github.com/gamug/sdd-template/releases/tag/v2.0.1, template commit 14f19e95efc52c8d2fba8c5aa64d46aaed8942c9
+
+### `adr-023`: Store the Reader's API keys encrypted with the Android Keystore and inject the default key at release build time
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-27
+- **Approved by**: gamug
+- **Approved on**: 2026-12-27
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: FR-024 lets the Reader use an included key or their own key for each AI provider, and FR-025 forbids a key in logs, errors or the chat. The provider adapters of WI-027 take a `Secret` and put it only in a header. Nothing stores keys yet, no default key reaches the app, and `RedactingLogger` knows no secret. The security boundary and secrets handling need an ADR (Q14, Q15). The risk RSK-009 (an included key can be extracted from a release app) is accepted in `docs/PRODUCT.md`.
+- **Decision Drivers**:
+  - **Business goal**: The Reader can try the AI chat with no setup (included key) or use their own key without it leaving the phone.
+  - **Technical constraint**: No new dependency; no Room schema change; domain code imports no Android class; the manifest already excludes the app from backup; `HF_TOKEN` and `.env` are never read by the app or the build.
+  - **Quality attribute**: A key is never in the database, a log, an error message, the chat or the repository in plain text; a failed save keeps the previous key; a build that would ship without a working included key does not complete.
+- **Considered Options**:
+  1. Android Keystore AES-256-GCM through `javax.crypto`, ciphertext in rows of the existing `setting` table, one key per provider, default key from `LLM_API_KEY` for release builds only
+  2. Google Tink with a Keystore master key
+  3. Ciphertext in a new Room table, or in a private file per provider
+  4. One key field for all providers
+  5. The default key also in debug builds, or from a git-ignored properties file
+- **Decision**: Option 1, by the user's answers of 2026-12-27 (accepted by the user on 2026-12-27).
+  - **Encryption (Q14)**: AES-256-GCM without padding, a new IV for each encryption, and the provider code as associated data, so a row copied to another provider does not decrypt. The stored text is `1:` and the Base64 of the IV and the ciphertext. One Keystore key, alias `evangeliza.api_keys.v1`, serves every provider; it needs no user authentication; its creation is serialized with one lock; decryption never creates a key. The cipher is a `domain` interface (`SecretCipher`) and the Keystore code sits in `data/keys`.
+  - **Storage**: rows `ai.user_key.<provider code>` of the existing `setting` table hold ciphertext only; the key is encrypted first and written in one statement, so a failed save keeps the previous key. There is no schema change or migration.
+  - **Scope (X-15)**: one key per provider, so a key is never sent to another company. A blank save removes the stored key and the default applies.
+  - **Unreadable key**: a stored key that cannot be decrypted is kept, is never replaced by the included key, and makes the request fail with the authentication error that leads to Ajustes > IA.
+  - **Default key (Q15)**: `BuildConfig.DEFAULT_LLM_KEY`, generated from the environment variable `LLM_API_KEY` for the release variant only and read through a Gradle provider when the release `BuildConfig` is generated. Debug and CI builds get an empty string even when the variable is set. The value is trimmed and must be printable ASCII without quote or backslash. A release build without a valid value stops with a message that names the variable and never its value. The included key belongs to the default provider only (X-16).
+  - **Redaction**: `RedactingLogger` receives every key it has seen (the default key and each saved or resolved user key); guard tests keep the Android log, HTTP logging interceptors and `Secret.reveal()` inside an explicit list of places.
+- **Consequences (Positive)**: No dependency or schema change; the encryption key never leaves the Keystore; the real AES-GCM code runs in JVM tests with an ordinary key; a release without an included key cannot be published by mistake.
+- **Consequences (Trade-offs)**: The Keystore round trip can only be tested on an emulator or a device; every release build, including the Play bundle of TASK-119 and the measurement builds, needs `LLM_API_KEY` (an unpublished measurement build can use a dummy value); an included key can still be extracted from a release app (RSK-009); a Reader whose phone loses the Keystore key must enter their key again; enabling `buildConfig` is a build change.
+- **Mitigation**: The included key is capped at the provider and rotated each release (TASK-117); the user caps it before the TASK-119 upload; the gate does not generate the release `BuildConfig` and is proved so in TASK-096; leftover rows hold only ciphertext and can be ignored on rollback.
+- **Rejected Options**: Tink: a new dependency for a few short strings. A new Room table: schema version 3 and a migration for no gain over the `setting` table. A private file: a second storage mechanism with its own atomic-write code. One key for all providers: it sends a key to the wrong company when the provider changes and the approved screen S-21 would need a new approval. A debug default key: it puts the key in APKs that are copied around. A properties file: a second plain-text copy of the key on disk. An empty key with a warning for a release build: a warning is easy to miss.
+- **Traceability**: `FR-024`, `FR-025`, `UC-006`, `RSK-008`, `RSK-009`, `WI-028`, `TASK-096`, `TASK-097`, `TASK-098`, `adr-007`, `adr-021`
+- **External Docs**: https://developer.android.com/privacy-and-security/keystore, https://developer.android.com/reference/javax/crypto/Cipher
