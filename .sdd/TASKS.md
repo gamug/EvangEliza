@@ -257,5 +257,5 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-044
 - **Depends on:** TASK-098, TASK-151
 - **Acceptance criteria:** AC-FR023-01, AC-FR024-01
-- **Action:** Build the designed provider list and masked key field, with confirmation and an entry point that an authentication error can open. Verify: `./gradlew connectedDebugAndroidTest`; manual check of US-006 SCENARIO 1 on an emulator; the gate passes.
+- **Action:** Build the designed provider list and masked key field, with confirmation and an entry point that an authentication error can open. Verify: `./gradlew connectedDebugAndroidTest`; manual check of US-006 SCENARIO 1 on an emulator; the gate passes. The page is `docs/design/screens/settings-ai.html`; answers 13 and 14 of `docs/design/decisions.md` decide that MISSING and UNREADABLE show "Este proveedor necesita tu clave" with an empty field.
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
