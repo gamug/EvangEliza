@@ -256,7 +256,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - [x] **Done**
 - **Work Item:** WI-043
 - **Depends on:** TASK-147
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-02, AC-FR049-03, AC-FR051-01
+- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
 - **Action:** Set up `docs/design/` for the v2 shape and write `ux-stories.md` as step 1 of `$SKILL_DIR/references/07-ux-ui-design.md` describes, never copying over an existing file. Write one block for every story that touches the screens this Work Item converts (charlar, citation-preview, answer-sheet, settings-ai, saved-chats, settings-privacy, and the Preguntar a la IA entry of the verse menu), keeping each story's `US-nnn` ID and adding its acceptance-criteria IDs. Add nothing that is already approved in `docs/DESIGN.md` unless the user asks.
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
@@ -265,7 +265,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - [ ] **Done**
 - **Work Item:** WI-043
 - **Depends on:** TASK-148
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-02, AC-FR049-03, AC-FR051-01
+- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
 - **Action:** Ask the user about every item in step 2 of the guide for these screens, one decision at a time, and record each answer in `docs/design/decisions.md`. Start from the decisions already approved in `docs/DESIGN.md` (gamug, 2026-12-16 and 2026-12-18) and ask only what the v2 shape adds. Draft pages made during the session may be part of this pull request, with `pending` rows.
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
@@ -274,7 +274,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - [ ] **Done**
 - **Work Item:** WI-043
 - **Depends on:** TASK-149
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-02, AC-FR049-03, AC-FR051-01
+- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
 - **Action:** Build `docs/design/screens/`, `design.css`, `design-choices.html` and the screen views charlar, citation-preview, answer-sheet, settings-ai, saved-chats, settings-privacy and verse-menu (Preguntar a la IA), each naming the requirements it covers in its `sdd-covers` element and each with a `pending` row in `docs/design/decisions.md`. Update `docs/design/index.html`. Use invented data in the new pages, or record the documented exception for the public-domain Reina Valera verses that adr-022 keeps. Ask the user about anything the answers do not settle.
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
@@ -283,7 +283,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - [ ] **Done**
 - **Work Item:** WI-043
 - **Depends on:** TASK-150
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-02, AC-FR049-03, AC-FR051-01
+- **Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01
 - **Action:** Present the pages, change what the user rejects, and record the approval of every page as step 4 of the guide describes. This task is not done while any row in `docs/design/decisions.md` is `pending`. No approval is recorded before the user has seen the page and answered.
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 
