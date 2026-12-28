@@ -823,9 +823,9 @@ Added on 2026-12-27 at the user's request. Take `skills/sdd-init` from template 
 ### WI-043 — Bring the screens of the AI modes to the v2 design shape
 
 **Parent:** FR-019  
-**Also covers:** FR-020, FR-021, FR-023, FR-024, FR-025, FR-034, FR-035, FR-049, FR-051  
+**Also covers:** FR-010, FR-013, FR-014, FR-015, FR-016, FR-017, FR-018, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, FR-034, FR-035, FR-049, FR-051  
 **Depends on:** WI-039, WI-042  
-**Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-02, AC-FR049-03, AC-FR051-01  
+**Acceptance criteria:** AC-FR010-01, AC-FR013-01, AC-FR014-01, AC-FR014-02, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR023-01, AC-FR024-01, AC-FR025-02, AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01  
 **Interface work:** design  
 **Status:** pending
 
