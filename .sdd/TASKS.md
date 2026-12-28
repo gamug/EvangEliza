@@ -49,7 +49,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-100 — Store the approved retrieval limits and the Análisis bíblico instructions
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-029
 - **Depends on:** TASK-082, TASK-095, TASK-131
 - **Acceptance criteria:** AC-FR018-01, AC-FR022-01
