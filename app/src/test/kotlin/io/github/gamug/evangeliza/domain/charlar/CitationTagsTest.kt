@@ -52,6 +52,19 @@ class CitationTagsTest {
     }
 
     @Test
+    fun aNextVerseNumberInAnotherChapterOrBookIsNotMerged() {
+        val sent = SentVerses(
+            "rvg_2004",
+            listOf(v(49, 2, 10), v(49, 3, 11), v(49, 2, 11), v(50, 2, 11))
+        )
+        val check = CitationTags(sent)
+
+        assertEquals(listOf("49-2-10", "49-3-11"), ids(check.check("[v:49-2-10][v:49-3-11]")))
+        assertEquals(listOf("49-2-10", "50-2-11"), ids(check.check("[v:49-2-10][v:50-2-11]")))
+        assertEquals(listOf("49-2-10+49-2-11"), ids(check.check("[v:49-2-10][v:49-2-11]")))
+    }
+
+    @Test
     fun aContextVerseCountsAsSent() {
         val context = SentVerses("rvg_2004", listOf(v(43, 3, 16), v(43, 3, 17)))
         val line = CitationTags(context).check("A [v:43-3-17]")

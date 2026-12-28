@@ -326,6 +326,14 @@ class CheckCitationsTest {
     }
 
     @Test
+    fun aBlankLineBetweenQuoteLinesResetsTheRepeatScope() {
+        assertEquals(
+            explanation("Q{49-2-8}", "Q{49-2-8}"),
+            shape(check("[v:49-2-8]\n\n[v:49-2-8]"))
+        )
+    }
+
+    @Test
     fun consecutiveTagsSeparatedByAPeriodAreTwoQuotes() {
         assertEquals(
             explanation("Q{49-2-8}", "Q{49-2-9}"),

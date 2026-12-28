@@ -107,9 +107,7 @@ private class AnswerReader(private val tags: CitationTags) {
                 val joins = index == 0 && last != null &&
                     follows(last.last().id, citation.verses.first().id)
                 if (joins) {
-                    last?.addAll(
-                        citation.verses
-                    )
+                    last.addAll(citation.verses)
                 } else {
                     chains.add(citation.verses.toMutableList())
                 }
