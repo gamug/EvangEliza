@@ -49,7 +49,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-096 — Propose the key storage and default key ADR, then inject the default key
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-028
 - **Depends on:** TASK-095
 - **Acceptance criteria:** AC-FR024-02

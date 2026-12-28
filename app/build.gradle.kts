@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.variant.BuildConfigField
 import io.gitlab.arturbosch.detekt.Detekt
 import java.security.MessageDigest
 import org.gradle.process.CommandLineArgumentProvider
@@ -163,6 +164,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -212,8 +214,47 @@ val modelFiles =
 val bibleFiles = listOf("rvg_2004.csv", "rv_1909.csv", "rv_1858.csv")
 val indexFiles = listOf("rvg_2004.vec")
 
+// The included (default) AI key reaches only release builds, from the LLM_API_KEY environment variable
+// (adr-023, Q15). Debug and CI builds get an empty key. Failures never print the value, not even a part.
+fun checkedDefaultKey(raw: String): String {
+    val value = raw.trim()
+    val reason =
+        when {
+            value.isEmpty() -> "it is not set or is blank"
+            value.any { it.code !in 0x20..0x7E } -> "it has a character that is not printable ASCII"
+            value.any { it == '"' || it == '\\' } -> "it has a double quote or a backslash"
+            else -> null
+        }
+    if (reason != null) {
+        throw GradleException(
+            "A release build needs the environment variable LLM_API_KEY: $reason. " +
+                "See docs/ENVIRONMENT.md, \"Play internal testing\"."
+        )
+    }
+    return value
+}
+
 androidComponents {
     onVariants { variant ->
+        val defaultKey =
+            if (variant.buildType == "release") {
+                // The mapping runs only when the release BuildConfig is generated, never at configuration time.
+                providers
+                    .environmentVariable("LLM_API_KEY")
+                    .orElse("")
+                    .map {
+                        BuildConfigField(
+                            "String",
+                            "\"${checkedDefaultKey(it)}\"",
+                            "Included AI key"
+                        )
+                    }
+            } else {
+                providers.provider {
+                    BuildConfigField("String", "\"\"", "Debug and CI builds carry no key")
+                }
+            }
+        variant.buildConfigFields?.put("DEFAULT_LLM_KEY", defaultKey)
         val suffix = variant.name.replaceFirstChar { it.uppercase() }
         val release = variant.buildType == "release"
         val merged = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)

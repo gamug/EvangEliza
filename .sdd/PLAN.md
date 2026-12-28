@@ -151,8 +151,8 @@ The design left some decisions open. Each row below records the designer's recom
 | Q11 | Añadir a sermón in Release 1 | Shown and disabled, with an explanation | Approved by the user on 2026-12-17 (WI-020/TASK-068) |
 | Q12 | Bookmarks and notes list in Release 1 | Yes, a simple list | Approved by the user on 2026-12-17 (WI-020/TASK-068) |
 | Q13 | In-app license note text | The license header of each CSV, verbatim (`bible_version.license_note`), including the rights holder's contact details for Reina Valera Gómez 2004 | Approved by the user on 2026-12-17 (WI-018/TASK-061) |
-| Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Chosen by the user on 2026-12-27; adr-023 pending acceptance in TASK-096 |
-| Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Chosen by the user on 2026-12-27; adr-023 pending acceptance in TASK-096 |
+| Q14 | API key encryption | Android Keystore AES-GCM, a platform API with no dependency | Accepted, adr-023 (2026-12-27) |
+| Q15 | Default key injection | Gradle reads `LLM_API_KEY` from the environment for release builds only, and debug and CI builds get an empty default | Accepted, adr-023 (2026-12-27) |
 | Q16 | Provider presets | The user chooses the model of each provider from its current documentation | Decided 2026-12-27 (TASK-092): one default per provider, see the WI-027 section |
 | Q17 | Charlar retrieval size | The WI-029 design proposes top-K and the context window from the token budget, and the user approves them | Default, pending user approval in WI-029/TASK-100 |
 | Q18 | Normalization of ñ | ñ stays distinct from n | Approved by the user on 2026-12-16 (WI-015/TASK-047, adr-016) |

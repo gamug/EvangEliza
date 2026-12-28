@@ -964,10 +964,10 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 
 ### `adr-023`: Store the Reader's API keys encrypted with the Android Keystore and inject the default key at release build time
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Proposed on**: 2026-12-27
-- **Approved by**: N/A
-- **Approved on**: N/A
+- **Approved by**: gamug
+- **Approved on**: 2026-12-27
 - **Rejected by**: N/A
 - **Rejected on**: N/A
 - **Rejection reason**: N/A
@@ -987,7 +987,7 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
   3. Ciphertext in a new Room table, or in a private file per provider
   4. One key field for all providers
   5. The default key also in debug builds, or from a git-ignored properties file
-- **Decision**: Option 1, by the user's answers of 2026-12-27 (this ADR stays `Proposed` until the user accepts it).
+- **Decision**: Option 1, by the user's answers of 2026-12-27 (accepted by the user on 2026-12-27).
   - **Encryption (Q14)**: AES-256-GCM without padding, a new IV for each encryption, and the provider code as associated data, so a row copied to another provider does not decrypt. The stored text is `1:` and the Base64 of the IV and the ciphertext. One Keystore key, alias `evangeliza.api_keys.v1`, serves every provider; it needs no user authentication; its creation is serialized with one lock; decryption never creates a key. The cipher is a `domain` interface (`SecretCipher`) and the Keystore code sits in `data/keys`.
   - **Storage**: rows `ai.user_key.<provider code>` of the existing `setting` table hold ciphertext only; the key is encrypted first and written in one statement, so a failed save keeps the previous key. There is no schema change or migration.
   - **Scope (X-15)**: one key per provider, so a key is never sent to another company. A blank save removes the stored key and the default applies.

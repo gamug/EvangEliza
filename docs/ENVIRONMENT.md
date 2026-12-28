@@ -503,7 +503,7 @@ The indexes of the versions that are not bundled (`rv_1909`, `rv_1858`) are down
 The addresses and models of the four AI providers (DeepSeek, OpenAI, Gemini, Claude) are in one table, `ProviderPresets.kt` (`domain/provider`), approved in TASK-092.
 
 - Changing a model is a one-line edit of that table plus its test (`ProviderPresetsTest`). The names change often: recheck them before each release.
-- The default provider is DeepSeek, a constant tested against `DEFAULT_LLM_PROVIDER` in `.env.example`. The build does not read `.env`; the default key is injected by TASK-096.
+- The default provider is DeepSeek, a constant tested against `DEFAULT_LLM_PROVIDER` in `.env.example`. The build does not read `.env`. From TASK-096 the included (default) key is injected into `BuildConfig.DEFAULT_LLM_KEY` for release builds only, from the `LLM_API_KEY` environment variable (adr-023). Debug and CI builds always get an empty string, even when the variable is set. Before any upload, cap the included key at the provider (RSK-009). Never print or commit its value.
 - The adapters parse answers with kotlinx.serialization 1.13.0 and its Gradle plugin (adr-021).
 - The adapters live in `data/provider` with their own HTTP client: 60 s for the whole call, no redirects and no resend. Only that package may name the key headers (`Authorization` and `x-api-key`).
 - `OpenAiCompatibleProvider` serves DeepSeek, OpenAI and Gemini. `AnthropicProvider` serves Claude: it sends the key in `x-api-key`, the header `anthropic-version: 2026-10-21`, the instructions in the top-level `system` field and `max_tokens` 4096 (a constant in that file). It returns the joined text blocks and ignores the others, such as thinking.
@@ -623,10 +623,16 @@ keytool -genkeypair -v -keystore C:\Users\User\keys\evangeliza-upload.jks -alias
 ### Each upload
 
 1. Raise `versionCode` in `app/build.gradle.kts` by one. Play rejects a repeated version code. `versionName` stays `0.1.0` until a release. Commit the change with the task that needs the build.
-2. Build the signed bundle: `./gradlew :app:bundleRelease`. The release build also needs the Bible files in `bible/`, the model files and the index (see "Bible text in the build" and "Search model and index in the build"); it fails when one is missing. Without the four variables the task stops with "Keystore file not set", so an unsigned bundle cannot be produced by mistake. The output is `app/build/outputs/bundle/release/app-release.aab`. It is never committed.
+2. Build the signed bundle: `./gradlew :app:bundleRelease`. The release build also needs the Bible files in `bible/`, the model files and the index (see "Bible text in the build" and "Search model and index in the build"); it fails when one is missing. Without the four variables the task stops with "Keystore file not set", so an unsigned bundle cannot be produced by mistake. The output is `app/build/outputs/bundle/release/app-release.aab`. It is never committed. The release bundle also needs `LLM_API_KEY` exported in the same shell (the build does not read `.env`). A missing, blank or malformed value (a character that is not printable ASCII, a double quote or a backslash) stops `:app:generateReleaseBuildConfig` with a message that names the variable and the reason, and never prints the value. Cap the included key at the provider before any upload (RSK-009), and never print or commit its value.
 3. Check the download size before the upload. The bundle now holds the Bible text, the embedding model and the index, and Play limits the size of the base module. If Play rejects it, moving files to an install-time asset pack is an architecture change that needs an ADR (see adr-020, "Mitigation").
 4. In the Play Console, open Internal testing, create a release, upload the bundle, and roll it out to the testers. The first install uses the opt-in link of the internal testing page; later builds update through the Play Store.
 5. Before uploading a bundle that contains licensed Bible text (from WI-015), the user confirms that the license allows the testers' copies.
+
+### The included key and the other Gradle tasks
+
+`./gradlew test`, `check`, `build` and `assemble` plan the release tasks too, so they fail without `LLM_API_KEY`. Run the debug tasks instead, as the pre-commit gate does. No workflow or hook runs those four tasks, and neither the pre-commit gate nor CI needs the variable.
+
+An unpublished measurement build (see `Play size measurement (bundletool)`) may use a dummy value, such as `LLM_API_KEY=dummy-not-a-key`. Never upload a bundle built with it.
 
 ### Device checklist
 
