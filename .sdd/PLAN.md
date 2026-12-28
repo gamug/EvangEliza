@@ -582,7 +582,7 @@ The default key is a `String` constructor parameter of `ProviderKeys`, wired in 
 **Depends on:** WI-023, WI-027, WI-039  
 **Acceptance criteria:** AC-FR018-01, AC-FR022-01, AC-FR026-01, AC-FR049-02, AC-FR021-02 (the time limit is built here in TASK-133; the criterion closes in WI-031 with the screen)  
 **Interface work:** none  
-**Status:** pending
+**Status:** in progress
 
 Retrieval takes the top-K verses plus surrounding verses from the active version and tags each one `[v:b-c-v]` (adr-008), with K and the context window approved by the user. The user writes or approves the Análisis bíblico instructions in Spanish. The request builder sends only those instructions, the question, and the tagged verses. Buscar en detalle (TASK-133) asks the provider for at most 3 expanded queries per round, runs them on the local indexes, merges and dedupes the verses, and sends one synthesis request under the same instructions, in at most 3 rounds and 60 seconds in total. One round is one provider call that returns at most 3 expanded queries, and the run adds exactly one synthesis request, so there are at most 4 provider calls per question. The single-pass answer of FR-018 is round 1 plus the synthesis request.
 
