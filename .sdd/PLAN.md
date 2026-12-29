@@ -921,7 +921,7 @@ Only the disabled row of this mode is approved today. This Work Item designs the
 | :--- | :--- | :--- | :--- |
 | Plan | on | 8,000 tokens | between 20 and 45 s (user decision), counted from the first provider call |
 | Gather (no call) | n/a | n/a | at most 30 s, after the plan |
-| Think (WI-048) | on | 32,000 tokens | what remains of the 180 s after the plan, the gather and the 20 s kept for clarify, and never less than 45 s |
+| Think (WI-048) | on | 32,000 tokens | what remains of the 180 s after the plan, the gather and the 20 s kept for clarify, and never less than 45 s (a guard: with the limits above at least 85 s remain) |
 | Clarify | off | 600 tokens | at most 20 s, reserved from the start |
 
 **Budget.** 180 seconds and 70,000 tokens per question (user decisions, 2026-12-28). Before each call its worst case is counted as characters divided by 3, rounded up, plus its output limit; the real usage replaces it afterwards. Worst cases are about 9,000, 54,500 and 1,000 tokens, 64,500 in all, so the cap binds only on an unusual request, such as a very long question.
@@ -930,7 +930,7 @@ Only the disabled row of this mode is approved today. This Work Item designs the
 
 **Clarify.** It runs when nothing was found or a literal part is not found, never for a theme. It sends only the question and the texts of the parts not found. Graph labels stay on the device and are used only for the list built by code when the call fails.
 
-**Privacy.** What this mode sends goes beyond the question and the verse text, so it needs a constitution amendment and adr-025, both approved by the user in TASK-183 before any task that depends on them starts (the direction was approved on 2026-12-28; the exact text is approved in TASK-183).
+**Privacy.** What this mode sends goes beyond the question and the verse text, so it needs a constitution amendment and adr-025, both approved by the user in TASK-183 before any task that depends on them starts (the user chose this direction in answers to options on 2026-12-28; that is not an approval of the constitution text, which is approved in TASK-183).
 
 **Risks.** Unverified provider fields; a thinking model may use its output limit before writing JSON; Gemini may not turn thinking off. **Verification.** Golden bodies per provider, plan and clarify vectors from P, budget tests with a fake clock, and a request-content test. **Rollback.** Revert the pull requests; no screen uses this code before WI-049.
 
