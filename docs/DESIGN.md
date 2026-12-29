@@ -3461,7 +3461,7 @@ Gap states and option C (the rows that the mockups now show or that the check fo
 | --- | --- | --- | --- |
 | S-21 | Tu pregunta y los versículos que la app encuentre se envían a DeepSeek. | visible | aprobada |
 | S-21 | Tu pregunta y los versículos que la app encuentre se envían a Google Gemini. | visible | aprobada |
-| S-21 | Al crear una prédica, también se envían los mensajes que elijas. | visible | pendiente (decisión 49 de decisions.md, TASK-184) |
+| S-21 | Al crear una prédica, también se envían los mensajes que elijas. | visible | aprobada (decisión 49 de decisions.md, TASK-184) |
 | S-21 | No se pudo guardar | visible | SPEC |
 | S-21 | Reintentar | visible | aprobada |
 | S-21 | Clave guardada | visible | aprobada |
@@ -3473,7 +3473,7 @@ Gap states and option C (the rows that the mockups now show or that the check fo
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-22 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. | visible | aprobada |
-| S-22 | Al crear una prédica, también se envían los mensajes que elijas. | visible | pendiente (decisión 49 de decisions.md, TASK-184) |
+| S-22 | Al crear una prédica, también se envían los mensajes que elijas. | visible | aprobada (decisión 49 de decisions.md, TASK-184) |
 | S-22 | No hay chats guardados. | visible | aprobada |
 
 Totales: the three new screens add 54 textos (7 SPEC, 42 aprobada, 5 datos). The gap states and option C add 35 textos (2 SPEC, 30 aprobada, 3 datos), of which 7 are colour rows of S-08. Together, TASK-041 adds 89 textos: 9 SPEC, 72 aprobada, 8 datos. The total of the 17 mockups of TASK-040 (802 textos) is not edited; the inventory of the 20 mockups is that table plus these additions, minus the 23 replaced rows.
@@ -3682,7 +3682,7 @@ The third row of the mode list box. It is disabled with the reason "llega en una
 
 ### S-14 en los modos de IA
 
-- Shown once, before the first message in an AI mode (U-10), as the inline card of the TASK-038 section: the title "Antes de preguntar" and the body of the TASK-038 table, with "Entendido".
+- Shown in any AI mode, also in a chat with messages, until acknowledged (U-10, WI-031), as the inline card of the TASK-038 section: the title "Antes de preguntar" and the body of the TASK-038 table, with "Entendido".
 - Dialog variant before the first Crear prédica (U-12): the dialog "Antes de crear la prédica" with the body and the buttons of "Textos (WI-039)". Continuar goes on to "Creando la prédica…" and counts as acknowledged; Cancelar returns to the selection.
 
 ### Selección de mensajes y Crear prédica
