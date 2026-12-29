@@ -218,10 +218,11 @@ private fun AiSettingsBody(
                 text = state.typedKey.fieldText(),
                 revealed = state.revealed,
                 enabled = state.controlsEnabled,
-                hint = when (state.keySource) {
+                hint = when (state.keyHint) {
                     null -> null
-                    KeySource.USER -> R.string.ai_field_hint_user
-                    else -> R.string.ai_field_hint_included
+                    KeyHint.REPLACE -> R.string.ai_field_hint_user
+                    KeyHint.LEAVE_EMPTY -> R.string.ai_field_hint_included
+                    KeyHint.TYPE_KEY -> R.string.ai_field_hint_needs_key
                 }
             ),
             actions = actions.key,

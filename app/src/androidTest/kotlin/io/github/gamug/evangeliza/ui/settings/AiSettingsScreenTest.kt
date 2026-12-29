@@ -115,6 +115,10 @@ class AiSettingsScreenTest {
         composeRule.onNodeWithTag(providerTag("gemini")).assertIsSelected()
         composeRule.onNodeWithTag(providerTag("deepseek")).assertIsNotSelected()
         composeRule.onNodeWithText("Este proveedor necesita tu clave").assertExists()
+        composeRule.onNodeWithText("Escribe tu clave de API").assertExists()
+        composeRule.onAllNodesWithText(
+            "Déjalo vacío para usar la clave incluida"
+        ).assertCountEquals(0)
         composeRule.onNodeWithText(
             "Tu pregunta y los versículos que la app encuentre se envían a Google Gemini."
         ).assertExists()
@@ -259,6 +263,10 @@ class AiSettingsScreenTest {
         show()
 
         composeRule.onNodeWithText("Este proveedor necesita tu clave").assertExists()
+        composeRule.onNodeWithText("Escribe tu clave de API").assertExists()
+        composeRule.onAllNodesWithText(
+            "Déjalo vacío para usar la clave incluida"
+        ).assertCountEquals(0)
         composeRule.onAllNodesWithTag(AI_REMOVE_TAG).assertCountEquals(0)
     }
 
@@ -269,6 +277,10 @@ class AiSettingsScreenTest {
         show()
 
         composeRule.onNodeWithText("Este proveedor necesita tu clave").assertExists()
+        composeRule.onNodeWithText("Escribe tu clave de API").assertExists()
+        composeRule.onAllNodesWithText(
+            "Déjalo vacío para usar la clave incluida"
+        ).assertCountEquals(0)
         composeRule.onNodeWithTag(AI_REMOVE_TAG).assertExists()
         composeRule.onAllNodesWithText(FAKE_SAVED_KEY).assertCountEquals(0)
     }

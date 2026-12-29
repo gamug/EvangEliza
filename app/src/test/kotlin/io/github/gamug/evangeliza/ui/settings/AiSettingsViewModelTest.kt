@@ -102,6 +102,44 @@ class AiSettingsViewModelTest {
     }
 
     @Test
+    fun theEmptyFieldHintFollowsTheKeySource() = runTest {
+        val included = viewModel()
+        advanceUntilIdle()
+        assertEquals(KeyHint.LEAVE_EMPTY, included.ready().keyHint)
+
+        included.choose(openai)
+        advanceUntilIdle()
+        assertEquals(KeyHint.TYPE_KEY, included.ready().keyHint)
+
+        included.onKeyChange(TYPED)
+        included.save()
+        advanceUntilIdle()
+        assertEquals(KeyHint.REPLACE, included.ready().keyHint)
+    }
+
+    @Test
+    fun aDeepSeekWithoutAnyKeyAndAnUnreadableKeyAskForTheKey() = runTest {
+        val debugBuild = viewModel(defaultKey = "")
+        advanceUntilIdle()
+        assertEquals(KeyHint.TYPE_KEY, debugBuild.ready().keyHint)
+
+        repository.keys["deepseek"] = SAVED
+        repository.unreadable.add("deepseek")
+        val unreadable = viewModel()
+        advanceUntilIdle()
+        assertEquals(KeyHint.TYPE_KEY, unreadable.ready().keyHint)
+    }
+
+    @Test
+    fun noHintWhileTheKeySourceIsUnknown() = runTest {
+        settings.failReads = true
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertNull(viewModel.ready().keyHint)
+    }
+
+    @Test
     fun aSavedReadableKeyIsUsedAndCanBeRemoved() = runTest {
         repository.keys["deepseek"] = SAVED
         val viewModel = viewModel()

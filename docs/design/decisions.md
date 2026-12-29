@@ -50,3 +50,4 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 26 | 2026-12-28 | Where the chosen AI provider is saved | A row `ai.provider` in the existing `setting` table, like the theme; no new table or migration | settings-ai |
 | 27 | 2026-12-28 | What Settings > IA does with a typed key that has characters no provider accepts | Save it as today; the first question fails as the authentication error and leads back to the screen; no new wording | settings-ai |
 | 28 | 2026-12-28 | What the rejected-key banner says for OpenAI, Gemini and Anthropic, which have no included key | "Revisa tu clave." (DeepSeek keeps "Revisa tu clave o vuelve a la clave incluida.") | settings-ai |
+| 29 | 2026-12-28 | What the empty key field hint says when the provider has no included key | "Escribe tu clave de API"; the hint "Déjalo vacío para usar la clave incluida" shows only with the included key | settings-ai |

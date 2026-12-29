@@ -24,6 +24,15 @@ sealed interface AiSettingsState {
         /** The field and its buttons work only when both the provider and its key were read. */
         val controlsEnabled: Boolean get() = selected != null && keySource != null
 
+        /** The placeholder of the empty field; none while the key source is unknown (answer 29). */
+        val keyHint: KeyHint?
+            get() = when (keySource) {
+                null -> null
+                KeySource.USER -> KeyHint.REPLACE
+                KeySource.INCLUDED -> KeyHint.LEAVE_EMPTY
+                KeySource.MISSING, KeySource.UNREADABLE -> KeyHint.TYPE_KEY
+            }
+
         /** A blank text would remove the key, so it cannot be saved. */
         val canSave: Boolean get() = controlsEnabled && !typedKey.isBlank
 
@@ -31,6 +40,18 @@ sealed interface AiSettingsState {
         val canRemove: Boolean
             get() = keySource == KeySource.USER || keySource == KeySource.UNREADABLE
     }
+}
+
+/** What the empty key field says. */
+enum class KeyHint {
+    /** A key is saved: "Escribe una clave nueva para reemplazarla". */
+    REPLACE,
+
+    /** The included key serves the provider: "Déjalo vacío para usar la clave incluida". */
+    LEAVE_EMPTY,
+
+    /** No key is usable: "Escribe tu clave de API". */
+    TYPE_KEY
 }
 
 /** One notice of S-21. */

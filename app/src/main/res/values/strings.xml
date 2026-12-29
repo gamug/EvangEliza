@@ -140,6 +140,7 @@
     <string name="ai_status_needs_key">Este proveedor necesita tu clave</string>
     <string name="ai_field_label">Tu clave de API</string>
     <string name="ai_field_hint_user">Escribe una clave nueva para reemplazarla</string>
+    <string name="ai_field_hint_needs_key">Escribe tu clave de API</string>
     <string name="ai_field_hint_included">Déjalo vacío para usar la clave incluida</string>
     <string name="ai_show_key">Mostrar clave</string>
     <string name="ai_hide_key">Ocultar clave</string>
