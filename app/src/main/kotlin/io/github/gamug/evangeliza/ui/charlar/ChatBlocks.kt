@@ -94,6 +94,20 @@ internal fun NoResultsBlock(modifier: Modifier = Modifier) {
     )
 }
 
+/** "No se encontraron versículos para tu pregunta"; it is read aloud when it appears. */
+@Composable
+internal fun NoVersesBlock(modifier: Modifier = Modifier) {
+    EmptyBlock(
+        icon = R.drawable.ic_tab_search,
+        title = R.string.charlar_no_verses_title,
+        body = stringResource(R.string.charlar_no_verses_body),
+        tag = CharlarTags.NO_VERSES,
+        modifier = modifier.semantics(mergeDescendants = true) {
+            liveRegion = LiveRegionMode.Polite
+        }
+    )
+}
+
 /** Three skeleton cards and the polite "Buscando…". */
 @Composable
 internal fun SkeletonCards(modifier: Modifier = Modifier) {

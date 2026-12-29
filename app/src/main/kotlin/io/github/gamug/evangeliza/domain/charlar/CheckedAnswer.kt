@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.domain.charlar
 
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.domain.reading.Verse
+import io.github.gamug.evangeliza.domain.reading.passageReference
 
 /**
  * Domain layer (adr-008): one verified citation. [verses] is one verse, or consecutive verses of one chapter, and
@@ -46,6 +47,16 @@ data class CheckedAnswer(
                 }
             }
         }
+}
+
+/** Domain layer: the reference of the citation, such as "Efesios 2:9-10", with the book names of the version. */
+fun Citation.reference(books: Map<Int, String>): String {
+    val first = verses.first().id
+    return passageReference(
+        books[first.book].orEmpty(),
+        first.chapter,
+        listOf(first.verse..verses.last().id.verse)
+    )
 }
 
 /** True when [next] is the verse after [previous] in the same chapter. */

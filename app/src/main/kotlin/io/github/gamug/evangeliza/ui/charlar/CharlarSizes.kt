@@ -16,3 +16,4 @@ internal val TARGET = Dp(value = 48f)
 internal val BORDER = Dp(value = 1f)
 internal val ICON = Dp(value = 24f)
 internal val ICON_SMALL = Dp(value = 18f)
+internal const val DISABLED_ALPHA = 0.45f

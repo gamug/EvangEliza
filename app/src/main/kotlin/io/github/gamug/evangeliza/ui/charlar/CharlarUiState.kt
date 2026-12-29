@@ -1,7 +1,11 @@
 package io.github.gamug.evangeliza.ui.charlar
 
+import io.github.gamug.evangeliza.domain.ErrorCode
+import io.github.gamug.evangeliza.domain.charlar.CheckedAnswer
+import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.search.BuscarItem
 import io.github.gamug.evangeliza.domain.search.EffortMode
+import io.github.gamug.evangeliza.domain.settings.AiNoticeStatus
 import io.github.gamug.evangeliza.ui.navigation.PassageLink
 
 /** What the Charlar screen shows: the chat so far, the field and the mode of the next message. */
@@ -11,11 +15,28 @@ data class CharlarUiState(
     val versionName: String = "",
     val messages: List<ChatMessage> = emptyList(),
     val busy: Boolean = false,
-    /** Counts the drafts that came from another tab; the field takes [draft] again each time it grows. */
+    /**
+     * Counts every draft set from outside the field: one that came from another tab, and the field cleared by an
+     * AI question. The field takes [draft] again each time it grows.
+     */
     val arrivals: Int = 0,
     /** The download card of the version being read; see [visibleDownloadCard]. */
-    val download: DownloadCard? = null
+    val download: DownloadCard? = null,
+    /** The notice "Antes de preguntar"; no question goes to an AI mode while it is [AiNoticeStatus.UNKNOWN]. */
+    val notice: AiNoticeStatus = AiNoticeStatus.UNKNOWN
 )
+
+/** True when the mode sends the question to the AI provider. */
+internal val EffortMode.usesAi: Boolean get() = this != EffortMode.BUSCAR
+
+/** The send button and the keyboard action work: a letter or digit, no run on, and the notice known in an AI mode. */
+internal val CharlarUiState.canSend: Boolean
+    get() = !busy && draft.any { it.isLetterOrDigit() } &&
+        (!mode.usesAi || notice != AiNoticeStatus.UNKNOWN)
+
+/** The notice card shows in an AI mode until the Reader acknowledges it, never in Buscar. */
+internal val CharlarUiState.showsNotice: Boolean
+    get() = mode.usesAi && notice == AiNoticeStatus.PENDING
 
 /** One entry of the chat log. */
 sealed interface ChatMessage {
@@ -47,6 +68,17 @@ sealed interface BlockBody {
 
     data object Failed : BlockBody
 
+    /** Buscar en detalle is at [phase]; the line of the phase shows. */
+    data class Waiting(val phase: DetallePhase) : BlockBody
+
+    /** The checked answer; [books] are the names of the books of its version. */
+    data class Answer(val answer: CheckedAnswer, val books: Map<Int, String>) : BlockBody
+
+    data object NoVerses : BlockBody
+
+    /** An AI run failed with [code]. */
+    data class AnswerFailed(val code: ErrorCode) : BlockBody
+
     /** The [mode] needs the AI provider, which is not available yet. */
     data class Unavailable(val mode: EffortMode) : BlockBody
 }
@@ -60,12 +92,17 @@ sealed interface CharlarEvent {
     data class ModeAnnounced(val mode: EffortMode) : CharlarEvent
 
     data class DownloadAnnounced(val announcement: DownloadAnnouncement) : CharlarEvent
+
+    /** An AI question was sent: the screen clears what it said before. */
+    data object AnswerAwaited : CharlarEvent
+
+    /** The answer is on the screen: it is read aloud once. */
+    data object AnswerReady : CharlarEvent
 }
 
-/** The download card only shows in the AI modes: Buscar needs no download. */
+/** The download card only shows in an AI mode, after the notice: Buscar needs no download. */
 internal fun CharlarUiState.visibleDownloadCard(): DownloadCard? = download?.takeIf {
-    mode !=
-        EffortMode.BUSCAR
+    mode.usesAi && notice == AiNoticeStatus.SEEN
 }
 
 internal fun CharlarUiState.withBody(blockId: Int, body: BlockBody): CharlarUiState = copy(
@@ -99,6 +136,7 @@ internal fun CharlarUiState.withQueryMode(id: Int, mode: EffortMode): CharlarUiS
 /** The query of a block that can be asked again (a failure or the unavailable banner), unless a run is on. */
 internal fun CharlarUiState.queryToRerun(blockId: Int): ChatMessage.Query? {
     val block = block(blockId) ?: return null
-    val again = block.body is BlockBody.Failed || block.body is BlockBody.Unavailable
+    val again = block.body is BlockBody.Failed || block.body is BlockBody.Unavailable ||
+        block.body is BlockBody.AnswerFailed
     return if (busy || !again) null else query(block.queryId)
 }

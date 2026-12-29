@@ -3,14 +3,16 @@ package io.github.gamug.evangeliza.ui.charlar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
+import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.search.BuscarItem
 import io.github.gamug.evangeliza.domain.search.EffortMode
-import io.github.gamug.evangeliza.domain.search.EffortRouting
 import io.github.gamug.evangeliza.domain.search.PassageTarget
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
+import io.github.gamug.evangeliza.domain.settings.AiNotice
 import io.github.gamug.evangeliza.ui.navigation.CharlarArrival
 import io.github.gamug.evangeliza.ui.navigation.PassageLink
 import kotlin.time.Duration
@@ -30,6 +32,9 @@ import kotlinx.coroutines.launch
 /** The skeleton cards show when an answer takes longer than this (AC-FR015-01). */
 private val SKELETON_DELAY = 300.milliseconds
 
+/** How Buscar shows its wait: the skeleton cards after [skeletonDelay], and the optional [timing] report. */
+class BuscarDisplay(val skeletonDelay: Duration = SKELETON_DELAY, val timing: BuscarTiming? = null)
+
 /**
  * S-13 (FR-015, FR-049): the chat of the Charlar tab. A message goes to the router in the mode
  * chosen when it was sent; earlier messages never change, and a version change never re-runs them.
@@ -39,8 +44,8 @@ class CharlarViewModel(
     private val resolveVersion: ResolveReadingVersion,
     activeVersion: ActiveVersion,
     vectorDownloads: VectorDownloads,
-    private val skeletonDelay: Duration = SKELETON_DELAY,
-    private val timing: BuscarTiming? = null
+    private val aiNotice: AiNotice,
+    private val display: BuscarDisplay = BuscarDisplay()
 ) : ViewModel() {
     private val _state = MutableStateFlow(CharlarUiState())
     val state: StateFlow<CharlarUiState> = _state.asStateFlow()
@@ -66,6 +71,10 @@ class CharlarViewModel(
             }
         }
         viewModelScope.launch {
+            aiNotice.status.collect { status -> _state.update { it.copy(notice = status) } }
+        }
+        viewModelScope.launch { aiNotice.load() }
+        viewModelScope.launch {
             download.card.collect { card -> _state.update { it.copy(download = card) } }
         }
         viewModelScope.launch {
@@ -86,11 +95,19 @@ class CharlarViewModel(
         _events.trySend(CharlarEvent.ModeAnnounced(mode))
     }
 
-    /** Sends the field as a new message; the text stays in the field. A blank field or a busy chat does nothing. */
+    /** "Entendido": the notice is acknowledged for good. */
+    fun acknowledgeNotice() {
+        viewModelScope.launch { aiNotice.acknowledge() }
+    }
+
+    /**
+     * Sends the field as a new message. Buscar keeps the text in the field; an AI mode clears it and counts an
+     * arrival, and its first question acknowledges the notice. A field that [canSend] refuses does nothing.
+     */
     fun submit() {
         val current = _state.value
+        if (!current.canSend) return
         val text = current.draft.trim()
-        if (text.isEmpty() || current.busy) return
         download.dismiss()
         val query = ChatMessage.Query(nextId++, text, current.mode)
         val block = ChatMessage.Block(
@@ -100,7 +117,16 @@ class CharlarViewModel(
             versionName = current.versionName,
             body = BlockBody.Searching(skeleton = false)
         )
-        _state.update { it.copy(messages = it.messages + query + block, busy = true) }
+        val ai = query.mode.usesAi
+        _state.update {
+            it.copy(
+                messages = it.messages + query + block,
+                busy = true,
+                draft = if (ai) "" else it.draft,
+                arrivals = if (ai) it.arrivals + 1 else it.arrivals
+            )
+        }
+        if (ai) acknowledgeNotice()
         run(block.id, query.mode, text)
     }
 
@@ -146,17 +172,29 @@ class CharlarViewModel(
         _state.update {
             it.withBody(blockId, BlockBody.Searching(skeleton = false)).copy(busy = true)
         }
+        if (mode.usesAi) _events.trySend(CharlarEvent.AnswerAwaited)
         val started = TimeSource.Monotonic.markNow()
         running = viewModelScope.launch {
-            val skeleton = launch {
-                delay(skeletonDelay)
-                _state.update { it.withBody(blockId, BlockBody.Searching(skeleton = true)) }
+            // The skeleton is the wait of Buscar; an AI run shows its own phase line.
+            val skeleton = if (mode.usesAi) {
+                null
+            } else {
+                launch {
+                    delay(display.skeletonDelay)
+                    _state.update { it.withBody(blockId, BlockBody.Searching(skeleton = true)) }
+                }
             }
-            val answer = versionOrNull()?.let { router.route(mode, text, it) }
-            skeleton.cancel()
+            // The phases arrive off the main thread: they only update the state.
+            val answer = versionOrNull()?.let { version ->
+                router.route(mode, text, version) { phase ->
+                    _state.update { it.withBody(blockId, BlockBody.Waiting(phase)) }
+                }
+            }
+            skeleton?.cancel()
             answer?.passageLink()?.let { _events.trySend(CharlarEvent.OpenPassage(it)) }
-            _state.update { it.answered(blockId, answer) }
-            timing?.report(started.elapsedNow())
+            _state.update { it.answered(blockId, mode, answer) }
+            if (answer is EffortAnswer.Detalle) _events.trySend(CharlarEvent.AnswerReady)
+            display.timing?.report(started.elapsedNow())
         }
     }
 

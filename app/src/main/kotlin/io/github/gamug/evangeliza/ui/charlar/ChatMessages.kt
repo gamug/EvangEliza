@@ -71,7 +71,7 @@ internal fun QueryBubble(text: String, modifier: Modifier = Modifier) {
 
 /** The full-width block that answers a query. */
 @Composable
-internal fun AnswerBlock(
+internal fun ChatBlock(
     block: ChatMessage.Block,
     actions: CharlarActions,
     modifier: Modifier = Modifier
@@ -93,6 +93,19 @@ internal fun AnswerBlock(
         is BlockBody.Failed -> FailedBlock(block.id, actions.banner, modifier)
 
         is BlockBody.Unavailable -> UnavailableBanner(block.id, actions.banner, modifier)
+
+        is BlockBody.Waiting -> WaitingLine(body.phase, modifier)
+
+        is BlockBody.Answer -> AnswerView(
+            body,
+            onOpenCitation = { actions.banner.onOpenCitation(it, block) },
+            modifier = modifier
+        )
+
+        is BlockBody.NoVerses -> NoVersesBlock(modifier)
+
+        // TASK-107 gives each failure its own banner.
+        is BlockBody.AnswerFailed -> FailedBlock(block.id, actions.banner, modifier)
     }
 }
 

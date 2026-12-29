@@ -4,10 +4,10 @@ import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.data.search.semantic.FakeSearchAssets.Companion.INDEX
 import io.github.gamug.evangeliza.data.search.semantic.FakeSearchAssets.Companion.INDEX_FILE
 import io.github.gamug.evangeliza.data.search.semantic.FakeSearchAssets.Companion.ONNX_SHA256
+import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
+import io.github.gamug.evangeliza.domain.charlar.EffortRouter
 import io.github.gamug.evangeliza.domain.reading.Verse
-import io.github.gamug.evangeliza.domain.search.EffortAnswer
 import io.github.gamug.evangeliza.domain.search.EffortMode
-import io.github.gamug.evangeliza.domain.search.EffortRouter
 import io.github.gamug.evangeliza.domain.search.ExactTextRepository
 import io.github.gamug.evangeliza.domain.search.ResolveReference
 import io.github.gamug.evangeliza.domain.search.SearchBuscar
@@ -165,12 +165,12 @@ class SearchOfflineGuardTest {
             SearchPreferences(FakeSettingsRepository(), logger),
             logger
         )
-        return EffortRouter(buscar)
+        return EffortRouter(buscar, reading, logger)
     }
 
     @Test
     fun aBuscarWordQueryOpensNoConnection() = runTest {
-        val answer = router().route(EffortMode.BUSCAR, "texto", versionInfo(VERSION))
+        val answer = router().route(EffortMode.BUSCAR, "texto", versionInfo(VERSION)) { }
 
         assertTrue(answer is EffortAnswer.Buscar)
         assertEquals(emptyList<URI>(), guard.selected)
@@ -178,7 +178,7 @@ class SearchOfflineGuardTest {
 
     @Test
     fun aBuscarReferenceOpensNoConnection() = runTest {
-        val answer = router().route(EffortMode.BUSCAR, "Juan 3:16", versionInfo(VERSION))
+        val answer = router().route(EffortMode.BUSCAR, "Juan 3:16", versionInfo(VERSION)) { }
 
         assertTrue(answer is EffortAnswer.Buscar)
         assertEquals(emptyList<URI>(), guard.selected)
@@ -186,7 +186,7 @@ class SearchOfflineGuardTest {
 
     @Test
     fun anAiModeRouteOpensNoConnection() = runTest {
-        val answer = router().route(EffortMode.BUSCAR_EN_DETALLE, "texto", versionInfo(VERSION))
+        val answer = router().route(EffortMode.BUSCAR_EN_DETALLE, "texto", versionInfo(VERSION)) { }
 
         assertEquals(EffortAnswer.Unavailable(EffortMode.BUSCAR_EN_DETALLE), answer)
         assertEquals(emptyList<URI>(), guard.selected)

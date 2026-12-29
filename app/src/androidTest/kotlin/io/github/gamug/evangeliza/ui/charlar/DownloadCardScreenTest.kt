@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.gamug.evangeliza.domain.search.EffortMode
+import io.github.gamug.evangeliza.domain.settings.AiNoticeStatus
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -60,7 +61,12 @@ class DownloadCardScreenTest {
         fontScale: Float = 1f,
         announcement: String = ""
     ) {
-        val state = CharlarUiState(mode = mode, versionName = V1909, download = card)
+        val state = CharlarUiState(
+            mode = mode,
+            versionName = V1909,
+            download = card,
+            notice = AiNoticeStatus.SEEN
+        )
         val charlar = CharlarActions(
             onDraftChange = {},
             onSubmit = {},

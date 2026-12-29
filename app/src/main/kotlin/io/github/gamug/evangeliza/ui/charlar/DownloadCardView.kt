@@ -63,6 +63,13 @@ private val BAR_HEIGHT = Dp(value = 4f)
 /** The icon, text and buttons of one card; [tint] is the colour of the icon. */
 private class Look(@DrawableRes val icon: Int, val tint: Color)
 
+/** The most the slot above the field may take: 40 % of the window height. */
+@Composable
+internal fun slotMaxHeight(): Dp {
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    return with(LocalDensity.current) { windowHeight.toDp() } * SLOT_SHARE
+}
+
 /**
  * The S-12 download card in its slot of S-13 (FR-045, FR-046). The slot scrolls when it would take more than 40 % of
  * the screen. Nothing on the card is a live region: changes are read through the screen's polite announcement.
@@ -75,8 +82,7 @@ internal fun DownloadCardView(
 ) {
     val colors = EvangelizaTheme.colors
     val shape = RoundedCornerShape(RADIUS_LG)
-    val windowHeight = LocalWindowInfo.current.containerSize.height
-    val maxHeight = with(LocalDensity.current) { windowHeight.toDp() } * SLOT_SHARE
+    val maxHeight = slotMaxHeight()
     var hadFocus by remember { mutableStateOf(false) }
     val primary = remember { FocusRequester() }
     val title = remember { FocusRequester() }

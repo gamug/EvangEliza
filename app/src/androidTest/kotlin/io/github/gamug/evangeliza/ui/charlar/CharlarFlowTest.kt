@@ -33,6 +33,7 @@ import io.github.gamug.evangeliza.ui.reader.menu.VERSE_MENU_ROW_TAG
 import io.github.gamug.evangeliza.ui.reader.rememberReaderScreens
 import io.github.gamug.evangeliza.ui.settings.rememberAjustesScreens
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -65,9 +66,11 @@ class CharlarFlowTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
+    private lateinit var container: FakeAppContainer
+
     @Before
     fun setUp() {
-        val container = FakeAppContainer(bibleWithJohn())
+        container = FakeAppContainer(bibleWithJohn())
         composeRule.setContent {
             EvangelizaTheme {
                 AppShell(
@@ -205,6 +208,49 @@ class CharlarFlowTest {
         assertTrue(typed.isNotBlank())
         composeRule.onAllNodesWithTag(CharlarTags.BUBBLE).assertCountEquals(0)
         composeRule.onAllNodesWithTag(CharlarTags.RESULTS).assertCountEquals(0)
+    }
+
+    private fun pickDetalle() {
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).performClick()
+        composeRule.onNodeWithTag(CharlarTags.MODE_BUTTON).performClick()
+        composeRule.onNodeWithTag(CharlarTags.MODE_DETALLE).performClick()
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodesWithTag(CharlarTags.NOTICE).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun theNoticeClosesWithEntendidoAndStaysClosed() {
+        pickDetalle()
+
+        composeRule.onNodeWithTag(CharlarTags.NOTICE_OK).performClick()
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithTag(CharlarTags.NOTICE).assertCountEquals(0)
+
+        composeRule.onNodeWithTag(TopLevelTab.Ajustes.tabTag).performClick()
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodesWithTag(CharlarTags.NOTICE).assertCountEquals(0)
+    }
+
+    @Test
+    fun anAiQuestionClearsTheFieldAndShowsTheUnavailableBanner() {
+        pickDetalle()
+
+        composeRule.onNodeWithTag(CharlarTags.FIELD).performTextInput("¿Qué es la fe?")
+        composeRule.onNodeWithTag(CharlarTags.SEND).performClick()
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodesWithTag(
+                CharlarTags.UNAVAILABLE
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val typed = composeRule.onNodeWithTag(CharlarTags.FIELD)
+            .fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        assertEquals("", typed)
+        composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertExists()
+        composeRule.onAllNodesWithTag(CharlarTags.NOTICE).assertCountEquals(0)
     }
 
     @Test

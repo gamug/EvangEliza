@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -92,7 +93,7 @@ internal fun ComposeField(
             keyboardOptions = KeyboardOptions(
                 imeAction = if (buscar) ImeAction.Search else ImeAction.Send
             ),
-            onKeyboardAction = KeyboardActionHandler { actions.onSubmit() },
+            onKeyboardAction = KeyboardActionHandler { if (state.canSend) actions.onSubmit() },
             lineLimits = TextFieldLineLimits.MultiLine(
                 minHeightInLines = 1,
                 maxHeightInLines = MAX_LINES
@@ -102,7 +103,7 @@ internal fun ComposeField(
                 FieldBox(placeholder(buscar), show = text.text.isEmpty(), inner)
             }
         )
-        SendButton(buscar, actions.onSubmit)
+        SendButton(buscar, state.canSend, actions.onSubmit)
     }
 }
 
@@ -136,14 +137,16 @@ private fun FieldBox(placeholder: String, show: Boolean, inner: @Composable () -
 }
 
 @Composable
-private fun SendButton(buscar: Boolean, onSubmit: () -> Unit) {
+private fun SendButton(buscar: Boolean, enabled: Boolean, onSubmit: () -> Unit) {
     val colors = EvangelizaTheme.colors
     val label =
         stringResource(if (buscar) R.string.charlar_send_buscar else R.string.charlar_send_detalle)
     IconButton(
         onClick = onSubmit,
+        enabled = enabled,
         modifier = Modifier
             .size(TARGET)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .testTag(CharlarTags.SEND)
     ) {
         Icon(

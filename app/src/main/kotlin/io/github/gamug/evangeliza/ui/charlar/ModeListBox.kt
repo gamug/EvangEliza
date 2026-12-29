@@ -47,7 +47,6 @@ import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 private val OPTION_MIN_HEIGHT = Dp(value = 56f)
 private val MENU_MIN_WIDTH = Dp(value = 280f)
 private val MENU_MAX_WIDTH = Dp(value = 360f)
-private const val DISABLED_ALPHA = 0.45f
 
 @get:StringRes
 internal val EffortMode.labelRes: Int

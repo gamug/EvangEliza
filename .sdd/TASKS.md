@@ -71,7 +71,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-105 — Show the notice, the wait, and the answer in Charlar
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-083, TASK-184, TASK-185
 - **Acceptance criteria:** AC-FR014-03, AC-FR019-01, AC-FR020-01, AC-FR049-02, AC-FR049-03

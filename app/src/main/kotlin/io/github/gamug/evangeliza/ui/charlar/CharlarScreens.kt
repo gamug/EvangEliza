@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.charlar
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,7 +41,10 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
             ),
             activeVersion = container.activeVersion,
             vectorDownloads = container.vectorDownloads,
-            timing = BuscarTiming(container.debugDiagnostics, container.logger)
+            aiNotice = container.aiNotice,
+            display = BuscarDisplay(
+                timing = BuscarTiming(container.debugDiagnostics, container.logger)
+            )
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -60,14 +64,7 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
                     keyboard?.show()
                 }
 
-                is CharlarEvent.ModeAnnounced -> announcement = resources.getString(
-                    R.string.charlar_mode_announce,
-                    resources.getString(event.mode.labelRes)
-                )
-
-                is CharlarEvent.DownloadAnnounced ->
-                    announcement =
-                        event.announcement.text(resources)
+                else -> announcement = event.announcementText(resources)
             }
         }
     }
@@ -79,6 +76,20 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
     }
     val actions = rememberActions(viewModel, navigation.openSearchSettings)
     CharlarScreen(state, actions, announcement = announcement, fieldFocus = focus)
+}
+
+/** What a screen reader hears for an event; an answer that is awaited clears what was said before. */
+private fun CharlarEvent.announcementText(resources: Resources): String = when (this) {
+    is CharlarEvent.ModeAnnounced -> resources.getString(
+        R.string.charlar_mode_announce,
+        resources.getString(mode.labelRes)
+    )
+
+    is CharlarEvent.DownloadAnnounced -> announcement.text(resources)
+
+    is CharlarEvent.AnswerReady -> resources.getString(R.string.charlar_answer_ready)
+
+    else -> ""
 }
 
 @Composable
@@ -99,7 +110,8 @@ private fun rememberActions(
                 viewModel.download::pause,
                 viewModel.download::cancel,
                 viewModel.download::dismiss
-            )
+            ),
+            onAcknowledgeNotice = viewModel::acknowledgeNotice
         ),
         onOpenSearchSettings = openSearchSettings
     )
