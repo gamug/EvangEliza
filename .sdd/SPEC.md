@@ -582,6 +582,16 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN no network request is made
   ```
 
+- **AC-FR014-03:**
+
+  ```gherkin
+  SCENARIO: Privacy notice before the first question
+    GIVEN an AI mode is selected and the notice was never acknowledged
+    WHEN the Reader looks at Charlar, with or without earlier messages
+    THEN the notice says that the question and the verses found are sent to the chosen provider
+    AND nothing is sent before the notice was shown
+  ```
+
 - **AC-FR015-01:** `US-004` SCENARIO 1 in section 3 of `docs/PRODUCT.md` (reference and text shown), as written.
 
 - **AC-FR015-02:**
@@ -1002,6 +1012,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     GIVEN one or more messages selected in the Charlar chat
     WHEN the Reader looks at the selection actions
     THEN Copiar, Compartir, and "Crear prédica" are offered
+    AND "Crear prédica" is disabled until the selection holds a checked verse or a Buscar result
     WHEN the Reader taps "Crear prédica"
     THEN the system generates a structured preaching text in Spanish grounded in the selected messages and their verified `[v:b-c-v]` citations
     AND shows it as a message in the chat with Copiar and Compartir, and creates no sermon project
@@ -1014,6 +1025,16 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     GIVEN a "Crear prédica" generation response
     WHEN citations are rendered
     THEN 100% of the interactive citations match the sent `[v:b-c-v]` verses and unverified tags are dropped
+  ```
+
+- **AC-FR051-03:**
+
+  ```gherkin
+  SCENARIO: Data sent by Crear prédica
+    GIVEN the Reader taps "Crear prédica" for the first time
+    WHEN the notice is shown
+    THEN nothing is sent before the Reader accepts it, and it is not shown again after that
+    AND the request holds only the approved instructions, the selected messages, and the verses they cite or show
   ```
 
 ## Traceability

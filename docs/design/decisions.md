@@ -51,3 +51,25 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 27 | 2026-12-28 | What Settings > IA does with a typed key that has characters no provider accepts | Save it as today; the first question fails as the authentication error and leads back to the screen; no new wording | settings-ai |
 | 28 | 2026-12-28 | What the rejected-key banner says for OpenAI, Gemini and Anthropic, which have no included key | "Revisa tu clave." (DeepSeek keeps "Revisa tu clave o vuelve a la clave incluida.") | settings-ai |
 | 29 | 2026-12-28 | What the empty key field hint says when the provider has no included key | "Escribe tu clave de API"; the hint "Déjalo vacío para usar la clave incluida" shows only with the included key | settings-ai |
+| 30 | 2026-12-29 | Whether the page draws the notice and the prédica dialog | Yes, both; the pages are approved again (TASK-184) | charlar |
+| 31 | 2026-12-29 | When "Antes de preguntar" shows (changes U-10) | In any AI mode, also in a chat with messages, until acknowledged | charlar |
+| 32 | 2026-12-29 | The notice state cannot be read | Show the card | charlar |
+| 33 | 2026-12-29 | When "Antes de crear la prédica" shows (changes U-12) | Once, always, even if the first notice was accepted | charlar |
+| 34 | 2026-12-29 | Crear prédica without a checked verse | Disabled until the selection holds a checked verse or a Buscar result | charlar |
+| 35 | 2026-12-29 | Mode used by Reintentar | The original mode | charlar |
+| 36 | 2026-12-29 | The version cannot be read in an AI mode | "Motivo: ocurrió un error inesperado." | charlar |
+| 37 | 2026-12-29 | An answer with nothing left after checking | The same banner, with Reintentar | charlar |
+| 38 | 2026-12-29 | Version opened from the preview | The active version | citation-preview |
+| 39 | 2026-12-29 | Text of Tradiciones | The model's text only, with the same blocks inside | charlar |
+| 40 | 2026-12-29 | Order under the answer | Dropped note, then truncated line | charlar |
+| 41 | 2026-12-29 | Compartir and a long question in the answer sheet | Compartir closes the sheet; the question wraps fully | answer-sheet |
+| 42 | 2026-12-29 | Copy format | Designer's recommendations accepted; several chips are "(X; Y, RV 1909)"; one ending for a joined copy | answer-sheet, charlar |
+| 43 | 2026-12-29 | Preguntar a la IA with separate verses | Fill the whole reference | verse-menu |
+| 44 | 2026-12-29 | Messages from several versions in Crear prédica | The version of the last selected message with verses | charlar |
+| 45 | 2026-12-29 | A selection over 30,000 characters | "No se pudo crear la prédica" / "Motivo: elegiste demasiados mensajes." / "Elige menos mensajes y vuelve a intentarlo.", no Reintentar | charlar |
+| 46 | 2026-12-29 | A prédica cut by the provider | Show it with "La prédica quedó incompleta porque el proveedor la cortó." | charlar |
+| 47 | 2026-12-29 | A prédica without any known heading, or without a title | Error banner (the unexpected error) when no heading is known; a missing title is left out | charlar |
+| 48 | 2026-12-29 | Back while a prédica is being made | The user's dialog text, exactly as typed, with Continuar and Quedarme, and an Android notification when done; the open points are asked before TASK-188 | charlar |
+| 49 | 2026-12-29 | The privacy sentence in Ajustes > IA and Ajustes > Privacidad | Add "Al crear una prédica, también se envían los mensajes que elijas." to both; both pages are approved again | settings-ai, settings-privacy |
+| 50 | 2026-12-29 | Prédica failure texts for a provider error and an unexpected error | The approved reasons, with "Tus mensajes siguen seleccionados. Inténtalo de nuevo en unos minutos." and "Tus mensajes siguen seleccionados. Inténtalo de nuevo." | charlar |
+| 51 | 2026-12-29 | Selecting messages while a question is being answered | Allowed; Crear prédica stays disabled until the answer arrives | charlar |
