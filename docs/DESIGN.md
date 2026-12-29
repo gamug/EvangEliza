@@ -3461,6 +3461,7 @@ Gap states and option C (the rows that the mockups now show or that the check fo
 | --- | --- | --- | --- |
 | S-21 | Tu pregunta y los versículos que la app encuentre se envían a DeepSeek. | visible | aprobada |
 | S-21 | Tu pregunta y los versículos que la app encuentre se envían a Google Gemini. | visible | aprobada |
+| S-21 | Al crear una prédica, también se envían los mensajes que elijas. | visible | pendiente (decisión 49 de decisions.md, TASK-184) |
 | S-21 | No se pudo guardar | visible | SPEC |
 | S-21 | Reintentar | visible | aprobada |
 | S-21 | Clave guardada | visible | aprobada |
@@ -3472,6 +3473,7 @@ Gap states and option C (the rows that the mockups now show or that the check fo
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-22 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. | visible | aprobada |
+| S-22 | Al crear una prédica, también se envían los mensajes que elijas. | visible | pendiente (decisión 49 de decisions.md, TASK-184) |
 | S-22 | No hay chats guardados. | visible | aprobada |
 
 Totales: the three new screens add 54 textos (7 SPEC, 42 aprobada, 5 datos). The gap states and option C add 35 textos (2 SPEC, 30 aprobada, 3 datos), of which 7 are colour rows of S-08. Together, TASK-041 adds 89 textos: 9 SPEC, 72 aprobada, 8 datos. The total of the 17 mockups of TASK-040 (802 textos) is not edited; the inventory of the 20 mockups is that table plus these additions, minus the 23 replaced rows.
@@ -3686,7 +3688,7 @@ The third row of the mode list box. It is disabled with the reason "llega en una
 ### Selección de mensajes y Crear prédica
 
 - Selection (U-11): a long-press starts it. TalkBack users get the action "Seleccionar mensaje" on each message. The contextual bar shows the close, the count, Copiar, Compartir and "Crear prédica". Copiar and Compartir follow U-12. The snackbar "Mensajes copiados" shows only on API 26 to 32 (as C-19).
-- Crear prédica (U-12): the request runs inside S-13. The line "Creando la prédica…" shows and the actions of the bar are disabled while it runs. On success the prédica appears as a message (U-20) after the last selected message and the selection ends. On failure a .banner.is-error "No se pudo crear la prédica" shows with the reason, Reintentar and, for a rejected key, "Abrir ajustes de IA"; the selection is kept ("Tus mensajes siguen seleccionados. …"). The reasons are the four of the TASK-038 failure table.
+- Crear prédica (U-12): the request runs inside S-13. The line "Creando la prédica…" shows and the actions of the bar are disabled while it runs. On success the prédica appears as a message (U-20) after the last selected message and the selection ends. On failure a .banner.is-error "No se pudo crear la prédica" shows with the reason, Reintentar and, for a rejected key, "Abrir ajustes de IA"; the selection is kept ("Tus mensajes siguen seleccionados. …"). The reasons are the four of the TASK-038 failure table, plus three added on 2026-12-29 (`docs/design/decisions.md`, answers 45 and 50): "Motivo: elegiste demasiados mensajes." (body "Elige menos mensajes y vuelve a intentarlo.", no Reintentar), "Motivo: el proveedor de IA tuvo un error." (body "Tus mensajes siguen seleccionados. Inténtalo de nuevo en unos minutos.") and "Motivo: ocurrió un error inesperado." (body "Tus mensajes siguen seleccionados. Inténtalo de nuevo."). Crear prédica is disabled until the selection holds a checked verse or a Buscar result (answer 34), and selecting is allowed while a question is answered (answer 51). A prédica cut by the provider shows the line "La prédica quedó incompleta porque el proveedor la cortó." under the dropped-citation note, with no Reintentar (answers 40 and 46).
 - The prédica message (U-20): label, title, sections and chips as in U-20. Verified chips open S-15 (C-8). A dropped citation is never a link and never appears in the copy; the group F note reads "Se omitieron N citas que no pudieron verificarse" (singular "Se omitió 1 cita que no pudo verificarse") with Detalles. It is a draft: no sermon project is created (FR-051).
 - With "Guardar historial" off, the prédica stays in the chat only for the session, like every message.
 
@@ -3750,6 +3752,22 @@ The file declares 27 states, in this order (the first is what the tab opens). Th
 | creating | the line "Creando la prédica…" | AC-FR051-01 |
 | create-error | airplane mode; the banner "No se pudo crear la prédica" with the reason and Reintentar; the selection kept | AC-FR051-01, AC-FR021-01 |
 | predica | the question, the answer and the prédica message built from Efesios 2:8-10 and Santiago 2:17, with one dropped-citation note | AC-FR051-01, AC-FR051-02 |
+
+#### Estados añadidos a screens/charlar.html (TASK-184)
+
+The v2 page keeps its four state sections (`#filled`, `#empty`, `#loading`, `#error`, chosen by the URL hash) and adds figures that have their own ids, so a link such as `screens/charlar.html#predica-notice` reaches one. The wording is the approved text already listed above; the only new strings are the ones of answers 45 and 50 of `docs/design/decisions.md`.
+
+| id | Section | Qué muestra | AC |
+| --- | --- | --- | --- |
+| predica-notice | filled | the dialog "Antes de crear la prédica" (Cancelar, Continuar) over the selection | AC-FR051-03, AC-FR014-03 |
+| predica-disabled | filled | the selection without a checked verse or a Buscar result; Crear prédica disabled | AC-FR051-01 |
+| predica-truncated | filled | a prédica cut by the provider: the dropped-citation note, then "La prédica quedó incompleta porque el proveedor la cortó."; no Reintentar | AC-FR051-01 |
+| notice-empty | empty | the card "Antes de preguntar" in an empty AI chat | AC-FR014-03 |
+| notice-chat | empty | the same card in a chat that already has messages | AC-FR014-03 |
+| select-while-waiting | loading | a message selected while the answer is awaited; Crear prédica disabled | AC-FR051-01 |
+| predica-too-many | error | "No se pudo crear la prédica" with "Motivo: elegiste demasiados mensajes."; no Reintentar | AC-FR051-01 |
+| predica-server | error | the same title with "Motivo: el proveedor de IA tuvo un error." and Reintentar | AC-FR051-01 |
+| predica-unknown | error | the same title with "Motivo: ocurrió un error inesperado." and Reintentar | AC-FR051-01 |
 
 #### Estados de vector-download.html
 
