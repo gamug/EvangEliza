@@ -49,7 +49,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-184 — Add the missing states to the Charlar page
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-151
 - **Acceptance criteria:** AC-FR014-03, AC-FR051-01, AC-FR051-03
