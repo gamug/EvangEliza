@@ -9,13 +9,14 @@ import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 class FakeSettingsRepository : SettingsRepository {
     val stored = mutableMapOf<String, String>()
     var failReads = false
+    var readFailure = ErrorCode.STORAGE
     var failWrites = false
     var reads = 0
     var writes = 0
 
     override suspend fun <T> get(key: SettingKey<T>): T? {
         reads++
-        if (failReads) throw DomainException(ErrorCode.STORAGE, "read failed")
+        if (failReads) throw DomainException(readFailure, "read failed")
         return stored[key.name]?.let(key.decode)
     }
 

@@ -4,6 +4,8 @@ import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
+import io.github.gamug.evangeliza.domain.charlar.AnswerInDetail
+import io.github.gamug.evangeliza.domain.charlar.SelectedProvider
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
 import io.github.gamug.evangeliza.domain.provider.ProviderSelection
@@ -13,6 +15,7 @@ import io.github.gamug.evangeliza.domain.search.EffortRouting
 import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
+import io.github.gamug.evangeliza.domain.settings.AiNotice
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SearchPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
@@ -37,6 +40,9 @@ interface AppContainer {
     val vectorDownloads: VectorDownloads
     val providerKeys: ProviderKeys
     val providerSelection: ProviderSelection
+    val selectedProvider: SelectedProvider
+    val answerInDetail: AnswerInDetail
+    val aiNotice: AiNotice
 
     /** True in debug builds, which may log timings. */
     val debugDiagnostics: Boolean

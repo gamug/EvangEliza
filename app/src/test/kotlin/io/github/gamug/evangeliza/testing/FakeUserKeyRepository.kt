@@ -11,8 +11,10 @@ class FakeUserKeyRepository : UserKeyRepository {
     val unreadable = mutableSetOf<String>()
     var failPuts = false
     var failRemoves = false
+    var getFailure: ErrorCode? = null
 
     override suspend fun get(providerCode: String): Secret? {
+        getFailure?.let { throw DomainException(it, "keystore failed") }
         if (providerCode in unreadable) {
             throw DomainException(ErrorCode.AUTHENTICATION, "The saved key cannot be read")
         }

@@ -11,6 +11,9 @@ enum class TabsCardState(val code: String) {
     DISMISSED("dismissed")
 }
 
+/** What the store keeps about the "Antes de preguntar" notice (FR-014); no row means not seen. */
+enum class AiNoticeRecord(val code: String) { SEEN("seen") }
+
 /**
  * Every key of the settings store. Rows named `ai.user_key.*` hold encrypted API keys; they belong to
  * the key store (data/keys) and no key here may use that prefix.
@@ -59,5 +62,12 @@ object SettingKeys {
         name = "ai.provider",
         encode = ProviderPreset::code,
         decode = ProviderPresets::byCode
+    )
+
+    /** Any other stored value reads as absent, so the notice shows again. */
+    val AiNoticeKey = SettingKey<AiNoticeRecord>(
+        name = "onboarding.ai_notice",
+        encode = AiNoticeRecord::code,
+        decode = { stored -> AiNoticeRecord.entries.firstOrNull { it.code == stored } }
     )
 }

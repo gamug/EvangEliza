@@ -83,11 +83,7 @@ internal class ProviderFixture(
     init {
         val url = server.url(path).newBuilder().apply { if (host != null) host(host) }.build()
         val target = preset.copy(url = url.toString())
-        val http = ProviderHttp(lazy { client }, Dispatchers.IO)
-        provider = when (preset.adapter) {
-            AdapterKind.OPENAI_COMPATIBLE -> OpenAiCompatibleProvider(target, http)
-            AdapterKind.ANTHROPIC -> AnthropicProvider(target, http)
-        }
+        provider = DefaultAiProviderFactory(Dispatchers.IO) { client }.create(target)
     }
 
     val request = ChatRequest(INSTRUCTIONS, QUESTION)

@@ -60,7 +60,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-185 — Wire the providers to Buscar en detalle
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-099, TASK-104, TASK-133
 - **Acceptance criteria:** AC-FR018-01, AC-FR021-03
