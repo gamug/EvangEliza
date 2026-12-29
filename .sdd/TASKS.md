@@ -221,8 +221,9 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-040
 - **Depends on:** TASK-047, TASK-108, TASK-138
 - **Acceptance criteria:** AC-FR050-01
-- **Tier:** medium; research and a report with a clear method
+- **Tier:** strong; a decision that every export depends on, and a licence is hard to undo
 - **Trivial:** no; it ends in user decisions
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** User-approval gate, before any export. For each source in the graph, record the edition, the licence with its official page and date, and the attribution text; Nave's and the OpenBible cross-references first. Start from the notes in `ontology/`. Compare the numbering chapter by chapter for the 45 and 5 missing ordinals, the ranges and the alignment claims, and propose the exception table. If a licence cannot be verified, stop and ask the user. Record the decision in the WI-040 section of `.sdd/PLAN.md`. Verify: the approval is recorded; the gate passes.
 
 ### TASK-135 — Propose adr-024 for the graph files and store
@@ -233,7 +234,8 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** strong; the format is hard to change once published
 - **Trivial:** no; an architecture decision
-- **Action:** Add adr-024 (it replaces the adr-018 that earlier text cited and that was never written) with `Status: Proposed`: the schema, the vector file, the hosting, the size budget, and its relation to adr-005, adr-006, adr-010 and adr-019. The design draft is in the conversation of 2026-12-28: a read-only SQLite file plus a node-vector file, downloaded on demand; Room schema v3, P's index as it is, and P's vectors are rejected. Stop until the user accepts it. Verify: the approval is recorded; the gate passes.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Add adr-024, including the one exception to byte-identical output (the same SQLite version only, recorded in `meta`) for the user to approve, (it replaces the adr-018 that earlier text cited and that was never written) with `Status: Proposed`: the schema, the vector file, the hosting, the size budget, and its relation to adr-005, adr-006, adr-010 and adr-019. The design draft is in the conversation of 2026-12-28: a read-only SQLite file plus a node-vector file, downloaded on demand; Room schema v3, P's index as it is, and P's vectors are rejected. Stop until the user accepts it. Verify: the approval is recorded; the gate passes.
 
 ### TASK-153 — Write the graph exporter
 
@@ -243,7 +245,8 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** medium; clear design with listed checks
 - **Trivial:** no; a new format and several files
-- **Action:** Tests first, on invented data: each stop check, the allowed-source list, stop and resume equal to an uninterrupted run, changed inputs refused, `--restart`, and byte identity across hash seed, folder and line endings. Then write the exporter with the standard library only, and the shared progress helper. Set the progress library to `own code` in `config.yaml`, with its `Configuration Decisions` row and a new render. Verify: `python -m unittest discover -s tests`; the gate passes.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first, on invented data: each stop check, the allowed-source list, stop and resume equal to an uninterrupted run, changed inputs refused, `--restart`, and byte identity across hash seed, folder and line endings. Then write the exporter with the standard library only, and the shared progress helper (the user chose own progress code on 2026-12-28). Set the progress library to `own code` in `config.yaml`, with its `Configuration Decisions` row and a new render. Verify: `python -m unittest discover -s tests`; the gate passes.
 
 ### TASK-178 — Write the parity recorder for the store
 
@@ -253,6 +256,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** medium; a script with a fixed output
 - **Trivial:** no; it defines the fixtures later tasks rely on
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first. Write a script in `scripts/` that takes the path of a `bible-ontology` checkout, runs each store method on an invented small graph, and saves arguments and results, including ties, limits and fold cases. On the real graph it writes counts and hashes only. It refuses to write Bible text. Verify: `python -m unittest discover -s tests`; the gate passes.
 
 ### TASK-136 — Build the graph store and its queries
@@ -263,6 +267,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** medium; the queries and their order are given by P
 - **Trivial:** no; a new interface other Work Items use
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first, from the TASK-178 records. Build `GraphStore`, `SqliteGraphStore` with platform SQLite opened read-only, and the label fold. Confirm that no dropped column changes a tool result that P cuts at 4,000 characters. Verify: `connectedDebugAndroidTest` on an API 26 emulator, reported in the pull request; the gate passes.
 
 ### TASK-177 — Map graph verses to the Reina Valera versions
@@ -273,6 +278,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01, AC-FR050-02
 - **Tier:** strong; an error shows a wrong verse without any sign
 - **Trivial:** no; it changes which verses are used
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: every row of the approved exception table, both directions, ranges, end verse 999, and Old Testament verses in Reina Valera 1858. Build `GraphVersification` in `core`; count what cannot be mapped. Verify: a local run on the three real versions, with counts committed; the gate passes.
 
 ### TASK-154 — Build the node vectors and their search
@@ -283,7 +289,8 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** medium; it follows the adr-019 codec and the existing scan
 - **Trivial:** no; a new file format
-- **Action:** Tests first: golden bytes, a rejected header, a graph hash that differs, stop and resume, and tie order. Build the `nodes.vec` codec in `core`, the resumable embedding step in `index-builder` with the app's encoder, and `NodeSearch`. Verify: the gate passes.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first: golden bytes, a rejected header, a graph hash that differs, stop and resume equal to an uninterrupted run, changed inputs refused, byte identity across working folder and line-ending setting, and tie order. The embedding step is a long process (constitution, Long processes): it shows done and total, elapsed and time left, and the item in progress, has a status view, writes atomically, and records the input hashes and the model identity in its saved progress. Build the `nodes.vec` codec in `core`, the resumable embedding step in `index-builder` with the app's encoder, and `NodeSearch`. Verify: the gate passes.
 
 ### TASK-155 — Download, verify, and install the graph
 
@@ -293,6 +300,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-06
 - **Tier:** medium; it reuses the vector download
 - **Trivial:** no; several files and shared download code
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: resume, wrong size or hash, a stop before the pointer change, an update, an earlier release, too little space, and no network during queries. Add the manifest, the injected layout, and a hash computed as a stream. The vector download tests stay green. No screen is built. Verify: the gate passes.
 
 ### TASK-156 — Build, measure, and publish the real graph
@@ -303,6 +311,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01, AC-FR050-06
 - **Tier:** medium; it runs finished tools and reports
 - **Trivial:** no; it needs a user approval to upload
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Measure one embedding batch and tell the user the expected duration, then run the exporter and the embedding on the pinned inputs. Commit the report: commands, hashes, counts, sizes, query times, and top-5 overlap with P. Then ask the user to approve the upload, naming the dataset and the files; upload, and set the manifest. `HF_TOKEN` is never printed. Verify: a clean install downloads and opens the release; the gate passes.
 
 ## WI-045 — Design of Pensamiento profundo
@@ -317,6 +326,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR021-04, AC-FR049-04, AC-FR049-05, AC-FR050-05
 - **Tier:** medium; it writes pages from recorded answers
 - **Trivial:** no; every point is a user decision
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Ask the interface questions one at a time and record each answer. Update `charlar.html`, `settings-ai.html`, `settings-privacy.html`, the attribution page, `ux-stories.md`, `index.html` and `docs/DESIGN.md`. Then show the pages and record each approval. Verify: `python scripts/validate_sdd.py design`; the gate passes.
 
 ## WI-046 — Pensamiento profundo: provider options, plan, budget, and clarification
@@ -329,8 +339,9 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-046
 - **Depends on:** TASK-108, TASK-138
 - **Acceptance criteria:** AC-FR050-03
-- **Tier:** medium; the wording is fixed by the user's approval
+- **Tier:** strong; a decision that WI-046 to WI-048 depend on, and it changes a guarantee
 - **Trivial:** no; an architecture and constitution change
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Add adr-025 (per-call provider options and the data Pensamiento profundo sends) as `Proposed`, present it with the exact constitution text (graph fact lines and plan part texts may be sent in this mode only), and stop until the user approves both. Then update `config.yaml`, its `Configuration Decisions` row and the rendered constitution. Verify: `validate_config.py check` and `render --verify`; the gate passes.
 
 ### TASK-158 — Extend the provider contract
@@ -341,6 +352,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR021-04, AC-FR050-04
 - **Tier:** medium; the types are specified
 - **Trivial:** no; it changes a public contract
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: a golden body of today's request for every provider, then the per-call time limit. Add `ChatOptions`, `TokenUsage`, `FinishReason`, and the time limit in `ProviderHttp`. Verify: default bodies are byte-identical; the gate passes.
 
 ### TASK-179 — Map the options for DeepSeek, OpenAI, and Gemini
@@ -351,6 +363,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-04
 - **Tier:** medium; one adapter with three variants
 - **Trivial:** no; outside contracts that are not verified yet
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Confirm each field in the official documentation and record the page and date. Tests first with recorded bodies: thinking on and off, JSON, output limit, usage, and each finish reason. A field that cannot be confirmed goes back to the Manager. Verify: the gate passes.
 
 ### TASK-180 — Map the options for Anthropic
@@ -361,6 +374,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-04
 - **Tier:** medium; one adapter
 - **Trivial:** no; an outside contract that is not verified yet
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** As TASK-179 for the Anthropic adapter: thinking, output limit, JSON asked for in the prompt, usage, and stop reasons. Today's default limit of 4,096 stays. Verify: the gate passes.
 
 ### TASK-159 — Store the three approved prompts
@@ -371,6 +385,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR022-01, AC-FR050-02, AC-FR050-05
 - **Tier:** medium; text files and hash tests
 - **Trivial:** no; three files that need the user's approval
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Present the plan, `profundo.txt` and clarify texts to the user, with each Análisis bíblico rule kept, changed or dropped. After approval, tests first: a pinned hash per text. Verify: the gate passes.
 
 ### TASK-161 — Limit calls, tokens, and time per question
@@ -381,6 +396,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR021-04, AC-FR050-04
 - **Tier:** medium; small and fully specified
 - **Trivial:** no; more than one file
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first with a fake clock: a fourth call refused, a call over 70,000 tokens refused before sending, real usage replacing the estimate, missing usage keeping it, and the 180-second limit. Build `QuestionBudget` and `BudgetedCalls`. Verify: the gate passes.
 
 ### TASK-160 — Write the plan call
@@ -391,6 +407,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-02, AC-FR050-03
 - **Tier:** medium; a port with test vectors
 - **Trivial:** no; several files
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first from P's vectors: caps, exact keys, duplicates, references, tag characters, and every fallback reason. The request holds only the prompt and the question. Verify: the gate passes.
 
 ### TASK-162 — Write the clarification call
@@ -401,6 +418,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-03, AC-FR050-05
 - **Tier:** medium; a port with test vectors
 - **Trivial:** no; several files
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: when it runs and does not, each validation rule, the list built by code, and a request with only the question and the not-found texts (no label, kind, reason or coverage). Verify: the gate passes.
 
 ## WI-047 — Pensamiento profundo: evidence gather and filter
@@ -415,6 +433,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** medium; small functions with recorded vectors
 - **Trivial:** no; later tasks depend on its exactness
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first from a Python dump: the folds, patterns, split, code-point order, floor division, number format, and JSON length. The store fold of TASK-136 is reused. Verify: the gate passes.
 
 ### TASK-164 — Port the gather types, references, and pivots
@@ -425,6 +444,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-02
 - **Tier:** medium; a port with P's tests
 - **Trivial:** no; it adds shared types
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first from P's reference and pivot tests. Build the data types, `GatherConstants`, the scanner for references inside a text, the book tables checked against a Python dump, and the question pivots. Verify: the gate passes.
 
 ### TASK-165 — Port the text search, session, and tools
@@ -435,6 +455,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** medium; large, with a clear source
 - **Trivial:** no; large, with behaviour that decides the evidence
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: call budgets, duplicate calls, the hard stop, the 4,000-character cut, and each of the 7 tools. Verse text comes only from the active version. Verify: the gate passes.
 
 ### TASK-166 — Port the first gather round
@@ -445,6 +466,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01, AC-FR050-02
 - **Tier:** strong; many ordered steps that share state
 - **Trivial:** no; the core of the port
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first from P: each step, weights, bridge budgets, seeds, the three selection passes, ties, and reading. Verify: the gate passes.
 
 ### TASK-182 — Port the guarded second round
@@ -455,6 +477,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01, AC-FR050-02
 - **Tier:** strong; a partial rollback that must be reproduced
 - **Trivial:** no; subtle state
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: the second-round sources and caps, a failure in the middle that restores only the facts, the counters that stay used, and cancellation passed on. Verify: the gate passes.
 
 ### TASK-167 — Port the plan phase
@@ -465,6 +488,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-02
 - **Tier:** strong; budgets and shares across parts
 - **Trivial:** no; it decides the evidence of each part
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: skipped without a valid plan, literal parts first, the 20-verse and 6-fact share, one part never using another's budget, the call cache, and first-round evidence unchanged. Verify: the gate passes.
 
 ### TASK-181 — Port the subgraph routes
@@ -475,6 +499,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** medium; separate routes with fixed caps
 - **Trivial:** no; several files
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: for each route, the kinds it serves, its query and fact caps, and its order; also the numbering note and a missing place match. Verify: the gate passes.
 
 ### TASK-168 — Port the evidence filter
@@ -485,6 +510,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-02
 - **Tier:** medium; a pure function with vectors
 - **Trivial:** no; it decides what is sent
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first from P's 16 cases: duplicates, unrouted facts, the 80 and 92 fact caps, theme quotas, the 60,000-character cap, and the last of tied chunks. Verify: the gate passes.
 
 ### TASK-169 — Prove the parity of the gather
@@ -495,6 +521,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01, AC-FR050-02
 - **Tier:** medium; it extends the TASK-178 recorder
 - **Trivial:** no; it accepts or rejects the port
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Extend the recorder to whole gather runs. Commit recordings from the invented graph only, and add the CI replay (ids, order, call counts). Run the real graph locally with invented questions; commit counts, hashes and an explanation of every difference. Verify: a changed constant makes the replay fail; the gate passes.
 
 ## WI-048 — Pensamiento profundo: answer, citations, and orchestration
@@ -509,6 +536,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-02, AC-FR050-03
 - **Tier:** medium; fully specified
 - **Trivial:** no; it decides what leaves the phone
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: the whole request compared; no reference outside a tagged line; no id, route, source or reason; a fact emptied by the clean-up is dropped; a text that imitates the fence. Verify: the gate passes.
 
 ### TASK-171 — Check the structured answer
@@ -519,6 +547,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-02
 - **Tier:** medium; it builds on the WI-030 code
 - **Trivial:** no; large, with many rules
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: the last coverage line wins, unknown values, heading variants, unknown or repeated themes, unsent tags dropped, and a part without a citation. Move the shared mark clean-up out of `CheckCitations` without changing it. Verify: the WI-030 tests pass unchanged; the gate passes.
 
 ### TASK-172 — Build the evidence section and related topics
@@ -529,6 +558,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-01, AC-FR050-02
 - **Tier:** medium; code-built lists with fixed caps
 - **Trivial:** no; two components
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: cited and other sent verses per part, a verse listed once, the 8-topic and 6-query caps, order, and nodes already sent left out. Verify: the gate passes.
 
 ### TASK-173 — Run the whole question
@@ -539,6 +569,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR021-04, AC-FR050-02, AC-FR050-04, AC-FR050-05
 - **Tier:** strong; time, budget, cancellation and fallbacks together
 - **Trivial:** no; it joins every part
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first with a fake clock and provider: nothing sent when search is unavailable, plan failure, gather cut-off, no verse gives clarification without a thinking call, the time floor, each outcome, cancellation, at most three calls on every path, and logs without text. Verify: the gate passes.
 
 ## WI-049 — Pensamiento profundo on the Charlar screen
@@ -553,7 +584,8 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR049-05, AC-FR050-01
 - **Tier:** medium; it follows the WI-031 wiring
 - **Trivial:** no; several files
-- **Action:** Outline, confirmed by the Manager after WI-045. Tests first: routing to `AskProfundo`, a provider that is not checked sends nothing, and the mode stays disabled until Release 4. Verify: the gate passes.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Outline, replaced by the second planning pull request after WI-045. Tests first: routing to `AskProfundo`, a provider that is not checked sends nothing, and the mode stays disabled until Release 4. Verify: the gate passes.
 
 ### TASK-176 — Build the graph offer, notices, and attributions
 
@@ -563,7 +595,8 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR049-04, AC-FR050-03
 - **Tier:** medium; approved pages
 - **Trivial:** no; several screens
-- **Action:** Outline, confirmed by the Manager after WI-045. UI tests first: offer, progress, cancel, failure, retry, the privacy notice shown before the first question in this mode, and the approved attributions. Verify: `connectedDebugAndroidTest`; the gate passes.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Outline, replaced by the second planning pull request after WI-045. UI tests first: offer, progress, cancel, failure, retry, the privacy notice shown before the first question in this mode, and the approved attributions. Verify: `connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-175 — Build the progress and answer screens
 
@@ -573,7 +606,8 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR021-04, AC-FR050-02, AC-FR050-05
 - **Tier:** medium; approved pages
 - **Trivial:** no; several states
-- **Action:** Outline, confirmed by the Manager after WI-045. UI tests first for each approved state and each outcome, including saving the conversation (FR-034). Every link is a verified citation. A need for a Room change stops the task and goes to the user. Verify: `connectedDebugAndroidTest`; the gate passes.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Outline, replaced by the second planning pull request after WI-045. UI tests first for each approved state and each outcome, including saving the conversation (FR-034). Every link is a verified citation. A need for a Room change stops the task and goes to the user. Verify: `connectedDebugAndroidTest`; the gate passes.
 
 ### TASK-137 — Check the providers live and enable the mode
 
@@ -583,5 +617,6 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR049-05, AC-FR050-01, AC-FR050-02
 - **Tier:** medium; a written procedure
 - **Trivial:** no; it spends money and enables a feature
-- **Action:** Outline, confirmed by the Manager after WI-045. Write the live check in `docs/ENVIRONMENT.md`: four providers, three kinds of call, with time, tokens and citations. Ask the user to approve the spending, then run it with their keys. Offer only the providers that pass. Give the user one phone checklist: the parity run, times, memory, airplane mode, and US-005 SCENARIO 6. Then enable the mode. Verify: the results are in the CHANGELOG; the gate passes.
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Outline, replaced by the second planning pull request after WI-045. Write the live check in `docs/ENVIRONMENT.md`: four providers, three kinds of call, with time, tokens and citations. Ask the user to approve the spending, then run it with their keys. Offer only the providers that pass. Give the user one phone checklist: the parity run, times, memory, airplane mode, and US-005 SCENARIO 6. Then enable the mode. Verify: the results are in the CHANGELOG; the gate passes.
 

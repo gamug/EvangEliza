@@ -788,7 +788,7 @@ Bring the Play delivery path forward so every UI task can be checked on the user
 
 **Parent:** FR-050  
 **Depends on:** WI-015, WI-026, WI-029, WI-031, WI-043  
-**Acceptance criteria:** AC-FR050-01, AC-FR050-06  
+**Acceptance criteria:** AC-FR050-01, AC-FR050-02, AC-FR050-06  
 **Interface work:** none  
 **Status:** pending
 
@@ -802,9 +802,9 @@ Release 4, started after WI-031 (user decision, 2026-12-28). `Pensamiento profun
 
 **Graph schema 1.0.** Tables `meta`, `node`, `passage`, `label` (with a pre-folded column), `claim`, `backing`, `edge`, `name_match`, `source`, `location`, `place_match`, `place_match_location`, `describes`. Nodes and passages share one integer space ranked by IRI, and claims are ranked by claim IRI, so `ORDER BY id` equals P's `ORDER BY iri`; this decides results under `LIMIT`. Dropped: claim IRIs, markers, descent kind, shard data, `crossReference` edges (the claims stay), sibling, partner and see-also claims (the edges stay), and the FTS name table. No Bible text and no description text is stored.
 
-**Exporter.** It stops on a cross-book passage, a rebuilt IRI that differs, conflicting claim rows, a labelled passage, an unknown predicate, or a dangling id. It takes a list of allowed sources, so a source that fails TASK-134 can be left out. It is a long process: resumable, with a state file holding the input hashes, an explicit `--restart`, atomic output, and a status view. Byte identity is promised for one SQLite version, which is recorded.
+**Exporter.** It stops on a cross-book passage, a rebuilt IRI that differs, conflicting claim rows, a labelled passage, an unknown predicate, or a dangling id. It takes a list of allowed sources, so a source that fails TASK-134 can be left out. It is a long process: resumable, with a state file holding the input hashes, an explicit `--restart`, atomic output, and a status view. Byte identity is promised for one SQLite version, which is recorded in `meta`; this is an exception to the constitution's rule on generated files that the user must approve with adr-024.
 
-**Vectors.** `nodes.vec` holds 52,051 rows of 768 int8 values in P's four classes, with a header that carries the model identity and the SHA-256 of `graph.sqlite`. adr-019 files cannot hold node ids, so this is a new format.
+**Vectors.** `nodes.vec` holds 52,051 rows of 768 int8 values in P's four classes (about 40.0 MB of values; scales, ids and the header make the estimate about 40.4 MB), with a header that carries the model identity and the SHA-256 of `graph.sqlite`. adr-019 files cannot hold node ids, so this is a new format.
 
 **Verse numbers.** The graph uses English numbering. The mapping to the Reina Valera versions is identity plus a reviewed exception table in `core`, so a correction needs no new upload. That a verse exists does not prove it is the same verse, so chapters are compared for the missing ordinals (45 of 27,887 for 1909 and Gómez; 5 of 7,339 New Testament ordinals for 1858), the ranges, and the 1,131 alignment claims. An unmapped verse is dropped and counted. End verse 999 means the end of the chapter.
 
@@ -820,7 +820,7 @@ Release 4, started after WI-031 (user decision, 2026-12-28). `Pensamiento profun
 
 **Rollback.** Revert the pull requests, or ship an app update whose manifest names the earlier release. Published releases are not deleted.
 
-**Exit criteria:** adr-024 is Accepted, the licence and numbering reports are approved, the parity, install and offline query tests pass, the real build report is committed, the release is published with the user's approval, and the gate passes.
+**Exit criteria:** adr-024 is Accepted (with the exception to byte-identical output approved), the licence and numbering reports are approved, the parity, install and offline query tests pass, the real build report is committed, the release is published with the user's approval, and the gate passes.
 
 ### WI-041 — Switch the search model to multilingual-e5-base (adr-020)
 
@@ -891,6 +891,7 @@ Added on 2026-12-27 (plan A, chosen by the user). TASK-099 moves here from WI-02
 ### WI-045 — Design of Pensamiento profundo
 
 **Parent:** FR-049  
+**Also covers:** FR-050  
 **Depends on:** WI-031, WI-043  
 **Acceptance criteria:** AC-FR021-04, AC-FR049-04, AC-FR049-05, AC-FR050-05  
 **Interface work:** design  
@@ -906,7 +907,7 @@ Only the disabled row of this mode is approved today. This Work Item designs the
 
 **Parent:** FR-050  
 **Depends on:** WI-027, WI-028, WI-029, WI-031  
-**Acceptance criteria:** AC-FR021-04, AC-FR050-03, AC-FR050-04, AC-FR050-05  
+**Acceptance criteria:** AC-FR021-04, AC-FR022-01, AC-FR050-02, AC-FR050-03, AC-FR050-04, AC-FR050-05  
 **Interface work:** none  
 **Status:** pending
 
@@ -918,9 +919,10 @@ Only the disabled row of this mode is approved today. This Work Item designs the
 
 | Call | Thinking | Output limit | Time |
 | :--- | :--- | :--- | :--- |
-| Plan | on | 8,000 tokens | at most 45 s |
-| Think (WI-048) | on | 32,000 tokens | the rest, at least 45 s |
-| Clarify | off | 600 tokens | at most 20 s, reserved |
+| Plan | on | 8,000 tokens | between 20 and 45 s (user decision), counted from the first provider call |
+| Gather (no call) | n/a | n/a | at most 30 s, after the plan |
+| Think (WI-048) | on | 32,000 tokens | what remains of the 180 s after the plan, the gather and the 20 s kept for clarify, and never less than 45 s |
+| Clarify | off | 600 tokens | at most 20 s, reserved from the start |
 
 **Budget.** 180 seconds and 70,000 tokens per question (user decisions, 2026-12-28). Before each call its worst case is counted as characters divided by 3, rounded up, plus its output limit; the real usage replaces it afterwards. Worst cases are about 9,000, 54,500 and 1,000 tokens, 64,500 in all, so the cap binds only on an unusual request, such as a very long question.
 
@@ -928,7 +930,7 @@ Only the disabled row of this mode is approved today. This Work Item designs the
 
 **Clarify.** It runs when nothing was found or a literal part is not found, never for a theme. It sends only the question and the texts of the parts not found. Graph labels stay on the device and are used only for the list built by code when the call fails.
 
-**Privacy.** What this mode sends goes beyond the question and the verse text, so it needs a constitution amendment and adr-025, both approved by the user before TASK-183 merges (the direction was approved on 2026-12-28; the exact text is approved in TASK-183).
+**Privacy.** What this mode sends goes beyond the question and the verse text, so it needs a constitution amendment and adr-025, both approved by the user in TASK-183 before any task that depends on them starts (the direction was approved on 2026-12-28; the exact text is approved in TASK-183).
 
 **Risks.** Unverified provider fields; a thinking model may use its output limit before writing JSON; Gemini may not turn thinking off. **Verification.** Golden bodies per provider, plan and clarify vectors from P, budget tests with a fake clock, and a request-content test. **Rollback.** Revert the pull requests; no screen uses this code before WI-049.
 
@@ -960,7 +962,7 @@ An exact port of P's gather, in pure Kotlin in `core`, over the WI-040 interface
 
 **Parent:** FR-050  
 **Depends on:** WI-030, WI-046, WI-047  
-**Acceptance criteria:** AC-FR050-02, AC-FR050-03, AC-FR050-04, AC-FR050-05  
+**Acceptance criteria:** AC-FR021-04, AC-FR050-01, AC-FR050-02, AC-FR050-03, AC-FR050-04, AC-FR050-05  
 **Interface work:** none  
 **Status:** pending
 
@@ -970,7 +972,7 @@ An exact port of P's gather, in pure Kotlin in `core`, over the WI-040 interface
 
 **Evidence and related topics.** Built by code from the sent verses and the graph, with no provider call: at most 8 topics and 6 store queries.
 
-**Order of a run (`AskProfundo`).** (1) Check locally that the graph, the search model and the text can be used; if not, stop and send nothing. (2) Plan. (3) Gather, at most 30 seconds, keeping what was found. (4) With no verse, skip the thinking call and clarify. (5) Think. (6) Check the answer, and clarify when a literal part is not found. The clock starts at the first provider call. A failed plan or clarify call never fails the run; a failed thinking call does. There is no automatic retry. Logs hold codes, counts and milliseconds only.
+**Order of a run (`AskProfundo`).** (1) Check locally that the graph, the search model and the text can be used; if not, stop and send nothing. (2) Plan. (3) Gather, at most 30 seconds, keeping what was found. (4) With no verse, skip the thinking call and clarify. (5) Think. (6) Check the answer, and clarify when a literal part is not found. The clock starts at the first provider call. A failed plan or clarify call never fails the run; a failed thinking call does. There is no automatic retry inside a question: the three-call limit of AC-FR050-04 is the bound, and the Reader retries by hand (AC-FR021-04). This is an exception to the constitution's bounded retries with backoff for network calls (Interfaces); the user approves it with adr-025 in TASK-183. Logs hold codes, counts and milliseconds only.
 
 **Outcomes.** Answered, Uncited, NoVerses, SearchUnavailable, Failed(code). The first three may carry a clarification.
 
@@ -982,11 +984,11 @@ An exact port of P's gather, in pure Kotlin in `core`, over the WI-040 interface
 
 **Parent:** FR-049  
 **Depends on:** WI-031, WI-032, WI-040, WI-045, WI-046, WI-047, WI-048  
-**Acceptance criteria:** AC-FR049-04, AC-FR049-05, AC-FR050-01, AC-FR050-02  
+**Acceptance criteria:** AC-FR021-04, AC-FR049-04, AC-FR049-05, AC-FR050-01, AC-FR050-02, AC-FR050-03, AC-FR050-05  
 **Interface work:** code  
 **Status:** pending
 
-Outline; the Manager completes it after WI-045, from the design of the screens, in a second planning pull request. It wires the mode, builds the approved screens, and runs the live check. The mode is enabled only in the Release 4 build line, so AC-FR049-03 holds until then. WI-032 comes first because FR-034 saves every AI conversation; if saving this answer needs a Room change, that is a schema change the user approves.
+Outline; its four tasks are replaced by the Manager after WI-045, from the design of the screens, in a second planning pull request. It wires the mode, builds the approved screens, and runs the live check. The mode is enabled only in the Release 4 build line, so AC-FR049-03 holds until then. WI-032 comes first because FR-034 saves every AI conversation; if saving this answer needs a Room change, that is a schema change the user approves.
 
 **Risks.** A run of up to 180 seconds while the app is in the background; the cost of live checks; a provider that fails its check. **Rollback.** Show the mode disabled again; downloaded files can stay unused.
 
