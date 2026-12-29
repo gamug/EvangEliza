@@ -798,7 +798,7 @@ To raise at approval: its rule 6 speaks of the verses around each verse, but tho
 
 **Rollback.** Revert the pull requests. To turn the AI mode off alone, revert the one container change of TASK-107. The two `setting` rows are harmless if left. The amendment is reverted only by a new user decision.
 
-**Expected cost.** Design: 1 Reader (cheap), 3 Designers (medium), the Manager (strong), and 2 Reviewers of the planning pull request (cheap, medium). Build, 11 tasks: 11 cheap Reviewers, 9 medium Developers, 11 medium Reviewers, 2 strong Developers, and and 11 Manager reviews of each Developer's work.
+**Expected cost.** Design: 1 Reader (cheap), 3 Designers (medium), the Manager (strong), and 2 Reviewers of the planning pull request (cheap, medium). Build, 11 tasks: 11 cheap Reviewers, 9 medium Developers, 11 medium Reviewers, 2 strong Developers, and 11 Manager reviews of each Developer's work.
 
 **Choices the documents do not state** (the user can overturn them): the class names and row names; "Modo avión activado" is Android's own bar and is not drawn; the retry reads the key again; the character limit counts the message and verse text, not the instructions; an unwritable notice row counts as seen for the session, with a warning in the log; Back does nothing while a prédica is made, until TASK-189; Status becomes `in progress` in TASK-184; when no app can share, nothing is shown, as in the reader.
 
