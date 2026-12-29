@@ -47,29 +47,60 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done** (checked only when every task below is checked)
 
-### TASK-105 — Add the AI effort modes to the Charlar screen
+### TASK-184 — Add the missing states to the Charlar page
 
 - [ ] **Done**
 - **Work Item:** WI-031
-- **Depends on:** TASK-083, TASK-099, TASK-104
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01, AC-FR049-02, AC-FR049-03
-- **Action:** On the Charlar screen of TASK-083, enable Buscar en detalle (TASK-133) and show Pensamiento profundo disabled with "llega en una versión posterior" until Release 4, and add a UI test that selecting it sends nothing. Build the designed sending state and the answer, with verified citations as interactive elements. The distinction of quotation, explanation, and interpretation follows the design. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Depends on:** TASK-151
+- **Acceptance criteria:** AC-FR014-03, AC-FR051-01, AC-FR051-03
+- **Tier:** medium; it draws recorded answers and approved copy
+- **Trivial:** no; several files and a page approval
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** In `docs/design/screens/charlar.html` add the card "Antes de preguntar" (empty chat and chat with messages), the dialog "Antes de crear la prédica", Crear prédica disabled without a verse, the banner for too many messages, the other prédica failures (texts of the user's answer of 2026-12-29), and the truncated prédica. In `screens/settings-ai.html` and `screens/settings-privacy.html` add the sentence "Al crear una prédica, también se envían los mensajes que elijas." Correct the caption that cites AC-FR013-01 for the 3 rounds and 60 seconds to AC-FR049-02. Update `sdd-covers`, `ux-stories.md` and `index.html` where needed. Set WI-031 to `in progress`. Show the three pages to the user and record the new approvals in the same pull request. Verify: `python scripts/validate_sdd.py design` and `tracking`; the gate passes.
 
-### TASK-106 — Add the citation preview
+### TASK-185 — Wire the providers to Buscar en detalle
+
+- [ ] **Done**
+- **Work Item:** WI-031
+- **Depends on:** TASK-099, TASK-104, TASK-133
+- **Acceptance criteria:** AC-FR018-01, AC-FR021-03
+- **Tier:** medium; every interface it joins exists
+- **Trivial:** no; several files in two layers
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first. Build `AiProviderFactory` and its implementation, `SelectedProvider`, `QuestionText`, `AnswerInDetail`, `AiNotice` with its `setting` key, and the container entries. No screen or router uses them yet. Test that a missing or unreadable key gives AUTHENTICATION and sends nothing, that a database timeout is not a provider timeout, that no key reaches a log or message, that line breaks become one space in the request, and that no HTTP client is built before the first question. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
+
+### TASK-105 — Show the notice, the wait, and the answer in Charlar
+
+- [ ] **Done**
+- **Work Item:** WI-031
+- **Depends on:** TASK-083, TASK-184, TASK-185
+- **Acceptance criteria:** AC-FR014-03, AC-FR019-01, AC-FR020-01, AC-FR049-02, AC-FR049-03
+- **Tier:** medium; approved pages and a clear design
+- **Trivial:** no; several files and new states
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first. Extend `EffortRouting` and `CharlarViewModel` with the phases and outcomes. Build the notice card, the status line, the answer with its quotes, chips, Interpretación, Tradiciones, dropped note and truncated line, the no-verses block, and the send button rule for every mode. The container does not pass `answerInDetail` yet, so the AI mode still answers that search is not available. Keep the existing test that Pensamiento profundo sends nothing. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
+
+### TASK-106 — Add the citation preview and the answer sheet
 
 - [ ] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-105
-- **Acceptance criteria:** AC-FR019-01
-- **Action:** Tapping a citation shows the designed preview with an open-chapter button (US-005 SCENARIO 1). Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Acceptance criteria:** AC-FR019-01, AC-FR020-01
+- **Tier:** medium; approved pages and an existing sheet pattern
+- **Trivial:** no; several files
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first. A chip opens the preview (one verse or a range) with Abrir capítulo in the active version. "Acciones de la respuesta" opens the sheet with Copiar and Compartir. Build the copy format as a pure function that TASK-138 reuses. "Respuesta copiada" shows only on API 26 to 32. The open sheet survives rotation. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
 
-### TASK-107 — Handle failures, the timeout, and retry
+### TASK-107 — Handle failures and turn Buscar en detalle on
 
 - [ ] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-106
-- **Acceptance criteria:** AC-FR021-01, AC-FR021-02, AC-FR021-03
-- **Action:** Show the reason in Spanish (designed copy), keep the question for retry, time out after 60 s, and send authentication errors to the Settings AI screen. Offline, Buscar still works and the AI modes show the error of US-005 SCENARIO 3. Manually check offline and with a real provider. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Acceptance criteria:** AC-FR018-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02
+- **Tier:** medium; the design fixes the whole mapping
+- **Trivial:** no; several files, and it turns the mode on
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first, one per `ErrorCode`. Build the banners, Reintentar in the original mode, "Buscar sin conexión", "Usar el modo Buscar", and "Abrir ajustes de IA" with return to the same chat. Then pass `answerInDetail` to the router, with a test that guards it. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
 
 ### TASK-108 — Wire Preguntar a la IA
 
@@ -77,15 +108,66 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-031
 - **Depends on:** TASK-107
 - **Acceptance criteria:** AC-FR018-01
-- **Action:** The verse-menu action opens Charlar with the designed prefill for that verse. Verify: `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Tier:** medium; it follows the "Buscar pasajes relacionados" chain
+- **Trivial:** no; menu, host and navigation files change
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first. Enable the row, open a new Buscar en detalle chat with "<referencia> " in the box, and send nothing. Cover one verse, a range, and separate verses, and record in a test what `QuestionReferences` finds for separate verses. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
 
-### TASK-138 — Select messages and Crear prédica
+### TASK-186 — Record adr-024 and amend the privacy rule for Crear prédica
 
 - [ ] **Done**
 - **Work Item:** WI-031
-- **Depends on:** TASK-106
-- **Acceptance criteria:** AC-FR051-01, AC-FR051-02
-- **Action:** A long-press starts the designed message-selection state. Crear prédica sends the selected messages and their verified verses under the Análisis bíblico instructions, verifies the citations as in TASK-103, and shows the text as a chat message with Copiar and Compartir. A failure keeps the selection for a retry (FR-021). No sermon project is created. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification connectedDebugAndroidTest`; the gate passes.
+- **Depends on:** TASK-184
+- **Acceptance criteria:** AC-FR051-03
+- **Tier:** strong; it changes a guarantee and later tasks depend on it
+- **Trivial:** no; an ADR and a constitution change
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Add adr-024 as `Proposed`: the data each request to the provider holds (Buscar en detalle: instructions, question, tagged verses; Crear prédica: instructions, selected messages, the verses they cite or show), the notice shown first, and no automatic retry. Present it with the exact amendment and the proposed version 4.0.0, and stop until the user approves both. Then update `config.yaml`, its `Configuration Decisions` row, the rendered constitution and the amendment log. Verify: `validate_config.py check` and `render --verify`; the gate passes.
+
+### TASK-187 — Build the Crear prédica request and reader
+
+- [ ] **Done**
+- **Work Item:** WI-031
+- **Depends on:** TASK-106, TASK-185, TASK-186
+- **Acceptance criteria:** AC-FR022-01, AC-FR051-02, AC-FR051-03
+- **Tier:** medium; it follows the WI-029 and WI-030 patterns
+- **Trivial:** no; new files and a text the user approves
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** First ask the user to approve the instruction text and the reading of AC-FR022-01, and record both (the draft is in the Work Item section of `.sdd/PLAN.md`; its rule 6 is to be raised). Then, tests first: the text pinned by hash, `PredicaRequests` compared as a whole string, the 30,000-character limit, the version rule, `CreatePredica` with one call and a 60-second limit, `PredicaReader`, a table-driven citation test, and the copy format. Nothing calls it yet. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
+
+### TASK-138 — Select messages and show the prédica
+
+- [ ] **Done**
+- **Work Item:** WI-031
+- **Depends on:** TASK-107, TASK-187
+- **Acceptance criteria:** AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR051-01, AC-FR051-02, AC-FR051-03
+- **Tier:** medium; approved pages and a clear design
+- **Trivial:** no; several files and new states
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first. Build the selection (long-press and the TalkBack action; allowed while a question is answered, with Crear prédica disabled until it ends), the top bar with Copiar, Compartir and Crear prédica, the one-time dialog, "Creando la prédica…", the failure banners with the selection kept, and the prédica message with Copiar and Compartir. Add the prédica sentence to the Ajustes > IA and Ajustes > Privacidad screens. Until TASK-189, Back does nothing while a prédica is being made. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
+
+### TASK-188 — Propose adr-025 for the finished-prédica notification
+
+- [ ] **Done**
+- **Work Item:** WI-031
+- **Depends on:** TASK-186
+- **Acceptance criteria:** AC-FR051-01
+- **Tier:** strong; a new platform concept with no precedent in the repository
+- **Trivial:** no; an architecture decision
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Start only when the notification questions are answered and recorded. Check the current Android and Play rules in the official documentation. Add adr-025 as `Proposed`: the permissions, whether a service keeps the app running, the notification channel and its content, and what happens without permission. Stop until the user accepts it. Verify: the approval is recorded; the gate passes.
+
+### TASK-189 — Let the Reader leave while a prédica is made
+
+- [ ] **Done**
+- **Work Item:** WI-031
+- **Depends on:** TASK-108, TASK-138, TASK-188
+- **Acceptance criteria:** AC-FR051-01
+- **Tier:** medium; adr-025 fixes the design
+- **Trivial:** no; manifest, new component and page change
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Add the new criterion for this behaviour to `.sdd/SPEC.md` and to this Work Item. Update `screens/charlar.html` with the leaving dialog and get the page approved again. Then, tests first, build the dialog, the permission request, the notification and its tap, as adr-025 says. Prepare the end-of-Work-Item phone checklist. Verify: `connectedDebugAndroidTest` on the emulator, on API 26 and on API 33 or later; the gate passes.
+
 
 ## WI-032 — Saved chats and history controls
 
@@ -95,7 +177,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done**
 - **Work Item:** WI-032
-- **Depends on:** TASK-108, TASK-138
+- **Depends on:** TASK-108, TASK-138, TASK-189
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02
 - **Action:** Store conversations (with their effort mode), messages, and prédicas in Room only while "Guardar historial" is on. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
@@ -226,7 +308,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** User-approval gate, before any export. For each source in the graph, record the edition, the licence with its official page and date, and the attribution text; Nave's and the OpenBible cross-references first. Start from the notes in `ontology/`. Compare the numbering chapter by chapter for the 45 and 5 missing ordinals, the ranges and the alignment claims, and propose the exception table. If a licence cannot be verified, stop and ask the user. Record the decision in the WI-040 section of `.sdd/PLAN.md`. Verify: the approval is recorded; the gate passes.
 
-### TASK-135 — Propose adr-024 for the graph files and store
+### TASK-135 — Propose adr-026 for the graph files and store
 
 - [ ] **Done**
 - **Work Item:** WI-040
@@ -235,7 +317,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** strong; the format is hard to change once published
 - **Trivial:** no; an architecture decision
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Add adr-024, including the one exception to byte-identical output (the same SQLite version only, recorded in `meta`) for the user to approve, (it replaces the adr-018 that earlier text cited and that was never written) with `Status: Proposed`: the schema, the vector file, the hosting, the size budget, and its relation to adr-005, adr-006, adr-010 and adr-019. The design draft is in the conversation of 2026-12-28: a read-only SQLite file plus a node-vector file, downloaded on demand; Room schema v3, P's index as it is, and P's vectors are rejected. Stop until the user accepts it. Verify: the approval is recorded; the gate passes.
+- **Action:** Add adr-026, including the one exception to byte-identical output (the same SQLite version only, recorded in `meta`) for the user to approve, (it replaces the adr-018 that earlier text cited and that was never written) with `Status: Proposed`: the schema, the vector file, the hosting, the size budget, and its relation to adr-005, adr-006, adr-010 and adr-019. The design draft is in the conversation of 2026-12-28: a read-only SQLite file plus a node-vector file, downloaded on demand; Room schema v3, P's index as it is, and P's vectors are rejected. Stop until the user accepts it. Verify: the approval is recorded; the gate passes.
 
 ### TASK-153 — Write the graph exporter
 
@@ -322,7 +404,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done**
 - **Work Item:** WI-045
-- **Depends on:** TASK-107, TASK-138
+- **Depends on:** TASK-107, TASK-138, TASK-189
 - **Acceptance criteria:** AC-FR021-04, AC-FR049-04, AC-FR049-05, AC-FR050-05
 - **Tier:** medium; it writes pages from recorded answers
 - **Trivial:** no; every point is a user decision
@@ -333,16 +415,16 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done** (checked only when every task below is checked)
 
-### TASK-183 — Record adr-025 and amend the privacy rule
+### TASK-183 — Record adr-027 and amend the privacy rule
 
 - [ ] **Done**
 - **Work Item:** WI-046
-- **Depends on:** TASK-108, TASK-138
+- **Depends on:** TASK-108, TASK-138, TASK-186
 - **Acceptance criteria:** AC-FR050-03
 - **Tier:** strong; a decision that WI-046 to WI-048 depend on, and it changes a guarantee
 - **Trivial:** no; an architecture and constitution change
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Add adr-025 (per-call provider options and the data Pensamiento profundo sends) as `Proposed`, present it with the exact constitution text (graph fact lines and plan part texts may be sent in this mode only), and stop until the user approves both. Then update `config.yaml`, its `Configuration Decisions` row and the rendered constitution. Verify: `validate_config.py check` and `render --verify`; the gate passes.
+- **Action:** Add adr-027 (per-call provider options and the data Pensamiento profundo sends) as `Proposed`, present it with the exact constitution text (graph fact lines and plan part texts may be sent in this mode only), and stop until the user approves both. Then update `config.yaml`, its `Configuration Decisions` row and the rendered constitution. Verify: `validate_config.py check` and `render --verify`; the gate passes.
 
 ### TASK-158 — Extend the provider contract
 
