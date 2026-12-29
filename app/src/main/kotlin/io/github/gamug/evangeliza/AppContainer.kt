@@ -5,13 +5,13 @@ import io.github.gamug.evangeliza.domain.DispatcherProvider
 import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.charlar.AnswerInDetail
+import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.charlar.SelectedProvider
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
 import io.github.gamug.evangeliza.domain.provider.ProviderSelection
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
-import io.github.gamug.evangeliza.domain.search.EffortRouting
 import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion

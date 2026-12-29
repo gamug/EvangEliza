@@ -306,4 +306,33 @@
     <string name="charlar_download_percent_announce">Descarga de la búsqueda por significado, %1$d %%</string>
     <string name="charlar_download_paused_announce">Descarga en pausa</string>
     <string name="charlar_download_problem_announce">%1$s. %2$s</string>
+    <string name="charlar_notice_title">Antes de preguntar</string>
+    <string name="charlar_notice_body">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA. Este aviso también está en Ajustes &gt; IA.</string>
+    <string name="charlar_notice_ok">Entendido</string>
+    <string name="charlar_phase_expanding">Ampliando tu pregunta…</string>
+    <string name="charlar_phase_searching">Buscando versículos…</string>
+    <string name="charlar_phase_writing">Escribiendo la respuesta…</string>
+    <string name="charlar_answer_label">Análisis bíblico</string>
+    <string name="charlar_answer_ready">Respuesta lista</string>
+    <string name="charlar_interpretation">Interpretación</string>
+    <string name="charlar_traditions">Tradiciones</string>
+    <string name="charlar_verified">Verificada</string>
+    <string name="charlar_citation_a11y">%1$s, Verificada. Ver vista previa</string>
+    <string name="charlar_quote_a11y">Cita, %1$s.</string>
+    <string name="charlar_verse_a11y">Versículo %1$d.</string>
+    <string name="charlar_details">Detalles</string>
+    <string name="charlar_details_hide">Ocultar detalles</string>
+    <string name="charlar_truncated">La respuesta quedó incompleta porque el proveedor la cortó.</string>
+    <string name="charlar_no_verses_title">No se encontraron versículos para tu pregunta</string>
+    <string name="charlar_no_verses_body">Prueba con otras palabras o usa el modo Buscar.</string>
+    <plurals name="charlar_dropped">
+        <item quantity="one">Se omitió %1$d cita que no pudo verificarse</item>
+        <item quantity="many">Se omitieron %1$d citas que no pudieron verificarse</item>
+        <item quantity="other">Se omitieron %1$d citas que no pudieron verificarse</item>
+    </plurals>
+    <plurals name="charlar_dropped_more">
+        <item quantity="one">La IA citó %1$d versículo que no estaba entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas.</item>
+        <item quantity="many">La IA citó %1$d versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas.</item>
+        <item quantity="other">La IA citó %1$d versículos que no estaban entre los que la app le envió. Para que no veas citas inventadas, solo se muestran como enlace las citas comprobadas.</item>
+    </plurals>
 </resources>

@@ -1,33 +1,16 @@
 package io.github.gamug.evangeliza.ui.charlar
 
-import io.github.gamug.evangeliza.core.bible.VerseId
-import io.github.gamug.evangeliza.core.text.WordSpan
-import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.download.FailureReason
-import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
-import io.github.gamug.evangeliza.domain.reading.VersionInfo
-import io.github.gamug.evangeliza.domain.search.BuscarItem
 import io.github.gamug.evangeliza.domain.search.BuscarResult
-import io.github.gamug.evangeliza.domain.search.EffortAnswer
 import io.github.gamug.evangeliza.domain.search.EffortMode
-import io.github.gamug.evangeliza.domain.search.EffortRouting
 import io.github.gamug.evangeliza.domain.search.PassageTarget
-import io.github.gamug.evangeliza.domain.settings.ActiveVersion
-import io.github.gamug.evangeliza.testing.FakeReadingRepository
-import io.github.gamug.evangeliza.testing.FakeSettingsRepository
-import io.github.gamug.evangeliza.testing.FakeVectorDownloads
-import io.github.gamug.evangeliza.testing.MainDispatcherRule
-import io.github.gamug.evangeliza.testing.RecordingLogSink
-import io.github.gamug.evangeliza.testing.bookInfo
-import io.github.gamug.evangeliza.testing.fakeVersion
 import io.github.gamug.evangeliza.ui.navigation.CharlarArrival
 import io.github.gamug.evangeliza.ui.navigation.PassageLink
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -37,95 +20,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 
-private const val RVG = "rvg_2004"
-private const val RV1909 = "rv_1909"
-private const val SKELETON_MILLIS = 300L
-private const val SIZE_1909 = 12_205_312L
-
-/** Test helper: records the calls and answers what [answer] says, after [gate] opens. */
-private class RecordingRouter : EffortRouting {
-    data class Call(val mode: EffortMode, val query: String)
-
-    val calls = mutableListOf<Call>()
-    var gate: CompletableDeferred<Unit>? = null
-    var answer: (EffortMode, VersionInfo) -> EffortAnswer = { mode, version ->
-        when (mode) {
-            EffortMode.BUSCAR -> EffortAnswer.Buscar(words(version))
-            else -> EffortAnswer.Unavailable(mode)
-        }
-    }
-
-    override suspend fun route(
-        mode: EffortMode,
-        query: String,
-        version: VersionInfo
-    ): EffortAnswer {
-        calls += Call(mode, query)
-        gate?.await()
-        return answer(mode, version)
-    }
-}
-
-private val item = BuscarItem(
-    id = VerseId(43, 11, 35),
-    reference = "Juan 11:35",
-    text = "Jesús lloró",
-    marks = listOf(WordSpan(0, 5)),
-    exactMatch = true
-)
-
-private fun words(
-    version: VersionInfo,
-    items: List<BuscarItem> = listOf(item),
-    cutOff: Boolean = false
-) = BuscarResult.Words(version, items, cutOff, limit = 15)
-
 @OptIn(ExperimentalCoroutinesApi::class)
-class CharlarViewModelTest {
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
-
-    private val reading = FakeReadingRepository(
-        fakeVersion(RVG, listOf(bookInfo(43, chapterCount = 21, name = "Juan"))),
-        fakeVersion(RV1909, listOf(bookInfo(43, chapterCount = 21, name = "Juan")))
-    )
-    private val active =
-        ActiveVersion(FakeSettingsRepository(), RedactingLogger(RecordingLogSink()))
-    private val router = RecordingRouter()
-    private val downloads = FakeVectorDownloads()
-
-    private fun TestScope.viewModel(): CharlarViewModel {
-        val viewModel = CharlarViewModel(
-            router = router,
-            resolveVersion = ResolveReadingVersion(reading, active),
-            activeVersion = active,
-            vectorDownloads = downloads,
-            skeletonDelay = SKELETON_MILLIS.milliseconds
-        )
-        advanceUntilIdle()
-        return viewModel
-    }
-
-    private fun TestScope.events(viewModel: CharlarViewModel): List<CharlarEvent> {
-        val seen = mutableListOf<CharlarEvent>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.events.collect { seen += it }
-        }
-        return seen
-    }
-
-    private fun TestScope.send(viewModel: CharlarViewModel, text: String) {
-        viewModel.onDraftChange(text)
-        viewModel.submit()
-        advanceUntilIdle()
-    }
-
-    private fun CharlarViewModel.block(): ChatMessage.Block =
-        state.value.messages.filterIsInstance<ChatMessage.Block>().last()
-
+class CharlarViewModelTest : CharlarViewModelFixture() {
     @Test
     fun startsInBuscarWithTheVersionNameAndAnEmptyChat() = runTest {
         val viewModel = viewModel()
@@ -449,19 +347,6 @@ class CharlarViewModelTest {
 
         assertEquals(1, router.calls.size)
         assertEquals(2, viewModel.state.value.messages.size)
-    }
-
-    private fun TestScope.emit(code: String, state: DownloadState) {
-        downloads.emit(code, state)
-        advanceUntilIdle()
-    }
-
-    private fun TestScope.viewing1909(): CharlarViewModel {
-        val viewModel = viewModel()
-        downloads.emit(RV1909, DownloadState.Idle(SIZE_1909))
-        launch { active.select(RV1909) }
-        advanceUntilIdle()
-        return viewModel
     }
 
     @Test

@@ -58,8 +58,12 @@ fun CharlarScreen(
     ) {
         TopBar(state.versionName)
         ChatLog(state, actions, Modifier.weight(1f))
-        state.visibleDownloadCard()?.let {
-            DownloadCardView(it, actions.banner.download, Modifier.padding(vertical = SPACE_SM))
+        if (state.showsNotice) {
+            NoticeCard(actions.banner.onAcknowledgeNotice, Modifier.padding(vertical = SPACE_SM))
+        } else {
+            state.visibleDownloadCard()?.let {
+                DownloadCardView(it, actions.banner.download, Modifier.padding(vertical = SPACE_SM))
+            }
         }
         ComposeField(state, actions, fieldFocus)
         ModeListBox(state.mode, actions.onSelectMode)
@@ -119,7 +123,7 @@ private fun ChatLog(state: CharlarUiState, actions: CharlarActions, modifier: Mo
                 items(state.messages, key = { it.id }) { message ->
                     when (message) {
                         is ChatMessage.Query -> QueryBubble(message.text)
-                        is ChatMessage.Block -> AnswerBlock(message, actions)
+                        is ChatMessage.Block -> ChatBlock(message, actions)
                     }
                 }
             }

@@ -42,7 +42,10 @@ class DownloadCardFlowTest {
             fakeVersion(CODE, listOf(bookInfo(1, chapterCount = 2, name = "Génesis")))
         )
         val container = FakeAppContainer(reading)
-        runBlocking { container.activeVersion.select(CODE) }
+        runBlocking {
+            container.activeVersion.select(CODE)
+            container.aiNotice.acknowledge()
+        }
         downloads.emit(CODE, DownloadState.Idle(SIZE))
         container.vectorDownloads = downloads
         composeRule.setContent {

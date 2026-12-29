@@ -10,12 +10,15 @@ import io.github.gamug.evangeliza.domain.Secret
 import io.github.gamug.evangeliza.domain.SecretCipher
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
 import io.github.gamug.evangeliza.domain.charlar.DetalleOutcome
+import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.provider.ChatRequest
 import io.github.gamug.evangeliza.domain.provider.ProviderPresets
+import io.github.gamug.evangeliza.domain.search.EffortMode
 import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
 import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
 import io.github.gamug.evangeliza.domain.settings.AiNoticeStatus
+import io.github.gamug.evangeliza.testing.versionInfo
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -89,6 +92,18 @@ class DefaultAppContainerTest {
         val outcome = noKey.answerInDetail(" \n ", "rvg_2004") { }
 
         assertEquals(DetalleOutcome.NoVerses, outcome)
+    }
+
+    @Test
+    fun theRouterIsNotGivenAnswerInDetail() = runBlocking {
+        // TASK-107 turns the mode on and inverts this.
+        val answer = container.effortRouting.route(
+            EffortMode.BUSCAR_EN_DETALLE,
+            "la fe",
+            versionInfo("rvg_2004")
+        ) { }
+
+        assertEquals(EffortAnswer.Unavailable(EffortMode.BUSCAR_EN_DETALLE), answer)
     }
 
     @Test

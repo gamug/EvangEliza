@@ -34,9 +34,29 @@ object CharlarTags {
     const val DOWNLOAD_PRIMARY = "charlar_download_primary"
     const val DOWNLOAD_CANCEL = "charlar_download_cancel"
     const val DOWNLOAD_CLOSE = "charlar_download_close"
+    const val NOTICE = "charlar_notice"
+    const val NOTICE_OK = "charlar_notice_ok"
+
+    /** The line of the phase of Buscar en detalle. */
+    const val STATUS = "charlar_status"
+    const val ANSWER = "charlar_answer"
+    const val TRADITIONS = "charlar_traditions"
+    const val DROPPED = "charlar_dropped"
+    const val DROPPED_TOGGLE = "charlar_dropped_toggle"
+    const val DROPPED_MORE = "charlar_dropped_more"
+    const val TRUNCATED = "charlar_truncated"
+    const val NO_VERSES = "charlar_no_verses"
 
     /** The text of the card of [id]. */
     fun card(id: VerseId): String = "charlar_card_${id.book}_${id.chapter}_${id.verse}"
+
+    /** The chip of the citation that starts at [first]; the same verse can start two citations. */
+    fun citation(first: VerseId): String =
+        "charlar_citation_${first.book}_${first.chapter}_${first.verse}"
+
+    /** The quote that starts at [first]; the same verse can start two quotes. */
+    fun quote(first: VerseId): String =
+        "charlar_quote_${first.book}_${first.chapter}_${first.verse}"
 
     /** The "Abrir capítulo" button of the card of [id]. */
     fun open(id: VerseId): String = "charlar_open_${id.book}_${id.chapter}_${id.verse}"

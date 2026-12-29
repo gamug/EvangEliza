@@ -12,6 +12,8 @@ import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.charlar.AnswerInDetail
 import io.github.gamug.evangeliza.domain.charlar.AskInDetail
 import io.github.gamug.evangeliza.domain.charlar.BuildPassages
+import io.github.gamug.evangeliza.domain.charlar.EffortRouter
+import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.charlar.QuestionReferences
 import io.github.gamug.evangeliza.domain.charlar.RetrieveVerses
 import io.github.gamug.evangeliza.domain.charlar.SelectedProvider
@@ -23,8 +25,6 @@ import io.github.gamug.evangeliza.domain.provider.ProviderSelection
 import io.github.gamug.evangeliza.domain.provider.UserKeyRepository
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
-import io.github.gamug.evangeliza.domain.search.EffortRouter
-import io.github.gamug.evangeliza.domain.search.EffortRouting
 import io.github.gamug.evangeliza.domain.search.ResolveReference
 import io.github.gamug.evangeliza.domain.search.SearchBuscar
 import io.github.gamug.evangeliza.domain.search.SearchExactText
@@ -65,7 +65,9 @@ class FakeAppContainer(
     private val exact by lazy { SearchExactText(ScanningExactText(readingRepository)) }
     private val resolve by lazy { ResolveReference(readingRepository, logger) }
     override val effortRouting: EffortRouting by lazy {
-        EffortRouter(SearchBuscar(resolve, exact, readingRepository, searchPreferences, logger))
+        val buscar = SearchBuscar(resolve, exact, readingRepository, searchPreferences, logger)
+        // Not given to the router yet: TASK-107 turns the mode on.
+        EffortRouter(buscar, readingRepository, logger)
     }
     override var vectorDownloads: VectorDownloads = NoVectorDownloads
     override val providerKeys: ProviderKeys =
