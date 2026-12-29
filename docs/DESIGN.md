@@ -2900,7 +2900,7 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-21 | Volver a Ajustes | etiqueta TalkBack | aprobada |
 | S-21 | Tu clave de API | etiqueta TalkBack | aprobada |
 | S-21 | Déjalo vacío para usar la clave incluida | marcador de posición | aprobada |
-| S-21 | Escribe tu clave de API | marcador de posición | pendiente |
+| S-21 | Escribe tu clave de API | marcador de posición | aprobada |
 | S-21 | Mostrar clave | etiqueta TalkBack | aprobada |
 | S-21 | Navegación principal | etiqueta TalkBack | aprobada |
 | S-21 | Este proveedor necesita tu clave | visible | aprobada |
