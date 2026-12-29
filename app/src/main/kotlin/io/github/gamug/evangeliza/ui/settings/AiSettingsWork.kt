@@ -31,7 +31,12 @@ internal class AiSettingsOutcome(
     val change: (AiSettingsState.Ready) -> AiSettingsState.Ready = { it },
     val event: AiSettingsEvent? = null,
     val failure: AiSettingsFailure? = null
-)
+) {
+    companion object {
+        /** An action that had nothing to do. */
+        val None = AiSettingsOutcome()
+    }
+}
 
 /**
  * The storage and key calls of S-21, off the main thread. A failure is logged with its code only,
@@ -89,7 +94,7 @@ internal class AiSettingsWork(
         val preset = current.selected
         val typed = current.typedKey
         return when {
-            preset == null || typed.isBlank -> AiSettingsOutcome()
+            preset == null || typed.isBlank -> AiSettingsOutcome.None
 
             !write { keys.save(preset, typed.valueToSave()) } -> failed(AiSettingsFailure.SaveKey)
 
@@ -115,7 +120,7 @@ internal class AiSettingsWork(
     suspend fun remove(current: AiSettingsState.Ready): AiSettingsOutcome {
         val preset = current.selected
         return when {
-            preset == null -> AiSettingsOutcome()
+            preset == null -> AiSettingsOutcome.None
 
             !write { keys.remove(preset) } -> failed(AiSettingsFailure.RemoveKey)
 

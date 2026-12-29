@@ -238,6 +238,25 @@ class AiSettingsViewModelTest {
     }
 
     @Test
+    fun aLaterSuccessEndsTheFailureThatRetryWouldRepeat() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onKeyChange(TYPED)
+        repository.failPuts = true
+        viewModel.save()
+        advanceUntilIdle()
+        repository.failPuts = false
+        viewModel.choose(openai)
+        advanceUntilIdle()
+
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertNull(repository.keys["openai"])
+        assertNull(repository.keys["deepseek"])
+    }
+
+    @Test
     fun tappingTheCurrentProviderDoesNothing() = runTest {
         val viewModel = viewModel()
         val events = collect(viewModel)

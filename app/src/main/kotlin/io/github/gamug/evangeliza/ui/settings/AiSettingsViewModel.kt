@@ -85,7 +85,8 @@ class AiSettingsViewModel(
                 val ready = _state.value as? AiSettingsState.Ready
                 val outcome = ready?.let { action(it) } ?: return@withLock
                 edit(outcome.change)
-                outcome.failure?.let { failure = it }
+                // A later success ends the failure that Reintentar would repeat.
+                if (outcome !== AiSettingsOutcome.None) failure = outcome.failure
                 outcome.event?.let { notices.trySend(it) }
             }
         }

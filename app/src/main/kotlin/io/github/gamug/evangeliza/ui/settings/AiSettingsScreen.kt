@@ -52,6 +52,7 @@ import io.github.gamug.evangeliza.domain.provider.ProviderPreset
 import io.github.gamug.evangeliza.domain.provider.ProviderPresets
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 
 internal const val AI_SETTINGS_TAG = "screen_ai_settings"
 internal const val AI_BACK_TAG = "ai_back"
@@ -169,8 +170,8 @@ private fun NoticeEffect(
     val retry = stringResource(R.string.ai_retry)
     val resources = LocalResources.current
     LaunchedEffect(events) {
-        events.collect { event ->
-            snackbar.currentSnackbarData?.dismiss()
+        // A new notice replaces the one on screen.
+        events.collectLatest { event ->
             val visuals = when (event) {
                 is AiSettingsEvent.ProviderChosen -> NoticeVisuals(
                     resources.getString(

@@ -15,12 +15,12 @@ import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -148,7 +148,8 @@ private fun KeyInput(
 // The state-based secure field exposes a masked text to accessibility while hidden.
 @Composable
 private fun rememberSyncedTextState(text: String, onTextChange: (String) -> Unit): TextFieldState {
-    val typed = rememberTextFieldState(text)
+    // Not remembered as saveable: the typed key must never reach the saved instance state.
+    val typed = remember { TextFieldState(text) }
     val current = rememberUpdatedState(text)
     val onChange = rememberUpdatedState(onTextChange)
     LaunchedEffect(text) {
