@@ -321,4 +321,26 @@ class CharlarAiViewModelTest : CharlarViewModelFixture() {
             seen.filter { it is CharlarEvent.AnswerAwaited || it is CharlarEvent.AnswerReady }
         )
     }
+
+    @Test
+    fun answerReadyIsNotSentForNoVersesAFailureOrAnUnavailableMode() = runTest {
+        val outcomes = listOf(
+            EffortAnswer.NoVerses,
+            EffortAnswer.Failed(ErrorCode.TIMEOUT),
+            EffortAnswer.Unavailable(EffortMode.BUSCAR_EN_DETALLE)
+        )
+        outcomes.forEach { outcome ->
+            router.answer = { _, _ -> outcome }
+            val viewModel = askInDetail()
+            val seen = events(viewModel)
+
+            send(viewModel, "¿Qué es la fe?")
+
+            assertEquals(
+                outcome.toString(),
+                emptyList<CharlarEvent>(),
+                seen.filterIsInstance<CharlarEvent.AnswerReady>()
+            )
+        }
+    }
 }

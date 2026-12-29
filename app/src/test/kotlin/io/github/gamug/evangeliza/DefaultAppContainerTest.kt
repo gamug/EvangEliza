@@ -99,7 +99,9 @@ class DefaultAppContainerTest {
         // TASK-107 turns the mode on and inverts this.
         val answer = container.effortRouting.route(
             EffortMode.BUSCAR_EN_DETALLE,
-            "la fe",
+            // A router that had answerInDetail would answer NoVerses (or a failure) for this
+            // text, as wiresAnswerInDetail shows; only an unwired router says Unavailable.
+            " \n ",
             versionInfo("rvg_2004")
         ) { }
 
