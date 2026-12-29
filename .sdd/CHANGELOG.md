@@ -17,6 +17,16 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 
 `PRs` may be `none` only for `FR-001` Work Items. Open the last pull request first, then add its number here in a follow-up commit. `validate_sdd.py tracking` fails on the commit before the number is added; only the head of the pull request has to pass. A closed Work Item is not reopened: further work gets a new one.
 
+## WI-044 — Settings AI screen
+
+- **FR:** FR-024
+- **Tasks:** TASK-099
+- **Acceptance criteria:** AC-FR023-01, AC-FR024-01
+- **PRs:** #144, #145
+- **Completed:** 2026-12-28
+- **Evidence:** the planning pull request #144 (design, answers 18 to 28) and the build pull request #145. Gate and gitleaks pass; `connectedDebugAndroidTest` on the read-only AVD (API 26, port 5580): 261 of 263 pass, the two failures are the ONNX device tests whose model file is not pushed to that emulator. `ProviderSelection` (stored `ai.provider` row), `AiSettingsViewModel`, the screen with a masked key field, the IA row, the route `ajustes/ia` with a key-rejected argument and `CharlarNavigation.openAiSettings`. The changed `settings-ai` page was approved by gamug on 2026-12-28 (answers 18, 19, 21, 22, 28, 29). The typed key is held only in `TypedKey` (the one new `reveal(` file of the guard test) and is not in saved instance state. Manual US-006 SCENARIO 1 and the phone check are left to the checklist at the end of the Work Item.
+- Left open: the Charlar banner that opens the screen is TASK-107 (WI-031); a possible lost keystroke when the IME commits between the ViewModel echo and the field resync (watch in the phone checklist); no JVM guard against `rememberSaveable` in the key field.
+
 ## WI-043 — Bring the screens of the AI modes to the v2 design shape
 
 - **FR:** FR-019

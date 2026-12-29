@@ -4,7 +4,7 @@ Task register for the hierarchy `FR > WI > Task` defined in [`PLAN.md`](./PLAN.m
 
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043
+**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043, WI-044
 
 Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added to this register carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
 
@@ -247,17 +247,3 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR050-02
 - **Action:** Combine the graph traversal results with retrieved `[v:b-c-v]` verses of the active version and build the request under the Análisis bíblico instructions, so that every reference in the request is backed by a sent verse. Enable the mode in the effort selector created by TASK-105, and verify its citations with the extraction of TASK-103. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
 
-## WI-044 — Settings AI screen
-
-- [ ] **Done** (checked only when every task below is checked)
-
-### TASK-099 — Build the Settings AI screen
-
-- [ ] **Done**
-- **Work Item:** WI-044
-- **Depends on:** TASK-098, TASK-151
-- **Acceptance criteria:** AC-FR023-01, AC-FR024-01
-- **Tier:** medium; the design fixes storage, state and navigation, and the masked field uses the standard Compose transformation
-- **Trivial:** no; it changes many files and adds a stored setting
-- **Action:** Build S-21 as the WI-044 design in `.sdd/PLAN.md` and `docs/design/screens/settings-ai.html` state, with answers 13, 14 and 18 to 28 of `docs/design/decisions.md`. Order: (1) `AiProviderKey` and `ProviderSelection`; (2) `AiSettingsViewModel`; (3) the screen, strings and eye and key icons; (4) the IA row, the route and `CharlarNavigation.openAiSettings`; (5) the page changes of answers 18, 19, 21 (a new frame), 22 and 28, with the matching lines of `docs/DESIGN.md`; this pull request sets the `settings-ai` row of `docs/design/decisions.md` back to `pending`, and the user approves the changed page again before it merges. Write each test first and see it fail. JVM tests: absent, unknown and stored codes; failed read and write; the four key sources; save, replace, remove and retry; provider change with typed text; no key in state text or logs. Instrumented tests: every frame of the page; no URL or model in text or semantics; masked and revealed field; dialog; rejected-key arrival with focus; back to Ajustes and to Charlar, also after a tab change. Verify: `./gradlew connectedDebugAndroidTest` on the AVD; manual check of US-006 SCENARIO 1 on an emulator; the gate passes.
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
