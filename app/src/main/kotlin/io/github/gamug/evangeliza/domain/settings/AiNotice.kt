@@ -17,13 +17,19 @@ private const val TAG = "AiNotice"
 /** UNKNOWN until the store was read: no question may be sent then, and no card shows. */
 enum class AiNoticeStatus { UNKNOWN, PENDING, SEEN }
 
-/** The one-time notice "Antes de preguntar" (FR-014, AC-FR014-03), kept in memory for the session. */
+/**
+ * The one-time notice "Antes de preguntar" (FR-014, AC-FR014-03), kept in memory for the
+ * session.
+ */
 class AiNotice(private val settings: SettingsRepository, private val logger: AppLogger) {
     private val _status = MutableStateFlow(AiNoticeStatus.UNKNOWN)
     val status: StateFlow<AiNoticeStatus> = _status.asStateFlow()
     private val reading = Mutex()
 
-    /** Reads the store once; when it returns the status is known. A failed read shows the notice. */
+    /**
+     * Reads the store once; when it returns the status is known. A failed read shows the
+     * notice.
+     */
     suspend fun load() {
         reading.withLock {
             if (_status.value == AiNoticeStatus.UNKNOWN) {

@@ -19,8 +19,9 @@ private class GatedNoticeStore(private val inner: FakeSettingsRepository) : Sett
     var gate: CompletableDeferred<Unit>? = null
 
     override suspend fun <T> get(key: SettingKey<T>): T? {
+        val stored = inner.get(key)
         gate?.await()
-        return inner.get(key)
+        return stored
     }
 
     override suspend fun <T> set(key: SettingKey<T>, value: T) = inner.set(key, value)
