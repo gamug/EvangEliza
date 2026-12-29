@@ -20,7 +20,6 @@ import io.github.gamug.evangeliza.testing.fakeVersion
 import io.github.gamug.evangeliza.testing.versionInfo
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -204,6 +203,6 @@ class EffortRouterTest {
         withAi.route(EffortMode.BUSCAR, "luz", version) { seen += it }
 
         assertTrue(seen.isEmpty())
-        assertFalse(asking.questions.isNotEmpty())
+        assertTrue(asking.questions.isEmpty())
     }
 }

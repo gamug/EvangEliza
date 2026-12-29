@@ -77,7 +77,7 @@ class EffortRouter(
         val books = try {
             reading.books(version.code).associate { it.number to it.name }
         } catch (e: DomainException) {
-            logger.warn(TAG, "could not read the book names", mapOf("code" to e.code.name), e)
+            logger.warn(TAG, "could not read the book names", mapOf("code" to e.code.name))
             return EffortAnswer.Failed(ErrorCode.STORAGE)
         }
         return when (val outcome = asking(query, version.code, onPhase)) {
