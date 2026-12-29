@@ -59,10 +59,10 @@ Revised on 2026-12-18 (WI-039, user decision): Buscar is a mode of the Charlar c
 - Layout: the user's messages are bubbles and the assistant's answers are full width, like a document. Each cited verse is a tappable chip with the "Verificada" label shown only for citations the app confirmed. Recommended.
 - Dropped citations: a quiet note under the answer, "Se omitieron N citas que no pudieron verificarse", with a details link. Recommended.
 - Answer structure: a quoted verse is an indented serif block with its reference, the explanation is normal text, and the interpretation sits under a labelled "Interpretación" heading. Recommended.
-- Failure and privacy: an inline error with "Reintentar", a one-time notice before the first message in an AI mode that the question and the verses are sent to the provider, and the same as a small line in the AI section of Ajustes. Recommended.
+- Failure and privacy: an inline error with "Reintentar", a notice in any AI mode until acknowledged (U-10, WI-031) that the question and the verses are sent to the provider, and the same as a small line in the AI section of Ajustes. Recommended.
 - The preview sheet is a bottom sheet that shows the answer with its citations and the actions Copiar, Compartir and Guardar. Recommended.
 - One chat view with an effort list box below the chat box (WI-039, user decision 2026-12-18): Buscar (default, offline), Buscar en detalle (the provider expands the query, at most 3 rounds and 60 s) and Pensamiento profundo (disabled, "llega en una versión posterior").
-- The privacy notice S-14 shows only before the first message in an AI mode (WI-039).
+- The privacy notice S-14 shows in any AI mode until acknowledged (U-10, revised by WI-031).
 - A long-press selects messages; the selection bar offers Copiar, Compartir and Crear prédica, and the prédica is a message in the chat (U-20; WI-039, user decision 2026-12-18). No sermon project is created.
 
 ### Group G: Settings
@@ -127,7 +127,7 @@ General back rule: system back closes the topmost dialog, then a sheet, then a d
 | S-11 | Buscar (retirada, fusionada en S-13) | retired 2026-12-18 (WI-039); the Buscar tab and its screen no longer exist: Buscar is a mode of S-13 | – | – | – | – | – (buscar.html borrado en WI-039) |
 | S-12 | Descarga de vectores (aprobada) | card inside S-13 in Buscar en detalle or Pensamiento profundo, between the chat and the field, while the active version has no vectors (U-6): size, Wi-Fi, progress, pause, retry (DESIGN.md:51) | FR-045, FR-046 | AC-FR045-01, AC-FR045-02 (failed-check state), AC-FR046-01 | AI mode with a version without vectors; S-18 status line (Q6) | not a back entry | vector-download.html (TASKS.md:393) |
 | S-13 | Charlar | Charlar tab root: one chat; the mode list box below the field (Buscar, Buscar en detalle, Pensamiento profundo disabled); Buscar result cards; AI answers with Verificada chips, dropped-citation note, "Interpretación" heading, inline errors with "Reintentar"; message selection with Copiar, Compartir and Crear prédica, whose result is a message in the chat (DESIGN.md:55-60) | FR-006, FR-013, FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, FR-021, FR-022, FR-025, FR-034, FR-038, FR-046, FR-048, FR-049, FR-051 | AC-FR013-01, AC-FR014-01, AC-FR014-03, AC-FR015-01, AC-FR015-02, AC-FR016-01, AC-FR017-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR025-02, AC-FR034-02, AC-FR038-01, AC-FR046-01, AC-FR048-04, AC-FR049-01, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-02, AC-FR051-03 | Charlar tab; Preguntar a la IA and Buscar pasajes relacionados in S-08; the Buscar button of the S-02 selection toolbar; the S-18 status line; a chat from S-16 (U-17) | Q11 | charlar.html (TASKS.md:404) |
-| S-14 | Aviso de privacidad (aprobada) | inline card above the input in any AI mode, also in a chat with messages, with "Entendido", until acknowledged and never in Buscar (DESIGN.md:58; Q9; U-10; WI-031); a dialog variant shown once before the first Crear prédica (U-11) | FR-014, FR-018, FR-027, FR-051 | AC-FR027-01 | an AI mode is active and the notice is not acknowledged; the first Crear prédica | not a back entry | estado en charlar.html |
+| S-14 | Aviso de privacidad (aprobada) | inline card above the input in any AI mode, also in a chat with messages, with "Entendido", until acknowledged and never in Buscar (DESIGN.md:58; Q9; U-10; WI-031); a dialog variant shown once before the first Crear prédica (U-12) | FR-014, FR-018, FR-027, FR-051 | AC-FR027-01 | an AI mode is active and the notice is not acknowledged; the first Crear prédica | not a back entry | estado en charlar.html |
 | S-15 | Vista previa de cita (aprobada) | bottom sheet: verse, reference, Abrir capítulo (PRODUCT.md:708; Q10) | FR-019 | AC-FR019-01 | tap a "Verificada" chip in an answer or a prédica message of S-13 | closes the sheet | citation-preview.html (TASKS.md:405) |
 | S-24 | Hoja de la respuesta (aprobada) | bottom sheet: the answer with Copiar and Compartir (DESIGN.md:59; Q10; no Guardar, WI-031) | FR-019, FR-034 | AC-FR019-01, AC-FR034-01 | answer actions in S-13 | closes the sheet | answer-sheet.html (new, Q10) |
 | S-16 | Chats guardados (aprobada) | Charlar drawer, top-left menu icon: new chat, rename, delete, Borrar todo, Guardar historial; each row shows the chat's mode (U-15); delete and Borrar todo confirm in a dialog (DESIGN.md:25, :73; TASKS.md:418) | FR-034, FR-035 | AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03 | menu icon in S-13 | closes the drawer (a dialog closes first) | saved-chats.html (TASKS.md:418) |
@@ -155,7 +155,7 @@ Each decision below was recorded on 2026-12-16. "Confirmed by the user" means th
 - Q6, 2026-12-16, default, approved at the TASK-042 review: S-18 shows a status line "Búsqueda por significado: requiere descarga" with a button to the S-12 card. The download runs only from the S-12 card. Revised on 2026-12-18 (WI-039): the button opens S-13 in Buscar en detalle with the S-12 card.
 - Q7, 2026-12-16, default, approved at the TASK-042 review: the model loads in the background after the reader opens, and S-11 shows "Preparando la búsqueda…" until it is ready. Revised on 2026-12-18 (WI-039, U-7): the model loads in the background and the phrase "Preparando la búsqueda…" is dropped; Buscar needs no model, and Buscar en detalle shows its three phases.
 - Q8, 2026-12-16, default, approved at the TASK-042 review: S-05 is a banner in picker.html. The picker opens on available books and chapters and the reader stays put. There is no new file.
-- Q9, 2026-12-16, default, approved at the TASK-042 review: S-14 is an inline card above the input of an empty chat with "Entendido", a state in charlar.html.
+- Q9, 2026-12-16, default, approved at the TASK-042 review: S-14 is an inline card above the input (in any AI mode until acknowledged, U-10, WI-031) with "Entendido", a state in charlar.html.
 - Q10, 2026-12-16, confirmed by the user: two sheets, citation-preview.html (verse, reference, Abrir capítulo) and a new answer-sheet.html (the answer with Copiar, Compartir, Guardar). Guardar saves the answer as a note attached to the chat; this part is to be confirmed in TASK-042.
 - Q11, 2026-12-16, default, approved at the TASK-042 review: back returns to the origin tab with its state kept. At the root of Buscar, Charlar or Ajustes back goes to Leer. At the Leer root back exits the app. Revised on 2026-12-18 (WI-039): at the root of Charlar or Ajustes back goes to Leer.
 - Q12, 2026-12-16, default, approved at the TASK-042 review: the note editor is a bottom sheet, and back with unsaved text shows a discard dialog.
@@ -198,7 +198,7 @@ Charlar
     │   └── referencia ("Juan 3:16") → S-02 en el versículo + su tarjeta
     ├── modo Buscar en detalle
     │   ├── versión sin vectores → tarjeta S-12
-    │   ├── primer mensaje en un modo de IA → S-14 (una vez)
+    │   ├── modo de IA sin aviso aceptado → S-14 (hasta aceptarlo)
     │   ├── chip Verificada → S-15 → Abrir capítulo → S-02
     │   ├── acciones de la respuesta → S-24
     │   └── error de autenticación → S-21
@@ -223,7 +223,7 @@ Old tab names in PRODUCT.md map to the Group B tabs: "La Biblia" (PRODUCT.md:50,
 3. The default active version is Reina Valera Gómez 2004 (adr.md:174). Its model and vectors ship in the install (adr.md:180; docs/spikes/rsk-018-play-size.md, section "Delivery chosen"), so offline search works from the first launch (adr.md:184).
 4. Model loading runs off the UI thread (PLAN.md:110, :135). Per Q7 it loads in the background after the reader opens, and Buscar needs no model, so S-13 in Buscar mode is usable at once (WI-039, U-7).
 5. When the import ends the reader opens at Génesis 1 (DESIGN.md:68; PRODUCT.md:54). There is no welcome carousel. The single dismissible card S-03 explains the three tabs and is never shown again (DESIGN.md:69).
-6. The AI uses the included key until the Reader enters their own (PRODUCT.md:249). S-14 appears before the first message in an AI mode (DESIGN.md:58).
+6. The AI uses the included key until the Reader enters their own (PRODUCT.md:249). S-14 appears in any AI mode until acknowledged (DESIGN.md:58; U-10, WI-031).
 7. Later launches skip S-01 and S-03 and restore the last position (AC-FR005-01).
 
 ## Requirement mapping
@@ -3461,6 +3461,7 @@ Gap states and option C (the rows that the mockups now show or that the check fo
 | --- | --- | --- | --- |
 | S-21 | Tu pregunta y los versículos que la app encuentre se envían a DeepSeek. | visible | aprobada |
 | S-21 | Tu pregunta y los versículos que la app encuentre se envían a Google Gemini. | visible | aprobada |
+| S-21 | Al crear una prédica, también se envían los mensajes que elijas. | visible | aprobada (decisión 49 de decisions.md, TASK-184) |
 | S-21 | No se pudo guardar | visible | SPEC |
 | S-21 | Reintentar | visible | aprobada |
 | S-21 | Clave guardada | visible | aprobada |
@@ -3472,6 +3473,7 @@ Gap states and option C (the rows that the mockups now show or that the check fo
 | Pantalla | Texto | Tipo | Estado |
 | --- | --- | --- | --- |
 | S-22 | Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes > IA. | visible | aprobada |
+| S-22 | Al crear una prédica, también se envían los mensajes que elijas. | visible | aprobada (decisión 49 de decisions.md, TASK-184) |
 | S-22 | No hay chats guardados. | visible | aprobada |
 
 Totales: the three new screens add 54 textos (7 SPEC, 42 aprobada, 5 datos). The gap states and option C add 35 textos (2 SPEC, 30 aprobada, 3 datos), of which 7 are colour rows of S-08. Together, TASK-041 adds 89 textos: 9 SPEC, 72 aprobada, 8 datos. The total of the 17 mockups of TASK-040 (802 textos) is not edited; the inventory of the 20 mockups is that table plus these additions, minus the 23 replaced rows.
@@ -3680,13 +3682,13 @@ The third row of the mode list box. It is disabled with the reason "llega en una
 
 ### S-14 en los modos de IA
 
-- Shown once, before the first message in an AI mode (U-10), as the inline card of the TASK-038 section: the title "Antes de preguntar" and the body of the TASK-038 table, with "Entendido".
+- Shown in any AI mode, also in a chat with messages, until acknowledged (U-10, WI-031), as the inline card of the TASK-038 section: the title "Antes de preguntar" and the body of the TASK-038 table, with "Entendido".
 - Dialog variant before the first Crear prédica (U-12): the dialog "Antes de crear la prédica" with the body and the buttons of "Textos (WI-039)". Continuar goes on to "Creando la prédica…" and counts as acknowledged; Cancelar returns to the selection.
 
 ### Selección de mensajes y Crear prédica
 
 - Selection (U-11): a long-press starts it. TalkBack users get the action "Seleccionar mensaje" on each message. The contextual bar shows the close, the count, Copiar, Compartir and "Crear prédica". Copiar and Compartir follow U-12. The snackbar "Mensajes copiados" shows only on API 26 to 32 (as C-19).
-- Crear prédica (U-12): the request runs inside S-13. The line "Creando la prédica…" shows and the actions of the bar are disabled while it runs. On success the prédica appears as a message (U-20) after the last selected message and the selection ends. On failure a .banner.is-error "No se pudo crear la prédica" shows with the reason, Reintentar and, for a rejected key, "Abrir ajustes de IA"; the selection is kept ("Tus mensajes siguen seleccionados. …"). The reasons are the four of the TASK-038 failure table.
+- Crear prédica (U-12): the request runs inside S-13. The line "Creando la prédica…" shows and the actions of the bar are disabled while it runs. On success the prédica appears as a message (U-20) after the last selected message and the selection ends. On failure a .banner.is-error "No se pudo crear la prédica" shows with the reason, Reintentar and, for a rejected key, "Abrir ajustes de IA"; the selection is kept ("Tus mensajes siguen seleccionados. …"). The reasons are the four of the TASK-038 failure table, plus three added on 2026-12-29 (`docs/design/decisions.md`, answers 45 and 50): "Motivo: elegiste demasiados mensajes." (body "Elige menos mensajes y vuelve a intentarlo.", no Reintentar), "Motivo: el proveedor de IA tuvo un error." (body "Tus mensajes siguen seleccionados. Inténtalo de nuevo en unos minutos.") and "Motivo: ocurrió un error inesperado." (body "Tus mensajes siguen seleccionados. Inténtalo de nuevo."). Crear prédica is disabled until the selection holds a checked verse or a Buscar result (answer 34), and selecting is allowed while a question is answered (answer 51). A prédica cut by the provider shows the line "La prédica quedó incompleta porque el proveedor la cortó." under the dropped-citation note, with no Reintentar (answers 40 and 46).
 - The prédica message (U-20): label, title, sections and chips as in U-20. Verified chips open S-15 (C-8). A dropped citation is never a link and never appears in the copy; the group F note reads "Se omitieron N citas que no pudieron verificarse" (singular "Se omitió 1 cita que no pudo verificarse") with Detalles. It is a draft: no sermon project is created (FR-051).
 - With "Guardar historial" off, the prédica stays in the chat only for the session, like every message.
 
@@ -3750,6 +3752,22 @@ The file declares 27 states, in this order (the first is what the tab opens). Th
 | creating | the line "Creando la prédica…" | AC-FR051-01 |
 | create-error | airplane mode; the banner "No se pudo crear la prédica" with the reason and Reintentar; the selection kept | AC-FR051-01, AC-FR021-01 |
 | predica | the question, the answer and the prédica message built from Efesios 2:8-10 and Santiago 2:17, with one dropped-citation note | AC-FR051-01, AC-FR051-02 |
+
+#### Estados añadidos a screens/charlar.html (TASK-184)
+
+The v2 page keeps its four state sections (`#filled`, `#empty`, `#loading`, `#error`, chosen by the URL hash) and adds figures that have their own ids, so a link such as `screens/charlar.html#predica-notice` reaches one. The wording is the approved text already listed above; the only new strings are the ones of answers 45 and 50 of `docs/design/decisions.md`.
+
+| id | Section | Qué muestra | AC |
+| --- | --- | --- | --- |
+| predica-notice | filled | the dialog "Antes de crear la prédica" (Cancelar, Continuar) over the selection | AC-FR051-03, AC-FR014-03 |
+| predica-disabled | filled | the selection without a checked verse or a Buscar result; Crear prédica disabled | AC-FR051-01 |
+| predica-truncated | filled | a prédica cut by the provider: the dropped-citation note, then "La prédica quedó incompleta porque el proveedor la cortó."; no Reintentar | AC-FR051-01 |
+| notice-empty | empty | the card "Antes de preguntar" in an empty AI chat | AC-FR014-03 |
+| notice-chat | empty | the same card in a chat that already has messages | AC-FR014-03 |
+| select-while-waiting | loading | a message selected while the answer is awaited; Crear prédica disabled | AC-FR051-01 |
+| predica-too-many | error | "No se pudo crear la prédica" with "Motivo: elegiste demasiados mensajes."; no Reintentar | AC-FR051-01 |
+| predica-server | error | the same title with "Motivo: el proveedor de IA tuvo un error." and Reintentar | AC-FR051-01 |
+| predica-unknown | error | the same title with "Motivo: ocurrió un error inesperado." and Reintentar | AC-FR051-01 |
 
 #### Estados de vector-download.html
 
@@ -3816,7 +3834,7 @@ P = "(aprobada)", se aprueba en TASK-131; R = reused "(aprobada)" string; SPEC =
 
 ### AC de las maquetas (WI-039)
 
-charlar.html (the annotations 1 to 15 of "AC de las maquetas (TASK-038)" stay; annotation 13 now reads "Aviso único antes del primer mensaje en un modo de IA"):
+charlar.html (the annotations 1 to 15 of "AC de las maquetas (TASK-038)" stay; annotation 13 now reads "Aviso único antes del primer mensaje en un modo de IA"; changed by decision 31, WI-031):
 
 | N | AC | Texto |
 | --- | --- | --- |
@@ -3905,7 +3923,7 @@ The line numbers are those of this file at commit 827e2f2, before WI-039. They s
 | :1293 | The tab bar shows Buscar as current in buscar.html and vector-download.html | buscar.html is deleted; the tab bar has three tabs and Charlar is current in vector-download.html. |
 | :1362 | S-13 entries | U-17. |
 | :1366, :1367, :1369 | The input, the empty chat and the sending line | U-4, U-7 and the strings of "Textos (WI-039)". |
-| :1414 | S-14 shows "the first time the Charlar tab opens" | U-10: before the first message in an AI mode. |
+| :1414 | S-14 shows "the first time the Charlar tab opens" | U-10: before the first message in an AI mode (changed by decision 31, WI-031: any AI mode until acknowledged). |
 | :1427 | "as Abrir capítulo does in S-11" | As in S-13 in Buscar mode. |
 | :1673 | S-16 background shows the Charlar tab bar of four tabs | Three tabs. |
 | :1675 | The S-16 row content | U-15: each row also shows its mode. |

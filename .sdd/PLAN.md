@@ -704,7 +704,7 @@ The app extracts tags from the answer, keeps only the tags it sent, and builds a
 **Depends on:** WI-024, WI-027, WI-028, WI-029, WI-030, WI-039, WI-043, WI-044  
 **Acceptance criteria:** AC-FR014-03, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR022-01, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-02, AC-FR051-03  
 **Interface work:** code  
-**Status:** pending
+**Status:** in progress
 
 Charlar gets its first working AI mode, Buscar en detalle: the privacy notice, the three waiting phases, the checked answer, the citation preview, the answer sheet, and every failure with a retry. Preguntar a la IA in the verse menu opens it. The Reader can select messages, copy or share them, and create a prédica that appears as a chat message. Pensamiento profundo stays disabled until Release 4.
 

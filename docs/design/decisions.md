@@ -6,14 +6,14 @@ One row for every HTML page in `docs/design/`. `Status` is `pending` or `approve
 
 | Page | Status | Approved by | Approved on |
 | :--- | :--- | :--- | :--- |
-| `index.html` | approved | gamug | 2026-12-28 |
+| `index.html` | approved | gamug | 2026-12-29 |
 | `design-choices.html` | approved | gamug | 2026-12-28 |
-| `screens/charlar.html` | approved | gamug | 2026-12-28 |
+| `screens/charlar.html` | approved | gamug | 2026-12-29 |
 | `screens/citation-preview.html` | approved | gamug | 2026-12-28 |
 | `screens/answer-sheet.html` | approved | gamug | 2026-12-28 |
-| `screens/settings-ai.html` | approved | gamug | 2026-12-28 |
+| `screens/settings-ai.html` | approved | gamug | 2026-12-29 |
 | `screens/saved-chats.html` | approved | gamug | 2026-12-28 |
-| `screens/settings-privacy.html` | approved | gamug | 2026-12-28 |
+| `screens/settings-privacy.html` | approved | gamug | 2026-12-29 |
 | `screens/verse-menu.html` | approved | gamug | 2026-12-28 |
 
 ## Answers
