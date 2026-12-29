@@ -56,7 +56,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; it draws recorded answers and approved copy
 - **Trivial:** no; several files and a page approval
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** In `docs/design/screens/charlar.html` add the card "Antes de preguntar" (empty chat and chat with messages), the dialog "Antes de crear la prédica", Crear prédica disabled without a verse, the banner for too many messages, the other prédica failures (texts of the user's answer of 2026-12-29), and the truncated prédica. In `screens/settings-ai.html` and `screens/settings-privacy.html` add the sentence "Al crear una prédica, también se envían los mensajes que elijas." Correct the caption that cites AC-FR013-01 for the 3 rounds and 60 seconds to AC-FR049-02. Update `sdd-covers`, `ux-stories.md` and `index.html` where needed. Set WI-031 to `in progress`. Show the three pages to the user and record the new approvals in the same pull request. Verify: `python scripts/validate_sdd.py design` and `tracking`; the gate passes.
+- **Action:** In `docs/design/screens/charlar.html` add the card "Antes de preguntar" (empty chat and chat with messages), the dialog "Antes de crear la prédica", Crear prédica disabled without a checked verse or a Buscar result, the banner for too many messages, the other prédica failures (texts of the user's answer of 2026-12-29), and the truncated prédica. In `screens/settings-ai.html` and `screens/settings-privacy.html` add the sentence "Al crear una prédica, también se envían los mensajes que elijas." Correct the caption that cites AC-FR013-01 for the 3 rounds and 60 seconds to AC-FR049-02. Update `sdd-covers`, `ux-stories.md` and `index.html` where needed. Set WI-031 to `in progress`. Show the three pages to the user and record the new approvals in the same pull request. Verify: `python scripts/validate_sdd.py design` and `tracking`; the gate passes.
 
 ### TASK-185 — Wire the providers to Buscar en detalle
 
@@ -67,7 +67,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; every interface it joins exists
 - **Trivial:** no; several files in two layers
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. Build `AiProviderFactory` and its implementation, `SelectedProvider`, `QuestionText`, `AnswerInDetail`, `AiNotice` with its `setting` key, and the container entries. No screen or router uses them yet. Test that a missing or unreadable key gives AUTHENTICATION and sends nothing, that a database timeout is not a provider timeout, that no key reaches a log or message, that line breaks become one space in the request, and that no HTTP client is built before the first question. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
+- **Action:** Tests first. Build `AiProviderFactory` and its implementation, `SelectedProvider`, `QuestionText`, `AnswerInDetail`, `AiNotice` with its `setting` key, and the container entries. No screen or router uses them yet. Test that a missing key gives AUTHENTICATION and sends nothing, that a storage failure while reading the key gives STORAGE, that a database timeout is not a provider timeout, that no key reaches a log or message, that line breaks become one space in the request, and that no HTTP client is built before the first question. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
 
 ### TASK-105 — Show the notice, the wait, and the answer in Charlar
 
@@ -144,7 +144,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; approved pages and a clear design
 - **Trivial:** no; several files and new states
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. Build the selection (long-press and the TalkBack action; allowed while a question is answered, with Crear prédica disabled until it ends), the top bar with Copiar, Compartir and Crear prédica, the one-time dialog, "Creando la prédica…", the failure banners with the selection kept, and the prédica message with Copiar and Compartir. Add the prédica sentence to the Ajustes > IA and Ajustes > Privacidad screens. Until TASK-189, Back does nothing while a prédica is being made. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
+- **Action:** Tests first. Build the selection (long-press and the TalkBack action; allowed while a question is answered, with Crear prédica disabled until it ends), the top bar with Copiar, Compartir and Crear prédica, the one-time dialog, "Creando la prédica…", the failure banners with the selection kept, and the prédica message with Copiar and Compartir. Add the prédica sentence to the Ajustes > IA and Ajustes > Privacidad screens of the app (the pages are TASK-184) and the `predica.notice` row. Until TASK-189, Back does nothing while a prédica is being made. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
 
 ### TASK-188 — Propose adr-025 for the finished-prédica notification
 
@@ -166,7 +166,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; adr-025 fixes the design
 - **Trivial:** no; manifest, new component and page change
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Add the new criterion for this behaviour to `.sdd/SPEC.md` and to this Work Item. Update `screens/charlar.html` with the leaving dialog and get the page approved again. Then, tests first, build the dialog, the permission request, the notification and its tap, as adr-025 says. Prepare the end-of-Work-Item phone checklist. Verify: `connectedDebugAndroidTest` on the emulator, on API 26 and on API 33 or later; the gate passes.
+- **Action:** Add the new criterion for this behaviour to `.sdd/SPEC.md`, to the criteria of this Work Item and of this task. Update `screens/charlar.html` with the leaving dialog and get the page approved again. Then, tests first, build the dialog, the permission request, the notification and its tap, as adr-025 says. Prepare the end-of-Work-Item phone checklist. Verify: `connectedDebugAndroidTest` on the emulator, on API 26 and on API 33 or later; the gate passes.
 
 
 ## WI-032 — Saved chats and history controls

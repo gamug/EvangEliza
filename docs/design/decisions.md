@@ -68,7 +68,7 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 44 | 2026-12-29 | Messages from several versions in Crear prédica | The version of the last selected message with verses | charlar |
 | 45 | 2026-12-29 | A selection over 30,000 characters | "No se pudo crear la prédica" / "Motivo: elegiste demasiados mensajes." / "Elige menos mensajes y vuelve a intentarlo.", no Reintentar | charlar |
 | 46 | 2026-12-29 | A prédica cut by the provider | Show it with "La prédica quedó incompleta porque el proveedor la cortó." | charlar |
-| 47 | 2026-12-29 | A prédica without known headings, or without a title | Error banner; the title is left out | charlar |
+| 47 | 2026-12-29 | A prédica without any known heading, or without a title | Error banner (the unexpected error) when no heading is known; a missing title is left out | charlar |
 | 48 | 2026-12-29 | Back while a prédica is being made | The user's dialog text, exactly as typed, with Continuar and Quedarme, and an Android notification when done; the open points are asked before TASK-188 | charlar |
 | 49 | 2026-12-29 | The privacy sentence in Ajustes > IA and Ajustes > Privacidad | Add "Al crear una prédica, también se envían los mensajes que elijas." to both; both pages are approved again | settings-ai, settings-privacy |
 | 50 | 2026-12-29 | Prédica failure texts for a provider error and an unexpected error | The approved reasons, with "Tus mensajes siguen seleccionados. Inténtalo de nuevo en unos minutos." and "Tus mensajes siguen seleccionados. Inténtalo de nuevo." | charlar |
