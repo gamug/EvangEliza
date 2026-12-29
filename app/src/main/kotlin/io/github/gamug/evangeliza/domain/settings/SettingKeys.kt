@@ -1,6 +1,8 @@
 package io.github.gamug.evangeliza.domain.settings
 
 import io.github.gamug.evangeliza.domain.bible.BundledVersions
+import io.github.gamug.evangeliza.domain.provider.ProviderPreset
+import io.github.gamug.evangeliza.domain.provider.ProviderPresets
 import io.github.gamug.evangeliza.domain.search.SearchLimits
 
 /** Where the one-time "Tres pestañas" card (S-03) stands. */
@@ -50,5 +52,12 @@ object SettingKeys {
         name = "reading.version",
         encode = { it },
         decode = { stored -> stored.takeIf { code -> BundledVersions.all.any { it.code == code } } }
+    )
+
+    /** The AI provider the Reader chose (FR-023); a code the table does not know reads as absent. */
+    val AiProviderKey = SettingKey<ProviderPreset>(
+        name = "ai.provider",
+        encode = ProviderPreset::code,
+        decode = ProviderPresets::byCode
     )
 }

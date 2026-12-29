@@ -29,7 +29,9 @@ private val MAY_REVEAL = mapOf(
     "domain/RedactingLogger.kt" to "masks the known values in the text",
     "domain/KnownSecrets.kt" to "keeps the values to compare them",
     "data/provider/ProviderErrors.kt" to "checks the key before it goes into a header",
-    "data/keys/AesGcmSecretCipher.kt" to "encrypts the key"
+    "data/keys/AesGcmSecretCipher.kt" to "encrypts the key",
+    "ui/settings/TypedKey.kt" to
+        "the typed key is shown in the field and passed to ProviderKeys.save"
 )
 
 private const val KEY_ROW_PREFIX = "ai.user_key."

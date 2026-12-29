@@ -1759,15 +1759,15 @@ Estados:
 
 ### S-21: settings-ai.html
 
-Purpose and entry: provider and key, Screen inventory row S-21. It opens from S-17 (Ajustes > IA), and from the authentication error in S-13 (AC-FR021-03 target). Back returns to where it came from (screen decision Q11).
+Purpose and entry: provider and key, Screen inventory row S-21. It opens from S-17 (Ajustes > IA), and from the authentication error in S-13 (AC-FR021-03 target). Back returns to where it came from (screen decision Q11); when it opens from Charlar the back button is named "Volver a Charlar" (answer 22).
 
 - Proveedor: a radio list with DeepSeek, OpenAI, Google Gemini and Anthropic Claude (SPEC FR-023, in this order). Each row shows only the name. No URL and no model are shown, and they are not in TalkBack labels either (AC-FR023-01). The default is DeepSeek (PRODUCT.md:1217; X-14). A tap selects and saves at once, with the snackbar "Ahora usas <proveedor>". The preset URL and model are set from the preset table (adr.md:214). On a write failure the previous provider stays and "No se pudo guardar" is shown.
 - Estado de la clave (group G): a line under the list, with i-key and the status in --type-body-sm: "Usando la clave incluida", or "Usando tu clave" with i-check in --success. For a provider other than the default with no key of the user's: "Este proveedor necesita tu clave" with i-info (X-16).
-- Field "Tu clave de API" (text field, `type=password`, no autocorrect, no suggestions, no autofill). A trailing i-eye or i-eye-off toggle has `aria-pressed`, labelled "Mostrar clave" or "Ocultar clave". It reveals only the text being typed. A saved key is never read back into the field (X-17). When a key is saved, the field is empty with the placeholder "Escribe una clave nueva para reemplazarla". Without one, the placeholder is "Déjalo vacío para usar la clave incluida".
-- Buttons: "Guardar clave" (.btn), enabled when the field has text; on success the snackbar reads "Clave guardada" and the status changes to "Usando tu clave". When a key is saved, "Quitar mi clave" (.btn-text in --error, i-trash) opens a dialog: title "¿Quitar tu clave?"; body "Se borrará tu clave de este dispositivo y se usará la clave incluida."; Cancelar and Quitar (.btn-danger). There is no online check on save (X-18).
+- Field "Tu clave de API" (text field, `type=password`, no autocorrect, no suggestions, no autofill). A trailing i-eye or i-eye-off toggle has `aria-pressed`, labelled "Mostrar clave" or "Ocultar clave". It reveals only the text being typed. A saved key is never read back into the field (X-17). When a key is saved, the field is empty with the placeholder "Escribe una clave nueva para reemplazarla". Without one, the placeholder is "Déjalo vacío para usar la clave incluida" only when the included key serves the provider, and "Escribe tu clave de API" otherwise (answer 29).
+- Buttons: "Guardar clave" (.btn), enabled when the field has text; on success the snackbar reads "Clave guardada" and the status changes to "Usando tu clave". When a key is saved, or a saved key cannot be read (answer 19), "Quitar mi clave" (.btn-text in --error, i-trash) opens a dialog: title "¿Quitar tu clave?"; body "Se borrará tu clave de este dispositivo y se usará la clave incluida." for DeepSeek, and "Se borrará tu clave de este dispositivo. Este proveedor necesita tu clave." for OpenAI, Gemini and Anthropic (answer 18); Cancelar (focused) and Quitar (.btn-danger). Removing is confirmed by the status line, which TalkBack announces; there is no snackbar (answer 23). There is no online check on save (X-18).
 - Caption under the field, in --type-caption --muted: "Tu clave se guarda cifrada en este dispositivo y nunca aparece en los chats ni en los registros." (AC-FR024-02, AC-FR025-02).
 - Privacy line (group F), at the bottom: "Al preguntar, se envían tu pregunta y los versículos encontrados a <proveedor>." Its wording is aligned with S-14 in TASK-040.
-- Arrival from an authentication error: a .banner.is-error at the top with "El proveedor rechazó la clave" and "Revisa tu clave o vuelve a la clave incluida.". The field takes focus.
+- Arrival from an authentication error: a .banner.is-error at the top with "El proveedor rechazó la clave" and "Revisa tu clave o vuelve a la clave incluida." for DeepSeek, or "Revisa tu clave." for the other three providers (answer 28). The field takes focus. The banner goes after a key is saved or removed, or the provider changes (answer 25).
 
 Estados:
 
@@ -1779,7 +1779,11 @@ Estados:
 | revealed | the same key shown as "clave-de-ejemplo-1234"; the eye pressed | AC-FR024-01 |
 | own-key | "Usando tu clave"; an empty field with the replace placeholder; Quitar mi clave | AC-FR024-01 |
 | confirm-remove | the remove dialog over own-key | AC-FR024-01 |
-| auth-error | the error banner; the field focused | AC-FR021-03 |
+| confirm-remove-other | the remove dialog of a provider without an included key | AC-FR024-01 |
+| auth-error | the error banner; the field focused; back named "Volver a Charlar" | AC-FR021-03 |
+| auth-error-other | the banner "Revisa tu clave." for OpenAI, Gemini or Anthropic | AC-FR021-03 |
+| key-unreadable | "Este proveedor necesita tu clave", an empty field and Quitar mi clave | AC-FR024-01 |
+| provider-read-failed | the list with none marked, no status line, the key controls disabled | AC-FR023-01 |
 
 ### S-22: settings-privacy.html
 
@@ -1824,7 +1828,7 @@ Estados:
 | Aviso de 1858 | Solo Nuevo Testamento; Reina Valera 1858 contiene solo el Nuevo Testamento. Los selectores de libros mostrarán solo sus 27 libros.; Tu lectura pasará a Mateo 1.; Usar Reina Valera 1858 | (aprobada; the first sentence as in the picker.html note) |
 | Notas de licencia | Dominio público (texto de la licencia, aprobada); Gratis solo para uso sin fines de lucro; la app debe seguir siendo gratuita (texto de la licencia, aprobada) | placeholder; the final text is each CSV header, verbatim |
 | S-19 | Tema; Claro; Oscuro; Sepia; Tamaño de letra; A−; A+; Reducir la letra; Aumentar la letra; Paso 4 de 7; Interlineado; Ajustado; Normal; Amplio; Vista previa | (aprobada; the spacing labels from the Visual system) |
-| S-21 | Proveedor; Ahora usas <proveedor>; Este proveedor necesita tu clave; Tu clave de API; Mostrar clave; Ocultar clave; Déjalo vacío para usar la clave incluida; Escribe una clave nueva para reemplazarla; Guardar clave; Clave guardada; Quitar mi clave | (aprobada) |
+| S-21 | Proveedor; Ahora usas <proveedor>; Este proveedor necesita tu clave; Tu clave de API; Mostrar clave; Ocultar clave; Déjalo vacío para usar la clave incluida; Escribe tu clave de API; Escribe una clave nueva para reemplazarla; Guardar clave; Clave guardada; Quitar mi clave | (aprobada) |
 | S-21 avisos | Tu clave se guarda cifrada en este dispositivo y nunca aparece en los chats ni en los registros.; Al preguntar, se envían tu pregunta y los versículos encontrados a <proveedor>.; ¿Quitar tu clave?; Se borrará tu clave de este dispositivo y se usará la clave incluida.; Quitar; El proveedor rechazó la clave; Revisa tu clave o vuelve a la clave incluida. | (aprobada) |
 | S-22 | Privacidad; Tus datos; the four lines of the card; Chats; Borra los 3 chats guardados.; No hay chats guardados | (aprobada) |
 | Títulos de subpantalla | Versiones; Lectura; IA; Privacidad; Volver a Ajustes | (aprobada; the section names from Decisions group G) |
@@ -2894,8 +2898,12 @@ Total de las 17 maquetas: 802 textos, 65 SPEC, 579 aprobada, 158 datos.
 | S-21 | Charlar | visible | SPEC |
 | S-21 | Ajustes | visible | aprobada |
 | S-21 | Volver a Ajustes | etiqueta TalkBack | aprobada |
+| S-21 | Volver a Charlar | etiqueta TalkBack | aprobada |
+| S-21 | Revisa tu clave. | visible | aprobada |
+| S-21 | Se borrará tu clave de este dispositivo. Este proveedor necesita tu clave. | visible | aprobada |
 | S-21 | Tu clave de API | etiqueta TalkBack | aprobada |
 | S-21 | Déjalo vacío para usar la clave incluida | marcador de posición | aprobada |
+| S-21 | Escribe tu clave de API | marcador de posición | aprobada |
 | S-21 | Mostrar clave | etiqueta TalkBack | aprobada |
 | S-21 | Navegación principal | etiqueta TalkBack | aprobada |
 | S-21 | Este proveedor necesita tu clave | visible | aprobada |

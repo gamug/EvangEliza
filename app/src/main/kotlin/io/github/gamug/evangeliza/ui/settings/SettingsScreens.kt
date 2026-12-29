@@ -16,8 +16,12 @@ import io.github.gamug.evangeliza.ui.navigation.AjustesScreens
 fun rememberAjustesScreens(container: AppContainer): AjustesScreens = remember(container) {
     object : AjustesScreens {
         @Composable
-        override fun Root(onOpenVersions: () -> Unit, onOpenReading: () -> Unit) {
-            SettingsScreen(onOpenVersions, onOpenReading)
+        override fun Root(
+            onOpenVersions: () -> Unit,
+            onOpenReading: () -> Unit,
+            onOpenAi: () -> Unit
+        ) {
+            SettingsScreen(onOpenVersions, onOpenReading, onOpenAi)
         }
 
         @Composable
@@ -75,6 +79,20 @@ fun rememberAjustesScreens(container: AppContainer): AjustesScreens = remember(c
                 ),
                 saveFailed = viewModel.saveFailed
             )
+        }
+
+        @Composable
+        override fun Ai(onBack: () -> Unit, @StringRes backLabel: Int, keyRejected: Boolean) {
+            val viewModel = viewModel {
+                AiSettingsViewModel(
+                    selection = container.providerSelection,
+                    keys = container.providerKeys,
+                    dispatchers = container.dispatchers,
+                    logger = container.logger,
+                    keyRejected = keyRejected
+                )
+            }
+            AiSettingsRoute(viewModel, onBack, backLabel, focusKey = keyRejected)
         }
     }
 }

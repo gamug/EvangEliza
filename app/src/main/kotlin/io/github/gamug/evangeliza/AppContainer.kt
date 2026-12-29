@@ -6,6 +6,7 @@ import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
+import io.github.gamug.evangeliza.domain.provider.ProviderSelection
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.search.EffortRouting
@@ -35,6 +36,7 @@ interface AppContainer {
     val effortRouting: EffortRouting
     val vectorDownloads: VectorDownloads
     val providerKeys: ProviderKeys
+    val providerSelection: ProviderSelection
 
     /** True in debug builds, which may log timings. */
     val debugDiagnostics: Boolean

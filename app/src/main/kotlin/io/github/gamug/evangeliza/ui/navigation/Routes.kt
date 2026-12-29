@@ -13,4 +13,19 @@ object Routes {
     const val AJUSTES_ROOT = "ajustes/root"
     const val AJUSTES_READING = "ajustes/lectura"
     const val AJUSTES_VERSIONS = "ajustes/versiones"
+
+    /**
+     * The AI settings. [AJUSTES_AI_PATTERN] adds two optional arguments: "key rejected" shows the
+     * banner, and "from Charlar" names the back button after the chat; they live in the route, so
+     * a tab change that saves and restores the screen keeps them.
+     */
+    const val AJUSTES_AI = "ajustes/ia"
+    const val AJUSTES_AI_REJECTED_ARG = "keyRejected"
+    const val AJUSTES_AI_CHARLAR_ARG = "fromCharlar"
+    const val AJUSTES_AI_PATTERN =
+        "$AJUSTES_AI?$AJUSTES_AI_REJECTED_ARG={$AJUSTES_AI_REJECTED_ARG}" +
+            "&$AJUSTES_AI_CHARLAR_ARG={$AJUSTES_AI_CHARLAR_ARG}"
+
+    fun ajustesAi(keyRejected: Boolean = false, fromCharlar: Boolean = false) =
+        "$AJUSTES_AI?$AJUSTES_AI_REJECTED_ARG=$keyRejected&$AJUSTES_AI_CHARLAR_ARG=$fromCharlar"
 }

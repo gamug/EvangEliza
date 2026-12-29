@@ -9,8 +9,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.search.EffortMode
@@ -117,6 +119,9 @@ private fun NavGraphBuilder.ajustesGraph(
                     },
                     onOpenReading = {
                         navController.navigate(Routes.AJUSTES_READING) { launchSingleTop = true }
+                    },
+                    onOpenAi = {
+                        navController.navigate(Routes.ajustesAi()) { launchSingleTop = true }
                     }
                 )
             }
@@ -128,6 +133,28 @@ private fun NavGraphBuilder.ajustesGraph(
             screens?.Reading(
                 onBack = { navController.popIfCurrent(Routes.AJUSTES_READING) },
                 backLabel = R.string.settings_back
+            )
+        }
+        composable(
+            route = Routes.AJUSTES_AI_PATTERN,
+            arguments = listOf(
+                navArgument(Routes.AJUSTES_AI_REJECTED_ARG) {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+                navArgument(Routes.AJUSTES_AI_CHARLAR_ARG) {
+                    type = NavType.BoolType
+                    defaultValue = false
+                }
+            )
+        ) { entry ->
+            // Back returns to the chat when it was opened from there, and to the list otherwise.
+            val rejected = entry.arguments?.getBoolean(Routes.AJUSTES_AI_REJECTED_ARG) == true
+            val fromCharlar = entry.arguments?.getBoolean(Routes.AJUSTES_AI_CHARLAR_ARG) == true
+            screens?.Ai(
+                onBack = { navController.popIfCurrent(Routes.AJUSTES_AI_PATTERN) },
+                backLabel = if (fromCharlar) R.string.ai_back_charlar else R.string.settings_back,
+                keyRejected = rejected
             )
         }
     }
@@ -142,7 +169,12 @@ private fun charlarNavigation(navController: NavHostController, links: ShellLink
             navController.navigateToTab(TopLevelTab.Leer)
         },
         arrivals = links.arrival,
-        onArrivalHandled = links::consumeArrival
+        onArrivalHandled = links::consumeArrival,
+        openAiSettings = { keyRejected ->
+            navController.navigate(Routes.ajustesAi(keyRejected, fromCharlar = true)) {
+                launchSingleTop = true
+            }
+        }
     )
 
 private fun leerLinks(navController: NavHostController, links: ShellLinks) = LeerLinks(
