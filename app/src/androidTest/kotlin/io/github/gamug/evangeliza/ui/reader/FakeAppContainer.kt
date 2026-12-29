@@ -9,8 +9,15 @@ import io.github.gamug.evangeliza.domain.Secret
 import io.github.gamug.evangeliza.domain.annotations.Annotations
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.FirstRunState
+import io.github.gamug.evangeliza.domain.charlar.AnswerInDetail
+import io.github.gamug.evangeliza.domain.charlar.AskInDetail
+import io.github.gamug.evangeliza.domain.charlar.BuildPassages
+import io.github.gamug.evangeliza.domain.charlar.QuestionReferences
+import io.github.gamug.evangeliza.domain.charlar.RetrieveVerses
+import io.github.gamug.evangeliza.domain.charlar.SelectedProvider
 import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
+import io.github.gamug.evangeliza.domain.provider.AiProviderFactory
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
 import io.github.gamug.evangeliza.domain.provider.ProviderSelection
 import io.github.gamug.evangeliza.domain.provider.UserKeyRepository
@@ -25,6 +32,7 @@ import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
 import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
+import io.github.gamug.evangeliza.domain.settings.AiNotice
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SearchPreferences
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
@@ -54,9 +62,9 @@ class FakeAppContainer(
         SearchPreferences(FakeSettingsRepository(), logger)
     override val searchSemantic: SearchSemantic =
         SearchSemantic(semanticSearch, readingRepository, searchPreferences, logger)
+    private val exact by lazy { SearchExactText(ScanningExactText(readingRepository)) }
+    private val resolve by lazy { ResolveReference(readingRepository, logger) }
     override val effortRouting: EffortRouting by lazy {
-        val exact = SearchExactText(ScanningExactText(readingRepository))
-        val resolve = ResolveReference(readingRepository, logger)
         EffortRouter(SearchBuscar(resolve, exact, readingRepository, searchPreferences, logger))
     }
     override var vectorDownloads: VectorDownloads = NoVectorDownloads
@@ -64,6 +72,20 @@ class FakeAppContainer(
         ProviderKeys(NoUserKeys, defaultKey = "", logger = logger, knownSecrets = KnownSecrets())
     override val providerSelection: ProviderSelection =
         ProviderSelection(FakeSettingsRepository())
+    override val selectedProvider: SelectedProvider by lazy {
+        val noProvider = AiProviderFactory { error("no provider in this test") }
+        SelectedProvider(providerSelection, providerKeys, noProvider, dispatchers.io)
+    }
+    override val answerInDetail: AnswerInDetail by lazy {
+        val ask = AskInDetail(
+            RetrieveVerses(searchSemantic, exact, searchPreferences),
+            BuildPassages(readingRepository),
+            QuestionReferences(resolve, readingRepository),
+            logger
+        )
+        AnswerInDetail(ask, selectedProvider, dispatchers.io)
+    }
+    override val aiNotice: AiNotice by lazy { AiNotice(FakeSettingsRepository(), logger) }
     override val debugDiagnostics: Boolean = false
 }
 

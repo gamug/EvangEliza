@@ -2,15 +2,20 @@ package io.github.gamug.evangeliza
 
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
+import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.LogLevel
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.Secret
 import io.github.gamug.evangeliza.domain.SecretCipher
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import io.github.gamug.evangeliza.domain.charlar.DetalleOutcome
 import io.github.gamug.evangeliza.domain.download.DownloadState
+import io.github.gamug.evangeliza.domain.provider.ChatRequest
 import io.github.gamug.evangeliza.domain.provider.ProviderPresets
 import io.github.gamug.evangeliza.domain.search.semantic.DefaultSemanticSearch
 import io.github.gamug.evangeliza.domain.search.semantic.SearchEngineState
+import io.github.gamug.evangeliza.domain.settings.AiNoticeStatus
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +68,36 @@ class DefaultAppContainerTest {
         container.providerSelection.choose(openai)
 
         assertEquals(openai, container.providerSelection.current())
+    }
+
+    @Test
+    fun wiresTheSelectedProviderOverTheKeyStore() = runBlocking {
+        val noKey = DefaultAppContainer(RuntimeEnvironment.getApplication(), defaultKey = "")
+        assertSame(noKey.selectedProvider, noKey.selectedProvider)
+
+        val error = runCatching { noKey.selectedProvider.forRun()(ChatRequest("a", "b")) }
+            .exceptionOrNull()
+
+        assertEquals(ErrorCode.AUTHENTICATION, (error as DomainException).code)
+    }
+
+    @Test
+    fun wiresAnswerInDetail() = runBlocking {
+        val noKey = DefaultAppContainer(RuntimeEnvironment.getApplication(), defaultKey = "")
+        assertSame(noKey.answerInDetail, noKey.answerInDetail)
+
+        val outcome = noKey.answerInDetail(" \n ", "rvg_2004") { }
+
+        assertEquals(DetalleOutcome.NoVerses, outcome)
+    }
+
+    @Test
+    fun wiresTheAiNotice() = runBlocking {
+        assertSame(container.aiNotice, container.aiNotice)
+
+        container.aiNotice.load()
+
+        assertEquals(AiNoticeStatus.PENDING, container.aiNotice.status.value)
     }
 
     @Test

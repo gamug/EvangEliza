@@ -19,6 +19,7 @@ import io.github.gamug.evangeliza.data.download.VectorManifest
 import io.github.gamug.evangeliza.data.keys.AesGcmSecretCipher
 import io.github.gamug.evangeliza.data.keys.AndroidKeystoreKeySource
 import io.github.gamug.evangeliza.data.keys.RoomUserKeyRepository
+import io.github.gamug.evangeliza.data.provider.DefaultAiProviderFactory
 import io.github.gamug.evangeliza.data.reading.RoomReadingProgressRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.data.search.RoomExactTextRepository
@@ -45,7 +46,14 @@ import io.github.gamug.evangeliza.domain.annotations.Notes
 import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.bible.BibleImporter
 import io.github.gamug.evangeliza.domain.bible.DefaultBibleImport
+import io.github.gamug.evangeliza.domain.charlar.AnswerInDetail
+import io.github.gamug.evangeliza.domain.charlar.AskInDetail
+import io.github.gamug.evangeliza.domain.charlar.BuildPassages
+import io.github.gamug.evangeliza.domain.charlar.QuestionReferences
+import io.github.gamug.evangeliza.domain.charlar.RetrieveVerses
+import io.github.gamug.evangeliza.domain.charlar.SelectedProvider
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
+import io.github.gamug.evangeliza.domain.provider.AiProviderFactory
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
 import io.github.gamug.evangeliza.domain.provider.ProviderSelection
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
@@ -60,6 +68,7 @@ import io.github.gamug.evangeliza.domain.search.semantic.SearchLoaders
 import io.github.gamug.evangeliza.domain.search.semantic.SearchSemantic
 import io.github.gamug.evangeliza.domain.search.semantic.SemanticSearch
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
+import io.github.gamug.evangeliza.domain.settings.AiNotice
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SearchPreferences
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
@@ -102,7 +111,7 @@ class DefaultAppContainer(
         ReadingProgress(RoomReadingProgressRepository(database), logger)
     }
 
-    // One store for every setting, so the two notices below see the same rows.
+    // One store for every setting, so the notices below see the same rows.
     private val settings: SettingsRepository by lazy { RoomSettingsRepository(database) }
 
     override val tabsCard: TabsCardNotice by lazy { TabsCardNotice(settings, logger) }
@@ -156,11 +165,13 @@ class DefaultAppContainer(
         SearchSemantic(semanticSearch, readingRepository, searchPreferences, logger)
     }
 
+    private val exactText by lazy { SearchExactText(RoomExactTextRepository(database)) }
+    private val resolveReference by lazy { ResolveReference(readingRepository, logger) }
+
     override val effortRouting: EffortRouting by lazy {
-        val exact = SearchExactText(RoomExactTextRepository(database))
         val buscar = SearchBuscar(
-            ResolveReference(readingRepository, logger),
-            exact,
+            resolveReference,
+            exactText,
             readingRepository,
             searchPreferences,
             logger
@@ -193,6 +204,25 @@ class DefaultAppContainer(
     }
 
     override val providerSelection: ProviderSelection by lazy { ProviderSelection(settings) }
+
+    private val aiProviders: AiProviderFactory by lazy { DefaultAiProviderFactory(dispatchers.io) }
+
+    override val selectedProvider: SelectedProvider by lazy {
+        SelectedProvider(providerSelection, providerKeys, aiProviders, dispatchers.io)
+    }
+
+    // Not given to the router yet: TASK-107 turns the mode on.
+    override val answerInDetail: AnswerInDetail by lazy {
+        val ask = AskInDetail(
+            RetrieveVerses(searchSemantic, exactText, searchPreferences),
+            BuildPassages(readingRepository),
+            QuestionReferences(resolveReference, readingRepository),
+            logger
+        )
+        AnswerInDetail(ask, selectedProvider, dispatchers.io)
+    }
+
+    override val aiNotice: AiNotice by lazy { AiNotice(settings, logger) }
 
     override val debugDiagnostics: Boolean =
         application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
