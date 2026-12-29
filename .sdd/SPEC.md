@@ -39,7 +39,7 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-018` | WHEN the Reader submits a question in `Buscar en detalle` mode, the system shall retrieve relevant verses with their surrounding context from the local database and send them to the selected provider with stable verse identifiers. | Must Have | `UC-005` | Release 1 | `US-005` |
 | `FR-019` | WHEN the provider returns an answer, the system shall check every citation against the retrieved verses and render only verified citations as interactive references. | Must Have | `UC-005` | Release 1 | `US-005` |
 | `FR-020` | IF a citation is not among the retrieved verses, THEN the system shall not render it as a link. | Must Have | `UC-005` | Release 1 | `US-005` |
-| `FR-021` | IF a provider request fails or exceeds 60 seconds, THEN the system shall display the reason in Spanish and keep the question for retry. | Must Have | `UC-005` | Release 1 | `US-005` |
+| `FR-021` | IF a provider request fails, or an answer takes more than 60 seconds in `Buscar en detalle` or `Crear prédica`, or more than 180 seconds in total in `Pensamiento profundo`, THEN the system shall display the reason in Spanish and keep the question for retry. | Must Have | `UC-005` | Release 1 | `US-005` |
 | `FR-022` | The system shall present AI answers under the "Análisis bíblico" rules: prioritize the biblical text, label interpretations as interpretations, acknowledge significant disagreements, and never present a denominational position as a universal biblical fact. | Must Have | `UC-005` | Release 1 | `US-005` |
 | `FR-023` | WHEN the Reader selects a provider from the list (DeepSeek, OpenAI, Google Gemini, Anthropic Claude), the system shall set its URL and model automatically. | Must Have | `UC-006` | Release 1 | `US-006` |
 | `FR-024` | WHERE the Reader enters their own API key, the system shall use it instead of the default key and store it encrypted on the device. | Must Have | `UC-006` | Release 1 | `US-006` |
@@ -67,8 +67,8 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-046` | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` | Release 1 | `AC-FR046-01` |
 | `FR-047` | WHEN the Reader swipes horizontally across the open chapter, the system shall open the next chapter of the same book on a swipe to the left and the previous chapter on a swipe to the right, and shall keep the open chapter when that chapter does not exist in the book. | Should Have | `UC-001` | Release 1 | `AC-FR047-01`, `AC-FR047-02`, `AC-FR047-03` |
 | `FR-048` | WHEN the Reader long-presses the chapter text, the system shall let the Reader select any part of the chapter and offer Copiar and Compartir for the selection, and Buscar, which opens Charlar in Buscar mode (`WI-024`), without network access. | Should Have | `UC-001` | Release 1 | `AC-FR048-01` to `AC-FR048-04` |
-| `FR-049` | WHEN the Reader uses Charlar, the system shall provide one chat screen, named Charlar in the bottom bar, with an effort mode selected from a list below the chat box: `Buscar` (local reference and exact-text search, with no vectors and no network request, the default), `Buscar en detalle` (the selected provider expands the query, with at most 3 rounds and 60 seconds in total, over the local indexes before the answer), and `Pensamiento profundo` (offline Bible knowledge-graph traversal combined with retrieved verses, which is shown disabled until Release 4). | Must Have | `UC-005` | Release 1 | `AC-FR049-01`, `AC-FR049-02`, `AC-FR049-03` |
-| `FR-050` | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside `[v:b-c-v]` verses in `Pensamiento profundo` mode. | Should Have | `UC-005` | Release 4 | `AC-FR050-01`, `AC-FR050-02` |
+| `FR-049` | WHEN the Reader uses Charlar, the system shall provide one chat screen, named Charlar in the bottom bar, with an effort mode selected from a list below the chat box: `Buscar` (local reference and exact-text search, with no vectors and no network request, the default), `Buscar en detalle` (the selected provider expands the query, with at most 3 rounds and 60 seconds in total, over the local indexes before the answer), and `Pensamiento profundo` (offline Bible knowledge-graph traversal combined with retrieved verses, which is shown disabled until Release 4). | Must Have | `UC-005` | Release 1 | `AC-FR049-01`, `AC-FR049-02`, `AC-FR049-03`, `AC-FR049-04`, `AC-FR049-05` |
+| `FR-050` | The system shall store on the device, after a download the Reader accepts, a Bible knowledge graph of concepts, characters, and theological relationships and traverse it without network access to supply structured context alongside `[v:b-c-v]` verses in `Pensamiento profundo` mode. | Should Have | `UC-005` | Release 4 | `AC-FR050-01` to `AC-FR050-06` |
 | `FR-051` | WHEN the Reader selects one or more messages in Charlar, the system shall offer Copiar, Compartir, and `Crear prédica` for them; WHEN the Reader chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified `[v:b-c-v]` citations and show it as a message in the chat with Copiar and Compartir, without creating a sermon project. | Should Have | `UC-005` | Release 1 | `AC-FR051-01`, `AC-FR051-02` |
 
 `FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` does not contain `FR-047` or `FR-048`.
@@ -651,6 +651,16 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     THEN the Reader is pointed to the AI settings
   ```
 
+- **AC-FR021-04:**
+
+  ```gherkin
+  SCENARIO: Pensamiento profundo time limit
+    GIVEN a question sent in Pensamiento profundo
+    WHEN 180 seconds pass from the first provider call without an answer
+    THEN the calls stop and the reason is shown in Spanish
+    AND the question stays for retry
+  ```
+
 - **AC-FR022-01:**
 
   ```gherkin
@@ -659,6 +669,8 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     WHEN the request is built
     THEN it carries the approved Análisis bíblico instructions
   ```
+
+  The plan, query-expansion and clarification requests, which produce no answer, carry their own approved text.
 
 - **AC-FR023-01:** `US-006` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.
 
@@ -902,6 +914,25 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     AND selecting it sends nothing
   ```
 
+- **AC-FR049-04:**
+
+  ```gherkin
+  SCENARIO: Graph download on first use (Release 4)
+    GIVEN the graph is not on the device
+    WHEN the Reader chooses Pensamiento profundo
+    THEN the app offers the download with its size and downloads nothing before the Reader accepts
+    AND the other modes keep working
+  ```
+
+- **AC-FR049-05:**
+
+  ```gherkin
+  SCENARIO: Provider not checked for Pensamiento profundo (Release 4)
+    GIVEN the selected provider has not passed the live check of this mode
+    WHEN the Reader uses Pensamiento profundo
+    THEN nothing is sent and the reason is shown in Spanish
+  ```
+
 - **AC-FR050-01:**
 
   ```gherkin
@@ -918,12 +949,50 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
     GIVEN the knowledge graph has shipped and Charlar has the effort mode set to "Pensamiento profundo"
     WHEN the Reader submits a conceptual, character, or theological question
     THEN the system traverses the offline Bible knowledge graph and retrieves `[v:b-c-v]` verses
-    AND sends the combined context to the provider under the Análisis bíblico instructions
+    AND sends the combined context to the provider under the approved Análisis bíblico instructions for this mode
 
   SCENARIO: Knowledge graph citation grounding (Release 4)
     GIVEN context nodes and edges returned by the offline knowledge graph
     WHEN Pensamiento profundo builds the AI request
     THEN every biblical reference in the request is backed by a retrieved `[v:b-c-v]` verse from the active version
+  ```
+
+- **AC-FR050-03:**
+
+  ```gherkin
+  SCENARIO: Data sent in Pensamiento profundo (Release 4)
+    GIVEN a question in Pensamiento profundo
+    WHEN its requests are built
+    THEN they hold only the approved instructions, the question, the plan part texts, the retrieved verses, and graph fact lines without identifiers, routes or sources
+    AND the clarification request holds only its instructions, the question and the texts of the parts not found
+  ```
+
+- **AC-FR050-04:**
+
+  ```gherkin
+  SCENARIO: Limits per question (Release 4)
+    GIVEN a question in Pensamiento profundo
+    WHEN a call would be the fourth, or could take the question past 70,000 tokens
+    THEN that call is not made
+  ```
+
+- **AC-FR050-05:**
+
+  ```gherkin
+  SCENARIO: Clarification (Release 4)
+    GIVEN no verse was found, or a literal part of the question was not found
+    WHEN the run ends
+    THEN the Reader gets suggestions to narrow the question
+    AND a theme that was not found does not cause them on its own
+  ```
+
+- **AC-FR050-06:**
+
+  ```gherkin
+  SCENARIO: Verified graph files (Release 4)
+    GIVEN a graph download that is incomplete or does not match its SHA-256
+    WHEN it is checked
+    THEN it is not used and any earlier graph stays in use
   ```
 
 - **AC-FR051-01:**

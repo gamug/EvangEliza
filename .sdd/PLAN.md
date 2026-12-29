@@ -107,7 +107,7 @@ The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the d
 | Release 1, MVP | Reader, versions, notes, Charlar (one screen with the Buscar, Buscar en detalle, and Pensamiento profundo (disabled) modes) with provider setup, Crear prédica, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048`, `FR-049`, `FR-051` | WI-013 to WI-039 and WI-041 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
 | Release 2 | Sermon workspace and AI outline | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032` | planned when the stage starts | Release 1 is released |
 | Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
-| Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people, offline Bible knowledge graph for Pensamiento profundo | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044`, `FR-050` | WI-040 (the other Work Items are planned when the stage starts) | Release 3 is released, after the dataset license and numbering checks |
+| Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people, offline Bible knowledge graph for Pensamiento profundo | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044`, `FR-050` | WI-040, WI-045 to WI-049 (the other Work Items are planned when the stage starts) | Release 3 is released, after the dataset license and numbering checks |
 
 Release 1 exit criteria: search meets the top-5 quality metric on the Spanish test query set (`AC-FR013-02`), citation integrity is 100% on the test set (`AC-FR020-02`), the verification command passes, and the app is released on Google Play with the license notes of `FR-008` (`AC-FR008-02`).
 
@@ -784,19 +784,43 @@ Bring the Play delivery path forward so every UI task can be checked on the user
 - On 2026-12-16 the Play Console identity verification of the user's personal account was still pending, so no app could be created. The user paused TASK-119. The work is kept on `feat/wi-036-task-119` (PR #34, open): the signing config, the procedure and a signed bundle that was built and verified, not uploaded.
 - The user chose to test the app with the debug APK over USB meanwhile. `docs/ENVIRONMENT.md` describes it, and the local `CLAUDE.md` (git-ignored) records how to resume TASK-119.
 
-### WI-040 — Offline Bible knowledge graph for Pensamiento profundo
+### WI-040 — Bible knowledge graph: data, store, and delivery
 
 **Parent:** FR-050  
-**Depends on:** WI-015, WI-029, WI-031, WI-043  
-**Acceptance criteria:** AC-FR050-01, AC-FR050-02  
-**Interface work:** code  
+**Depends on:** WI-015, WI-026, WI-029, WI-031, WI-043  
+**Acceptance criteria:** AC-FR050-01, AC-FR050-02, AC-FR050-06  
+**Interface work:** none  
 **Status:** pending
 
-Release 4. Planned with WI-038 and started when Release 4 starts. In Release 1 Pensamiento profundo is shown disabled. TASK-134 chooses the dataset and its license (candidates: STEPBible TIPNR, Nave's Topical Bible, OpenBible.info cross-references) with the user, and records the decision in this section; the size on the device and in the Play bundle counts against `RSK-018`. TASK-135 proposes adr-018 for the graph store (default: a read-only asset database built by `index-builder`, queried with SQLite `WITH RECURSIVE`; the alternative is Room schema v3) and stops until the user accepts it. Then the graph store, the importer, the traversal queries, and the Pensamiento profundo mode are built, and every reference in the request is backed by a sent verse.
+Release 4, started after WI-031 (user decision, 2026-12-28). `Pensamiento profundo` is a Kotlin port of the owner's tested Python agent (repository `gamug/bible-ontology`, commit `0ed5fbb`, called P below). P's Strands navigator is not on this path and is not ported. This Work Item builds the graph files, the store, and the download. WI-046 to WI-049 build the rest, and WI-045 designs the screens. It replaces the earlier scope of WI-040 (one dataset, `WITH RECURSIVE` traversal, adr-018, which was never written).
+
+**User decisions (2026-12-28).** The licences of Nave's and of the OpenBible cross-references are verified before any export. The graph is downloaded on first use from a public Hugging Face dataset, and the app holds no token. The 15,505 description vectors are included. The exporter uses the Python standard library only and lives in this repository. Node texts are embedded again in `index-builder` with the app's own encoder, because P's vectors came from another ONNX file of the same model (`model_int8.onnx`, SHA-256 `9ddfd8b4…`, against the app's `model_quantized.onnx`, `df7a9a29…`). Progress uses own code. The parity recorder is a script in `scripts/`, needs a `bible-ontology` checkout, never runs in CI, and writes no text.
 
 **Dataset decision:** pending TASK-134.
 
-**Exit criteria:** adr-018 is Accepted, the offline traversal tests pass, the Pensamiento profundo request tests pass, US-005 SCENARIO 6 (Pensamiento profundo working mode, Release 4) passes, coverage passes, and the gate passes.
+**Release files.** `graph.sqlite`, `nodes.vec`, and a manifest in the app assets (`assets/graph/manifest.properties`: format, release, schema, and URL, bytes and SHA-256 per file). URLs name a fixed revision, never a moving branch.
+
+**Graph schema 1.0.** Tables `meta`, `node`, `passage`, `label` (with a pre-folded column), `claim`, `backing`, `edge`, `name_match`, `source`, `location`, `place_match`, `place_match_location`, `describes`. Nodes and passages share one integer space ranked by IRI, and claims are ranked by claim IRI, so `ORDER BY id` equals P's `ORDER BY iri`; this decides results under `LIMIT`. Dropped: claim IRIs, markers, descent kind, shard data, `crossReference` edges (the claims stay), sibling, partner and see-also claims (the edges stay), and the FTS name table. No Bible text and no description text is stored.
+
+**Exporter.** It stops on a cross-book passage, a rebuilt IRI that differs, conflicting claim rows, a labelled passage, an unknown predicate, or a dangling id. It takes a list of allowed sources, so a source that fails TASK-134 can be left out. It is a long process: resumable, with a state file holding the input hashes, an explicit `--restart`, atomic output, and a status view. Byte identity is promised for one SQLite version, which is recorded in `meta`; this is an exception to the constitution's rule on generated files that the user must approve with adr-024.
+
+**Vectors.** `nodes.vec` holds 52,051 rows of 768 int8 values in P's four classes (about 40.0 MB of values; scales, ids and the header make the estimate about 40.4 MB), with a header that carries the model identity and the SHA-256 of `graph.sqlite`. adr-019 files cannot hold node ids, so this is a new format.
+
+**Verse numbers.** The graph uses English numbering. The mapping to the Reina Valera versions is identity plus a reviewed exception table in `core`, so a correction needs no new upload. That a verse exists does not prove it is the same verse, so chapters are compared for the missing ordinals (45 of 27,887 for 1909 and Gómez; 5 of 7,339 New Testament ordinals for 1858), the ranges, and the 1,131 alignment claims. An unmapped verse is dropped and counted. End verse 999 means the end of the chapter.
+
+**Install.** The existing resumable download is reused with its own layout and check, and the hash is computed as a stream. Files go to `filesDir/graph/<release>/`; the `current` pointer changes only after both files pass. A file that fails to open is discarded, and only this mode turns off.
+
+**Interfaces.** `GraphStore`, `NodeSearch` and `GraphVersification` in `domain/graph`; `SqliteGraphStore` in `data/graph`; pure code in `core/graph`. The row order of each query is part of the contract. There is no recursive SQL: P walks the graph with bounded single-step queries.
+
+**Budgets (estimates until TASK-156).** `graph.sqlite` 20 to 30 MB; a first naive build measured 49.6 MB. `nodes.vec` about 40.4 MB. Download about 60 to 70 MB, or about 90 MB if the naive size holds. An update needs about twice the space. Vectors are memory-mapped. The Play bundle gains only the manifest (`RSK-018`).
+
+**Risks.** If Nave's licence fails, its topics, parent topics, see-also links, 29,738 topic vectors and name matches go, and most theme routes with them. Silent verse shifts (`RSK-012`). Range and label queries on a 4 GB phone are unmeasured. New vectors can change scores and top results against P.
+
+**Verification.** Python tests on invented data for every stop check, resume, and byte identity. Parity with P on an invented small graph. The store on an API 26 emulator. Install tests for resume, a bad file, the pointer change, and no network during queries. A local real run commits counts and hashes only.
+
+**Rollback.** Revert the pull requests, or ship an app update whose manifest names the earlier release. Published releases are not deleted.
+
+**Exit criteria:** adr-024 is Accepted (with the exception to byte-identical output approved), the licence and numbering reports are approved, the parity, install and offline query tests pass, the real build report is committed, the release is published with the user's approval, and the gate passes.
 
 ### WI-041 — Switch the search model to multilingual-e5-base (adr-020)
 
@@ -863,6 +887,112 @@ Added on 2026-12-27 (plan A, chosen by the user). TASK-099 moves here from WI-02
 **Small choices of this plan (not asked):** names above; the first read of the stored provider runs off the main thread, so the body may be blank for a moment before the list shows; an unknown stored code reads as DeepSeek; the typed key survives rotation but not process death; the key is masked again after a save or provider change; re-tapping the current provider does nothing.
 
 **Exit criteria:** The Settings AI screen matches the approved page, US-006 SCENARIO 1 passes on an emulator, `connectedDebugAndroidTest` passes, and the gate passes.
+
+### WI-045 — Design of Pensamiento profundo
+
+**Parent:** FR-049  
+**Also covers:** FR-050  
+**Depends on:** WI-031, WI-043  
+**Acceptance criteria:** AC-FR021-04, AC-FR049-04, AC-FR049-05, AC-FR050-05  
+**Interface work:** design  
+**Status:** pending
+
+Only the disabled row of this mode is approved today. This Work Item designs the enabled mode, the graph offer and download, the wait of up to 180 seconds, the structured answer, parts without evidence, clarifying questions, related topics, each failure, a provider that is not yet checked, the changed privacy notice, and the dataset attributions. The user answers each question one at a time, and `docs/design/decisions.md` records it. It waits for WI-031, so an approved page does not change while WI-031 implements it.
+
+**Risks.** An answer may change WI-046 to WI-048, for example if themes are hidden; the Manager then updates the plan before the affected task. **Rollback.** Revert the pages and their approval rows together.
+
+**Exit criteria:** Every page that changes is `approved` in `decisions.md`, `python scripts/validate_sdd.py design` passes, and the gate passes.
+
+### WI-046 — Pensamiento profundo: provider options, plan, budget, and clarification
+
+**Parent:** FR-050  
+**Depends on:** WI-027, WI-028, WI-029, WI-031  
+**Acceptance criteria:** AC-FR021-04, AC-FR022-01, AC-FR050-02, AC-FR050-03, AC-FR050-04, AC-FR050-05  
+**Interface work:** none  
+**Status:** pending
+
+**Contract (adr-025).** `ChatRequest` gains `ChatOptions(thinking, json, maxOutputTokens, timeoutMillis, deterministic)`, and `ChatAnswer` gains `finish` and `usage`. With default options every adapter sends exactly today's body, proven by golden-body tests, so Buscar en detalle does not change. With other options, an empty reply cut by length or a filter returns an empty text instead of an error.
+
+**Providers.** The DeepSeek fields are verified in P. The OpenAI, Gemini and Anthropic fields are not: each is confirmed in the provider's official documentation when it is built, and again by the live check of TASK-137. A rejected field is a failure and is not retried without the field. A provider that has not passed the live check stays blocked in this mode.
+
+**Calls.** At most three per question:
+
+| Call | Thinking | Output limit | Time |
+| :--- | :--- | :--- | :--- |
+| Plan | on | 8,000 tokens | between 20 and 45 s (user decision), counted from the first provider call |
+| Gather (no call) | n/a | n/a | at most 30 s, after the plan |
+| Think (WI-048) | on | 32,000 tokens | what remains of the 180 s after the plan, the gather and the 20 s kept for clarify, and never less than 45 s (a guard: with the limits above at least 85 s remain) |
+| Clarify | off | 600 tokens | at most 20 s, reserved from the start |
+
+**Budget.** 180 seconds and 70,000 tokens per question (user decisions, 2026-12-28). Before each call its worst case is counted as characters divided by 3, rounded up, plus its output limit; the real usage replaces it afterwards. Worst cases are about 9,000, 54,500 and 1,000 tokens, 64,500 in all, so the cap binds only on an unusual request, such as a very long question.
+
+**Plan.** At most 2 literal parts and 3 themes, checked as P does, and a text holding `[v:` or `]` is rejected. Any failure gives one literal part equal to the question, and the run goes on. The JSON keys stay in English; the prompt is in Spanish.
+
+**Clarify.** It runs when nothing was found or a literal part is not found, never for a theme. It sends only the question and the texts of the parts not found. Graph labels stay on the device and are used only for the list built by code when the call fails.
+
+**Privacy.** What this mode sends goes beyond the question and the verse text, so it needs a constitution amendment and adr-025, both approved by the user in TASK-183 before any task that depends on them starts (the user chose this direction in answers to options on 2026-12-28; that is not an approval of the constitution text, which is approved in TASK-183).
+
+**Risks.** Unverified provider fields; a thinking model may use its output limit before writing JSON; Gemini may not turn thinking off. **Verification.** Golden bodies per provider, plan and clarify vectors from P, budget tests with a fake clock, and a request-content test. **Rollback.** Revert the pull requests; no screen uses this code before WI-049.
+
+**Exit criteria:** adr-025 is Accepted and the constitution amended, the three prompts are approved and pinned by hash, the tests pass, and the gate passes.
+
+### WI-047 — Pensamiento profundo: evidence gather and filter
+
+**Parent:** FR-050  
+**Depends on:** WI-040, WI-046  
+**Acceptance criteria:** AC-FR050-01, AC-FR050-02  
+**Interface work:** none  
+**Status:** pending
+
+An exact port of P's gather, in pure Kotlin in `core`, over the WI-040 interfaces and the text of the active version. It makes no provider call.
+
+**Order.** References, text, bridge, names, semantic, reverse, expand, cross, select, read, guarded round 2, read, build, plan phase, merge by ordinal. The plan phase runs only with a valid plan, literal parts first; literal parts keep at least 20 verses and 6 facts.
+
+**Fidelity.** Constants are copied with their Python line numbers. Kept on purpose, with a test each: the round 2 rollback restores only the facts and not the counters, notes or ledger; tool results are cut at 4,000 JSON characters, which decides which verses enter; the filter picks the last of tied chunks. P's four text folds are ported separately, because `TextNormalizer` keeps ñ and maps old spellings. Python's Unicode-aware patterns are expanded for Java. `CancellationException` is always rethrown.
+
+**Limits.** 180 verses and 80 facts, or 220 and 92 with a valid plan; 60,000 characters. The filter is the only owner of these limits.
+
+**Parity.** The recorder saves the queries and the ids they return on an **invented** graph and text; CI replays them and compares ids, order and call counts. On the real graph, P's recorded hits are replayed locally, and only counts and hashes are committed. The run on the phone joins the WI-049 checklist.
+
+**Risks.** Small differences in ties, folding or number format change the evidence; P passes 11 of 13 questions, so parity does not mean every question is answered; the phone may need more than the 30 seconds allowed. **Rollback.** Revert the pull requests; nothing is stored.
+
+**Exit criteria:** The unit vectors and the CI replay match P exactly, the local real-graph report has no unexplained difference, coverage passes, and the gate passes.
+
+### WI-048 — Pensamiento profundo: answer, citations, and orchestration
+
+**Parent:** FR-050  
+**Depends on:** WI-030, WI-046, WI-047  
+**Acceptance criteria:** AC-FR021-04, AC-FR050-01, AC-FR050-02, AC-FR050-03, AC-FR050-04, AC-FR050-05  
+**Interface work:** none  
+**Status:** pending
+
+**Request.** The approved text `profundo.txt`, the question with its part texts, then fact lines and tagged verses inside a data fence with a random token per run. Fact lines carry labels and relations only. Any Bible reference inside a fact is removed, and a fact left empty is dropped, so every reference in the request is a sent verse (AC-FR050-02). Verses use `[v:b-c-v]` (adr-008 unchanged); facts are context without a citation. Confidence marks are not kept.
+
+**Answer.** `CheckProfundo` reads the coverage line and the headings, and reuses `CitationTags` and `AnswerBlock`. It has its own section type, so `AnswerPart` and Buscar en detalle do not change. A part whose section has no verified citation is not found, whatever the model says.
+
+**Evidence and related topics.** Built by code from the sent verses and the graph, with no provider call: at most 8 topics and 6 store queries.
+
+**Order of a run (`AskProfundo`).** (1) Check locally that the graph, the search model and the text can be used; if not, stop and send nothing. (2) Plan. (3) Gather, at most 30 seconds, keeping what was found. (4) With no verse, skip the thinking call and clarify. (5) Think. (6) Check the answer, and clarify when a literal part is not found. The clock starts at the first provider call. A failed plan or clarify call never fails the run; a failed thinking call does. There is no automatic retry inside a question: the three-call limit of AC-FR050-04 is the bound, and the Reader retries by hand (AC-FR021-04). This is an exception to the constitution's bounded retries with backoff for network calls (Interfaces); the user approves it with adr-025 in TASK-183. Logs hold codes, counts and milliseconds only.
+
+**Outcomes.** Answered, Uncited, NoVerses, SearchUnavailable, Failed(code). The first three may carry a clarification.
+
+**Risks.** `RSK-004`; a slow model may pass its time; removing references depends on the reference reader. **Verification.** Answer vectors from P, request content compared as a whole, fence and clean-up tests, and the run with a fake clock. **Rollback.** Revert the pull requests.
+
+**Exit criteria:** The request, answer and run tests pass, the Buscar en detalle tests are unchanged and pass, coverage passes, and the gate passes.
+
+### WI-049 — Pensamiento profundo on the Charlar screen
+
+**Parent:** FR-049  
+**Depends on:** WI-031, WI-032, WI-040, WI-045, WI-046, WI-047, WI-048  
+**Acceptance criteria:** AC-FR021-04, AC-FR049-04, AC-FR049-05, AC-FR050-01, AC-FR050-02, AC-FR050-03, AC-FR050-05  
+**Interface work:** code  
+**Status:** pending
+
+Outline; its four tasks are replaced by the Manager after WI-045, from the design of the screens, in a second planning pull request. It wires the mode, builds the approved screens, and runs the live check. The mode is enabled only in the Release 4 build line, so AC-FR049-03 holds until then. WI-032 comes first because FR-034 saves every AI conversation; if saving this answer needs a Room change, that is a schema change the user approves.
+
+**Risks.** A run of up to 180 seconds while the app is in the background; the cost of live checks; a provider that fails its check. **Rollback.** Show the mode disabled again; downloaded files can stay unused.
+
+**Exit criteria:** US-005 SCENARIO 6 passes on the phone with every provider that is offered, each live check is recorded, the phone checklist passes, and the gate passes.
 
 ## Planning rules
 
