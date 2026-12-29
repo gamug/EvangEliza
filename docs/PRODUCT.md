@@ -575,7 +575,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-018` | Event-Driven | WHEN the Reader submits a question in `Buscar en detalle` mode, the system shall retrieve relevant verses with their surrounding context from the local database and send them to the selected provider with stable verse identifiers. | Must Have | `UC-005` |
 | `FR-019` | Event-Driven | WHEN the provider returns an answer, the system shall check every citation against the retrieved verses and render only verified citations as interactive references. | Must Have | `UC-005` |
 | `FR-020` | Unwanted / Error | IF a citation is not among the retrieved verses, THEN the system shall not render it as a link. | Must Have | `UC-005` |
-| `FR-021` | Unwanted / Error | IF a provider request fails or exceeds 60 seconds, THEN the system shall display the reason in Spanish and keep the question for retry. | Must Have | `UC-005` |
+| `FR-021` | Unwanted / Error | IF a provider request fails, or an answer takes more than 60 seconds in `Buscar en detalle` or `Crear prédica`, or more than 180 seconds in total in `Pensamiento profundo`, THEN the system shall display the reason in Spanish and keep the question for retry. | Must Have | `UC-005` |
 | `FR-022` | Ubiquitous | The system shall present AI answers under the "Análisis bíblico" rules: prioritize the biblical text, label interpretations as interpretations, acknowledge significant disagreements, and never present a denominational position as a universal biblical fact. | Must Have | `UC-005` |
 | `FR-023` | Event-Driven | WHEN the Reader selects a provider from the list (DeepSeek, OpenAI, Google Gemini, Anthropic Claude), the system shall set its URL and model automatically. | Must Have | `UC-006` |
 | `FR-024` | Optional | WHERE the Reader enters their own API key, the system shall use it instead of the default key and store it encrypted on the device. | Must Have | `UC-006` |
@@ -601,7 +601,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-045` | Event-Driven | WHEN the Reader selects a Bible version whose vectors are not installed, the system shall offer to download them from the hosting repository and keep semantic search for that version off until the download completes and passes the metadata check. | Must Have | `UC-002` |
 | `FR-046` | Unwanted / Error | IF the vector download fails or is interrupted, THEN the system shall keep reading and exact-text search available, resume or retry the download, and display the reason. | Must Have | `UC-002` |
 | `FR-049` | Event-Driven | WHEN the Reader uses Charlar, the system shall provide one chat screen, named Charlar in the bottom bar, with an effort mode selected from a list below the chat box: `Buscar` (local reference and exact-text search, with no vectors and no network request, the default), `Buscar en detalle` (the selected provider expands the query, with at most 3 rounds and 60 seconds in total, over the local indexes before the answer), and `Pensamiento profundo` (offline Bible knowledge-graph traversal combined with retrieved verses, shown disabled until Release 4). | Must Have | `UC-005` |
-| `FR-050` | Ubiquitous | The system shall store a Bible knowledge graph of concepts, characters, and theological relationships on the device and traverse it without network access to supply structured context alongside verse identifiers in `Pensamiento profundo` mode (Release 4). | Should Have | `UC-005` |
+| `FR-050` | Ubiquitous | The system shall store on the device, after a download the Reader accepts, a Bible knowledge graph of concepts, characters, and theological relationships and traverse it without network access to supply structured context alongside verse identifiers in `Pensamiento profundo` mode (Release 4). | Should Have | `UC-005` |
 | `FR-051` | Event-Driven | WHEN the Reader selects one or more messages in Charlar, the system shall offer Copiar, Compartir, and `Crear prédica` for them; WHEN the Reader chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified citations and show it as a message in the chat with Copiar and Compartir, without creating a sermon project. | Should Have | `UC-005` |
 
 `FR-049`, `FR-050`, and `FR-051` are three requirements added by the user on 2026-12-18 (WI-038); the user approved amending this document for them. Separately, two earlier requirements added after discovery are recorded in `.sdd/SPEC.md` only. `FR-050` is Should Have and ships in Release 4.
@@ -1312,8 +1312,8 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
-- **Approved on**: 2026-12-18
-- **Approved content**: sha256:9220acdd47ff89598160ed8ee40197394fde60a9af6b3511ae51cc2aadb2e209
+- **Approved on**: 2026-12-28
+- **Approved content**: sha256:77ff01a851d303839b9456d2048fbeeaec96cf727ad5fff740585258591fd043
 
 ## Configuration Decisions
 
