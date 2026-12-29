@@ -11,7 +11,7 @@ One row for every HTML page in `docs/design/`. `Status` is `pending` or `approve
 | `screens/charlar.html` | approved | gamug | 2026-12-28 |
 | `screens/citation-preview.html` | approved | gamug | 2026-12-28 |
 | `screens/answer-sheet.html` | approved | gamug | 2026-12-28 |
-| `screens/settings-ai.html` | approved | gamug | 2026-12-28 |
+| `screens/settings-ai.html` | pending | N/A | N/A |
 | `screens/saved-chats.html` | approved | gamug | 2026-12-28 |
 | `screens/settings-privacy.html` | approved | gamug | 2026-12-28 |
 | `screens/verse-menu.html` | approved | gamug | 2026-12-28 |

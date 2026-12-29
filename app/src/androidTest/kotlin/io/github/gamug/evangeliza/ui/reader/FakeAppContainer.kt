@@ -12,6 +12,7 @@ import io.github.gamug.evangeliza.domain.bible.FirstRunState
 import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
+import io.github.gamug.evangeliza.domain.provider.ProviderSelection
 import io.github.gamug.evangeliza.domain.provider.UserKeyRepository
 import io.github.gamug.evangeliza.domain.reading.ReadingProgress
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
@@ -61,6 +62,8 @@ class FakeAppContainer(
     override var vectorDownloads: VectorDownloads = NoVectorDownloads
     override val providerKeys: ProviderKeys =
         ProviderKeys(NoUserKeys, defaultKey = "", logger = logger, knownSecrets = KnownSecrets())
+    override val providerSelection: ProviderSelection =
+        ProviderSelection(FakeSettingsRepository())
     override val debugDiagnostics: Boolean = false
 }
 

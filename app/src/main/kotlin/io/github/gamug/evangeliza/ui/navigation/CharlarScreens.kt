@@ -18,7 +18,12 @@ class CharlarNavigation(
     /** The chat that another tab asks for; null while none is waiting. */
     val arrivals: StateFlow<CharlarArrival?> = NoArrivals,
     /** Tells the shell that the arrival in [arrivals] was taken. */
-    val onArrivalHandled: () -> Unit = {}
+    val onArrivalHandled: () -> Unit = {},
+    /**
+     * Opens the AI settings above the chat, without switching tabs, so back returns to the chat;
+     * the argument is true when the provider rejected the key.
+     */
+    val openAiSettings: (keyRejected: Boolean) -> Unit = {}
 )
 
 /** The Charlar screen of the shell. */

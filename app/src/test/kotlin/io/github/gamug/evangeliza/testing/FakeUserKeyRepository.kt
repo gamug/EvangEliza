@@ -10,6 +10,7 @@ class FakeUserKeyRepository : UserKeyRepository {
     val keys = mutableMapOf<String, String>()
     val unreadable = mutableSetOf<String>()
     var failPuts = false
+    var failRemoves = false
 
     override suspend fun get(providerCode: String): Secret? {
         if (providerCode in unreadable) {
@@ -25,6 +26,8 @@ class FakeUserKeyRepository : UserKeyRepository {
     }
 
     override suspend fun remove(providerCode: String) {
+        if (failRemoves) throw DomainException(ErrorCode.STORAGE, "keystore failed")
+        unreadable.remove(providerCode)
         keys.remove(providerCode)
     }
 }

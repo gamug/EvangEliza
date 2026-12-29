@@ -55,6 +55,17 @@ class DefaultAppContainerTest {
     }
 
     @Test
+    fun wiresTheProviderSelectionOverTheSettingStore() = runBlocking {
+        assertSame(container.providerSelection, container.providerSelection)
+        assertEquals(ProviderPresets.default, container.providerSelection.current())
+
+        val openai = ProviderPresets.byCode("openai")!!
+        container.providerSelection.choose(openai)
+
+        assertEquals(openai, container.providerSelection.current())
+    }
+
+    @Test
     fun wiresTheReadingProgress() {
         assertSame(container.readingProgress, container.readingProgress)
     }
