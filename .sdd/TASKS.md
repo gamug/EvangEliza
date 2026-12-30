@@ -142,7 +142,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Work Item:** WI-032
 - **Depends on:** TASK-109
 - **Acceptance criteria:** AC-FR035-01, AC-FR035-02, AC-FR035-03
-- **Action:** Build the designed list, opening a conversation, deleting one, and Borrar todo with confirmation, plus the "Guardar historial" toggle. A failed deletion keeps the data and shows the designed error. Ajustes > Privacidad leaves out the sentence "Al crear una prédica, también se envían los mensajes que elijas." until WI-050 (answer 52 of docs/design/decisions.md). Measure deletion on the reference device: under 1 second. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Action:** Build the designed list, opening a conversation, deleting one, and Borrar todo with confirmation, plus the "Guardar historial" toggle. A failed deletion keeps the data and shows the designed error. Ajustes > Privacidad (and Ajustes > IA, which was built without it) leave out the sentence "Al crear una prédica, también se envían los mensajes que elijas." until WI-050 (answer 52 of docs/design/decisions.md). Measure deletion on the reference device: under 1 second. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `./gradlew connectedDebugAndroidTest`; the gate passes.
 
 ## WI-033 — Privacy, Spanish UI, and API 26 conformance
 
@@ -379,7 +379,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** strong; a decision that WI-046 to WI-048 depend on, and it changes a guarantee
 - **Trivial:** no; an architecture and constitution change
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Add adr-027 (per-call provider options and the data Pensamiento profundo sends) as `Proposed`, present it with the exact constitution text (graph fact lines and plan part texts may be sent in this mode only), and stop until the user approves both. Then update `config.yaml`, its `Configuration Decisions` row and the rendered constitution. If TASK-186 is merged first, start from the text it left. Verify: `validate_config.py check` and `render --verify`; the gate passes.
+- **Action:** Add adr-027 (per-call provider options and the data Pensamiento profundo sends) as `Proposed`, present it with the exact constitution text (graph fact lines and plan part texts may be sent in this mode only), and stop until the user approves both. Then update `config.yaml`, its `Configuration Decisions` row and the rendered constitution. Add adr-027 only after checking the number is still free (it is provisional). If TASK-186 is merged first, start from the text it left. Verify: `validate_config.py check` and `render --verify`; the gate passes.
 
 ### TASK-158 — Extend the provider contract
 
@@ -670,7 +670,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** strong; it changes a guarantee and later tasks depend on it
 - **Trivial:** no; an ADR and a constitution change
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Add an ADR with the next free number as `Proposed`: the data a Crear prédica request holds (instructions, selected messages, the verses they cite or show), the notice shown first, and no automatic retry. Present it with the exact amendment and the proposed version (the next MAJOR one), and stop until the user approves both. Then update `config.yaml`, its `Configuration Decisions` row, the rendered constitution and the amendment log. Verify: `validate_config.py check` and `render --verify`; the gate passes.
+- **Action:** Add an ADR with the next free number as `Proposed`: the data a Crear prédica request holds (instructions, selected messages, the verses they cite or show), the notice shown first, and no automatic retry. Present it with the exact amendment and the proposed version (the next MAJOR one), and stop until the user approves both. Then update `config.yaml`, its `Configuration Decisions` row, the rendered constitution and the amendment log. If TASK-183 is merged first, start from the text it left. Verify: `validate_config.py check` and `render --verify`; the gate passes.
 
 ### TASK-187 — Build the Crear prédica request and reader
 
