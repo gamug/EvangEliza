@@ -1000,3 +1000,45 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 - **Rejected Options**: Tink: a new dependency for a few short strings. A new Room table: schema version 3 and a migration for no gain over the `setting` table. A private file: a second storage mechanism with its own atomic-write code. One key for all providers: it sends a key to the wrong company when the provider changes and the approved screen S-21 would need a new approval. A debug default key: it puts the key in APKs that are copied around. A properties file: a second plain-text copy of the key on disk. An empty key with a warning for a release build: a warning is easy to miss.
 - **Traceability**: `FR-024`, `FR-025`, `UC-006`, `RSK-008`, `RSK-009`, `WI-028`, `TASK-096`, `TASK-097`, `TASK-098`, `adr-007`, `adr-021`
 - **External Docs**: https://developer.android.com/privacy-and-security/keystore, https://developer.android.com/reference/javax/crypto/Cipher
+
+### `adr-024`: Limit what Buscar en detalle sends to the AI provider, with no automatic retry
+
+- **Status**: Proposed
+- **Proposed on**: 2026-12-30
+- **Approved by**: N/A
+- **Approved on**: N/A
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: Buscar en detalle is the first mode that sends the Reader's words to an outside service. The constitution limits data sent to an outside service to what an Accepted ADR lists for it, and lets only the question and the retrieved verse text go to the chosen provider. adr-007 chose the providers and adr-008 the verse tags, but no ADR lists the content of a request. The constitution also asks for circuit breakers and bounded retries with exponential backoff on network calls, while FR-049 allows at most 4 provider calls per question. The requests are built and tested (WI-029, TASK-185), and the mode stays off until TASK-107.
+- **Decision Drivers**:
+  - **Business goal**: The Reader knows what leaves the phone before asking, and one question has a known highest cost.
+  - **Technical constraint**: At most 4 provider calls and 60 seconds per question (FR-049, AC-FR049-02); the same content for the four providers.
+  - **Quality attribute**: Privacy: one builder decides the content, and tests compare each whole request, so an extra field fails.
+- **Considered Options**:
+  1. Send only the approved instructions, the question and the tagged verses, with no automatic retry
+  2. The same data, with automatic retries and exponential backoff
+  3. Also send earlier messages of the chat, so the Reader can ask follow-up questions
+- **Decision**: Option 1. It covers Buscar en detalle only. Any other feature that sends data to a provider needs its own ADR.
+  - **Recipient**: only the provider chosen in Ajustes > IA (DeepSeek, OpenAI, Google Gemini or Anthropic Claude), at the address in the preset table of adr-007, over HTTPS. Redirects are not followed.
+  - **Expansion request (1 to 3 per question)**: the approved query-expansion instructions and the question. Rounds 2 and 3 add one approved line that asks for other words. It holds no verse. The queries the provider returns run only on the phone and are not sent back.
+  - **Synthesis request (at most 1 per question)**: the approved Análisis bíblico instructions, the question, and the verses, each with its tag such as `[v:49-2-8]`. The verses are at most 20 found ones, each with up to 2 verses before and 2 after it in its chapter, and at most 20 named in the question. The verse block is limited to 18,000 characters, not counting the blank lines between passages. The text comes from the version being read.
+  - **Question**: as the Reader typed it, with line breaks turned into spaces. The app does not filter it.
+  - **Technical fields**: the model name, the message roles, `stream` set to false (DeepSeek, OpenAI and Gemini) or `max_tokens` (Claude), the API version header (Claude), the generic client name `Evangeliza`, and the standard HTTP headers.
+  - **Key**: the Reader's own key or the included key (adr-023) goes only in the authentication header, only to its own provider. It is never in the content, a log or an error message.
+  - **Not sent**: earlier messages or answers, notes, highlights, bookmarks, history, settings, the name or code of the Bible version, and any name, email, or user or device identifier. No cookies are kept.
+  - **When nothing is sent**: the local search cannot run, the key is missing or unreadable, or the notice state is not known yet. When no verse is found, the question was already sent for expansion, but no synthesis request is made.
+  - **Notice**: "Antes de preguntar" is shown in every AI mode before the first question, and says that the question and the verses found go to the chosen provider. Entendido or the first AI question acknowledges it once, in the setting `onboarding.ai_notice`. If the setting cannot be read, the notice shows again. The same information stays in Ajustes > IA.
+  - **Logs**: only codes, counts and times, never the question, the queries, the verses, the answer or the key.
+  - **Exception to the retry rule**: provider calls of this mode have no automatic retry, no backoff and no circuit breaker. A failed call ends the run and shows its reason. Reintentar is the Reader's action and starts a new run with the same limits. Calls start only when the Reader sends or retries, and one run makes at most 4, so there is no repeated calling to stop. The other limits stay: 60 seconds per call and per run, counted from the end of the first local search, with the expansion rounds ended by 40 seconds.
+- **Consequences (Positive)**: The data sent has one approved list and one place in the code; a failure never multiplies cost or quota; the Reader decides whether to ask again; the constitution text does not change.
+- **Consequences (Trade-offs)**: A short network or provider failure is shown to the Reader instead of being hidden by a retry; each Reintentar can make up to 4 more calls; follow-up questions have no memory of the chat; personal details the Reader types in a question are sent; the provider sees the phone's IP address and handles the data under its own terms.
+- **Mitigation**: The notice before the first question and the text in Ajustes > IA; tests that compare the whole text of each request and count the calls; a clear reason and Reintentar for every failure (TASK-107); a change to the data listed here needs the user's approval first.
+- **Rejected Options**: Option 2: it breaks the limit of 4 calls, uses up the 60 seconds and spends the Reader's quota without asking. Option 3: it sends more personal data than the constitution allows and would need an amendment.
+- **Traceability**: `FR-014`, `FR-018`, `FR-021`, `FR-022`, `FR-025`, `FR-049`, `AC-FR014-03`, `AC-FR018-01`, `AC-FR049-02`, `WI-029`, `WI-031`, `TASK-185`, `TASK-190`, `TASK-107`, `adr-007`, `adr-008`, `adr-023`
+- **External Docs**: N/A
