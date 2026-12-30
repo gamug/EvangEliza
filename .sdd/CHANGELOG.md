@@ -994,6 +994,17 @@ Open choices for the user, recorded in the WI-029 section of the plan under "Ope
 - Wrote and approved `docs/PRODUCT.md` (45 product requirements, 13 user stories, 15 use cases, 19 risks, phased roadmap, environment and governance) and accepted the ten discovery ADRs in `adr.md`.
 - Verification: `validate_discovery.py docs/PRODUCT.md` passes without `--draft`. The ADR blocks in `adr.md` match section 5 apart from the status fields.
 
+## Scope changes
+
+### 2026-12-30 — Selecting messages and Crear prédica move from Release 1 to Release 2
+
+- Decided by the user on 2026-12-30 to close the MVP sooner. `FR-051` and `US-005` SCENARIO 7 move to Release 2.
+- New WI-050 holds TASK-186, TASK-187, TASK-138, TASK-188 and TASK-189, moved from WI-031 with their IDs. WI-031 keeps TASK-106, TASK-107 and TASK-108 and gains TASK-190 (adr-024: what Buscar en detalle sends, and no automatic retry).
+- The constitution amendment for the selected messages is deferred with TASK-186; the constitution stays at 3.0.0.
+- `AC-FR051-02`, proven at logic level in WI-030, is now met fully in WI-050, not in WI-031.
+- The dependencies of TASK-107, TASK-109, TASK-134, TASK-157 and TASK-183 were corrected. No approved page changed (answer 52 of `docs/design/decisions.md`).
+- `docs/PRODUCT.md` was amended and its content hash recorded again after the user's approval (approved by gamug).
+
 ## Constitution amendments
 
 The amendments of `.sdd/constitution.md`, newest first (`governance.amendment_log_source`). Each names the affected section, the exact change, the rationale and the migration.

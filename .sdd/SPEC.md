@@ -69,11 +69,11 @@ The product requirements come from section 3 of [`docs/PRODUCT.md`](../docs/PROD
 | `FR-048` | WHEN the Reader long-presses the chapter text, the system shall let the Reader select any part of the chapter and offer Copiar and Compartir for the selection, and Buscar, which opens Charlar in Buscar mode (`WI-024`), without network access. | Should Have | `UC-001` | Release 1 | `AC-FR048-01` to `AC-FR048-04` |
 | `FR-049` | WHEN the Reader uses Charlar, the system shall provide one chat screen, named Charlar in the bottom bar, with an effort mode selected from a list below the chat box: `Buscar` (local reference and exact-text search, with no vectors and no network request, the default), `Buscar en detalle` (the selected provider expands the query, with at most 3 rounds and 60 seconds in total, over the local indexes before the answer), and `Pensamiento profundo` (offline Bible knowledge-graph traversal combined with retrieved verses, which is shown disabled until Release 4). | Must Have | `UC-005` | Release 1 | `AC-FR049-01`, `AC-FR049-02`, `AC-FR049-03`, `AC-FR049-04`, `AC-FR049-05` |
 | `FR-050` | The system shall store on the device, after a download the Reader accepts, a Bible knowledge graph of concepts, characters, and theological relationships and traverse it without network access to supply structured context alongside `[v:b-c-v]` verses in `Pensamiento profundo` mode. | Should Have | `UC-005` | Release 4 | `AC-FR050-01` to `AC-FR050-06` |
-| `FR-051` | WHEN the Reader selects one or more messages in Charlar, the system shall offer Copiar, Compartir, and `Crear prédica` for them; WHEN the Reader chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified `[v:b-c-v]` citations and show it as a message in the chat with Copiar and Compartir, without creating a sermon project. | Should Have | `UC-005` | Release 1 | `AC-FR051-01`, `AC-FR051-02` |
+| `FR-051` | WHEN the Reader selects one or more messages in Charlar, the system shall offer Copiar, Compartir, and `Crear prédica` for them; WHEN the Reader chooses `Crear prédica`, the system shall generate a structured preaching text in Spanish grounded in the selected messages and their verified `[v:b-c-v]` citations and show it as a message in the chat with Copiar and Compartir, without creating a sermon project. | Should Have | `UC-005` | Release 2 | `AC-FR051-01` to `AC-FR051-03` |
 
 `FR-047` and `FR-048` were added by the user on 2026-12-17, after discovery. They are recorded here only; `docs/PRODUCT.md` does not contain `FR-047` or `FR-048`.
 
-`FR-049`, `FR-050`, and `FR-051` were added by the user on 2026-12-18 (WI-038) to merge the Buscar tab and the AI chat into one Charlar screen with effort modes and to add `Crear prédica`. `docs/PRODUCT.md` was amended accordingly on the same day (the user approved it). `FR-050` ships in Release 4; until then `Pensamiento profundo` is shown disabled.
+`FR-049`, `FR-050`, and `FR-051` were added by the user on 2026-12-18 (WI-038) to merge the Buscar tab and the AI chat into one Charlar screen with effort modes and to add `Crear prédica`. `docs/PRODUCT.md` was amended accordingly on the same day (the user approved it). `FR-050` ships in Release 4; until then `Pensamiento profundo` is shown disabled. On 2026-12-30 the user moved `FR-051` (selecting messages, and `Crear prédica`) from Release 1 to Release 2 (WI-050); until then messages cannot be selected and `Crear prédica` is not shown. The parts of other requirements that name `Crear prédica`, such as the 60 seconds of `FR-021`, apply from that release.
 
 `FR-011` was amended by the user on 2026-12-17 (WI-019); the `FR-011` text in `docs/PRODUCT.md` was not changed. On the same day (WI-020/TASK-068) the user decided that `US-003` SCENARIO 1, "highlighted in every version", is read with that rule: the selected words are highlighted in the version where they were selected, and the verses that hold them in the other versions. `AC-FR010-01` was changed to "the seven actions of FR-010 and Compartir".
 
@@ -1008,7 +1008,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
 - **AC-FR051-01:**
 
   ```gherkin
-  SCENARIO: Crear prédica from selected chat messages
+  SCENARIO: Crear prédica from selected chat messages (Release 2)
     GIVEN one or more messages selected in the Charlar chat
     WHEN the Reader looks at the selection actions
     THEN Copiar, Compartir, and "Crear prédica" are offered
@@ -1021,7 +1021,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
 - **AC-FR051-02:**
 
   ```gherkin
-  SCENARIO: Crear prédica citation verification
+  SCENARIO: Crear prédica citation verification (Release 2)
     GIVEN a "Crear prédica" generation response
     WHEN citations are rendered
     THEN 100% of the interactive citations match the sent `[v:b-c-v]` verses and unverified tags are dropped
@@ -1030,7 +1030,7 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
 - **AC-FR051-03:**
 
   ```gherkin
-  SCENARIO: Data sent by Crear prédica
+  SCENARIO: Data sent by Crear prédica (Release 2)
     GIVEN the Reader taps "Crear prédica" for the first time
     WHEN the notice is shown
     THEN nothing is sent before the Reader accepts it, and it is not shown again after that
