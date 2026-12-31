@@ -209,7 +209,7 @@ Each requirement below carries `**Interface:** yes` when a person sees or uses i
 
 **Interface:** yes
 
-### FR-034 — Save AI conversations
+### FR-034 — Save Charlar conversations
 
 **Interface:** yes
 
@@ -752,8 +752,8 @@ Product criteria use the IDs `AC-FRnnn-nn`, numbered per requirement: `FRnnn` is
   ```gherkin
   SCENARIO: Conversation stored
     GIVEN "Guardar historial" is on
-    WHEN a conversation ends
-    THEN it is stored and listed
+    WHEN a reply is shown in the conversation
+    THEN the conversation is stored and listed
   ```
 
 - **AC-FR035-01:** `US-010` SCENARIO 1 in section 3 of `docs/PRODUCT.md`, as written.

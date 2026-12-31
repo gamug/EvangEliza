@@ -90,3 +90,5 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 66 | 2026-12-31 | A saved chat that cannot be opened | The drawer stays open with the notice "No se pudo abrir el chat" and Reintentar; the current chat stays | saved-chats |
 | 67 | 2026-12-31 | Opening another chat or Nuevo chat while an answer is on its way | The question is cancelled and not saved | saved-chats, charlar |
 | 68 | 2026-12-31 | The Borrar todo subtitle when there is one chat | "Borra el chat guardado." | settings-privacy |
+| 69 | 2026-12-31 | Verse words that the AI writes without a tag, in a saved answer | They stay in the saved raw answer, which is what the Reader saw; the verses that were verified are not stored as text (adr-025) | saved-chats, charlar |
+| 70 | 2026-12-31 | Saving between TASK-193 and TASK-194, when chats cannot be deleted yet | "Guardar historial" stays on by default; no build goes to testers or Play until TASK-194 | saved-chats |

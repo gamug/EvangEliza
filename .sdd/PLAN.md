@@ -794,7 +794,7 @@ Charlar saves each chat on the device while "Guardar historial" is on. The Reade
 
 **Privacy.** Chats stay in the app's private storage and backup is off. No verse text or key is added to them. What is sent to the provider does not change (adr-024): earlier messages are never sent, also in a reopened chat. Privacidad leaves out the prédica sentence until WI-050 (answer 52).
 
-**Order.** From TASK-193 to TASK-194 chats are saved but cannot be deleted in the app. No build is given to testers in between.
+**Order.** From TASK-193 to TASK-194 chats are saved but cannot be deleted in the app. No build is given to testers, and nothing goes to Play, in between. The user accepted on 2026-12-31 that his own debug install saves chats by default meanwhile (he can clear the app data in Android).
 
 **Risks.** A migration error would block the app from opening: the migration test starts from the exported version 2. A reopened answer could differ from the original: a test compares both for every integrity fixture. There is no limit on the number of chats, so deletion time is measured with a large history. SQLite may keep deleted bytes in free pages; the app cannot recover them, which is what UC-013 asks. A later correction of a Bible text also changes old chats.
 
@@ -804,7 +804,7 @@ Charlar saves each chat on the device while "Guardar historial" is on. The Reade
 
 **Expected cost.** Design: 1 Manager (strong) and 1 Reader (cheap). Planning pull request: 1 cheap and 1 medium Reviewer. Build, 5 tasks: 5 medium Developers, 5 cheap and 5 medium Reviewers, and the Manager once per task.
 
-**Choices the documents do not state** (the user can overturn them): class names and the row name; an unreadable switch saves nothing; opening a chat empties the field; after a restart Charlar starts with an empty chat and the last one is in the drawer; no limit on saved chats or on the length of a name; opening or renaming does not move a chat to the top.
+**Choices the documents do not state** (the user can overturn them): class names and the row name; an unreadable switch saves nothing; opening a chat empties the field; after a restart Charlar starts with an empty chat and the last one is in the drawer; no limit on saved chats or on the length of a name; opening or renaming does not move a chat to the top; the deletion test uses 300 chats of 10 exchanges each; the saved raw answer may hold unverified verse words that the model wrote (the user accepted this, adr-025).
 
 **Exit criteria:** US-010 SCENARIO 1 and SCENARIO 2 pass, deletion completes in under 1 second on the reference device, and the gate and coverage pass.
 

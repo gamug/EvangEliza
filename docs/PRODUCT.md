@@ -457,7 +457,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 
 - **Primary Actor**: Reader
 - **Secondary Actors**: Android OS (local storage)
-- **Brief Description**: The Reader reviews saved AI conversations and deletes one conversation or all of them. Chat saving is controlled in Settings. Bookmarks, highlights, notes, and sermons are listed and removable.
+- **Brief Description**: The Reader reviews saved Charlar conversations and deletes one conversation or all of them. Chat saving is controlled in Settings. Bookmarks, highlights, notes, and sermons are listed and removable.
 - **Preconditions**:
   - None.
 - **Triggers**:
@@ -1315,7 +1315,7 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
 - **Approved on**: 2026-12-31
-- **Approved content**: sha256:6953995baa49cfe18facd560d31c5b863ac582d68075059259bedf9cb83c054c
+- **Approved content**: sha256:21e88f5c4e4cf895e91bc9edffb8bcc18791d5dbf2ac0d2dbb792e0d8554ca3c
 
 ## Configuration Decisions
 

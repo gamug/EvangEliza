@@ -1074,11 +1074,11 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
   - `message.content`: the question as typed; the raw answer with its tags; `words` or `reference` for `results`; `no_results`, `too_many_words` or `no_verses` for `empty`.
   - `message.position`: the order in the chat; gaps are allowed.
   - `message_verse`: for an answer, the sent verses that the tags of the answer name, repeats included; for `results`, the verses shown. This narrows adr-016, which kept all the sent verses. Checking the raw answer again against this set, with the stored `truncated` flag, gives the same citations and the same number of dropped ones, because a tag whose verse was not sent is dropped in both checks.
-  - The verse text is read from the stored version when the chat opens. No verse text, key, provider name or error is added to these rows.
+  - The verse text is read from the stored version when the chat opens. No verse text of a Bible version, key, provider name or error is added to these rows. The raw answer is stored as the provider wrote it and as the Reader saw it, so words of a verse that the model wrote without a tag (RSK-004) are stored with it; the user accepted this on 2026-12-31. `message_verse.version_code` of adr-016 keeps the same value as `message.version_code` when a row is written.
   - Migration 2 to 3 adds the columns with `ALTER TABLE`. No table is rebuilt and no row is lost.
 - **Consequences (Positive)**: No licensed text in chats; few rows per answer; citations are checked again on every opening.
 - **Consequences (Trade-offs)**: The sent verses that the answer did not name cannot be recovered; a corrected Bible text shows in old chats; chats are not encrypted beyond Android's own app storage.
 - **Mitigation**: A test compares both checks on every citation-integrity fixture, repeated verses and truncated tails included; backup stays off in the manifest.
 - **Rejected Options**: Option 2: many more rows and slower deletion for the same screen. Option 3: it keeps licensed text in user rows, which adr-017 rejected.
-- **Traceability**: `FR-034`, `FR-035`, `AC-FR034-01`, `AC-FR034-02`, `WI-032`, `TASK-109`, `TASK-193`, `adr-008`, `adr-016`, `adr-017`, `adr-024`
+- **Traceability**: `FR-034`, `FR-035`, `AC-FR034-01`, `AC-FR034-02`, `AC-FR035-01`, `AC-FR035-02`, `AC-FR035-03`, `WI-032`, `TASK-109`, `TASK-193`, `TASK-110`, `TASK-194`, `TASK-195`, `adr-008`, `adr-016`, `adr-017`, `adr-024`
 - **External Docs**: N/A
