@@ -78,3 +78,4 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 54 | 2026-12-31 | Buttons of an older failure banner while another question runs | Shown dimmed (as the send button); "Abrir ajustes de IA" always works | charlar |
 | 55 | 2026-12-31 | A failure at the end of a long chat | The chat scrolls to the banner | charlar |
 | 56 | 2026-12-31 | "Abrir ajustes de IA" when no key exists | Opens Ajustes > IA with the rejected-key banner and the key field focused, as for a rejected key (answer 10) | charlar, settings-ai |
+| 57 | 2026-12-31 | "Reintentar" on "La búsqueda no está disponible" when a downloaded index (RV 1909, RV 1858) is damaged | The damaged file is deleted and its download starts at once, with no further confirmation; the question is answered meanwhile with exact words and the download card shows the progress | charlar, vector-download |

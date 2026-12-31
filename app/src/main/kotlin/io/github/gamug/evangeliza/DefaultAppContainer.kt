@@ -151,7 +151,8 @@ class DefaultAppContainer(
             index = FileSearchIndexLoader(
                 installer,
                 InstalledIndexFiles(installer, vectorFiles::finalFile),
-                dispatchers.io
+                dispatchers.io,
+                { vectorDownloads }
             )
         )
         DefaultSemanticSearch(loaders, activeVersion, applicationScope, logger)
@@ -176,7 +177,7 @@ class DefaultAppContainer(
             searchPreferences,
             logger
         )
-        EffortRouter(buscar, readingRepository, logger, answerInDetail)
+        EffortRouter(buscar, readingRepository, logger, answerInDetail, semanticSearch::repair)
     }
 
     override val vectorDownloads: VectorDownloads by lazy {

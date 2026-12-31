@@ -68,7 +68,7 @@ private class NoVectors(var reason: UnavailableReason) : SemanticSearch {
 
     override fun start() = Unit
 
-    override fun retry() = Unit
+    override suspend fun repair(versionCode: String) = Unit
 
     override suspend fun awaitEngine(versionCode: String): SearchEngineState =
         SearchEngineState.Unavailable(reason)

@@ -449,4 +449,89 @@ class CharlarAiViewModelTest : CharlarViewModelFixture() {
         send(viewModel, "tercera")
         assertTrue(viewModel.state.value.endsInBanner)
     }
+
+    // repairing the search
+
+    private fun unavailableSearch() {
+        router.answer = { mode, _ -> EffortAnswer.Unavailable(mode) }
+    }
+
+    @Test
+    fun retryAfterAnUnavailableSearchRepairsItAndThenAsks() = runTest {
+        unavailableSearch()
+        val viewModel = askInDetail()
+        send(viewModel, "¿Qué es la fe?")
+        val detail = EffortAnswer.Detalle(versionInfo(RV1909), checked, mapOf(43 to "Juan"))
+        router.answer = { _, _ -> detail }
+        router.repairGate = CompletableDeferred()
+
+        viewModel.retry(viewModel.block().id)
+        runCurrent()
+
+        assertEquals(BlockBody.Waiting(DetallePhase.EXPANDING), viewModel.block().body)
+        assertEquals(listOf("rvg_2004"), router.repairs)
+        assertEquals(1, router.calls.size)
+
+        router.repairGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(2, router.calls.size)
+        assertEquals(BlockBody.Answer(checked, mapOf(43 to "Juan")), viewModel.block().body)
+    }
+
+    @Test
+    fun retryAfterAnAiFailureDoesNotRepair() = runTest {
+        ErrorCode.entries.forEach { code ->
+            router.answer = { _, _ -> EffortAnswer.Failed(code) }
+            val viewModel = askInDetail()
+            send(viewModel, "¿Qué es la fe?")
+
+            viewModel.retry(viewModel.block().id)
+            advanceUntilIdle()
+
+            assertTrue(code.name, router.repairs.isEmpty())
+        }
+    }
+
+    @Test
+    fun useBuscarAfterAnUnavailableSearchDoesNotRepair() = runTest {
+        unavailableSearch()
+        val viewModel = askInDetail()
+        send(viewModel, "luz del mundo")
+
+        viewModel.useBuscar(viewModel.block().id)
+        advanceUntilIdle()
+
+        assertTrue(router.repairs.isEmpty())
+    }
+
+    @Test
+    fun anUnavailableSearchIsNotRepairedByItself() = runTest {
+        unavailableSearch()
+        val viewModel = askInDetail()
+
+        send(viewModel, "¿Qué es la fe?")
+        send(viewModel, "otra pregunta")
+        advanceUntilIdle()
+
+        assertTrue(router.repairs.isEmpty())
+    }
+
+    @Test
+    fun aNewChatDuringARepairAsksNothing() = runTest {
+        unavailableSearch()
+        val viewModel = askInDetail()
+        send(viewModel, "¿Qué es la fe?")
+        router.repairGate = CompletableDeferred()
+        viewModel.retry(viewModel.block().id)
+        runCurrent()
+        val asked = router.calls.size
+
+        viewModel.arrive(CharlarArrival(EffortMode.BUSCAR, "luz"))
+        router.repairGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(asked, router.calls.size)
+        assertTrue(viewModel.state.value.messages.isEmpty())
+    }
 }

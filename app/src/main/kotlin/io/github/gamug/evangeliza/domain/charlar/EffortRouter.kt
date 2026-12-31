@@ -41,6 +41,9 @@ fun interface EffortRouting {
         version: VersionInfo,
         onPhase: (DetallePhase) -> Unit
     ): EffortAnswer
+
+    /** Tries to fix a local search that cannot run, before the question is asked again. Sends nothing. */
+    suspend fun repairSearch(versionCode: String) = Unit
 }
 
 /**
@@ -52,8 +55,11 @@ class EffortRouter(
     private val buscar: SearchBuscar,
     private val reading: ReadingRepository,
     private val logger: AppLogger,
-    private val answerInDetail: DetalleAsking? = null
+    private val answerInDetail: DetalleAsking? = null,
+    private val repair: suspend (String) -> Unit = {}
 ) : EffortRouting {
+    override suspend fun repairSearch(versionCode: String) = repair(versionCode)
+
     override suspend fun route(
         mode: EffortMode,
         query: String,

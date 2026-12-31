@@ -12,6 +12,9 @@ class FakeVectorDownloads : VectorDownloads {
     val started = mutableListOf<String>()
     val paused = mutableListOf<String>()
     val cancelled = mutableListOf<String>()
+
+    /** Every discard and start, in order, as "discard:rv_1909" and "start:rv_1909". */
+    val calls = mutableListOf<String>()
     var startResult = true
 
     private fun flow(code: String) =
@@ -25,6 +28,7 @@ class FakeVectorDownloads : VectorDownloads {
 
     override fun start(versionCode: String): Boolean {
         started += versionCode
+        calls += "start:$versionCode"
         return startResult
     }
 
@@ -36,5 +40,7 @@ class FakeVectorDownloads : VectorDownloads {
         cancelled += versionCode
     }
 
-    override fun discard(versionCode: String) = Unit
+    override fun discard(versionCode: String) {
+        calls += "discard:$versionCode"
+    }
 }

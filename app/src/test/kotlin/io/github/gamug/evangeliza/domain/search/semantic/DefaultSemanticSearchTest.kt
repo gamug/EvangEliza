@@ -7,6 +7,8 @@ import io.github.gamug.evangeliza.testing.FakeSettingsRepository
 import io.github.gamug.evangeliza.testing.RecordingAppLogger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -139,24 +141,162 @@ class DefaultSemanticSearchTest {
         assertFalse(logged.contains("secret"))
     }
 
+    private fun TestScope.failedAtStart(failure: LoadOutcome.Failed): SemanticSearch {
+        val search = search()
+        failWith(failure)
+        search.start()
+        runCurrent()
+        return search
+    }
+
+    private fun failWith(failure: LoadOutcome.Failed) {
+        if (failure.reason.name.startsWith("INDEX")) {
+            index.failure = failure
+        } else {
+            model.failure = failure
+        }
+    }
+
+    private fun clearFailures() {
+        model.failure = null
+        index.failure = null
+    }
+
     @Test
-    fun retryReloadsWithRepairAndClosesTheOldEncoder() = runTest {
-        model.failure = LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED)
+    fun aRepairIsSeenByTheNextAwaitEngine() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED))
+        clearFailures()
+
+        search.repair("rvg_2004")
+        val fixed = search.awaitEngine("rvg_2004")
+
+        assertTrue(fixed is SearchEngineState.Ready)
+        assertEquals(listOf(false, true), model.repairs)
+    }
+
+    @Test
+    fun repairAfterAModelFailureRepairsOnlyTheModel() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED))
+        clearFailures()
+
+        search.repair("rvg_2004")
+
+        assertEquals(listOf(false, true), model.repairs)
+        assertEquals(listOf("rvg_2004" to false), index.calls)
+        assertTrue(search.state.value is SearchEngineState.Ready)
+    }
+
+    @Test
+    fun repairAfterAnIndexFailureRepairsOnlyTheIndex() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.INDEX_MISSING))
+        val encoder = model.encoders.single()
+        clearFailures()
+
+        search.repair("rvg_2004")
+
+        assertEquals(listOf(false), model.repairs)
+        assertFalse(encoder.closed)
+        assertEquals(listOf("rvg_2004" to false, "rvg_2004" to true), index.calls)
+        assertTrue(search.state.value is SearchEngineState.Ready)
+    }
+
+    @Test
+    fun repairDoesNothingWhenSearchIsReady() = runTest {
         val search = search()
         search.start()
         runCurrent()
-        model.failure = null
 
-        search.retry()
+        search.repair("rvg_2004")
+
+        assertEquals(listOf(false), model.repairs)
+        assertEquals(1, index.calls.size)
+    }
+
+    @Test
+    fun repairDoesNothingWhenTheIndexIsNotInstalled() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.INDEX_NOT_INSTALLED))
+
+        search.repair("rvg_2004")
+
+        assertEquals(listOf(false), model.repairs)
+        assertEquals(1, index.calls.size)
+    }
+
+    @Test
+    fun everyOtherReasonIsRepaired() = runTest {
+        for (reason in UnavailableReason.entries - UnavailableReason.INDEX_NOT_INSTALLED) {
+            val search = failedAtStart(LoadOutcome.Failed(reason))
+            clearFailures()
+            val loads = model.repairs.size + index.calls.size
+
+            search.repair("rvg_2004")
+
+            assertTrue("$reason was not repaired", model.repairs.size + index.calls.size > loads)
+            assertTrue("$reason left no engine", search.state.value is SearchEngineState.Ready)
+        }
+    }
+
+    @Test
+    fun awaitEngineDuringARepairWaitsForItsResult() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED))
+        clearFailures()
+        val gate = CompletableDeferred<Unit>()
+        model.gate = gate
+        backgroundScope.launch { search.repair("rvg_2004") }
         runCurrent()
-        val first = model.encoders.single()
-        search.retry()
+        val waiting = backgroundScope.async { search.awaitEngine("rvg_2004") }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+
+        gate.complete(Unit)
         runCurrent()
 
-        assertEquals(listOf(false, true, true), model.repairs)
-        assertTrue(first.closed)
-        assertFalse(model.encoders.last().closed)
+        assertTrue(waiting.await() is SearchEngineState.Ready)
+        assertEquals(listOf(false, true), model.repairs)
+    }
+
+    @Test
+    fun aCancelledRepairLeavesTheEarlierFailureSoTheNextTapRepairs() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED))
+        val earlier = search.state.value
+        model.gate = CompletableDeferred()
+        val cancelled = backgroundScope.launch { search.repair("rvg_2004") }
+        runCurrent()
+        assertEquals(SearchEngineState.Loading, search.state.value)
+
+        cancelled.cancel()
+        runCurrent()
+
+        assertEquals(earlier, search.state.value)
+        model.gate = null
+        clearFailures()
+        search.repair("rvg_2004")
         assertTrue(search.state.value is SearchEngineState.Ready)
+    }
+
+    @Test
+    fun aRepairThatFailsKeepsTheNewReason() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED))
+        model.failure = LoadOutcome.Failed(UnavailableReason.STORAGE_FULL)
+
+        search.repair("rvg_2004")
+
+        assertEquals(
+            SearchEngineState.Unavailable(UnavailableReason.STORAGE_FULL),
+            search.state.value
+        )
+    }
+
+    @Test
+    fun aRepairThatLeavesTheIndexToDownloadIsFixedByTheNextAwaitEngine() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.INDEX_REJECTED))
+        index.failure = LoadOutcome.Failed(UnavailableReason.INDEX_NOT_INSTALLED)
+        search.repair("rvg_2004")
+        index.failure = null
+
+        val after = search.awaitEngine("rvg_2004")
+
+        assertTrue(after is SearchEngineState.Ready)
     }
 
     @Test

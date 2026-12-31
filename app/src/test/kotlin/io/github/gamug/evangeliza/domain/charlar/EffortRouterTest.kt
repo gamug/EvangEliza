@@ -205,4 +205,26 @@ class EffortRouterTest {
         assertTrue(seen.isEmpty())
         assertTrue(asking.questions.isEmpty())
     }
+
+    @Test
+    fun repairSearchRepairsTheGivenVersionAndAsksNothing() = runTest {
+        val repaired = mutableListOf<String>()
+        val repairing = EffortRouter(buscar, reading, logger, asking) { repaired += it }
+
+        repairing.repairSearch("rv_1909")
+
+        assertEquals(listOf("rv_1909"), repaired)
+        assertTrue(asking.questions.isEmpty())
+    }
+
+    @Test
+    fun routeNeverRepairsByItself() = runTest {
+        val repaired = mutableListOf<String>()
+        val repairing = EffortRouter(buscar, reading, logger, asking) { repaired += it }
+
+        repairing.route(EffortMode.BUSCAR, "luz", version) {}
+        repairing.route(EffortMode.BUSCAR_EN_DETALLE, "luz", version) {}
+
+        assertTrue(repaired.isEmpty())
+    }
 }

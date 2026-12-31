@@ -296,4 +296,22 @@ class SearchAssetInstallerTest {
         assertEquals(LoadOutcome.Failed(UnavailableReason.STORAGE_FULL), result.modelFailure)
         assertNoPartFiles()
     }
+
+    @Test
+    fun aFailedInstallIsKeptUntilARepair() {
+        val installer = installer()
+        freeSpace = { 0L }
+        val full = LoadOutcome.Failed(UnavailableReason.STORAGE_FULL)
+        assertEquals(
+            Installation(fresh = false, modelFailure = full, indexFailure = full),
+            install(installer = installer)
+        )
+        freeSpace = { ROOMY }
+
+        val kept = install(installer = installer)
+        val repaired = install(repair = true, installer = installer)
+
+        assertEquals(Installation(fresh = false, modelFailure = full, indexFailure = full), kept)
+        assertEquals(Installation(fresh = true), repaired)
+    }
 }
