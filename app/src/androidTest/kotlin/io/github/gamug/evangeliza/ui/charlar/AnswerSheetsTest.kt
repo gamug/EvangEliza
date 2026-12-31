@@ -93,7 +93,7 @@ class AnswerSheetsTest {
     ) {
         val state = CharlarUiState(
             mode = EffortMode.BUSCAR_EN_DETALLE,
-            versionName = VERSION,
+            versionName = "Reina Valera 1858",
             messages = listOf(
                 ChatMessage.Query(1, question, EffortMode.BUSCAR_EN_DETALLE),
                 block(answer)
