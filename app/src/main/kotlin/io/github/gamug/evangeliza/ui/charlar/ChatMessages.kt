@@ -99,6 +99,7 @@ internal fun ChatBlock(
         is BlockBody.Answer -> AnswerView(
             body,
             onOpenCitation = { actions.banner.onOpenCitation(it, block) },
+            onOpenActions = { actions.banner.sheet.onOpenAnswer(block) },
             modifier = modifier
         )
 

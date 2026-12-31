@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.charlar
 
+import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.domain.charlar.Citation
 import io.github.gamug.evangeliza.domain.search.BuscarItem
 import io.github.gamug.evangeliza.domain.search.EffortMode
@@ -18,16 +19,28 @@ class DownloadActions(
 }
 
 /**
+ * The taps of the sheets over the chat: [onOpenAnswer] opens the sheet of the answer of a block, [onOpenVerse] is
+ * "Abrir capítulo" of the preview, [onShare] sends the copied text to the share menu and [onClose] closes the sheet.
+ */
+class SheetActions(
+    val onOpenAnswer: (ChatMessage.Block) -> Unit = {},
+    val onOpenVerse: (VerseId, ChatMessage.Block) -> Unit = { _, _ -> },
+    val onShare: (String) -> Unit = {},
+    val onClose: () -> Unit = {}
+)
+
+/**
  * The actions of the banners of a block (both receive the id of the block), of the download card, of the notice and
- * of the answer: [onOpenCitation] is a tap on a verified chip (TASK-106 connects the preview) and
- * [onAcknowledgeNotice] is "Entendido".
+ * of the answer: [onOpenCitation] is a tap on a verified chip (it opens the preview), [onAcknowledgeNotice] is
+ * "Entendido" and [sheet] holds the taps of the sheets.
  */
 class BannerActions(
     val onUseBuscar: (Int) -> Unit,
     val onRetry: (Int) -> Unit,
     val download: DownloadActions = DownloadActions.NONE,
     val onOpenCitation: (Citation, ChatMessage.Block) -> Unit = { _, _ -> },
-    val onAcknowledgeNotice: () -> Unit = {}
+    val onAcknowledgeNotice: () -> Unit = {},
+    val sheet: SheetActions = SheetActions()
 )
 
 /** What the Charlar screen can ask for. */

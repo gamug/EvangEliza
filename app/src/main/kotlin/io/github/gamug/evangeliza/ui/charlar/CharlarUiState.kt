@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.ui.charlar
 
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.charlar.CheckedAnswer
+import io.github.gamug.evangeliza.domain.charlar.Citation
 import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.search.BuscarItem
 import io.github.gamug.evangeliza.domain.search.EffortMode
@@ -23,8 +24,21 @@ data class CharlarUiState(
     /** The download card of the version being read; see [visibleDownloadCard]. */
     val download: DownloadCard? = null,
     /** The notice "Antes de preguntar"; no question goes to an AI mode while it is [AiNoticeStatus.UNKNOWN]. */
-    val notice: AiNoticeStatus = AiNoticeStatus.UNKNOWN
+    val notice: AiNoticeStatus = AiNoticeStatus.UNKNOWN,
+    /** The sheet that is open over the chat, if any; it belongs to the view model so it survives a rotation. */
+    val sheet: ChatSheet? = null
 )
+
+/** A sheet over the chat (WI-031): [blockId] is the block whose answer it shows. */
+sealed interface ChatSheet {
+    val blockId: Int
+
+    /** The preview of one [citation] of the answer. */
+    data class Preview(override val blockId: Int, val citation: Citation) : ChatSheet
+
+    /** The sheet of the whole answer, with Copiar and Compartir. */
+    data class Answer(override val blockId: Int) : ChatSheet
+}
 
 /** True when the mode sends the question to the AI provider. */
 internal val EffortMode.usesAi: Boolean get() = this != EffortMode.BUSCAR

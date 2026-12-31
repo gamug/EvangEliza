@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -31,12 +32,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.charlar.Citation
@@ -66,21 +69,7 @@ internal fun QuoteView(citation: Citation, books: Map<Int, String>, modifier: Mo
     val colors = EvangelizaTheme.colors
     val description = citation.quoteDescription(books)
     val tag = CharlarTags.quote(citation.verses.first().id)
-    val text = buildAnnotatedString {
-        citation.verses.forEachIndexed { index, verse ->
-            if (index > 0) append(" ")
-            withStyle(
-                SpanStyle(
-                    color = colors.accent,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = VERSE_NUMBER_SIZE,
-                    baselineShift = BaselineShift.Superscript
-                )
-            ) { append(verse.id.verse.toString()) }
-            append(" ")
-            append(verse.text)
-        }
-    }
+    val text = citationText(citation, VERSE_NUMBER_SIZE, colors.accent)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -107,12 +96,36 @@ internal fun QuoteView(citation: Citation, books: Map<Int, String>, modifier: Mo
     }
 }
 
-/** The chips of [citations], in a row that wraps, under the text that holds their tags. */
+/** The verses of [citation], each after its small raised number, in one text. */
+internal fun citationText(
+    citation: Citation,
+    numberSize: TextUnit,
+    numberColor: Color
+): AnnotatedString = buildAnnotatedString {
+    citation.verses.forEachIndexed { index, verse ->
+        if (index > 0) append(" ")
+        withStyle(
+            SpanStyle(
+                color = numberColor,
+                fontWeight = FontWeight.Bold,
+                fontSize = numberSize,
+                baselineShift = BaselineShift.Superscript
+            )
+        ) { append(verse.id.verse.toString()) }
+        append(" ")
+        append(verse.text)
+    }
+}
+
+/**
+ * The chips of [citations], in a row that wraps, under the text that holds their tags. A null [onOpen] makes them
+ * plain labels.
+ */
 @Composable
 internal fun CitationChips(
     citations: List<Citation>,
     books: Map<Int, String>,
-    onOpen: (Citation) -> Unit,
+    onOpen: ((Citation) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     if (citations.isEmpty()) return
@@ -123,7 +136,9 @@ internal fun CitationChips(
         horizontalArrangement = Arrangement.spacedBy(SPACE_SM),
         verticalArrangement = Arrangement.spacedBy(SPACE_SM)
     ) {
-        citations.forEach { CitationChip(it, books) { onOpen(it) } }
+        citations.forEach { citation ->
+            CitationChip(citation, books, onOpen?.let { open -> { open(citation) } })
+        }
     }
 }
 
@@ -132,21 +147,31 @@ internal fun CitationChips(
  * "Efesios 2:8, Verificada. Ver vista previa". The label wraps when the text is large.
  */
 @Composable
-private fun CitationChip(citation: Citation, books: Map<Int, String>, onClick: () -> Unit) {
+private fun CitationChip(citation: Citation, books: Map<Int, String>, onClick: (() -> Unit)?) {
     val colors = EvangelizaTheme.colors
     val shape = RoundedCornerShape(CHIP_RADIUS)
     val reference = citation.reference(books)
-    val name = stringResource(R.string.charlar_citation_a11y, reference)
+    val name = if (onClick == null) {
+        stringResource(R.string.charlar_citation_label_a11y, reference)
+    } else {
+        stringResource(R.string.charlar_citation_a11y, reference)
+    }
     FlowRow(
         modifier = Modifier
             .heightIn(min = TARGET)
             .clip(shape)
             .background(colors.surface, shape)
             .border(BORDER, colors.muted, shape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(
+                if (onClick == null) {
+                    Modifier
+                } else {
+                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                }
+            )
             .padding(horizontal = SPACE_MD, vertical = SPACE_SM)
             .testTag(CharlarTags.citation(citation.verses.first().id))
-            .semantics { contentDescription = name },
+            .semantics(mergeDescendants = true) { contentDescription = name },
         horizontalArrangement = Arrangement.spacedBy(SPACE_SM),
         verticalArrangement = Arrangement.spacedBy(SPACE_XS),
         itemVerticalAlignment = Alignment.CenterVertically

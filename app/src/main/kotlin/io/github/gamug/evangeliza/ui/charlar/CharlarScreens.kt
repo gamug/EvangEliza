@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.charlar
 
+import android.content.Context
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,15 +10,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.AppContainer
 import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.ui.navigation.CharlarNavigation
 import io.github.gamug.evangeliza.ui.navigation.CharlarScreens
+import io.github.gamug.evangeliza.ui.reader.sharePassage
 
 /** The Charlar screen over [container]; the chat belongs to the navigation entry, so it survives a change of tab. */
 @Composable
@@ -74,7 +78,7 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
             shell.onArrivalHandled()
         }
     }
-    val actions = rememberActions(viewModel, navigation.openSearchSettings)
+    val actions = rememberActions(viewModel, navigation.openSearchSettings, container.logger)
     CharlarScreen(state, actions, announcement = announcement, fieldFocus = focus)
 }
 
@@ -95,24 +99,42 @@ private fun CharlarEvent.announcementText(resources: Resources): String = when (
 @Composable
 private fun rememberActions(
     viewModel: CharlarViewModel,
-    openSearchSettings: (() -> Unit)?
-): CharlarActions = remember(viewModel, openSearchSettings) {
-    CharlarActions(
-        onDraftChange = viewModel::onDraftChange,
-        onSubmit = viewModel::submit,
-        onSelectMode = viewModel::selectMode,
-        onOpenPassage = viewModel::openPassage,
-        banner = BannerActions(
-            viewModel::useBuscar,
-            viewModel::retry,
-            DownloadActions(
-                viewModel.download::download,
-                viewModel.download::pause,
-                viewModel.download::cancel,
-                viewModel.download::dismiss
-            ),
-            onAcknowledgeNotice = viewModel::acknowledgeNotice
-        ),
-        onOpenSearchSettings = openSearchSettings
-    )
+    openSearchSettings: (() -> Unit)?,
+    logger: AppLogger
+): CharlarActions {
+    val context = LocalContext.current
+    return remember(viewModel, openSearchSettings, context, logger) {
+        charlarActions(viewModel, openSearchSettings, context, logger)
+    }
 }
+
+private fun charlarActions(
+    viewModel: CharlarViewModel,
+    openSearchSettings: (() -> Unit)?,
+    context: Context,
+    logger: AppLogger
+): CharlarActions = CharlarActions(
+    onDraftChange = viewModel::onDraftChange,
+    onSubmit = viewModel::submit,
+    onSelectMode = viewModel::selectMode,
+    onOpenPassage = { item, block -> viewModel.openPassage(item.id, block) },
+    banner = BannerActions(
+        viewModel::useBuscar,
+        viewModel::retry,
+        DownloadActions(
+            viewModel.download::download,
+            viewModel.download::pause,
+            viewModel.download::cancel,
+            viewModel.download::dismiss
+        ),
+        onOpenCitation = viewModel.sheet::preview,
+        onAcknowledgeNotice = viewModel::acknowledgeNotice,
+        sheet = SheetActions(
+            viewModel.sheet::answer,
+            viewModel::openPassage,
+            { context.sharePassage(it, logger) },
+            viewModel.sheet::close
+        )
+    ),
+    onOpenSearchSettings = openSearchSettings
+)

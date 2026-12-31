@@ -33,9 +33,9 @@ internal class SelectionHandlers(
     val onSearch: ((SelectedText) -> Unit)? = null
 )
 
-/** Puts [text] on the clipboard as plain text. */
-suspend fun Clipboard.copyPassage(text: String) {
-    setClipEntry(ClipEntry(ClipData.newPlainText(CLIP_LABEL, text)))
+/** Puts [text] on the clipboard as plain text, under the clip [label]. */
+suspend fun Clipboard.copyPassage(text: String, label: String = CLIP_LABEL) {
+    setClipEntry(ClipEntry(ClipData.newPlainText(label, text)))
 }
 
 /**

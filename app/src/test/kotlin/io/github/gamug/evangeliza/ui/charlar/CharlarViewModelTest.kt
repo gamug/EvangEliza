@@ -315,8 +315,8 @@ class CharlarViewModelTest : CharlarViewModelFixture() {
         advanceUntilIdle()
         send(viewModel, "paz")
         val seen = events(viewModel)
-        viewModel.openPassage(item, old)
-        viewModel.openPassage(item, viewModel.block())
+        viewModel.openPassage(item.id, old)
+        viewModel.openPassage(item.id, viewModel.block())
         advanceUntilIdle()
 
         assertEquals("Reina Valera 1909", viewModel.state.value.versionName)

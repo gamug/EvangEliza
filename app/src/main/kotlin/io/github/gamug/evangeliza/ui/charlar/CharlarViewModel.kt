@@ -2,13 +2,13 @@ package io.github.gamug.evangeliza.ui.charlar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
-import io.github.gamug.evangeliza.domain.search.BuscarItem
 import io.github.gamug.evangeliza.domain.search.EffortMode
 import io.github.gamug.evangeliza.domain.search.PassageTarget
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
@@ -59,6 +59,9 @@ class CharlarViewModel(
 
     /** The download card of the version being read (FR-045, FR-046). */
     internal val download = DownloadCardModel(vectorDownloads, viewModelScope)
+
+    /** The sheet over the chat: the preview of a citation and the sheet of an answer. */
+    internal val sheet = ChatSheetModel(_state)
 
     init {
         viewModelScope.launch {
@@ -131,8 +134,9 @@ class CharlarViewModel(
     }
 
     /** A tap on "Abrir capítulo"; the verse fades only when the card was searched in the version now read. */
-    fun openPassage(item: BuscarItem, block: ChatMessage.Block) {
-        val target = PassageTarget(item.id.book, item.id.chapter, item.id.verse)
+    fun openPassage(id: VerseId, block: ChatMessage.Block) {
+        _state.update { it.copy(sheet = null) }
+        val target = PassageTarget(id.book, id.chapter, id.verse)
         val link = PassageLink(target, flash = block.versionCode == currentCode)
         _events.trySend(CharlarEvent.OpenPassage(link))
     }
@@ -162,6 +166,7 @@ class CharlarViewModel(
                 draft = arrival.text,
                 messages = emptyList(),
                 busy = false,
+                sheet = null,
                 arrivals = it.arrivals + 1
             )
         }
