@@ -21,6 +21,7 @@ import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.SearchPreferences
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
 import io.github.gamug.evangeliza.testing.FakeSettingsRepository
+import io.github.gamug.evangeliza.testing.FakeVectorDownloads
 import io.github.gamug.evangeliza.testing.RecordingAppLogger
 import io.github.gamug.evangeliza.testing.TestIndexes
 import io.github.gamug.evangeliza.testing.bookInfo
@@ -112,7 +113,8 @@ class SearchOfflineGuardTest {
             FileSearchIndexLoader(
                 installer,
                 InstalledIndexFiles(installer, downloaded),
-                Dispatchers.Unconfined
+                Dispatchers.Unconfined,
+                { FakeVectorDownloads() }
             )
         val engine = DefaultSemanticSearch(
             SearchLoaders(FakeModelLoader(), index),

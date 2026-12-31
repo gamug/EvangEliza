@@ -160,6 +160,19 @@ class DefaultAppContainerTest {
     }
 
     @Test
+    fun theRouterRepairsTheSemanticSearch() = runBlocking {
+        // Unit tests have no bundled search files, so the engine is unavailable and a repair loads it again.
+        val before = container.semanticSearch.awaitEngine("rvg_2004")
+        assertTrue(before is SearchEngineState.Unavailable)
+        ShadowLog.clear()
+
+        container.effortRouting.repairSearch("rvg_2004")
+
+        val written = ShadowLog.getLogs().count { it.msg.contains("semantic search unavailable") }
+        assertEquals(1, written)
+    }
+
+    @Test
     fun wiresTheVectorDownloadsWithoutStartingAnything() {
         assertSame(container.vectorDownloads, container.vectorDownloads)
         // Unit tests have no merged assets, so the manifest is empty here; VectorManifestTest reads the real one.

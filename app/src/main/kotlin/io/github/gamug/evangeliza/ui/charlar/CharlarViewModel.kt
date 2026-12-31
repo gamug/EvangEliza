@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.gamug.evangeliza.core.bible.VerseId
 import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
@@ -157,10 +158,11 @@ class CharlarViewModel(
         run(blockId, EffortMode.BUSCAR, query.text)
     }
 
-    /** "Reintentar": the same text is asked again in the mode it was sent in. */
+    /** "Reintentar": the same text is asked again in its mode; a search that could not run is repaired first. */
     fun retry(blockId: Int) {
         val query = _state.value.queryToRerun(blockId) ?: return
-        run(blockId, query.mode, query.text)
+        val repair = _state.value.block(blockId)?.body is BlockBody.Unavailable
+        run(blockId, query.mode, query.text, repair)
     }
 
     /** Another tab opens a new chat: nothing is run, only the field is filled. */
@@ -179,7 +181,7 @@ class CharlarViewModel(
         _events.trySend(CharlarEvent.FocusField)
     }
 
-    private fun run(blockId: Int, mode: EffortMode, text: String) {
+    private fun run(blockId: Int, mode: EffortMode, text: String, repair: Boolean = false) {
         running?.cancel()
         _state.update {
             it.withBody(blockId, BlockBody.Searching(skeleton = false)).copy(busy = true)
@@ -197,12 +199,17 @@ class CharlarViewModel(
                 }
             }
             // The phases arrive off the main thread: they only update the state.
-            val answer = versionOrNull()?.let { version ->
-                router.route(mode, text, version) { phase ->
-                    _state.update {
-                        if (isActive) it.withBody(blockId, BlockBody.Waiting(phase)) else it
-                    }
+            val onPhase = { phase: DetallePhase ->
+                _state.update {
+                    if (isActive) it.withBody(blockId, BlockBody.Waiting(phase)) else it
                 }
+            }
+            val answer = versionOrNull()?.let { version ->
+                if (repair) {
+                    onPhase(DetallePhase.EXPANDING)
+                    router.repairSearch(version.code)
+                }
+                router.route(mode, text, version, onPhase)
             }
             skeleton?.cancel()
             answer?.passageLink()?.let { _events.trySend(CharlarEvent.OpenPassage(it)) }

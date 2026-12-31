@@ -5,6 +5,7 @@ import io.github.gamug.evangeliza.core.index.IndexReader
 import io.github.gamug.evangeliza.core.index.IndexRejectedException
 import io.github.gamug.evangeliza.core.index.LoadedIndex
 import io.github.gamug.evangeliza.core.index.PinnedIndexIdentity
+import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.search.semantic.LoadOutcome
 import io.github.gamug.evangeliza.domain.search.semantic.SearchIndexLoader
 import io.github.gamug.evangeliza.domain.search.semantic.UnavailableReason
@@ -18,21 +19,38 @@ import kotlinx.coroutines.withContext
 internal class FileSearchIndexLoader(
     private val store: SearchAssetStore,
     private val indexFiles: IndexFileProvider,
-    private val dispatcher: CoroutineDispatcher
+    private val dispatcher: CoroutineDispatcher,
+    private val downloads: () -> VectorDownloads
 ) : SearchIndexLoader {
     override suspend fun load(versionCode: String, repair: Boolean): LoadOutcome<LoadedIndex> =
         withContext(dispatcher) {
-            val installation = store.ensureInstalled(repair)
-            val file = indexFiles.fileFor(versionCode)
-            when {
-                versionCode in BUNDLED_INDEX_CODES && installation.indexFailure != null ->
-                    installation.indexFailure
-
-                file == null -> LoadOutcome.Failed(missingReason(versionCode))
-
-                else -> read(file, versionCode, installation.fresh)
-            }
+            val bundled = versionCode in BUNDLED_INDEX_CODES
+            val outcome = find(versionCode, store.ensureInstalled(repair && bundled))
+            val damaged =
+                (outcome as? LoadOutcome.Failed)?.reason == UnavailableReason.INDEX_REJECTED
+            if (repair && !bundled && damaged) replaceDownload(versionCode) else outcome
         }
+
+    private fun find(versionCode: String, installation: Installation): LoadOutcome<LoadedIndex> {
+        val file = indexFiles.fileFor(versionCode)
+        return when {
+            versionCode in BUNDLED_INDEX_CODES && installation.indexFailure != null ->
+                installation.indexFailure
+
+            file == null -> LoadOutcome.Failed(missingReason(versionCode))
+
+            else -> read(file, versionCode, installation.fresh)
+        }
+    }
+
+    // Only a tap on Reintentar gets here: the damaged file is deleted and downloaded again.
+    private fun replaceDownload(versionCode: String): LoadOutcome<LoadedIndex> {
+        with(downloads()) {
+            discard(versionCode)
+            start(versionCode)
+        }
+        return LoadOutcome.Failed(UnavailableReason.INDEX_NOT_INSTALLED)
+    }
 
     private fun missingReason(versionCode: String) = if (versionCode in BUNDLED_INDEX_CODES) {
         UnavailableReason.INDEX_MISSING

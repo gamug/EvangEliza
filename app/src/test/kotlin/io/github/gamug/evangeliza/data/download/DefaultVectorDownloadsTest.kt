@@ -236,4 +236,19 @@ class DefaultVectorDownloadsTest {
         const val NOT_FOUND = 404
         const val POLL_MILLIS = 20L
     }
+
+    @Test
+    fun aDiscardedVersionStaysFailedWhileAnotherDownloadRuns() {
+        slowFirstRequest()
+        assertTrue(downloads.start(OTHER_CODE))
+        downloads.discard(TEST_CODE)
+
+        assertFalse(downloads.start(TEST_CODE))
+
+        assertEquals(
+            DownloadState.Failed(FailureReason.CHECK_FAILED),
+            downloads.state(TEST_CODE).value
+        )
+        downloads.cancel(OTHER_CODE)
+    }
 }

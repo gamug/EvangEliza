@@ -48,6 +48,8 @@ internal class RecordingRouter : EffortRouting {
 
     val calls = mutableListOf<Call>()
     var gate: CompletableDeferred<Unit>? = null
+    val repairs = mutableListOf<String>()
+    var repairGate: CompletableDeferred<Unit>? = null
     var onPhase: (DetallePhase) -> Unit = {}
     var answer: (EffortMode, VersionInfo) -> EffortAnswer = { mode, version ->
         when (mode) {
@@ -66,6 +68,11 @@ internal class RecordingRouter : EffortRouting {
         this.onPhase = onPhase
         gate?.await()
         return answer(mode, version)
+    }
+
+    override suspend fun repairSearch(versionCode: String) {
+        repairs += versionCode
+        repairGate?.await()
     }
 }
 

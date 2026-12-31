@@ -496,4 +496,18 @@ class CharlarViewModelTest : CharlarViewModelFixture() {
             seen.filterIsInstance<CharlarEvent.DownloadAnnounced>()
         )
     }
+
+    @Test
+    fun retryOfAFailedBuscarDoesNotRepair() = runTest {
+        router.answer = { _, version -> EffortAnswer.Buscar(BuscarResult.Failed(version)) }
+        val viewModel = viewModel()
+        send(viewModel, "luz")
+        assertEquals(BlockBody.Failed, viewModel.block().body)
+
+        viewModel.retry(viewModel.block().id)
+        advanceUntilIdle()
+
+        assertTrue(router.repairs.isEmpty())
+        assertEquals(2, router.calls.size)
+    }
 }

@@ -115,14 +115,14 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-191 — Let Reintentar repair a failed search install
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-107
 - **Acceptance criteria:** AC-FR017-01
 - **Tier:** medium; it touches the search installer
 - **Trivial:** no; a behaviour change in the search engine setup
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** First confirm in `SearchAssetInstaller.kt` and `DefaultSemanticSearch.kt` that a failed install (a damaged model file, no free space) is kept until the app restarts, so "Reintentar" on "La búsqueda no está disponible" can keep failing. Added by the user's decision of 2026-12-31 (TASK-107, V5). If confirmed, tests first: a retry repairs a failed install and the search works afterwards; "Usar el modo Buscar" keeps working. If it is not a real problem, record why and close the task. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
+- **Action:** First confirm in `SearchAssetInstaller.kt` and `DefaultSemanticSearch.kt` that a failed install (a damaged model file, no free space) is kept until the app restarts, so "Reintentar" on "La búsqueda no está disponible" can keep failing. Added by the user's decision of 2026-12-31 (TASK-107, V5). By the user's decision of 2026-12-31, a retry also deletes a damaged downloaded index (RV 1909, RV 1858) and sets it up again through the existing download card (AC-FR045-02); the download starts at once. If confirmed, tests first: a retry repairs a failed install and the search works afterwards; "Usar el modo Buscar" keeps working. If it is not a real problem, record why and close the task. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
 
 ### TASK-108 — Wire Preguntar a la IA
 
