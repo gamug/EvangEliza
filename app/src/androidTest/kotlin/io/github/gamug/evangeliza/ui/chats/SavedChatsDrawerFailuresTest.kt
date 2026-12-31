@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.gamug.evangeliza.ui.charlar.CharlarTags
 import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +33,7 @@ private const val GRACE = "¿Qué es la gracia?"
 private const val OPEN_FAILED = "No se pudo abrir el chat"
 private const val SAVE_FAILED = "No se pudo guardar"
 private const val WAIT_MILLIS = 5_000L
+private const val SNACKBAR_START_MILLIS = 1_500L
 
 /** The failures of the drawer of the saved chats and where their notices show (AC-FR034-01, FR-012). */
 class SavedChatsDrawerFailuresTest {
@@ -89,6 +92,11 @@ class SavedChatsDrawerFailuresTest {
         composeRule.onNodeWithContentDescription("Cerrar").performClick()
 
         waitForCount(OPEN_FAILED, 0)
+        // The snackbar over the field would start a moment after the close: wait it out and see it stay gone.
+        composeRule.waitForIdle()
+        Thread.sleep(SNACKBAR_START_MILLIS)
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText(OPEN_FAILED).assertCountEquals(0)
         composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertTextContains(GRACE)
     }
 
@@ -142,6 +150,11 @@ class SavedChatsDrawerFailuresTest {
         harness.waitForText(OPEN_FAILED)
 
         composeRule.onAllNodesWithText(OPEN_FAILED).assertCountEquals(1)
+        val inDrawer = hasText(OPEN_FAILED) and hasAnyAncestor(hasTestTag(SAVED_CHATS_PANEL_TAG))
+        composeRule.onAllNodes(inDrawer).assertCountEquals(0)
+        val notice = composeRule.onNodeWithText(OPEN_FAILED).getUnclippedBoundsInRoot()
+        val field = composeRule.onNodeWithTag(CharlarTags.FIELD).getUnclippedBoundsInRoot()
+        assertTrue("the notice is above the field", notice.bottom <= field.top)
         composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertTextContains(GRACE)
         harness.chats.failOpen = false
         composeRule.onNodeWithText("Reintentar").performClick()

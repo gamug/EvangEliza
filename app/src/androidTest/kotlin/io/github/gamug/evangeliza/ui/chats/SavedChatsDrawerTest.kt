@@ -36,7 +36,7 @@ import org.junit.Test
 private const val TITLE = "Chats guardados"
 private const val FAITH = "¿Qué es la fe?"
 private const val GRACE = "¿Qué es la gracia?"
-private const val FOLLOW_UP = "�Y la esperanza?"
+private const val FOLLOW_UP = "¿Y la esperanza?"
 private const val HISTORY_MENU = "Abrir historial y marcadores"
 
 /** S-16 in the shell: the drawer of the saved chats opens from Charlar and takes the chat in and out (AC-FR034-01). */
