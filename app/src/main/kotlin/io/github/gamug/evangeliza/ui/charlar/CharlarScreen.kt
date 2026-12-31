@@ -120,7 +120,7 @@ private fun TopBar(versionName: String) {
 private fun ChatLog(state: CharlarUiState, actions: CharlarActions, modifier: Modifier) {
     val log = stringResource(R.string.charlar_log)
     val listState = rememberLazyListState()
-    LaunchedEffect(state.messages.size) {
+    LaunchedEffect(state.messages.size, state.endsInBanner) {
         if (state.messages.isNotEmpty()) listState.scrollToItem(state.messages.lastIndex)
     }
     Box(
@@ -141,7 +141,7 @@ private fun ChatLog(state: CharlarUiState, actions: CharlarActions, modifier: Mo
                 items(state.messages, key = { it.id }) { message ->
                     when (message) {
                         is ChatMessage.Query -> QueryBubble(message.text)
-                        is ChatMessage.Block -> ChatBlock(message, actions)
+                        is ChatMessage.Block -> ChatBlock(message, actions, enabled = !state.busy)
                     }
                 }
             }

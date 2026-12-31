@@ -176,8 +176,7 @@ class DefaultAppContainer(
             searchPreferences,
             logger
         )
-        // Not given to the router yet: TASK-107 turns the mode on.
-        EffortRouter(buscar, readingRepository, logger)
+        EffortRouter(buscar, readingRepository, logger, answerInDetail)
     }
 
     override val vectorDownloads: VectorDownloads by lazy {
@@ -212,7 +211,6 @@ class DefaultAppContainer(
         SelectedProvider(providerSelection, providerKeys, aiProviders, dispatchers.io)
     }
 
-    // Not given to the router yet: TASK-107 turns the mode on.
     override val answerInDetail: AnswerInDetail by lazy {
         val ask = AskInDetail(
             RetrieveVerses(searchSemantic, exactText, searchPreferences),

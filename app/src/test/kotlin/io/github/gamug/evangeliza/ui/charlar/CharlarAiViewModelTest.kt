@@ -343,4 +343,110 @@ class CharlarAiViewModelTest : CharlarViewModelFixture() {
             )
         }
     }
+
+    // the failures and their way out
+
+    @Test
+    fun aLatePhaseOfAnEarlierRunDoesNotOverwriteTheRetry() = runTest {
+        router.answer = { _, _ -> EffortAnswer.Failed(ErrorCode.TIMEOUT) }
+        val viewModel = askInDetail()
+        send(viewModel, "¿Qué es la fe?")
+        val old = router.onPhase
+        router.gate = CompletableDeferred()
+
+        viewModel.retry(viewModel.block().id)
+        runCurrent()
+        router.onPhase(DetallePhase.WRITING)
+        old(DetallePhase.EXPANDING)
+
+        assertEquals(BlockBody.Waiting(DetallePhase.WRITING), viewModel.block().body)
+    }
+
+    @Test
+    fun retryUsesTheOriginalModeAndLeavesTheSelectorAlone() = runTest {
+        router.answer = { _, _ -> EffortAnswer.Failed(ErrorCode.NETWORK) }
+        val viewModel = askInDetail()
+        send(viewModel, "¿Qué es la fe?")
+        viewModel.selectMode(EffortMode.BUSCAR)
+
+        viewModel.retry(viewModel.block().id)
+        advanceUntilIdle()
+
+        assertEquals(EffortMode.BUSCAR_EN_DETALLE, router.calls.last().mode)
+        assertEquals(EffortMode.BUSCAR, viewModel.state.value.mode)
+        assertEquals("", viewModel.state.value.draft)
+    }
+
+    @Test
+    fun aFailureIsNotAskedAgainByItself() = runTest {
+        ErrorCode.entries.forEach { code ->
+            router.calls.clear()
+            router.answer = { _, _ -> EffortAnswer.Failed(code) }
+            val viewModel = askInDetail()
+
+            send(viewModel, "¿Qué es la fe?")
+            advanceUntilIdle()
+
+            assertEquals(code.name, 1, router.calls.size)
+            assertEquals(BlockBody.AnswerFailed(code), viewModel.block().body)
+        }
+    }
+
+    @Test
+    fun buscarSinConexionSearchesTheSameTextAndFillsTheField() = runTest {
+        router.answer = { mode, version ->
+            if (mode == EffortMode.BUSCAR) {
+                EffortAnswer.Buscar(words(version))
+            } else {
+                EffortAnswer.Failed(ErrorCode.NETWORK)
+            }
+        }
+        val viewModel = askInDetail()
+        send(viewModel, "luz del mundo")
+        val before = viewModel.state.value.arrivals
+
+        viewModel.useBuscar(viewModel.block().id)
+        advanceUntilIdle()
+
+        assertEquals(EffortMode.BUSCAR, router.calls.last().mode)
+        assertEquals("luz del mundo", router.calls.last().query)
+        assertEquals(EffortMode.BUSCAR, viewModel.state.value.mode)
+        assertEquals("luz del mundo", viewModel.state.value.draft)
+        assertEquals(before + 1, viewModel.state.value.arrivals)
+        assertTrue(viewModel.block().body is BlockBody.Cards)
+    }
+
+    @Test
+    fun buscarSinConexionKeepsWhatTheReaderIsWriting() = runTest {
+        router.answer = { _, _ -> EffortAnswer.Failed(ErrorCode.NETWORK) }
+        val viewModel = askInDetail()
+        send(viewModel, "luz del mundo")
+        viewModel.onDraftChange("otra cosa")
+        val before = viewModel.state.value.arrivals
+
+        viewModel.useBuscar(viewModel.block().id)
+        advanceUntilIdle()
+
+        assertEquals("luz del mundo", router.calls.last().query)
+        assertEquals("otra cosa", viewModel.state.value.draft)
+        assertEquals(before, viewModel.state.value.arrivals)
+    }
+
+    @Test
+    fun endsInBannerOnlyForTheLastBlock() = runTest {
+        router.answer = { _, _ -> EffortAnswer.Failed(ErrorCode.NETWORK) }
+        val viewModel = askInDetail()
+        assertFalse(viewModel.state.value.endsInBanner)
+
+        send(viewModel, "primera")
+        assertTrue(viewModel.state.value.endsInBanner)
+
+        router.answer = { _, _ -> EffortAnswer.NoVerses }
+        send(viewModel, "segunda")
+        assertFalse(viewModel.state.value.endsInBanner)
+
+        router.answer = { mode, _ -> EffortAnswer.Unavailable(mode) }
+        send(viewModel, "tercera")
+        assertTrue(viewModel.state.value.endsInBanner)
+    }
 }

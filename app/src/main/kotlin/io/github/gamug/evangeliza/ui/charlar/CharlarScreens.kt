@@ -78,7 +78,7 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
             shell.onArrivalHandled()
         }
     }
-    val actions = rememberActions(viewModel, navigation.openSearchSettings, container.logger)
+    val actions = rememberActions(viewModel, navigation, container.logger)
     CharlarScreen(state, actions, announcement = announcement, fieldFocus = focus)
 }
 
@@ -99,18 +99,18 @@ private fun CharlarEvent.announcementText(resources: Resources): String = when (
 @Composable
 private fun rememberActions(
     viewModel: CharlarViewModel,
-    openSearchSettings: (() -> Unit)?,
+    navigation: CharlarNavigation,
     logger: AppLogger
 ): CharlarActions {
     val context = LocalContext.current
-    return remember(viewModel, openSearchSettings, context, logger) {
-        charlarActions(viewModel, openSearchSettings, context, logger)
+    return remember(viewModel, navigation, context, logger) {
+        charlarActions(viewModel, navigation, context, logger)
     }
 }
 
 private fun charlarActions(
     viewModel: CharlarViewModel,
-    openSearchSettings: (() -> Unit)?,
+    navigation: CharlarNavigation,
     context: Context,
     logger: AppLogger
 ): CharlarActions = CharlarActions(
@@ -136,5 +136,5 @@ private fun charlarActions(
             viewModel.sheet::close
         )
     ),
-    onOpenSearchSettings = openSearchSettings
+    settings = SettingsActions(navigation.openSearchSettings) { navigation.openAiSettings(true) }
 )

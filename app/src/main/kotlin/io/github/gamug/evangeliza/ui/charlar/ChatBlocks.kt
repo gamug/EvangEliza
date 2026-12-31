@@ -7,6 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,12 +16,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -27,6 +32,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import io.github.gamug.evangeliza.R
@@ -145,11 +151,21 @@ internal fun SkeletonCards(modifier: Modifier = Modifier) {
     }
 }
 
-/** An error banner that is announced when it appears; [actions] are its buttons. */
+/** The texts of a banner: the [title], an optional [reason] line and the [body]. */
+internal class BannerText(
+    @StringRes val title: Int,
+    @StringRes val body: Int,
+    @StringRes val reason: Int? = null
+)
+
+/**
+ * An error banner whose text is announced when it appears; [actions] are its buttons, which wrap onto another
+ * line when they do not fit.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ErrorBanner(
-    @StringRes title: Int,
-    @StringRes body: Int,
+    text: BannerText,
     tag: String,
     modifier: Modifier = Modifier,
     actions: @Composable () -> Unit = {}
@@ -163,8 +179,7 @@ internal fun ErrorBanner(
             .background(colors.surface, shape)
             .border(BORDER, colors.muted, shape)
             .padding(horizontal = SPACE_LG, vertical = SPACE_MD)
-            .testTag(tag)
-            .semantics { liveRegion = LiveRegionMode.Assertive },
+            .testTag(tag),
         horizontalArrangement = Arrangement.spacedBy(SPACE_MD)
     ) {
         Icon(
@@ -172,18 +187,38 @@ internal fun ErrorBanner(
             contentDescription = null,
             tint = colors.error
         )
-        Column(verticalArrangement = Arrangement.spacedBy(SPACE_2XS)) {
-            Text(
-                text = stringResource(title),
-                style = EvangelizaTheme.textStyles.subtitle,
-                color = colors.ink
-            )
-            Text(
-                text = stringResource(body),
-                style = EvangelizaTheme.textStyles.bodySm,
-                color = colors.ink
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(SPACE_XS)) { actions() }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(SPACE_2XS)
+        ) {
+            Column(
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    liveRegion = LiveRegionMode.Assertive
+                },
+                verticalArrangement = Arrangement.spacedBy(SPACE_2XS)
+            ) {
+                Text(
+                    text = stringResource(text.title),
+                    style = EvangelizaTheme.textStyles.subtitle,
+                    color = colors.ink
+                )
+                text.reason?.let {
+                    Text(
+                        text = stringResource(it),
+                        style = EvangelizaTheme.textStyles.bodySm,
+                        color = colors.ink
+                    )
+                }
+                Text(
+                    text = stringResource(text.body),
+                    style = EvangelizaTheme.textStyles.bodySm,
+                    color = colors.ink
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(SPACE_XS),
+                verticalArrangement = Arrangement.spacedBy(SPACE_XS)
+            ) { actions() }
         }
     }
 }
@@ -193,18 +228,21 @@ internal fun ErrorBanner(
 internal fun UnavailableBanner(
     blockId: Int,
     actions: BannerActions,
+    enabled: Boolean,
     modifier: Modifier = Modifier
 ) {
     ErrorBanner(
-        title = R.string.charlar_unavailable_title,
-        body = R.string.charlar_unavailable_body,
+        text = BannerText(R.string.charlar_unavailable_title, R.string.charlar_unavailable_body),
         tag = CharlarTags.UNAVAILABLE,
         modifier = modifier
     ) {
-        BannerButton(R.string.charlar_use_buscar, CharlarTags.USE_BUSCAR) {
-            actions.onUseBuscar(blockId)
-        }
-        BannerButton(R.string.charlar_retry, CharlarTags.UNAVAILABLE_RETRY) {
+        BannerPrimaryButton(
+            label = R.string.charlar_use_buscar,
+            icon = null,
+            tag = CharlarTags.USE_BUSCAR,
+            enabled = enabled
+        ) { actions.onUseBuscar(blockId) }
+        BannerButton(R.string.charlar_retry, CharlarTags.UNAVAILABLE_RETRY, enabled) {
             actions.onRetry(blockId)
         }
     }
@@ -212,31 +250,85 @@ internal fun UnavailableBanner(
 
 /** The search could not read the version. */
 @Composable
-internal fun FailedBlock(blockId: Int, actions: BannerActions, modifier: Modifier = Modifier) {
+internal fun FailedBlock(
+    blockId: Int,
+    actions: BannerActions,
+    enabled: Boolean,
+    modifier: Modifier = Modifier
+) {
     ErrorBanner(
-        title = R.string.charlar_failed_title,
-        body = R.string.charlar_failed_body,
+        text = BannerText(R.string.charlar_failed_title, R.string.charlar_failed_body),
         tag = CharlarTags.FAILED,
         modifier = modifier
     ) {
-        BannerButton(R.string.charlar_retry, CharlarTags.FAILED_RETRY) {
+        BannerButton(R.string.charlar_retry, CharlarTags.FAILED_RETRY, enabled) {
             actions.onRetry(blockId)
         }
     }
 }
 
+/** A text button of a banner; it is dimmed while it [enabled] is false. */
 @Composable
-private fun BannerButton(@StringRes label: Int, tag: String, onClick: () -> Unit) {
+internal fun BannerButton(
+    @StringRes label: Int,
+    tag: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
     TextButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier
             .heightIn(min = TARGET)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .testTag(tag)
     ) {
         Text(
             text = stringResource(label),
             style = EvangelizaTheme.textStyles.body,
+            fontWeight = FontWeight.W700,
             color = EvangelizaTheme.colors.accent
+        )
+    }
+}
+
+/** The filled button of a banner, with an optional [icon]; it is dimmed while [enabled] is false. */
+@Composable
+internal fun BannerPrimaryButton(
+    @StringRes label: Int,
+    @DrawableRes icon: Int?,
+    tag: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = EvangelizaTheme.colors
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .heightIn(min = TARGET)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
+            .testTag(tag),
+        shape = RoundedCornerShape(RADIUS_MD),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = colors.accent,
+            contentColor = colors.onAccent,
+            disabledContainerColor = colors.accent,
+            disabledContentColor = colors.onAccent
+        )
+    ) {
+        if (icon != null) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(ICON_SMALL)
+            )
+        }
+        Text(
+            text = stringResource(label),
+            style = EvangelizaTheme.textStyles.body,
+            fontWeight = FontWeight.W700,
+            modifier = Modifier.padding(start = if (icon != null) SPACE_SM else Dp.Hairline)
         )
     }
 }

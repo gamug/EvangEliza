@@ -29,7 +29,7 @@ sealed interface EffortAnswer {
     /** The run failed with [code]. */
     data class Failed(val code: ErrorCode) : EffortAnswer
 
-    /** The mode needs the AI provider, which is not available yet; nothing was sent or searched. */
+    /** The local search cannot run, or the mode is not built yet (Pensamiento profundo); nothing was sent. */
     data class Unavailable(val mode: EffortMode) : EffortAnswer
 }
 

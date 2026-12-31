@@ -93,7 +93,7 @@ sealed interface BlockBody {
     /** An AI run failed with [code]. */
     data class AnswerFailed(val code: ErrorCode) : BlockBody
 
-    /** The [mode] needs the AI provider, which is not available yet. */
+    /** The local search cannot run, or the [mode] is not built yet (Pensamiento profundo). */
     data class Unavailable(val mode: EffortMode) : BlockBody
 }
 
@@ -154,3 +154,14 @@ internal fun CharlarUiState.queryToRerun(blockId: Int): ChatMessage.Query? {
         block.body is BlockBody.AnswerFailed
     return if (busy || !again) null else query(block.queryId)
 }
+
+/** The last message is a failure or an unavailable banner; the log scrolls down to it. */
+internal val CharlarUiState.endsInBanner: Boolean
+    get() = when ((messages.lastOrNull() as? ChatMessage.Block)?.body) {
+        is BlockBody.AnswerFailed, is BlockBody.Unavailable -> true
+        else -> false
+    }
+
+/** The field takes [text] only when the Reader has written nothing in it. */
+internal fun CharlarUiState.withDraftIfEmpty(text: String): CharlarUiState =
+    if (draft.isBlank()) copy(draft = text, arrivals = arrivals + 1) else this

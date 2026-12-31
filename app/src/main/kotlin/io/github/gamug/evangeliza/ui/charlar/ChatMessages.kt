@@ -74,6 +74,7 @@ internal fun QueryBubble(text: String, modifier: Modifier = Modifier) {
 internal fun ChatBlock(
     block: ChatMessage.Block,
     actions: CharlarActions,
+    enabled: Boolean,
     modifier: Modifier = Modifier
 ) {
     when (val body = block.body) {
@@ -84,15 +85,15 @@ internal fun ChatBlock(
         is BlockBody.NoResults -> NoResultsBlock(modifier)
 
         is BlockBody.TooManyWords -> ErrorBanner(
-            title = R.string.charlar_too_many_title,
-            body = R.string.charlar_too_many_body,
+            text = BannerText(R.string.charlar_too_many_title, R.string.charlar_too_many_body),
             tag = CharlarTags.TOO_MANY,
             modifier = modifier
         )
 
-        is BlockBody.Failed -> FailedBlock(block.id, actions.banner, modifier)
+        is BlockBody.Failed -> FailedBlock(block.id, actions.banner, enabled, modifier)
 
-        is BlockBody.Unavailable -> UnavailableBanner(block.id, actions.banner, modifier)
+        is BlockBody.Unavailable ->
+            UnavailableBanner(block.id, actions.banner, enabled, modifier)
 
         is BlockBody.Waiting -> WaitingLine(body.phase, modifier)
 
@@ -105,8 +106,8 @@ internal fun ChatBlock(
 
         is BlockBody.NoVerses -> NoVersesBlock(modifier)
 
-        // TASK-107 gives each failure its own banner.
-        is BlockBody.AnswerFailed -> FailedBlock(block.id, actions.banner, modifier)
+        is BlockBody.AnswerFailed ->
+            FailureBanner(block.id, body.code.toAnswerFailure(), actions, enabled, modifier)
     }
 }
 
@@ -137,7 +138,7 @@ private fun ResultsBlock(
         body.items.forEach { item ->
             ResultCard(item) { actions.onOpenPassage(item, block) }
         }
-        if (body.cutOff) CutOffNote(body.limit, actions.onOpenSearchSettings)
+        if (body.cutOff) CutOffNote(body.limit, actions.settings.onOpenSearch)
     }
 }
 
