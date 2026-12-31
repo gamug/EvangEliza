@@ -31,5 +31,11 @@ data class MessageEntity(
     @ColumnInfo(name = "content")
     val content: String,
     @ColumnInfo(name = "created_at")
-    val createdAt: Long
+    val createdAt: Long,
+    // The Bible version of a reply, null for a question (adr-025).
+    @ColumnInfo(name = "version_code")
+    val versionCode: String? = null,
+    // The provider cut the answer or the result list reached its maximum (adr-025).
+    @ColumnInfo(name = "truncated", defaultValue = "0")
+    val truncated: Boolean = false
 )

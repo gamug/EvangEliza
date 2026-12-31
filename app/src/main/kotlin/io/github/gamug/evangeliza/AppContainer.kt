@@ -7,6 +7,9 @@ import io.github.gamug.evangeliza.domain.bible.BibleImport
 import io.github.gamug.evangeliza.domain.charlar.AnswerInDetail
 import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.charlar.SelectedProvider
+import io.github.gamug.evangeliza.domain.chats.ChatRepository
+import io.github.gamug.evangeliza.domain.chats.HistorySetting
+import io.github.gamug.evangeliza.domain.chats.SavedChats
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
 import io.github.gamug.evangeliza.domain.provider.ProviderSelection
@@ -43,6 +46,9 @@ interface AppContainer {
     val selectedProvider: SelectedProvider
     val answerInDetail: AnswerInDetail
     val aiNotice: AiNotice
+    val chats: ChatRepository
+    val historySetting: HistorySetting
+    val savedChats: SavedChats
 
     /** True in debug builds, which may log timings. */
     val debugDiagnostics: Boolean

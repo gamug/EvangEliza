@@ -15,5 +15,8 @@ data class ConversationEntity(
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
     @ColumnInfo(name = "updated_at")
-    val updatedAt: Long
+    val updatedAt: Long,
+    // The mode of the last saved message (adr-025); the default must match Migration2To3.
+    @ColumnInfo(name = "mode", defaultValue = "'buscar'")
+    val mode: String = "buscar"
 )

@@ -9,11 +9,11 @@ object DatabaseFactory {
 
     fun build(context: Context): EvangelizaDatabase = Room
         .databaseBuilder(context, EvangelizaDatabase::class.java, FILE_NAME)
-        .addMigrations(Migration1To2)
+        .addMigrations(Migration1To2, Migration2To3)
         .build()
 
     fun inMemory(context: Context): EvangelizaDatabase = Room
         .inMemoryDatabaseBuilder(context, EvangelizaDatabase::class.java)
-        .addMigrations(Migration1To2)
+        .addMigrations(Migration1To2, Migration2To3)
         .build()
 }

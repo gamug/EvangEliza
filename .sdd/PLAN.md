@@ -768,7 +768,7 @@ The first action of a banner is the filled button, as on the approved page. `Err
 **Depends on:** WI-031, WI-043  
 **Acceptance criteria:** AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03  
 **Interface work:** code  
-**Status:** pending
+**Status:** in progress
 
 Charlar saves each chat on the device while "Guardar historial" is on. The Reader opens the drawer "Chats guardados" to continue, rename or delete a chat, and Ajustes > Privacidad has the same switch and Borrar todo.
 

@@ -10,6 +10,7 @@ import io.github.gamug.evangeliza.data.annotations.RoomNoteRepository
 import io.github.gamug.evangeliza.data.bible.ApplicationAssets
 import io.github.gamug.evangeliza.data.bible.AssetBibleSource
 import io.github.gamug.evangeliza.data.bible.RoomBibleStore
+import io.github.gamug.evangeliza.data.chats.RoomChatRepository
 import io.github.gamug.evangeliza.data.db.DatabaseFactory
 import io.github.gamug.evangeliza.data.download.DefaultVectorDownloads
 import io.github.gamug.evangeliza.data.download.OkHttpRangeSource
@@ -54,6 +55,9 @@ import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.charlar.QuestionReferences
 import io.github.gamug.evangeliza.domain.charlar.RetrieveVerses
 import io.github.gamug.evangeliza.domain.charlar.SelectedProvider
+import io.github.gamug.evangeliza.domain.chats.ChatRepository
+import io.github.gamug.evangeliza.domain.chats.HistorySetting
+import io.github.gamug.evangeliza.domain.chats.SavedChats
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.provider.AiProviderFactory
 import io.github.gamug.evangeliza.domain.provider.ProviderKeys
@@ -223,6 +227,13 @@ class DefaultAppContainer(
     }
 
     override val aiNotice: AiNotice by lazy { AiNotice(settings, logger) }
+
+    override val chats: ChatRepository by lazy { RoomChatRepository(database, logger) }
+
+    override val historySetting: HistorySetting by lazy { HistorySetting(settings, logger) }
+
+    // One instance, so that all chat writes run one at a time.
+    override val savedChats: SavedChats by lazy { SavedChats(chats, historySetting, logger) }
 
     override val debugDiagnostics: Boolean =
         application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
