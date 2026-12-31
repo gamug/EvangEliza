@@ -457,7 +457,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 
 - **Primary Actor**: Reader
 - **Secondary Actors**: Android OS (local storage)
-- **Brief Description**: The Reader reviews saved AI conversations and deletes one conversation or all of them. Chat saving is controlled in Settings. Bookmarks, highlights, notes, and sermons are listed and removable.
+- **Brief Description**: The Reader reviews saved Charlar conversations and deletes one conversation or all of them. Chat saving is controlled in Settings. Bookmarks, highlights, notes, and sermons are listed and removable.
 - **Preconditions**:
   - None.
 - **Triggers**:
@@ -588,7 +588,7 @@ Reina Valera 1960 is excluded until permission is obtained.
 | `FR-031` | Event-Driven | WHEN the Preacher requests a suggested outline, the system shall ask the provider for sections citing only retrieved verses, verify the citations, and show them as "Sugerido por IA" within 90 seconds. | Should Have | `UC-011` |
 | `FR-032` | Event-Driven | WHEN the Preacher accepts a suggested section, the system shall store only the accepted sections and leave the other sections unchanged. | Should Have | `UC-011` |
 | `FR-033` | Event-Driven | WHEN the Preacher selects Explorar contexto, the system shall show the surrounding verses and the full chapter from the local database and list related passages found by semantic search (`FR-013`), with the curated cross-references added when they ship (`FR-036`). | Should Have | `UC-007` |
-| `FR-034` | State-Driven | WHILE "Guardar historial" is on, the system shall save each AI conversation locally. | Should Have | `UC-013` |
+| `FR-034` | State-Driven | WHILE "Guardar historial" is on, the system shall save each Charlar conversation locally, in any mode. | Should Have | `UC-013` |
 | `FR-035` | Event-Driven | WHEN the Reader deletes one conversation or chooses Borrar todo, the system shall remove the selected data permanently after confirmation. | Should Have | `UC-013` |
 | `FR-036` | Ubiquitous | The system shall label every cross-reference as "Verificada" or "Sugerida por IA" and link only to verses in the loaded Bible. | Should Have | `UC-008` |
 | `FR-037` | Event-Driven | WHEN the Preacher starts Modo Predicación, the system shall show the sermon in large high-contrast type with expandable supporting verses, notes, and a timer, keep the screen on, and work without network. | Should Have | `UC-012` |
@@ -1314,8 +1314,8 @@ Decided by gamug on 2026-12-15. The MVP holds every Must Have requirement plus t
 
 - **Approved by**: gamug
 - **First approved on**: 2026-12-15
-- **Approved on**: 2026-12-30
-- **Approved content**: sha256:75f41535c4a7183a28c100a1c9526721095a25a97036b8765e65f0e320b82e47
+- **Approved on**: 2026-12-31
+- **Approved content**: sha256:21e88f5c4e4cf895e91bc9edffb8bcc18791d5dbf2ac0d2dbb792e0d8554ca3c
 
 ## Configuration Decisions
 

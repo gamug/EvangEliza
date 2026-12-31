@@ -764,12 +764,47 @@ The first action of a banner is the filled button, as on the approved page. `Err
 ### WI-032 — Saved chats and history controls
 
 **Parent:** FR-034  
+**Also covers:** FR-035  
 **Depends on:** WI-031, WI-043  
 **Acceptance criteria:** AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03  
 **Interface work:** code  
 **Status:** pending
 
-Conversations, with their effort mode, are stored only while "Guardar historial" is on. Prédicas are added in WI-050, so reading a saved chat must not fail on a message role it does not know. The Reader can list, open, and delete one conversation, or use Borrar todo with confirmation. If deletion fails, the data is kept and an error is shown.
+Charlar saves each chat on the device while "Guardar historial" is on. The Reader opens the drawer "Chats guardados" to continue, rename or delete a chat, and Ajustes > Privacidad has the same switch and Borrar todo.
+
+**Design (2026-12-31, Manager; no Designers, because the screens are approved and the parts depend on each other).** No new library. Room goes from version 2 to 3 (adr-025, accepted by gamug on 2026-12-31).
+
+**What is saved.** An exchange is a question and its final reply: an answer, Buscar cards, or an empty reply ("No se encontraron pasajes", too many words, no verses). A question whose reference the version lacks is saved alone, as the chat shows it. Waiting states, failures, "La búsqueda no está disponible", the notice, the download card and the text in the field are not saved. A failed question is saved when a retry or a Buscar search gives it a reply, in its original place. Buscar chats are saved too.
+
+**When.** After each reply, in one transaction, so nothing depends on the chat "ending". The first saved exchange creates the conversation; its title is that question on one line (`QuestionText.oneLine`). Each save sets the mode and `updated_at`; opening and renaming do not. The switch is read inside the same lock as the write, so its value when the reply arrives decides. Exchanges answered while it is off are never saved.
+
+**Domain (`domain/chats`).** `ChatRepository` is the interface and `RoomChatRepository` (`data/chats`) its implementation, through `limitedQuery` and `writeAtomically`. `HistorySetting` holds the row `chat.save_history`: no row means on, a failed read means nothing is saved until a read or a change works, and a failed change goes back to the previous value. `SavedChats` runs every write one at a time, completes it even if the caller is cancelled, and announces deletions. Adding to a chat that was deleted returns "gone" and never creates it again. Logs hold codes and counts only.
+
+**Positions.** The position of a message is its id in the open chat, which only grows. A reopened chat uses the positions as ids and continues after the highest one.
+
+**The open chat.** A session object holds the conversation id and the exchanges that failed to save. Saves of one session run in order, so two quick replies cannot create two conversations. A new chat, an opened chat or an arrival from another tab replaces the session and cancels a running question. This lives in its own class beside `ChatSheetModel`, because `CharlarViewModel` is near the detekt limits.
+
+**Reopening.** `EffortAnswer.Detalle` gains the raw `ChatAnswer`. On opening, `CheckCitations` runs again on the raw answer with the stored references (the verses that the tags of the answer name), the stored `truncated` flag and the text of the stored version. If a stored version is no longer available on the phone, the chat does not open: "No se pudo abrir el chat" with Reintentar, and the chat can still be deleted (the user's decision of 2026-12-31). Buscar cards read their verses again, and the marks come from the question with the same word marker. The mode of a question follows from its reply. Nothing is searched or sent. The stored set is the distinct verses that the tags name, as the key of `message_verse` allows no repeat. The stored mode is restored; a mode that is unknown or cannot be selected opens as Buscar, and an unknown one shows no mode line in the list. An unknown role is skipped with a warning. The chat continues in the same conversation.
+
+**Drawer (S-16).** The shell keeps one drawer, whose content depends on the tab: Leer or Charlar. It is owned by the Charlar entry, so it shares the view model of the chat, as the reading history does with the reader. Groups: Hoy, Ayer, Esta semana, Anteriores, by `updated_at`; the grouping and time code of `ui/history` is made generic and reused. Tapping the open chat only closes the drawer. Nuevo chat opens an empty chat in Buscar. The list is read when the drawer opens and after each change; placeholder rows show after 300 ms.
+
+**Deletion.** One statement on `conversation`; the foreign keys remove the rest. A failure keeps everything and shows "No se pudo borrar" with Reintentar. If the open chat was deleted, from the drawer or from Privacidad, Charlar shows a new, empty chat and a running question is cancelled. A chat that was never saved stays open.
+
+**Failures.** "No se pudo guardar" with Reintentar for a save, a rename or the switch (FR-012). "No se pudo abrir el chat" with Reintentar when a chat cannot be read; the current chat stays. A blank new name changes nothing.
+
+**Privacy.** Chats stay in the app's private storage and backup is off. No verse text or key is added to them. What is sent to the provider does not change (adr-024): earlier messages are never sent, also in a reopened chat. Privacidad leaves out the prédica sentence until WI-050 (answer 52).
+
+**Order.** From TASK-193 to TASK-194 chats are saved but cannot be deleted in the app. No build is given to testers, and nothing goes to Play, in between. The user accepted on 2026-12-31 that his own debug install saves chats by default meanwhile (he can clear the app data in Android).
+
+**Risks.** A migration error would block the app from opening: the migration test starts from the exported version 2. A reopened answer could differ from the original: a test compares both for every integrity fixture. There is no limit on the number of chats, so deletion time is measured with a large history. SQLite may keep deleted bytes in free pages; the app cannot recover them, which is what UC-013 asks. A later correction of a Bible text also changes old chats.
+
+**Verification.** JVM tests first, then `connectedDebugAndroidTest` on the emulator. One phone checklist at the end: save, close the app, reopen, continue, rename, delete one, Borrar todo from both screens, the switch, 200 % text, TalkBack, three themes, and the deletion time.
+
+**Rollback.** Revert the interface tasks. The version 3 columns stay: an app with version 2 cannot open a version 3 database, so the schema is only moved forward.
+
+**Expected cost.** Design: 1 Manager (strong) and 1 Reader (cheap). Planning pull request: 1 cheap and 1 medium Reviewer. Build, 5 tasks: 5 medium Developers, 5 cheap and 5 medium Reviewers, and the Manager once per task.
+
+**Choices the documents do not state** (the user can overturn them): class names and the row name; an unreadable switch saves nothing; opening a chat empties the field; after a restart Charlar starts with an empty chat and the last one is in the drawer; no limit on saved chats or on the length of a name; opening or renaming does not move a chat to the top; the deletion test uses 300 chats of 10 exchanges each; the saved raw answer may hold unverified verse words that the model wrote (the user accepted this, adr-025).
 
 **Exit criteria:** US-010 SCENARIO 1 and SCENARIO 2 pass, deletion completes in under 1 second on the reference device, and the gate and coverage pass.
 
@@ -1039,7 +1074,7 @@ An exact port of P's gather, in pure Kotlin in `core`, over the WI-040 interface
 **Interface work:** code  
 **Status:** pending
 
-Outline; its four tasks are replaced by the Manager after WI-045, from the design of the screens, in a second planning pull request. It wires the mode, builds the approved screens, and runs the live check. The mode is enabled only in the Release 4 build line, so AC-FR049-03 holds until then. WI-032 comes first because FR-034 saves every AI conversation; if saving this answer needs a Room change, that is a schema change the user approves.
+Outline; its four tasks are replaced by the Manager after WI-045, from the design of the screens, in a second planning pull request. It wires the mode, builds the approved screens, and runs the live check. The mode is enabled only in the Release 4 build line, so AC-FR049-03 holds until then. WI-032 comes first because FR-034 saves every Charlar conversation; if saving this answer needs a Room change, that is a schema change the user approves.
 
 **Risks.** A run of up to 180 seconds while the app is in the background; the cost of live checks; a provider that fails its check. **Rollback.** Show the mode disabled again; downloaded files can stay unused.
 

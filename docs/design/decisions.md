@@ -82,3 +82,14 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 58 | 2026-12-31 | Separate verses in a question ("Juan 3:16, 18-19") | The question reads every group of verses, not only the first, in a small task after Preguntar a la IA (TASK-192); until then only the first group is read and the Reader is not told | charlar |
 | 59 | 2026-12-31 | A number after a comma in a question ("Juan 3:16, 18-19") | It is read as more verses of the same chapter when it is higher than the verse before it and exists in the chapter; words may follow, so "Juan 3:16, 20 personas" also reads verse 20 and a lower number is ignored | charlar |
 | 60 | 2026-12-31 | Another chapter after a comma ("Juan 3:16, 4:2") | Only 3:16 is read, as before; 4:2 is skipped without telling the Reader | charlar |
+| 61 | 2026-12-31 | Whether chats that only used Buscar are saved | Yes, every chat in any mode (FR-034 now says "each Charlar conversation, in any mode") | saved-chats |
+| 62 | 2026-12-31 | A question that failed in a chat that is saved | It stays in the open chat with Reintentar and is saved only when it gets a reply, in its original place | saved-chats, charlar |
+| 63 | 2026-12-31 | "Guardar historial" turned off inside a chat that is already saved | Nothing more is saved from then; what was saved stays; messages answered while it is off are never saved, even if it is turned on again | saved-chats, settings-privacy |
+| 64 | 2026-12-31 | Where chats of seven days or more go in the list | A fourth group "Anteriores", with the date as "12 dic." | saved-chats |
+| 65 | 2026-12-31 | A chat that cannot be saved | The notice "No se pudo guardar" with Reintentar; the reply stays on screen and the next save also tries the missing messages | charlar |
+| 66 | 2026-12-31 | A saved chat that cannot be opened | The drawer stays open with the notice "No se pudo abrir el chat" and Reintentar; the current chat stays | saved-chats |
+| 67 | 2026-12-31 | Opening another chat or Nuevo chat while an answer is on its way | The question is cancelled and not saved | saved-chats, charlar |
+| 68 | 2026-12-31 | The Borrar todo subtitle when there is one chat | "Borra el chat guardado." | settings-privacy |
+| 69 | 2026-12-31 | Verse words that the AI writes without a tag, in a saved answer | They stay in the saved raw answer, which is what the Reader saw; the verses that were verified are not stored as text (adr-025) | saved-chats, charlar |
+| 70 | 2026-12-31 | Saving between TASK-193 and TASK-194, when chats cannot be deleted yet | "Guardar historial" stays on by default; no build goes to testers or Play until TASK-194 | saved-chats |
+| 71 | 2026-12-31 | A saved chat whose Bible version is no longer on the phone | The chat does not open: "No se pudo abrir el chat" with Reintentar; the chat stays in the list and can be deleted | saved-chats |

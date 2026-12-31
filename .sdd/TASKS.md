@@ -47,21 +47,60 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done** (checked only when every task below is checked)
 
-### TASK-109 — Store conversations while saving is on
+### TASK-109 — Store and read conversations in Room
 
 - [ ] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-108
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02
-- **Action:** Store conversations (with their effort mode) and messages in Room only while "Guardar historial" is on. Reading a saved chat does not fail on a message role it does not know (WI-050 adds prédicas). Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification` and the gate pass.
+- **Tier:** medium; adr-025 fixes the schema and Migration1To2 is the pattern
+- **Trivial:** no; a schema change and several files
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first: the migration from the exported version 2 with rows in every chat table, the exported `3.json`, cascade deletion, one transaction per save, a failed write that leaves no partial data, the cascade deleting `message` and `message_verse` rows through the real database with foreign keys on, an answer that cites the same verse twice saving without a key error, the chain test that a version 1 database opens as version 3 through `DatabaseFactory`, logs with codes and counts only (never a question, an answer or a verse), adding to a deleted chat, an unknown role and an unknown mode, and `HistorySetting` (no row, off, failed read, failed change). Build the migration (`ALTER TABLE` only; the entities declare the defaults of adr-025, `defaultValue = "'buscar'"` and `"0"`, or Room's schema check fails after the migration; commit the exported `3.json`), the DAO, `ChatRepository`, `RoomChatRepository`, `HistorySetting` and `SavedChats`. Nothing calls them yet. Set WI-032 to `in progress`. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
 
-### TASK-110 — Build the saved chats list and deletion
+### TASK-193 — Save the open chat and reopen a saved one
 
 - [ ] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-109
+- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
+- **Tier:** medium; the design fixes the rules
+- **Trivial:** no; the view model, the router and new files
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first: each kind of reply saved and reopened equal to the original, for every citation-integrity fixture (repeated verses and truncated tails included); Buscar marks; failures not saved; a retry saved in its place; the switch turned off while an answer is awaited; two quick replies in one conversation; a new chat, an opened chat and a deletion during a run; the notice "No se pudo guardar" with Reintentar (built here, and reused by TASK-194 for a failed rename); a chat whose stored version is no longer on the phone does not open ("No se pudo abrir el chat"); continuing a reopened chat while the active Bible version differs (earlier messages keep their version, the new question uses the active one); nothing sent on opening. Add the raw answer to `EffortAnswer.Detalle`, the session class, and the functions to open a chat and start a new one. `CharlarViewModel` has 6 constructor parameters and 10 functions (detekt limits 7 and 11), so it only forwards to the session class (one new parameter, no more than one new function), without `@Suppress`; if the task grows past the limits it is split into saving and reopening by the Manager. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest`; the gate passes.
+
+### TASK-110 — Build the saved chats drawer
+
+- [ ] **Done**
+- **Work Item:** WI-032
+- **Depends on:** TASK-193
+- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
+- **Tier:** medium; an approved page and the Leer drawer as pattern
+- **Trivial:** no; the shell and several states
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first. Build from `screens/saved-chats.html`: the menu button in the Charlar top bar, the drawer over the tab bar, Nuevo chat, the groups (Hoy, Ayer, Esta semana, Anteriores) with title, mode and time, the open chat marked, opening a chat and its failure ("No se pudo abrir el chat" with Reintentar), loading, empty (switch on and off), load error ("No se pudieron cargar tus chats" with Reintentar), and the switch "Guardar historial" with its failure. Leave out the options button and Borrar todo until TASK-194. The shell keeps one drawer whose content depends on the tab: the Leer owner stays as it is, a Charlar owner entry gives the Charlar drawer its view model, the gestures stay off for the chapter swipe, and Back closes the drawer first. The Leer drawer and the chapter swipe do not change. Verify: `connectedDebugAndroidTest`; the gate passes.
+
+### TASK-194 — Delete and rename chats in the drawer
+
+- [ ] **Done**
+- **Work Item:** WI-032
+- **Depends on:** TASK-110
 - **Acceptance criteria:** AC-FR035-01, AC-FR035-02, AC-FR035-03
-- **Action:** Build the designed list, opening a conversation, deleting one, and Borrar todo with confirmation, plus the "Guardar historial" toggle. A failed deletion keeps the data and shows the designed error. Ajustes > Privacidad (and Ajustes > IA, which was built without it) leave out the sentence "Al crear una prédica, también se envían los mensajes que elijas." until WI-050 (answer 52 of docs/design/decisions.md). Measure deletion on the reference device: under 1 second. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `./gradlew connectedDebugAndroidTest`; the gate passes.
+- **Tier:** medium; an approved page
+- **Trivial:** no; dialogs, a menu and failures
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first. Build the options menu, Cambiar nombre, both confirmation dialogs with Cancelar focused, singular and plural counts, "Chat borrado" for TalkBack, Borrar todo disabled with no chats, and the notice "No se pudo borrar" with Reintentar (the notice "No se pudo guardar" of TASK-193 is reused for a failed rename). Deleting the open chat shows a new one; every other chat stays. No build goes to testers between TASK-193 and this task (chats are saved but cannot be deleted in the app). Verify: `connectedDebugAndroidTest`; the gate passes.
+
+### TASK-195 — Build Ajustes > Privacidad and measure deletion
+
+- [ ] **Done**
+- **Work Item:** WI-032
+- **Depends on:** TASK-194
+- **Acceptance criteria:** AC-FR034-01, AC-FR035-01, AC-FR035-03
+- **Tier:** medium; an approved page and existing settings screens
+- **Trivial:** no; a screen, a route and a measurement
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first. Build `screens/settings-privacy.html`: the row Privacidad after IA, the card, the switch, Borrar todo with its count ("Borra el chat guardado." for one), dialog, the snackbar "Se borraron todos los chats", notices and disabled state. Leave out "Al crear una prédica, también se envían los mensajes que elijas." and check that Ajustes > IA leaves it out too (answer 52). Borrar todo here also closes the open saved chat. Add an instrumented test on its own database file with 300 chats of 10 exchanges that times deleting one and all. Give the user the phone checklist of the Work Item, with the deletion time under 1 second on the reference device, and close WI-032. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest`; the gate passes.
 
 ## WI-033 — Privacy, Spanish UI, and API 26 conformance
 
@@ -71,7 +110,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done**
 - **Work Item:** WI-033
-- **Depends on:** TASK-110, TASK-088
+- **Depends on:** TASK-195, TASK-088
 - **Acceptance criteria:** AC-FR026-01, AC-FR014-02
 - **Action:** Check and test that:
   - the manifest asks only for the permissions the design lists
@@ -536,7 +575,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done**
 - **Work Item:** WI-049
-- **Depends on:** TASK-109, TASK-155, TASK-157, TASK-173
+- **Depends on:** TASK-193, TASK-155, TASK-157, TASK-173
 - **Acceptance criteria:** AC-FR049-05, AC-FR050-01
 - **Tier:** medium; it follows the WI-031 wiring
 - **Trivial:** no; several files
@@ -606,7 +645,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done**
 - **Work Item:** WI-050
-- **Depends on:** TASK-107, TASK-109, TASK-187
+- **Depends on:** TASK-107, TASK-193, TASK-187
 - **Acceptance criteria:** AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR034-02, AC-FR051-01, AC-FR051-02, AC-FR051-03
 - **Tier:** medium; approved pages and a clear design
 - **Trivial:** no; several files and new states
