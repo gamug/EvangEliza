@@ -144,7 +144,7 @@ private fun ReaderRoute(
             text = ReaderTextActions(
                 onShareText = { context.sharePassage(it, container.logger) },
                 onSearchText = navigation.links.searchInCharlar,
-                onRelated = navigation.links.relatedInCharlar,
+                onDetail = navigation.links.detailInCharlar,
                 marks = MarkActions(
                     onWrite = marks::write,
                     onRetry = marks::retry,

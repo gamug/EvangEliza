@@ -58,4 +58,19 @@ class MenuTargetTest {
         assertEquals("Libro inventado 2:2-3", words.reference(chapter))
         assertEquals(listOf(2, 3), words.verses)
     }
+
+    @Test
+    fun theAskFieldIsTheReferenceAndASpace() {
+        assertEquals("Libro inventado 2:2 ", MenuTarget.Verses(setOf(2)).askField(chapter))
+        assertEquals("Libro inventado 2:2-3 ", MenuTarget.Verses(setOf(2, 3)).askField(chapter))
+        assertEquals(
+            "Libro inventado 2:1, 3-4 ",
+            MenuTarget.Verses(setOf(1, 3, 4)).askField(chapter)
+        )
+        val words = MenuTarget.Words(
+            MenuTarget.Verses(setOf(2, 3)).spans(chapter).single(),
+            SelectedText(2, 3, "texto")
+        )
+        assertEquals("Libro inventado 2:2-3 ", words.askField(chapter))
+    }
 }

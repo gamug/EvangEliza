@@ -597,6 +597,24 @@ Run this one pass after the WI-041 code is merged (done on 2026-12-26, results i
 
 If the warm p95 is above 2000 ms under the 1500 MB limit, or the app is killed, stop and propose a new ADR (an asset pack, or a return to the small model). The Play size part of TASK-146 is done and recorded in `docs/spikes/rsk-018-play-size.md`.
 
+## Phone checklist for WI-031 (Buscar en detalle, run once at the end of the Work Item)
+
+Run this one pass after TASK-192 is merged. Use the debug install over USB, and never `connectedDebugAndroidTest` on the phone (it uninstalls the app). A real provider key is needed, and each question sends the text and verses to the provider and spends quota.
+
+1. Scenarios 1 and 5 with the real provider: ask the US-005 question about faith and works. The answer arrives within 60 seconds, and a citation opens its preview with the open-chapter button.
+2. Scenario 2: no reference without a verified citation is a link. An invented citation cannot be forced with a real provider, so the automated tests are the proof; note whether the dropped-citation line appears.
+3. Scenario 3, airplane mode: the connection reason shows and the question stays. Retry works once back online, and the offline search button works while offline.
+4. Preguntar a la IA from the verse menu with one verse, a range and separate verses: a new chat, the reference in the box, the keyboard open, nothing sent.
+5. Wrong key: the rejected-key banner opens the AI settings. Fix the key, go back to the same chat, and retry works.
+6. Light, sepia and dark themes: contrast of the notice, answer, banners and sheets.
+7. 200 % text: nothing is cut off or unreachable in the verse menu, chat, banners and sheets.
+8. TalkBack: focus returns to a sensible place after the citation preview and the answer sheet close.
+9. TalkBack: a failure banner is read once.
+10. Real rotation: with an answer, with a sheet open, and while waiting.
+11. Open chapter when the active version lacks the book: get an answer citing an Old Testament verse, switch to RV 1858, then open the chapter from the preview.
+12. TASK-191, no space: start from a fresh install with storage almost full (this erases the app's data, so agree it with the user first). Ask a question, free the space and tap retry: search works without a restart.
+13. TASK-191, damaged file: with RV 1909 downloaded, stop the app and damage its `.vec` file (the folder is in `VectorFileLayout.kt`; reach it with `adb shell run-as`). Reopen, ask and tap retry: the download restarts, the question is answered with exact words meanwhile, and meaning search works afterwards.
+
 ## Play internal testing (manual upload)
 
 Development builds reach the reference phone through Google Play internal testing (TASK-119). The upload key stays outside the repository and the build reads it from the environment. No password is ever typed into a file, a command that is kept in history, or a chat.

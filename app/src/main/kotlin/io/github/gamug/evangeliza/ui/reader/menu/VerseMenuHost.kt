@@ -90,12 +90,12 @@ private fun rowActions(
     val noteFailed = stringResource(R.string.note_open_failed)
     val share by rememberUpdatedState(actions.text.onShareText)
     val resources = LocalResources.current
-    val related by rememberUpdatedState(actions.text.onRelated)
+    val detail by rememberUpdatedState(actions.text.onDetail)
     val shown by rememberUpdatedState(actions.progress.onMenuShown)
     val current by rememberUpdatedState(applied)
     val latest by rememberUpdatedState(context)
-    val relatedWired = actions.text.onRelated != null
-    return remember(chapter, clipboard, scope, copiedOne, copiedMany, noteFailed, relatedWired) {
+    val detailWired = actions.text.onDetail != null
+    return remember(chapter, clipboard, scope, copiedOne, copiedMany, noteFailed, detailWired) {
         VerseMenuActions(
             onRow = { id ->
                 val menu = latest.menu
@@ -122,9 +122,13 @@ private fun rowActions(
                             if (!latest.note(current)) latest.hosts.menu.showSnackbar(noteFailed)
                         }
 
-                        MenuRowId.RELATED -> {
-                            val field = relatedField(resources, target.reference(chapter))
-                            related?.invoke(field)
+                        MenuRowId.ASK, MenuRowId.RELATED -> {
+                            val field = if (id == MenuRowId.ASK) {
+                                target.askField(chapter)
+                            } else {
+                                relatedField(resources, target.reference(chapter))
+                            }
+                            detail?.invoke(field)
                             latest.dismiss()
                         }
 
@@ -135,7 +139,7 @@ private fun rowActions(
             onDismiss = { latest.dismiss() },
             onShown = { shown(it) },
             onColor = { latest.highlight(it, current) },
-            relatedWired = relatedWired
+            detailWired = detailWired
         )
     }
 }
