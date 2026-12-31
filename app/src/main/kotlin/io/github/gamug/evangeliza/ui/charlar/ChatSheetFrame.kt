@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -97,7 +96,6 @@ private fun DragHandle() {
     Box(
         modifier = Modifier
             .padding(vertical = HANDLE_GAP)
-            .width(HANDLE_WIDTH)
             .size(width = HANDLE_WIDTH, height = HANDLE_HEIGHT)
             .background(EvangelizaTheme.colors.line, RoundedCornerShape(HANDLE_HEIGHT))
     )
