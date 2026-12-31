@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,9 +36,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.search.EffortMode
+import io.github.gamug.evangeliza.ui.reader.MenuButton
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 
 private val TOP_BAR_HEIGHT = Dp(value = 56f)
+private val MENU_TARGET = Dp(value = 48f)
 private val ANNOUNCEMENT_SIZE = Dp(value = 1f)
 
 /**
@@ -56,7 +61,7 @@ fun CharlarScreen(
             .background(EvangelizaTheme.colors.bg)
             .imePadding()
     ) {
-        TopBar(state.versionName)
+        TopBar(state.versionName, actions.settings.onOpenDrawer)
         ChatLog(state, actions, Modifier.weight(1f))
         if (state.showsNotice) {
             NoticeCard(actions.banner.notice.onAcknowledge, Modifier.padding(vertical = SPACE_SM))
@@ -91,28 +96,41 @@ private fun ChatSheets(state: CharlarUiState, actions: SheetActions) {
 }
 
 @Composable
-private fun TopBar(versionName: String) {
+private fun TopBar(versionName: String, onOpenDrawer: (() -> Unit)?) {
     val colors = EvangelizaTheme.colors
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = TOP_BAR_HEIGHT),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .heightIn(min = TOP_BAR_HEIGHT)
+            .padding(horizontal = SPACE_XS),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = stringResource(R.string.charlar_title),
-            style = EvangelizaTheme.textStyles.title,
-            color = colors.ink,
-            modifier = Modifier.semantics { heading() }
-        )
-        if (versionName.isNotEmpty()) {
-            Text(
-                text = versionName,
-                style = EvangelizaTheme.textStyles.label,
-                color = colors.muted
-            )
+        // The room on each side keeps the title centred, with the button or without it.
+        if (onOpenDrawer == null) {
+            Spacer(Modifier.width(MENU_TARGET))
+        } else {
+            MenuButton(stringResource(R.string.saved_chats_menu_a11y), onOpenDrawer)
         }
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = stringResource(R.string.charlar_title),
+                style = EvangelizaTheme.textStyles.title,
+                color = colors.ink,
+                modifier = Modifier.semantics { heading() }
+            )
+            if (versionName.isNotEmpty()) {
+                Text(
+                    text = versionName,
+                    style = EvangelizaTheme.textStyles.label,
+                    color = colors.muted
+                )
+            }
+        }
+        Spacer(Modifier.width(MENU_TARGET))
     }
     HorizontalDivider(thickness = BORDER, color = colors.line)
 }

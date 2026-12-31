@@ -13,7 +13,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.AppContainer
 import io.github.gamug.evangeliza.R
@@ -21,6 +23,7 @@ import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.chats.ChatStore
 import io.github.gamug.evangeliza.domain.chats.OpenSavedChat
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
+import io.github.gamug.evangeliza.ui.chats.SavedChatsRoute
 import io.github.gamug.evangeliza.ui.navigation.CharlarNavigation
 import io.github.gamug.evangeliza.ui.navigation.CharlarScreens
 import io.github.gamug.evangeliza.ui.reader.sharePassage
@@ -33,34 +36,17 @@ fun rememberCharlarScreens(container: AppContainer): CharlarScreens = remember(c
         override fun Chat(navigation: CharlarNavigation) {
             CharlarRoute(container, navigation)
         }
+
+        @Composable
+        override fun Drawer(owner: ViewModelStoreOwner, open: Boolean, onClose: () -> Unit) {
+            SavedChatsRoute(owner, container, open, onClose)
+        }
     }
 }
 
 @Composable
 private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation) {
-    val viewModel = viewModel {
-        CharlarViewModel(
-            router = container.effortRouting,
-            version = CurrentVersion(
-                ResolveReadingVersion(container.readingRepository, container.activeVersion),
-                container.activeVersion
-            ),
-            vectorDownloads = container.vectorDownloads,
-            aiNotice = container.aiNotice,
-            store = ChatStore(
-                container.savedChats,
-                OpenSavedChat(
-                    container.chats,
-                    container.readingRepository,
-                    container.logger,
-                    container.dispatchers.io
-                )
-            ),
-            display = BuscarDisplay(
-                timing = BuscarTiming(container.debugDiagnostics, container.logger)
-            )
-        )
-    }
+    val viewModel = charlarViewModel(checkNotNull(LocalViewModelStoreOwner.current), container)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val arrival by navigation.arrivals.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
@@ -68,6 +54,7 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
     val shell by rememberUpdatedState(navigation)
     val resources = LocalResources.current
     val keyboard = LocalSoftwareKeyboardController.current
+    // Only this route takes the events: a second collector would take events away from it.
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
@@ -76,6 +63,11 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
                 is CharlarEvent.FocusField -> {
                     focus.requestFocus()
                     keyboard?.show()
+                }
+
+                is CharlarEvent.ChatOpened -> {
+                    shell.drawer.close()
+                    announcement = ""
                 }
 
                 else -> announcement = event.announcementText(resources)
@@ -89,7 +81,45 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
         }
     }
     val actions = rememberActions(viewModel, navigation, container.logger)
-    CharlarScreen(state, actions, announcement = announcement, fieldFocus = focus)
+    // A failure shows in the drawer while it is open, and over the field when it is not, never in both.
+    val shown = if (navigation.drawer.isOpen()) {
+        state.copy(
+            failure = null,
+            drawerOpen = true
+        )
+    } else {
+        state
+    }
+    CharlarScreen(shown, actions, announcement = announcement, fieldFocus = focus)
+}
+
+/** The view model of the chat; the drawer asks for the same one through the entry that owns the chat. */
+@Composable
+internal fun charlarViewModel(
+    owner: ViewModelStoreOwner,
+    container: AppContainer
+): CharlarViewModel = viewModel(owner) {
+    CharlarViewModel(
+        router = container.effortRouting,
+        version = CurrentVersion(
+            ResolveReadingVersion(container.readingRepository, container.activeVersion),
+            container.activeVersion
+        ),
+        vectorDownloads = container.vectorDownloads,
+        aiNotice = container.aiNotice,
+        store = ChatStore(
+            container.savedChats,
+            OpenSavedChat(
+                container.chats,
+                container.readingRepository,
+                container.logger,
+                container.dispatchers.io
+            )
+        ),
+        display = BuscarDisplay(
+            timing = BuscarTiming(container.debugDiagnostics, container.logger)
+        )
+    )
 }
 
 /** What a screen reader hears for an event; an answer that is awaited clears what was said before. */
@@ -150,5 +180,9 @@ private fun charlarActions(
             viewModel.sheet::close
         )
     ),
-    settings = SettingsActions(navigation.openSearchSettings) { navigation.openAiSettings(true) }
+    settings = SettingsActions(
+        onOpenSearch = navigation.openSearchSettings,
+        onOpenAi = { navigation.openAiSettings(true) },
+        onOpenDrawer = navigation.drawer.open
+    )
 )

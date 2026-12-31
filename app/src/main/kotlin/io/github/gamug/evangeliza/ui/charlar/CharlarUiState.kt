@@ -32,7 +32,12 @@ data class CharlarUiState(
     /** Counts every saved chat that opened; the log scrolls to its last message each time it grows (answer 75). */
     val openings: Int = 0,
     /** The id of the saved chat that is open; null for a new chat and until its first save is stored (WI-032). */
-    val conversationId: Long? = null
+    val conversationId: Long? = null,
+    /**
+     * Set by the screen, not by the model: while the drawer is open the field cannot hold the focus. Clearing the
+     * focus is not enough before Android 9, where the system gives it straight back and brings the keyboard.
+     */
+    val drawerOpen: Boolean = false
 )
 
 /** A failure shown as a notice with Reintentar; [attempt] grows with each one, so a repeat shows again. */

@@ -8,5 +8,7 @@ class ShellScreens(
     val openLeerDrawer: () -> Unit = {},
     val charlar: CharlarScreens? = null,
     /** What the tabs ask of each other. */
-    val links: ShellLinks = ShellLinks()
+    val links: ShellLinks = ShellLinks(),
+    /** What the Charlar screen asks of its drawer. */
+    val charlarDrawer: CharlarDrawer = CharlarDrawer()
 )

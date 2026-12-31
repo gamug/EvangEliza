@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
@@ -87,6 +88,7 @@ internal fun ComposeField(
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focus)
+                .focusProperties { canFocus = !state.drawerOpen }
                 .semantics { contentDescription = label }
                 .testTag(CharlarTags.FIELD),
             textStyle = EvangelizaTheme.textStyles.body.copy(color = colors.ink),

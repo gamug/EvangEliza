@@ -42,6 +42,7 @@ import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.AiNotice
 import io.github.gamug.evangeliza.domain.settings.ReadingPreferences
 import io.github.gamug.evangeliza.domain.settings.SearchPreferences
+import io.github.gamug.evangeliza.domain.settings.SettingsRepository
 import io.github.gamug.evangeliza.domain.settings.TabsCardNotice
 import io.github.gamug.evangeliza.domain.versions.InstalledVersion
 import io.github.gamug.evangeliza.domain.versions.VersionIntegrity
@@ -98,10 +99,13 @@ class FakeAppContainer(
         AnswerInDetail(ask, selectedProvider, dispatchers.io)
     }
     override val aiNotice: AiNotice by lazy { AiNotice(FakeSettingsRepository(), logger) }
-    override val chats: ChatRepository = NoChats
-    override val historySetting: HistorySetting by lazy {
-        HistorySetting(FakeSettingsRepository(), logger)
-    }
+
+    /** The saved chats; a test sets it before the Charlar screen starts. */
+    override var chats: ChatRepository = NoChats
+
+    /** Where the switch "Guardar historial" is kept; a test sets it before the first save. */
+    var historyStore: SettingsRepository = FakeSettingsRepository()
+    override val historySetting: HistorySetting by lazy { HistorySetting(historyStore, logger) }
     override val savedChats: SavedChats by lazy { SavedChats(chats, historySetting, logger) }
     override val debugDiagnostics: Boolean = false
 }

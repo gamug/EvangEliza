@@ -277,6 +277,7 @@
     <string name="charlar_open_failed">No se pudo abrir el chat</string>
     <string name="saved_chats_title">Chats guardados</string>
     <string name="saved_chats_new">Nuevo chat</string>
+    <string name="saved_chats_menu_a11y">Abrir chats guardados</string>
     <string name="saved_chats_open">Chat abierto.</string>
     <string name="saved_chats_empty_title">Aún no tienes chats guardados</string>
     <string name="saved_chats_empty_body">Tus preguntas en Charlar aparecerán aquí.</string>

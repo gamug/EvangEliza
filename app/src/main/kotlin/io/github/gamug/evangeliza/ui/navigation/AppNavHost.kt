@@ -48,9 +48,10 @@ fun AppNavHost(
                         tabContent(tab)
                     } else {
                         val links = screens.links
+                        val drawer = screens.charlarDrawer
                         chat.Chat(
-                            remember(navController, links) {
-                                charlarNavigation(navController, links)
+                            remember(navController, links, drawer) {
+                                charlarNavigation(navController, links, drawer)
                             }
                         )
                     }
@@ -161,21 +162,25 @@ private fun NavGraphBuilder.ajustesGraph(
 }
 
 // A passage asked of Charlar opens in Leer, and back from there returns to Charlar.
-private fun charlarNavigation(navController: NavHostController, links: ShellLinks) =
-    CharlarNavigation(
-        openPassage = { link ->
-            links.openPassage(link)
-            links.origin = TopLevelTab.Charlar
-            navController.navigateToTab(TopLevelTab.Leer)
-        },
-        arrivals = links.arrival,
-        onArrivalHandled = links::consumeArrival,
-        openAiSettings = { keyRejected ->
-            navController.navigate(Routes.ajustesAi(keyRejected, fromCharlar = true)) {
-                launchSingleTop = true
-            }
+private fun charlarNavigation(
+    navController: NavHostController,
+    links: ShellLinks,
+    drawer: CharlarDrawer
+) = CharlarNavigation(
+    openPassage = { link ->
+        links.openPassage(link)
+        links.origin = TopLevelTab.Charlar
+        navController.navigateToTab(TopLevelTab.Leer)
+    },
+    arrivals = links.arrival,
+    onArrivalHandled = links::consumeArrival,
+    openAiSettings = { keyRejected ->
+        navController.navigate(Routes.ajustesAi(keyRejected, fromCharlar = true)) {
+            launchSingleTop = true
         }
-    )
+    },
+    drawer = drawer
+)
 
 private fun leerLinks(navController: NavHostController, links: ShellLinks) = LeerLinks(
     passages = links.passage,
