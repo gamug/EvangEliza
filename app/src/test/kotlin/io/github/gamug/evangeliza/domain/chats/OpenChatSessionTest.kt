@@ -117,6 +117,19 @@ class OpenChatSessionTest {
     }
 
     @Test
+    fun aGoneChatDropsAnExchangeThatFailedInTheSameSave() = runTest {
+        session.save(exchange("uno", 0))
+        repository.failingTitles += "dos"
+        session.save(exchange("dos", 2))
+        assertEquals(1, session.missing)
+        repository.chats.clear()
+
+        assertEquals(SessionSave.GONE, session.save(exchange("tres", 4)))
+
+        assertEquals(0, session.missing)
+    }
+
+    @Test
     fun aDeletedChatClearsWhatWasHeld() = runTest {
         session.save(exchange("uno", 0))
         repository.failingTitles += "dos"

@@ -324,6 +324,35 @@ class CharlarSavingTest : CharlarViewModelFixture() {
     }
 
     @Test
+    fun deletingAllChatsKeepsTheOpenChatWhenItIsStillStored() = runTest {
+        val viewModel = openedAndSaved()
+        val arrivals = viewModel.state.value.arrivals
+
+        savedChats.deleteAll()
+        chats.chats.add(1L)
+        advanceUntilIdle()
+
+        assertEquals(2, viewModel.state.value.messages.size)
+        assertEquals("texto sin enviar", viewModel.state.value.draft)
+        assertEquals(arrivals, viewModel.state.value.arrivals)
+    }
+
+    @Test
+    fun aRunCancelledWithoutSuspendingShowsAndSavesNothing() = runTest {
+        lateinit var viewModel: CharlarViewModel
+        router.answer = { _, version ->
+            viewModel.chat.newChat()
+            EffortAnswer.Buscar(words(version))
+        }
+        viewModel = viewModel()
+
+        send(viewModel, "luz")
+
+        assertTrue(viewModel.state.value.messages.isEmpty())
+        assertTrue(chats.started.isEmpty())
+    }
+
+    @Test
     fun deletingAllChatsDuringTheFirstSaveStartsANewChatOnceItIsStored() = runTest {
         val gate = CompletableDeferred<Unit>()
         chats.gate = gate
