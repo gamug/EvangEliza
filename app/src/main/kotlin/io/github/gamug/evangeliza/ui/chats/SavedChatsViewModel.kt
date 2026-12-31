@@ -24,6 +24,8 @@ import kotlinx.coroutines.launch
 
 private val SKELETON_DELAY = 300.milliseconds
 
+private fun isSwitch(failure: DrawerFailure?) = failure is SwitchFailure
+
 /** The day groups of the saved chats, newest first. */
 typealias ChatSection = DaySection<SavedConversation>
 
@@ -40,14 +42,24 @@ sealed interface SavedChatsList {
     data object Error : SavedChatsList
 }
 
-/** The switch could not be stored; [attempt] grows with each failure, so a repeat shows again (answer 83). */
-data class SwitchFailure(val target: Boolean, val attempt: Int)
+/** The notice of the drawer that comes from what the Reader did; the newest replaces the one before (row 91). */
+sealed interface DrawerFailure
 
-/** [saving] is the switch "Guardar historial": on until the value was read, and off when it cannot be read. */
+/** The switch could not be stored; [attempt] grows with each failure, so a repeat shows again (answer 83). */
+data class SwitchFailure(val target: Boolean, val attempt: Int) : DrawerFailure
+
+/**
+ * [saving] is the switch "Guardar historial": on until the value was read, and off when it cannot be read. [asking]
+ * is the deletion that the dialog asks about, [deleting] is true while it runs and [announcement] is what a screen
+ * reader says when a deletion ended (see [ChatDeletion]).
+ */
 data class SavedChatsUiState(
     val list: SavedChatsList = SavedChatsList.Waiting,
     val saving: Boolean = true,
-    val failure: SwitchFailure? = null
+    val failure: DrawerFailure? = null,
+    val asking: DeleteTarget? = null,
+    val deleting: Boolean = false,
+    val announcement: DeleteAnnouncement? = null
 )
 
 /**
@@ -64,6 +76,9 @@ class SavedChatsViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(SavedChatsUiState())
     val state: StateFlow<SavedChatsUiState> = _state.asStateFlow()
+
+    /** Deleting one chat or all of them; the panel and the dialog call it. */
+    internal val deletion = ChatDeletion(_state, saved, viewModelScope, ::refresh)
 
     private var read: Job? = null
     private var attempts = 0
@@ -106,7 +121,7 @@ class SavedChatsViewModel(
             val stored = history.change(on)
             _state.update {
                 if (stored) {
-                    it.copy(saving = on, failure = null)
+                    it.copy(saving = on, failure = it.failure.takeUnless(::isSwitch))
                 } else {
                     it.copy(failure = SwitchFailure(on, ++attempts))
                 }
@@ -116,7 +131,16 @@ class SavedChatsViewModel(
 
     /** "Reintentar" of the notice: the same change again. */
     fun retrySaving() {
-        _state.value.failure?.let { setSaving(it.target) }
+        (_state.value.failure as? SwitchFailure)?.let { setSaving(it.target) }
+    }
+
+    /** "Reintentar" of whichever notice shows: the switch or the deletion that failed. */
+    fun retry() {
+        when (_state.value.failure) {
+            is SwitchFailure -> retrySaving()
+            is DeleteFailure -> deletion.retry()
+            null -> Unit
+        }
     }
 
     fun dismissFailure() = _state.update { it.copy(failure = null) }

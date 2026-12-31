@@ -30,6 +30,9 @@ class FakeChatRepository : ChatRepository {
     var failure: ErrorCode? = null
     var failExists = false
 
+    /** A deletion of one chat or of all chats waits for this before it writes. */
+    var deleteGate: CompletableDeferred<Unit>? = null
+
     /** Opening fails with this code while it is set; [openGate] makes an open wait. */
     var failOpen: ErrorCode? = null
     var openGate: CompletableDeferred<Unit>? = null
@@ -121,15 +124,19 @@ class FakeChatRepository : ChatRepository {
 
     override suspend fun rename(id: Long, title: String): Boolean {
         failure?.let { throw DomainException(it, "write failed") }
-        return id in chats
+        if (id !in chats) return false
+        titles[id] = title
+        return true
     }
 
     override suspend fun delete(id: Long): Boolean {
+        deleteGate?.await()
         failure?.let { throw DomainException(it, "write failed") }
         return chats.remove(id)
     }
 
     override suspend fun deleteAll() {
+        deleteGate?.await()
         failure?.let { throw DomainException(it, "write failed") }
         chats.clear()
     }

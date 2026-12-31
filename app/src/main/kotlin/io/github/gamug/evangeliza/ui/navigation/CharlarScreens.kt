@@ -9,12 +9,14 @@ private val NoArrivals: StateFlow<CharlarArrival?> = MutableStateFlow(null)
 
 /**
  * The drawer of the Charlar tab, as the Charlar screen sees it. [open] is null when the shell has no drawer for it,
- * which hides the menu button; [close] closes it and [isOpen] is true while it is open or opening.
+ * which hides the menu button; [close] closes it and [isOpen] is true while it is open or opening. [isShowing] is
+ * true until the sheet is gone, so also while it closes.
  */
 class CharlarDrawer(
     val open: (() -> Unit)? = null,
     val close: () -> Unit = {},
-    val isOpen: () -> Boolean = { false }
+    val isOpen: () -> Boolean = { false },
+    val isShowing: () -> Boolean = isOpen
 )
 
 /**

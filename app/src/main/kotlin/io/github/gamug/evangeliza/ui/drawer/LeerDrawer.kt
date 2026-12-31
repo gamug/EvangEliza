@@ -2,6 +2,7 @@ package io.github.gamug.evangeliza.ui.drawer
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -104,9 +108,17 @@ private fun DrawerTabs(tab: DrawerTab, onTab: (DrawerTab) -> Unit) {
     }
 }
 
-/** The head of a drawer: its [title] as a heading and the Cerrar button. */
+/**
+ * The head of a drawer: its [title] as a heading and the Cerrar button. With a [titleFocus] the title can take the
+ * focus through it, while [titleCanFocus] is true.
+ */
 @Composable
-internal fun DrawerHead(title: String, onClose: () -> Unit) {
+internal fun DrawerHead(
+    title: String,
+    onClose: () -> Unit,
+    titleFocus: FocusRequester? = null,
+    titleCanFocus: Boolean = false
+) {
     val colors = EvangelizaTheme.colors
     val close = stringResource(R.string.drawer_close)
     Row(
@@ -122,6 +134,16 @@ internal fun DrawerHead(title: String, onClose: () -> Unit) {
             color = colors.ink,
             modifier = Modifier
                 .weight(1f)
+                .then(
+                    if (titleFocus == null) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .focusProperties { canFocus = titleCanFocus }
+                            .focusRequester(titleFocus)
+                            .focusable()
+                    }
+                )
                 .semantics { heading() }
         )
         Box(

@@ -12,13 +12,17 @@ import io.github.gamug.evangeliza.domain.search.EffortMode
 import kotlinx.coroutines.CompletableDeferred
 
 /**
- * Test helper: saved chats in memory, newest first. Each of [failList], [failOpen] and [failAdd] makes that read or
- * write throw a storage error while it is true.
+ * Test helper: saved chats in memory, newest first. Each of [failList], [failOpen], [failAdd] and [failDelete] makes
+ * that read or write throw a storage error while it is true. A deletion waits for [deleteGate] before it writes.
  */
 class InMemoryChats : ChatRepository {
     var failList = false
     var failOpen = false
     var failAdd = false
+    var failDelete = false
+
+    /** A deletion of one chat or of all chats waits for this before it writes. */
+    var deleteGate: CompletableDeferred<Unit>? = null
 
     /** A read of a chat waits for this before it answers or fails. */
     var openGate: CompletableDeferred<Unit>? = null
@@ -53,15 +57,36 @@ class InMemoryChats : ChatRepository {
         return OpenedChat(conversation(id), messages, messages.maxOfOrNull { it.position } ?: -1)
     }
 
-    override suspend fun rename(id: Long, title: String): Boolean = false
+    override suspend fun rename(id: Long, title: String): Boolean {
+        if (id !in titles) return false
+        titles[id] = title
+        return true
+    }
 
-    override suspend fun delete(id: Long): Boolean = false
+    override suspend fun delete(id: Long): Boolean {
+        deleteGate?.await()
+        if (failDelete) throw DomainException(ErrorCode.STORAGE, "write failed")
+        if (id !in titles) return false
+        forget(id)
+        return true
+    }
 
-    override suspend fun deleteAll() = Unit
+    override suspend fun deleteAll() {
+        deleteGate?.await()
+        if (failDelete) throw DomainException(ErrorCode.STORAGE, "write failed")
+        titles.keys.toList().forEach(::forget)
+    }
 
     override suspend fun count() = titles.size
 
     override suspend fun exists(id: Long) = id in titles
+
+    private fun forget(id: Long) {
+        titles.remove(id)
+        modes.remove(id)
+        updated.remove(id)
+        rows.remove(id)
+    }
 
     private fun conversation(id: Long) = SavedConversation(
         id,

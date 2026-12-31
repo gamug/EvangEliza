@@ -41,7 +41,8 @@ private const val TITLE_LINES = 2
 
 /**
  * A saved chat: its title (two lines at most), the mode under it and the time at the top right. The open chat has the
- * selection background, a bold title and is read as "Chat abierto.". The chat has no options button.
+ * selection background, a bold title and is read as "Chat abierto.". The options button is outside the merged row, so
+ * the row is still one line for a screen reader.
  */
 @Composable
 internal fun SavedChatRow(
@@ -49,7 +50,7 @@ internal fun SavedChatRow(
     group: HistoryGroup,
     zone: ZoneId,
     open: Boolean,
-    onClick: () -> Unit
+    actions: SavedChatsActions
 ) {
     val styles = EvangelizaTheme.textStyles
     val colors = EvangelizaTheme.colors
@@ -61,32 +62,39 @@ internal fun SavedChatRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (open) colors.selection else colors.surface)
-            .heightIn(min = ROW_HEIGHT)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = SPACE_LG, vertical = SPACE_SM)
-            .semantics(mergeDescendants = true) {
-                selected = open
-                contentDescription = description
-            },
-        horizontalArrangement = Arrangement.spacedBy(SPACE_MD),
-        verticalAlignment = Alignment.Top
+            .background(if (open) colors.selection else colors.surface),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(SPACE_XS)
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = ROW_HEIGHT)
+                .clickable(role = Role.Button) { actions.onOpen(chat.id) }
+                .padding(start = SPACE_LG, top = SPACE_SM, bottom = SPACE_SM)
+                .semantics(mergeDescendants = true) {
+                    selected = open
+                    contentDescription = description
+                },
+            horizontalArrangement = Arrangement.spacedBy(SPACE_MD),
+            verticalAlignment = Alignment.Top
         ) {
-            Text(
-                text = chat.title,
-                style = styles.subtitle,
-                fontWeight = if (open) FontWeight.Bold else null,
-                color = colors.ink,
-                maxLines = TITLE_LINES,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (mode != null) Text(text = mode, style = styles.caption, color = colors.muted)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(SPACE_XS)
+            ) {
+                Text(
+                    text = chat.title,
+                    style = styles.subtitle,
+                    fontWeight = if (open) FontWeight.Bold else null,
+                    color = colors.ink,
+                    maxLines = TITLE_LINES,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (mode != null) Text(text = mode, style = styles.caption, color = colors.muted)
+            }
+            Text(text = time, style = styles.caption, color = colors.muted)
         }
-        Text(text = time, style = styles.caption, color = colors.muted)
+        ChatOptions(chat, actions)
     }
 }
 

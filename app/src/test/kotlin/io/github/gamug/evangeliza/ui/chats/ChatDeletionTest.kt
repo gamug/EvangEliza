@@ -1,0 +1,331 @@
+package io.github.gamug.evangeliza.ui.chats
+
+import io.github.gamug.evangeliza.domain.ErrorCode
+import io.github.gamug.evangeliza.domain.RedactingLogger
+import io.github.gamug.evangeliza.domain.chats.HistorySetting
+import io.github.gamug.evangeliza.domain.chats.SavedChats
+import io.github.gamug.evangeliza.domain.search.EffortMode
+import io.github.gamug.evangeliza.testing.FakeChatRepository
+import io.github.gamug.evangeliza.testing.FakeSettingsRepository
+import io.github.gamug.evangeliza.testing.MainDispatcherRule
+import io.github.gamug.evangeliza.testing.RecordingLogSink
+import java.time.ZoneId
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+private val ZONE: ZoneId = ZoneId.of("America/Bogota")
+private const val NOW = 1_000_000L
+private const val LIMIT = 80
+
+/** Deleting from the drawer: the question, the wait, the end and the failure (WI-032, answers 86 to 93). */
+@OptIn(ExperimentalCoroutinesApi::class)
+class ChatDeletionTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = FakeChatRepository()
+    private val settings = FakeSettingsRepository()
+    private val logger = RedactingLogger(RecordingLogSink())
+    private val history = HistorySetting(settings, logger)
+    private val saved = SavedChats(repository, history, logger) { NOW }
+
+    // Made inside the test, after the rule has set the main dispatcher that the scope of the model takes.
+    private val model by lazy {
+        SavedChatsViewModel(repository, saved, history, { NOW }, { ZONE })
+    }
+    private val deletion get() = model.deletion
+    private val state get() = model.state.value
+
+    private fun seed(title: String) = repository.seed(title, EffortMode.BUSCAR, emptyList(), NOW)
+
+    private fun TestScope.following(): Job =
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.follow() }
+
+    private fun titles(): List<String> =
+        (state.list as? SavedChatsList.Loaded)?.sections.orEmpty().flatMap { s ->
+            s.entries.map { it.title }
+        }
+
+    @Test
+    fun askingKeepsTheTargetAndCancelClosesTheDialog() = runTest {
+        val id = seed("uno")
+
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        assertEquals(DeleteTarget.One(id, "uno"), state.asking)
+        assertFalse(state.deleting)
+
+        deletion.cancel()
+        assertNull(state.asking)
+        assertTrue(repository.chats.contains(id))
+    }
+
+    @Test
+    fun theDialogStaysOpenWithTheButtonsOffUntilTheDeletionEnds() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.deleteGate = CompletableDeferred()
+        deletion.ask(DeleteTarget.One(id, "uno"))
+
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertEquals(DeleteTarget.One(id, "uno"), state.asking)
+        assertTrue(state.deleting)
+        deletion.cancel()
+        assertEquals(DeleteTarget.One(id, "uno"), state.asking)
+        deletion.ask(DeleteTarget.All)
+        assertEquals(DeleteTarget.One(id, "uno"), state.asking)
+
+        repository.deleteGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertNull(state.asking)
+        assertFalse(state.deleting)
+    }
+
+    @Test
+    fun deletingOneChatKeepsTheOthersReadsTheListAndAnnouncesIt() = runTest {
+        val gone = seed("uno")
+        seed("dos")
+        following()
+        advanceUntilIdle()
+        deletion.ask(DeleteTarget.One(gone, "uno"))
+
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertEquals(listOf("dos"), titles())
+        assertEquals(false, state.announcement?.all)
+        assertNull(state.asking)
+        assertNull(state.failure)
+    }
+
+    @Test
+    fun deletingAllChatsEmptiesTheListAndAnnouncesAllOfThem() = runTest {
+        seed("uno")
+        seed("dos")
+        following()
+        advanceUntilIdle()
+        deletion.ask(DeleteTarget.All)
+
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertEquals(SavedChatsList.Empty, state.list)
+        assertEquals(true, state.announcement?.all)
+    }
+
+    @Test
+    fun aChatThatWasAlreadyGoneCountsAsDeletedAndTheListIsReadAgain() = runTest {
+        val gone = seed("uno")
+        seed("dos")
+        following()
+        advanceUntilIdle()
+        repository.chats.remove(gone)
+        val reads = repository.listed
+        deletion.ask(DeleteTarget.One(gone, "uno"))
+
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertTrue(repository.listed > reads)
+        assertEquals(listOf("dos"), titles())
+        assertEquals(false, state.announcement?.all)
+        assertNull(state.failure)
+    }
+
+    @Test
+    fun aFailureClosesTheDialogKeepsEveryRowAndShowsTheNotice() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.failure = ErrorCode.STORAGE
+        deletion.ask(DeleteTarget.One(id, "uno"))
+
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertEquals(DeleteFailure(DeleteTarget.One(id, "uno"), attempt = 1), state.failure)
+        assertNull(state.asking)
+        assertFalse(state.deleting)
+        assertNull(state.announcement)
+        assertEquals(listOf("uno"), titles())
+    }
+
+    @Test
+    fun reintentarRepeatsTheSameDeletionWithoutAskingAgain() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.failure = ErrorCode.STORAGE
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        model.retry()
+        advanceUntilIdle()
+        assertEquals(DeleteFailure(DeleteTarget.One(id, "uno"), attempt = 2), state.failure)
+        assertNull(state.asking)
+
+        repository.failure = null
+        model.retry()
+        advanceUntilIdle()
+
+        assertNull(state.failure)
+        assertNull(state.asking)
+        assertEquals(SavedChatsList.Empty, state.list)
+        assertEquals(false, state.announcement?.all)
+    }
+
+    @Test
+    fun aRetryOfBorrarTodoDeletesAllChatsAgain() = runTest {
+        seed("uno")
+        seed("dos")
+        following()
+        advanceUntilIdle()
+        repository.failure = ErrorCode.STORAGE
+        deletion.ask(DeleteTarget.All)
+        deletion.confirm()
+        advanceUntilIdle()
+        assertEquals(DeleteFailure(DeleteTarget.All, attempt = 1), state.failure)
+
+        repository.failure = null
+        model.retry()
+        advanceUntilIdle()
+
+        assertEquals(SavedChatsList.Empty, state.list)
+        assertEquals(true, state.announcement?.all)
+    }
+
+    @Test
+    fun aRetryWithNoFailureDoesNothing() = runTest {
+        seed("uno")
+        following()
+        advanceUntilIdle()
+
+        model.retry()
+        advanceUntilIdle()
+
+        assertEquals(listOf("uno"), titles())
+        assertNull(state.announcement)
+    }
+
+    @Test
+    fun theNewestFailureReplacesTheOneBeforeAndASuccessClearsOnlyItsOwnKind() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.failure = ErrorCode.STORAGE
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+        settings.failWrites = true
+
+        model.setSaving(false)
+        advanceUntilIdle()
+        assertTrue(state.failure is SwitchFailure)
+
+        settings.failWrites = false
+        repository.failure = null
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        // The switch notice is not of the kind that the deletion clears.
+        assertTrue(state.failure is SwitchFailure)
+        model.dismissFailure()
+        assertNull(state.failure)
+    }
+
+    @Test
+    fun aSwitchThatIsStoredKeepsTheNoticeOfAFailedDeletion() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.failure = ErrorCode.STORAGE
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        model.setSaving(false)
+        advanceUntilIdle()
+
+        assertTrue(state.failure is DeleteFailure)
+    }
+
+    @Test
+    fun leavingClosesTheDialogAndForgetsTheAnnouncement() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+        assertTrue(state.announcement != null)
+        deletion.ask(DeleteTarget.All)
+
+        deletion.leave()
+
+        assertNull(state.asking)
+        assertNull(state.announcement)
+    }
+
+    @Test
+    fun leavingWhileTheDeletionRunsKeepsTheDialogUntilItEnds() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.deleteGate = CompletableDeferred()
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        deletion.leave()
+
+        assertTrue(state.deleting)
+        assertTrue(state.asking != null)
+    }
+
+    @Test
+    fun theCountComesFromTheLoadedListAndAnythingElseIsZero() = runTest {
+        seed("uno")
+        seed("dos")
+        assertEquals(0, state.list.chatCount())
+
+        following()
+        advanceUntilIdle()
+
+        assertEquals(2, state.list.chatCount())
+        assertEquals(0, SavedChatsList.Empty.chatCount())
+    }
+
+    @Test
+    fun aLongNameIsCutAtEightyCharactersWithAnEllipsis() {
+        val long = "a".repeat(LIMIT + 20)
+
+        assertEquals("a".repeat(LIMIT) + "…", long.cutForDialog())
+        assertEquals("a".repeat(LIMIT), "a".repeat(LIMIT).cutForDialog())
+        assertEquals("corto", "corto".cutForDialog())
+    }
+
+    @Test
+    fun aCutNeverSplitsASurrogatePair() {
+        val emoji = "\uD83D\uDE00"
+        val name = "a".repeat(LIMIT - 1) + emoji + "bbb"
+
+        assertEquals("a".repeat(LIMIT - 1) + "…", name.cutForDialog())
+    }
+}

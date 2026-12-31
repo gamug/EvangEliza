@@ -82,13 +82,11 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
     }
     val actions = rememberActions(viewModel, navigation, container.logger)
     // A failure shows in the drawer while it is open, and over the field when it is not, never in both.
-    val shown = if (navigation.drawer.isOpen()) {
-        state.copy(
-            failure = null,
-            drawerOpen = true
-        )
-    } else {
-        state
+    // The field stays out of the focus until the sheet is gone: a focus that the sheet gives up goes to the field.
+    val shown = when {
+        navigation.drawer.isOpen() -> state.copy(failure = null, drawerOpen = true)
+        navigation.drawer.isShowing() -> state.copy(drawerOpen = true)
+        else -> state
     }
     CharlarScreen(shown, actions, announcement = announcement, fieldFocus = focus)
 }

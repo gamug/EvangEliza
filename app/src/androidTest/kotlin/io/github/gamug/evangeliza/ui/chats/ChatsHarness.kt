@@ -149,11 +149,16 @@ class ChatsHarness(private val rule: AndroidComposeTestRule<*, ComponentActivity
         }
     }
 
-    /** The row of the chat titled [title] in the list of the drawer. */
+    /** The row of the chat titled [title] in the list of the drawer, not its button "Opciones de <título>". */
     fun row(title: String): SemanticsMatcher = hasContentDescription(title, substring = true) and
+        !hasContentDescription(OPTIONS, substring = true) and
         hasAnyAncestor(hasTestTag(SAVED_CHATS_LIST_TAG))
+
+    /** The button "Opciones de <título>" of the chat titled [title]. */
+    fun options(title: String): SemanticsMatcher = hasContentDescription("$OPTIONS$title")
 
     companion object {
         const val MENU = "Abrir chats guardados"
+        const val OPTIONS = "Opciones de "
     }
 }

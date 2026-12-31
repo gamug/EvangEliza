@@ -104,7 +104,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-194 — Delete chats in the drawer
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-110
 - **Acceptance criteria:** AC-FR035-01, AC-FR035-02, AC-FR035-03
