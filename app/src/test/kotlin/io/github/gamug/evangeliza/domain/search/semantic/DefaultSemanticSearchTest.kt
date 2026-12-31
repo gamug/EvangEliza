@@ -256,6 +256,25 @@ class DefaultSemanticSearchTest {
     }
 
     @Test
+    fun aCancelledRepairLeavesTheEarlierFailureSoTheNextTapRepairs() = runTest {
+        val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED))
+        val earlier = search.state.value
+        model.gate = CompletableDeferred()
+        val cancelled = backgroundScope.launch { search.repair("rvg_2004") }
+        runCurrent()
+        assertEquals(SearchEngineState.Loading, search.state.value)
+
+        cancelled.cancel()
+        runCurrent()
+
+        assertEquals(earlier, search.state.value)
+        model.gate = null
+        clearFailures()
+        search.repair("rvg_2004")
+        assertTrue(search.state.value is SearchEngineState.Ready)
+    }
+
+    @Test
     fun aRepairThatFailsKeepsTheNewReason() = runTest {
         val search = failedAtStart(LoadOutcome.Failed(UnavailableReason.MODEL_DAMAGED))
         model.failure = LoadOutcome.Failed(UnavailableReason.STORAGE_FULL)

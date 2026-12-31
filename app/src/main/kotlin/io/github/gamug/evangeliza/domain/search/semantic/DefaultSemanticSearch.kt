@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.bible.BundledVersions
 import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,8 +59,15 @@ class DefaultSemanticSearch(
     // Only the active version goes to [state]; another version is loaded for the caller alone.
     private suspend fun loadFor(versionCode: String, repair: Boolean = false): SearchEngineState {
         val publish = versionCode == activeCode()
+        val earlier = mutableState.value
         if (publish) mutableState.value = SearchEngineState.Loading
-        val result = loadEngine(versionCode, repair)
+        val result = try {
+            loadEngine(versionCode, repair)
+        } catch (cancelled: CancellationException) {
+            // A new chat cancels a waiting question: the state goes back, so the next tap can still repair.
+            if (publish) mutableState.value = earlier
+            throw cancelled
+        }
         if (publish) mutableState.value = result
         return result
     }
