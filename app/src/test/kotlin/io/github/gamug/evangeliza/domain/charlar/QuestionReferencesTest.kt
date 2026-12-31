@@ -27,6 +27,7 @@ private const val FIRST_CORINTHIANS = 46
 private const val FIVE_WORD_BOOK = 58
 private const val SIX_WORD_BOOK = 59
 private const val JUDE = 65
+private const val SECOND_CORINTHIANS = 47
 private const val VERSES = 30
 private const val PSALM_23_VERSES = 6
 
@@ -66,6 +67,7 @@ class QuestionReferencesTest {
             bookInfo(FIRST_CORINTHIANS, 16, "1 Corintios"),
             bookInfo(FIVE_WORD_BOOK, 5, "Libro de la gran historia"),
             bookInfo(SIX_WORD_BOOK, 5, "Libro de la gran historia antigua"),
+            bookInfo(SECOND_CORINTHIANS, 13, "2 Corintios"),
             bookInfo(JUDE, 1, "Judas")
         ),
         VERSES
@@ -323,11 +325,140 @@ class QuestionReferencesTest {
         assertTrue(!sent.contains(id(JOHN, 3, 15)))
     }
 
-    // Records today's behaviour (TASK-192 changes it): after a comma only the first run is read.
     @Test
-    fun separateVersesGiveOnlyTheFirstRun() = runTest {
-        assertEquals(listOf(id(JOHN, 3, 16)), read("Juan 3:16, 18-19 "))
-        assertEquals(verses(JOHN, 3, 16..17), read("Juan 3:16-17, 19 ¿qué significa?"))
-        assertEquals(listOf(id(FIRST_JOHN, 4, 7)), read("1 Juan 4:7, 9 "))
+    fun separateVersesAreAllRead() = runTest {
+        assertEquals(
+            listOf(id(JOHN, 3, 16), id(JOHN, 3, 18), id(JOHN, 3, 19)),
+            read("Juan 3:16, 18-19 ")
+        )
+        assertEquals(
+            verses(JOHN, 3, 16..17) + id(JOHN, 3, 19),
+            read("Juan 3:16-17, 19 ¿qué significa?")
+        )
+        assertEquals(
+            listOf(id(FIRST_JOHN, 4, 7), id(FIRST_JOHN, 4, 9)),
+            read("1 Juan 4:7, 9 ")
+        )
+    }
+
+    @Test
+    fun threeGroupsAreAllRead() = runTest {
+        val expected = verses(JOHN, 3, 1..3) + id(JOHN, 3, 5) + verses(JOHN, 3, 8..9)
+
+        assertEquals(expected, read("Juan 3:1-3, 5, 8-9"))
+    }
+
+    @Test
+    fun wordsMayFollowTheLastGroup() = runTest {
+        assertEquals(
+            listOf(id(JOHN, 3, 16), id(JOHN, 3, 18), id(JOHN, 3, 19)),
+            read("Juan 3:16, 18-19 que significa")
+        )
+    }
+
+    @Test
+    fun aGroupWithClosingPunctuationIsRead() = runTest {
+        assertEquals(
+            listOf(id(JOHN, 3, 16), id(JOHN, 3, 18)),
+            read("¿Qué dice (Juan 3:16, 18)?")
+        )
+    }
+
+    @Test
+    fun aListWithoutSpacesIsRead() = runTest {
+        assertEquals(
+            listOf(id(JOHN, 3, 16), id(JOHN, 3, 18), id(JOHN, 3, 19)),
+            read("Juan 3:16,18-19")
+        )
+    }
+
+    @Test
+    fun aGroupAfterARangeAcrossChaptersIsInTheLastChapter() = runTest {
+        val expected = verses(JOHN, 3, 29..30) + verses(JOHN, 4, 1..2) + id(JOHN, 4, 5)
+
+        assertEquals(expected, read("Juan 3:29-4:2, 5"))
+    }
+
+    @Test
+    fun aGroupInABookOfOneChapterIsRead() = runTest {
+        assertEquals(listOf(id(JUDE, 1, 3), id(JUDE, 1, 5)), read("Judas 3, 5"))
+    }
+
+    @Test
+    fun aReferenceAfterTheGroupsIsStillRead() = runTest {
+        assertEquals(
+            listOf(id(JOHN, 3, 16), id(JOHN, 3, 18), id(GENESIS, 1, 1)),
+            read("Juan 3:16, 18 y Génesis 1:1")
+        )
+    }
+
+    @Test
+    fun groupsStopAtTheLimit() = runTest {
+        val expected = verses(JOHN, 3, 1..15) + verses(JOHN, 3, 17..21)
+
+        assertEquals(expected, read("Juan 3:1-15, 17-30"))
+    }
+
+    @Test
+    fun theChapterIsReadOnceForAllGroups() = runTest {
+        read("Juan 3:16, 18, 20-21")
+
+        assertEquals(listOf(ChapterRef(JOHN, 3)), reading.reads)
+    }
+
+    @Test
+    fun aCommaInProseAddsOnlyAFittingNumber() = runTest {
+        val john316 = listOf(id(JOHN, 3, 16))
+
+        assertEquals(john316, read("Juan 3:16, creo que sí"))
+        assertEquals(john316 + id(JOHN, 3, 20), read("Juan 3:16, 20 personas"))
+        assertEquals(john316, read("Juan 3:16, 2024"))
+        assertEquals(john316, read("Juan 3:16, 18.5"))
+        assertEquals(john316, read("Juan 3:16, 18º"))
+    }
+
+    @Test
+    fun aGroupThatGoesBackOrRepeatsIsSkipped() = runTest {
+        val john316 = listOf(id(JOHN, 3, 16))
+
+        assertEquals(john316, read("Juan 3:16, 2"))
+        assertEquals(john316, read("Juan 3:16, 16"))
+        assertEquals(john316, read("Juan 3:16, 16, 17"))
+        assertEquals(john316, read("Juan 3:16, 19-18"))
+    }
+
+    @Test
+    fun aGroupPastTheEndIsSkippedWhole() = runTest {
+        val john316 = listOf(id(JOHN, 3, 16))
+
+        assertEquals(john316, read("Juan 3:16, 31"))
+        assertEquals(john316, read("Juan 3:16, 18-99"))
+    }
+
+    @Test
+    fun aNumberedBookAfterACommaIsNotAVerse() = runTest {
+        assertEquals(
+            listOf(id(JOHN, 3, 1), id(SECOND_CORINTHIANS, 5, 17)),
+            read("Juan 3:1, 2 Corintios 5:17")
+        )
+        assertEquals(listOf(id(JOHN, 3, 1)), read("Juan 3:1, 2 Timoteo 1:3"))
+    }
+
+    @Test
+    fun anotherChapterAfterACommaIsNotRead() = runTest {
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Juan 3:16, 4:2"))
+    }
+
+    @Test
+    fun aNumberAfterAWholeChapterIsNotAVerse() = runTest {
+        assertEquals(verses(PSALMS, 23, 1..PSALM_23_VERSES), read("Salmo 23, 5"))
+        assertTrue(read("Juan 3,16").isEmpty())
+    }
+
+    @Test
+    fun aBrokenChapterGivesNoGroups() = runTest {
+        reading.broken.add(ChapterRef(JOHN, 3))
+
+        assertTrue(read("Juan 3:16, 18").isEmpty())
     }
 }
