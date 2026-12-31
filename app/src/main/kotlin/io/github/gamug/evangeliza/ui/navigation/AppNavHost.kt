@@ -191,7 +191,7 @@ private fun leerLinks(navController: NavHostController, links: ShellLinks) = Lee
         links.origin = null
         navController.navigateToTab(TopLevelTab.Charlar)
     },
-    relatedInCharlar = { text ->
+    detailInCharlar = { text ->
         links.arrive(CharlarArrival(EffortMode.BUSCAR_EN_DETALLE, text))
         links.origin = null
         navController.navigateToTab(TopLevelTab.Charlar)

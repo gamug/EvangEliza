@@ -741,7 +741,7 @@ The first action of a banner is the filled button, as on the approved page. `Err
 
 **Copy format.** A pure function in `domain/charlar` follows "Formato de Copiar la respuesta", in the model's order. A paragraph with several chips ends " (X; Y, RV 1909)". Copies hold no verse numbers, dropped citations or truncated line. Several Tradiciones paragraphs are joined by a space.
 
-**Preguntar a la IA (TASK-108).** It follows the chain of "Buscar pasajes relacionados" and fills "<referencia> ", also for separate verses ("Juan 3:16, 18-19 "). It sends nothing.
+**Preguntar a la IA (TASK-108).** It follows the chain of "Buscar pasajes relacionados" through the same hook (`LeerLinks.detailInCharlar`), so both rows are enabled together. It opens a new Buscar en detalle chat with "<referencia> " in the box, also for a range and for separate verses ("Juan 3:16, 18-19 "), focuses the box and sends nothing. The row does not check the key, the connection or the search: those failures show their existing banners only after the Reader sends. For separate verses `QuestionReferences` finds only the first run (Juan 3:16), because `ReferenceParser` does not accept a comma between the numbers; a test records it. By the user's decision of 2026-12-31 a small task after it (TASK-192) makes the question read the later verses too.
 
 **No automatic retry.** This keeps the WI-029 rule (at most 4 calls per question): the Reader has Reintentar. It is an exception to the constitution's bounded retries for network calls, and adr-024 (TASK-190) records it for the user's approval before TASK-107 turns the mode on.
 

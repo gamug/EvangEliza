@@ -55,6 +55,9 @@ internal fun runsOf(numbers: Collection<Int>): List<IntRange> {
 internal fun MenuTarget.reference(chapter: Chapter): String =
     passageReference(chapter.book.name, chapter.number, runs)
 
+/** What Preguntar a la IA puts in the field of Charlar: "Juan 3:16 ", ready for the question. */
+internal fun MenuTarget.askField(chapter: Chapter): String = "${reference(chapter)} "
+
 /**
  * Whole-verse spans, one per run, from the start of its first verse to the end of its last one;
  * a Words target gives its own span. Verses with no text are left out.

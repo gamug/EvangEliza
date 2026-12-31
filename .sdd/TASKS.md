@@ -126,7 +126,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-108 — Wire Preguntar a la IA
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-107
 - **Acceptance criteria:** AC-FR018-01
@@ -134,6 +134,17 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Trivial:** no; menu, host and navigation files change
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first. Enable the row, open a new Buscar en detalle chat with "<referencia> " in the box, and send nothing. Cover one verse, a range, and separate verses, and record in a test what `QuestionReferences` finds for separate verses. Prepare the end-of-Work-Item phone checklist (moved from TASK-189): US-005 SCENARIO 1, 2, 3 and 5 with a real provider and offline, the three themes, and 200 % text. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
+
+### TASK-192 — Read separate verses in a question
+
+- [ ] **Done**
+- **Work Item:** WI-031
+- **Depends on:** TASK-108
+- **Acceptance criteria:** AC-FR018-01
+- **Tier:** medium; it changes how a question names verses
+- **Trivial:** no; a behaviour change in the retrieval of verses
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Added by the user's decision of 2026-12-31 (TASK-108). Today `QuestionReferences` finds only the first run of "Juan 3:16, 18-19" (3:16), because `ReferenceParser` rejects a comma between numbers. Tests first: "Juan 3:16, 18-19 " finds 3:16 and 18-19, "Juan 3:16-17, 19" finds 3:16-17 and 19, "1 Juan 4:7, 9" finds 4:7 and 4:9, within the existing 20-verse limit, and a comma in plain prose ("Juan 3:16, creo que…") still gives only 3:16. Flip the recording test of TASK-108 (`separateVersesGiveOnlyTheFirstRun`). Typed questions and "Buscar pasajes relacionados" gain it too. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
 
 ## WI-032 — Saved chats and history controls
 

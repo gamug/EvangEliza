@@ -322,4 +322,12 @@ class QuestionReferencesTest {
         assertTrue(sent.contains(id(JOHN, 3, 16)))
         assertTrue(!sent.contains(id(JOHN, 3, 15)))
     }
+
+    // Records today's behaviour (TASK-192 changes it): after a comma only the first run is read.
+    @Test
+    fun separateVersesGiveOnlyTheFirstRun() = runTest {
+        assertEquals(listOf(id(JOHN, 3, 16)), read("Juan 3:16, 18-19 "))
+        assertEquals(verses(JOHN, 3, 16..17), read("Juan 3:16-17, 19 ¿qué significa?"))
+        assertEquals(listOf(id(FIRST_JOHN, 4, 7)), read("1 Juan 4:7, 9 "))
+    }
 }

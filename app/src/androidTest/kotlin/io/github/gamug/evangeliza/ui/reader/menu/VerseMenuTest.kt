@@ -101,7 +101,44 @@ class VerseMenuTest {
 
         row(MenuRowId.SERMON).assertIsNotEnabled()
         composeRule.onNodeWithText("Llegará en una próxima versión").assertIsDisplayed()
-        row(MenuRowId.ASK).assertIsNotEnabled()
+    }
+
+    @Test
+    fun preguntarALaIaSendsTheReferenceAndClosesTheMenu() {
+        harness.show()
+        harness.tapVerse(2)
+
+        row(MenuRowId.ASK).assertIsEnabled()
+        row(MenuRowId.ASK).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("Libro inventado 2:2 "), harness.detail)
+        assertFalse(harness.menu.isOpen)
+        composeRule.onNodeWithTag(VERSE_MENU_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun preguntarALaIaSendsARange() {
+        harness.show()
+        harness.tapVerse(2)
+        harness.tapVerse(3)
+
+        row(MenuRowId.ASK).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("Libro inventado 2:2-3 "), harness.detail)
+    }
+
+    @Test
+    fun preguntarALaIaSendsSeparateVerses() {
+        harness.show()
+        harness.tapVerse(1)
+        harness.tapVerse(3)
+
+        row(MenuRowId.ASK).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("Libro inventado 2:1, 3 "), harness.detail)
     }
 
     @Test
@@ -113,7 +150,7 @@ class VerseMenuTest {
         row(MenuRowId.RELATED).performClick()
         composeRule.waitForIdle()
 
-        assertEquals(listOf("Pasajes relacionados con Libro inventado 2:2"), harness.related)
+        assertEquals(listOf("Pasajes relacionados con Libro inventado 2:2"), harness.detail)
         assertFalse(harness.menu.isOpen)
         composeRule.onNodeWithTag(VERSE_MENU_TAG).assertDoesNotExist()
     }

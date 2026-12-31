@@ -306,6 +306,21 @@ class CharlarViewModelTest : CharlarViewModelFixture() {
     }
 
     @Test
+    fun anArrivalWithAReferenceKeepsItsTrailingSpaceAndSendsNothing() = runTest {
+        val viewModel = viewModel()
+        val calls = router.calls.size
+
+        viewModel.arrive(CharlarArrival(EffortMode.BUSCAR_EN_DETALLE, "Juan 3:16, 18-19 "))
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals("Juan 3:16, 18-19 ", state.draft)
+        assertEquals(EffortMode.BUSCAR_EN_DETALLE, state.mode)
+        assertTrue(state.messages.isEmpty())
+        assertEquals(calls, router.calls.size)
+    }
+
+    @Test
     fun aVersionChangeKeepsTheOldBlocksAndTheirNames() = runTest {
         val viewModel = viewModel()
         send(viewModel, "luz")

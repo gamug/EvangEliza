@@ -19,8 +19,8 @@ class LeerLinks(
     val backToOrigin: () -> Unit = {},
     /** Searches the selected text in Charlar; null hides the button that leads there. */
     val searchInCharlar: ((String) -> Unit)? = null,
-    /** Opens Charlar in Buscar en detalle with the text in the field; null disables the verse menu row. */
-    val relatedInCharlar: ((String) -> Unit)? = null
+    /** Opens Charlar in Buscar en detalle with the text in the field; null disables the two verse menu rows. */
+    val detailInCharlar: ((String) -> Unit)? = null
 )
 
 /** What the Leer screens can ask of the navigation. */

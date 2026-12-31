@@ -173,11 +173,40 @@ class CharlarFlowTest {
         }
     }
 
-    @Test
-    fun buscarPasajesRelacionadosOpensCharlarInDetalleWithTheFieldFilledAndNothingSent() {
+    private fun tapFirstVerse() {
         composeRule.onNodeWithText("Versículo 1.", substring = true)
             .performTouchInput { click(Offset(TAP_X, FIRST_LINE_Y)) }
         composeRule.waitForIdle()
+    }
+
+    @Test
+    fun preguntarALaIaOpensANewDetalleChatWithTheReferenceAndNothingSent() {
+        search("inventada")
+        composeRule.onNodeWithTag(TopLevelTab.Leer.tabTag).performClick()
+        composeRule.waitForIdle()
+        tapFirstVerse()
+
+        composeRule.onNodeWithTag(VERSE_MENU_ROW_TAG + MenuRowId.ASK.tag).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(TopLevelTab.Charlar.tabTag).assertIsSelected()
+        composeRule.onNodeWithTag(CharlarTags.MODE_BUTTON)
+            .assertContentDescriptionEquals("Modo: Buscar en detalle. Cambiar modo")
+        val typed = composeRule.onNodeWithTag(CharlarTags.FIELD)
+            .fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        assertTrue(typed, Regex("""Génesis 1:\d+ """).matches(typed))
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onNodeWithTag(CharlarTags.FIELD)
+                .fetchSemanticsNode().config[SemanticsProperties.Focused]
+        }
+        composeRule.onAllNodesWithTag(CharlarTags.BUBBLE).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(CharlarTags.RESULTS).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(CharlarTags.UNAVAILABLE).assertCountEquals(0)
+    }
+
+    @Test
+    fun buscarPasajesRelacionadosOpensCharlarInDetalleWithTheFieldFilledAndNothingSent() {
+        tapFirstVerse()
 
         composeRule.onNodeWithTag(VERSE_MENU_ROW_TAG + MenuRowId.RELATED.tag).performClick()
         composeRule.waitForIdle()
