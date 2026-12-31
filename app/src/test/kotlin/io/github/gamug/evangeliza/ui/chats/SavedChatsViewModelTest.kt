@@ -57,8 +57,7 @@ class SavedChatsViewModelTest {
         saved = saved,
         history = history,
         clock = { NOW },
-        zone = { BOGOTA },
-        skeletonDelay = SKELETON.milliseconds
+        zone = { BOGOTA }
     )
 
     private fun TestScope.following(viewModel: SavedChatsViewModel): Job =

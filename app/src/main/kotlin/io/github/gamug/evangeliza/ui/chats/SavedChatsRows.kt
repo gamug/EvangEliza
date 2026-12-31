@@ -41,7 +41,7 @@ private const val TITLE_LINES = 2
 
 /**
  * A saved chat: its title (two lines at most), the mode under it and the time at the top right. The open chat has the
- * selection background, a bold title and is read as "Chat abierto." (answer 79). The chat has no options button.
+ * selection background, a bold title and is read as "Chat abierto.". The chat has no options button.
  */
 @Composable
 internal fun SavedChatRow(
