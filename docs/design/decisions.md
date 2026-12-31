@@ -93,3 +93,6 @@ One row for every answer, oldest first. A changed answer gets a new row that nam
 | 69 | 2026-12-31 | Verse words that the AI writes without a tag, in a saved answer | They stay in the saved raw answer, which is what the Reader saw; the verses that were verified are not stored as text (adr-025) | saved-chats, charlar |
 | 70 | 2026-12-31 | Saving between TASK-193 and TASK-194, when chats cannot be deleted yet | "Guardar historial" stays on by default; no build goes to testers or Play until TASK-194 | saved-chats |
 | 71 | 2026-12-31 | A saved chat whose Bible version is no longer on the phone | The chat does not open: "No se pudo abrir el chat" with Reintentar; the chat stays in the list and can be deleted | saved-chats |
+| 72 | 2026-12-31 | Messages that could not be saved, when the Reader leaves that chat | The notice "No se pudo guardar" stays its normal time and Reintentar still saves them into the chat they belong to; if it is not tapped they are lost | charlar |
+| 73 | 2026-12-31 | Where the notice "No se pudo guardar" appears in Charlar | Above the text field, at the end of the conversation, so the Reader can keep writing | charlar |
+| 74 | 2026-12-31 | Text typed but not sent, on Nuevo chat or when the open chat is deleted | The field is emptied in both cases, the same rule as opening a chat | charlar, saved-chats |

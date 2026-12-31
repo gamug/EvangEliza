@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.search.EffortMode
+import io.github.gamug.evangeliza.testing.FakeChatRepository
 import io.github.gamug.evangeliza.testing.FakeSettingsRepository
 import io.github.gamug.evangeliza.testing.RecordingLogSink
 import kotlinx.coroutines.CompletableDeferred
@@ -18,52 +19,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Test helper: an in-memory store whose adds can wait on a gate or fail. */
-private class FakeChats : ChatRepository {
-    val started = mutableListOf<String>()
-    val finished = mutableListOf<String>()
-    val chats = mutableSetOf<Long>()
-    var gate: CompletableDeferred<Unit>? = null
-    var failure: ErrorCode? = null
-    private var nextId = 1L
-
-    override suspend fun add(conversationId: Long?, exchange: SavedExchange, at: Long): AddResult {
-        started.add(exchange.title)
-        gate?.await()
-        failure?.let { throw DomainException(it, "write failed") }
-        val id = conversationId ?: nextId++.also { chats.add(it) }
-        if (id !in chats) return AddResult.Gone
-        finished.add(exchange.title)
-        return AddResult.Added(id)
-    }
-
-    override suspend fun list(): List<SavedConversation> = emptyList()
-
-    override suspend fun open(id: Long): OpenedChat? = null
-
-    override suspend fun rename(id: Long, title: String): Boolean {
-        failure?.let { throw DomainException(it, "write failed") }
-        return id in chats
-    }
-
-    override suspend fun delete(id: Long): Boolean {
-        failure?.let { throw DomainException(it, "write failed") }
-        return chats.remove(id)
-    }
-
-    override suspend fun deleteAll() {
-        failure?.let { throw DomainException(it, "write failed") }
-        chats.clear()
-    }
-
-    override suspend fun count(): Int = chats.size
-
-    override suspend fun exists(id: Long): Boolean = id in chats
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class SavedChatsTest {
-    private val repository = FakeChats()
+    private val repository = FakeChatRepository()
     private val settings = FakeSettingsRepository()
     private val sink = RecordingLogSink()
     private val logger = RedactingLogger(sink)
@@ -235,5 +193,47 @@ class SavedChatsTest {
         assertTrue(seen.isEmpty())
         assertEquals(1, repository.chats.size)
         assertFalse(sink.entries.any { it.text.contains("Texto secreto") })
+    }
+
+    @Test
+    fun twentyDeletionsAndASaveCompleteEvenWithACollectorThatNeverFinishes() = runTest {
+        val ids = (1..20).map {
+            (savedChats.add(null, exchange("chat $it")) as SaveOutcome.Saved).conversationId
+        }
+        val never = CompletableDeferred<Unit>()
+        val collector = launch { savedChats.deletions.collect { never.await() } }
+        runCurrent()
+
+        val work = async {
+            ids.forEach { savedChats.delete(it) }
+            savedChats.add(null, exchange("después"))
+        }
+        runCurrent()
+
+        assertTrue("the writes stalled behind the collector", work.isCompleted)
+        assertEquals(SaveOutcome.Saved(21), work.await())
+        collector.cancel()
+    }
+
+    @Test
+    fun isStoredIsTrueForAChatThatExistsAndFalseOnceItIsDeleted() = runTest {
+        val id = (savedChats.add(null, exchange()) as SaveOutcome.Saved).conversationId
+
+        assertTrue(savedChats.isStored(id))
+
+        savedChats.delete(id)
+        assertFalse(savedChats.isStored(id))
+    }
+
+    @Test
+    fun isStoredReadsAsDeletedWhenTheCheckFailsAndLogsOnlyTheCode() = runTest {
+        val id = (savedChats.add(null, exchange()) as SaveOutcome.Saved).conversationId
+        repository.failExists = true
+
+        assertFalse(savedChats.isStored(id))
+
+        val text = sink.entries.single().text
+        assertTrue(text, text.contains("STORAGE"))
+        assertFalse(text.contains("Pregunta inventada"))
     }
 }

@@ -273,6 +273,7 @@
     <string name="charlar_unavailable_body">Puedes seguir leyendo y usar el modo Buscar, que no la necesita.</string>
     <string name="charlar_use_buscar">Usar el modo Buscar</string>
     <string name="charlar_retry">Reintentar</string>
+    <string name="charlar_save_failed">No se pudo guardar</string>
     <string name="charlar_too_many_title">Tu búsqueda tiene demasiadas palabras</string>
     <string name="charlar_too_many_body">Usa como máximo 32 palabras o una referencia, como «Juan 3:16».</string>
     <string name="charlar_failed_title">No se pudo hacer la búsqueda</string>

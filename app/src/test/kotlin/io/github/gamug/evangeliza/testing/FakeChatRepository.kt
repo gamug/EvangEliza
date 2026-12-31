@@ -1,0 +1,75 @@
+package io.github.gamug.evangeliza.testing
+
+import io.github.gamug.evangeliza.domain.DomainException
+import io.github.gamug.evangeliza.domain.ErrorCode
+import io.github.gamug.evangeliza.domain.chats.AddResult
+import io.github.gamug.evangeliza.domain.chats.ChatMessage
+import io.github.gamug.evangeliza.domain.chats.ChatRepository
+import io.github.gamug.evangeliza.domain.chats.OpenedChat
+import io.github.gamug.evangeliza.domain.chats.SavedConversation
+import io.github.gamug.evangeliza.domain.chats.SavedExchange
+import io.github.gamug.evangeliza.domain.search.EffortMode
+import kotlinx.coroutines.CompletableDeferred
+
+/**
+ * Test helper: an in-memory store of saved chats. An add can wait on [gate], fail for every
+ * exchange ([failure]), fail for the exchanges whose title is in [failingTitles], and the check
+ * that a chat exists can fail ([failExists]). It keeps the messages, titles and modes it saves.
+ */
+class FakeChatRepository : ChatRepository {
+    val started = mutableListOf<String>()
+    val finished = mutableListOf<String>()
+    val chats = mutableSetOf<Long>()
+    val messages = mutableMapOf<Long, MutableList<ChatMessage>>()
+    val titles = mutableMapOf<Long, String>()
+    val modes = mutableMapOf<Long, EffortMode>()
+    val failingTitles = mutableSetOf<String>()
+    var gate: CompletableDeferred<Unit>? = null
+    var failure: ErrorCode? = null
+    var failExists = false
+    private var nextId = 1L
+
+    override suspend fun add(conversationId: Long?, exchange: SavedExchange, at: Long): AddResult {
+        started.add(exchange.title)
+        gate?.await()
+        failure?.let { throw DomainException(it, "write failed") }
+        if (exchange.title in
+            failingTitles
+        ) {
+            throw DomainException(ErrorCode.STORAGE, "write failed")
+        }
+        val id = conversationId ?: nextId++.also { chats.add(it) }
+        if (id !in chats) return AddResult.Gone
+        finished.add(exchange.title)
+        messages.getOrPut(id) { mutableListOf() }.addAll(exchange.messages)
+        titles.putIfAbsent(id, exchange.title)
+        modes[id] = exchange.mode
+        return AddResult.Added(id)
+    }
+
+    override suspend fun list(): List<SavedConversation> = emptyList()
+
+    override suspend fun open(id: Long): OpenedChat? = null
+
+    override suspend fun rename(id: Long, title: String): Boolean {
+        failure?.let { throw DomainException(it, "write failed") }
+        return id in chats
+    }
+
+    override suspend fun delete(id: Long): Boolean {
+        failure?.let { throw DomainException(it, "write failed") }
+        return chats.remove(id)
+    }
+
+    override suspend fun deleteAll() {
+        failure?.let { throw DomainException(it, "write failed") }
+        chats.clear()
+    }
+
+    override suspend fun count(): Int = chats.size
+
+    override suspend fun exists(id: Long): Boolean {
+        if (failExists) throw DomainException(ErrorCode.STORAGE, "read failed")
+        return id in chats
+    }
+}

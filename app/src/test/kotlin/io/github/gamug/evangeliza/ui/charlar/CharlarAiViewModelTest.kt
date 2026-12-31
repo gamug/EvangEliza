@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
+import io.github.gamug.evangeliza.domain.provider.ChatAnswer
 import io.github.gamug.evangeliza.domain.search.EffortMode
 import io.github.gamug.evangeliza.domain.settings.AiNoticeStatus
 import io.github.gamug.evangeliza.domain.settings.SettingKeys
@@ -255,7 +256,8 @@ class CharlarAiViewModelTest : CharlarViewModelFixture() {
         val detail = EffortAnswer.Detalle(
             versionInfo(RV1909),
             checked,
-            mapOf(43 to "Juan")
+            mapOf(43 to "Juan"),
+            ChatAnswer("Dios amó.")
         )
         router.answer = { _, _ -> detail }
         val viewModel = askInDetail()
@@ -309,7 +311,12 @@ class CharlarAiViewModelTest : CharlarViewModelFixture() {
 
     @Test
     fun answerReadyIsSentOncePerAnswer() = runTest {
-        val detail = EffortAnswer.Detalle(versionInfo(RV1909), checked, emptyMap())
+        val detail = EffortAnswer.Detalle(
+            versionInfo(RV1909),
+            checked,
+            emptyMap(),
+            ChatAnswer("Dios amó.")
+        )
         router.answer = { _, _ -> detail }
         val viewModel = askInDetail()
         val seen = events(viewModel)
@@ -461,7 +468,12 @@ class CharlarAiViewModelTest : CharlarViewModelFixture() {
         unavailableSearch()
         val viewModel = askInDetail()
         send(viewModel, "¿Qué es la fe?")
-        val detail = EffortAnswer.Detalle(versionInfo(RV1909), checked, mapOf(43 to "Juan"))
+        val detail = EffortAnswer.Detalle(
+            versionInfo(RV1909),
+            checked,
+            mapOf(43 to "Juan"),
+            ChatAnswer("Dios amó.")
+        )
         router.answer = { _, _ -> detail }
         router.repairGate = CompletableDeferred()
 

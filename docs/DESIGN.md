@@ -994,6 +994,7 @@ The same pattern covers every local write: saving or removing a bookmark, saving
 - The message is the snackbar "No se pudo guardar" (SPEC, verbatim) with an i-error icon and the action "Reintentar" (aprobada). It stays for 10 seconds, and with TalkBack on it stays until it is dismissed. It is announced as a polite live region.
 - Bookmark and highlight: the verse shows no change, S-08 stays open with the same selection and Reintentar repeats the same write.
 - Note: S-09 stays open with the text unchanged and Guardar enabled again. Reintentar repeats the save. Closing the sheet now opens the discard dialog, because the text is unsaved.
+- Chat (WI-032, answers 72 to 74 of `docs/design/decisions.md`): when a reply cannot be saved in Charlar, the same snackbar "No se pudo guardar" appears above the text field, at the end of the conversation, so the Reader can keep writing. Reintentar saves the missing messages into the chat they belong to, also after the Reader has moved to another chat, and the notice closes when a later save succeeds.
 - Removal: S-10 closes, the mark stays, the origin stays open and Reintentar repeats the removal.
 - Storage full (US-003 SCENARIO 2) is one cause of this state, and the message is the same.
 

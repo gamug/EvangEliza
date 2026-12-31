@@ -58,22 +58,33 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: the migration from the exported version 2 with rows in every chat table, the exported `3.json`, cascade deletion, one transaction per save, a failed write that leaves no partial data, the cascade deleting `message` and `message_verse` rows through the real database with foreign keys on, an answer that cites the same verse twice saving without a key error, the chain test that a version 1 database opens as version 3 through `DatabaseFactory`, logs with codes and counts only (never a question, an answer or a verse), adding to a deleted chat, an unknown role and an unknown mode, and `HistorySetting` (no row, off, failed read, failed change). Build the migration (`ALTER TABLE` only; the entities declare the defaults of adr-025, `defaultValue = "'buscar'"` and `"0"`, or Room's schema check fails after the migration; commit the exported `3.json`), the DAO, `ChatRepository`, `RoomChatRepository`, `HistorySetting` and `SavedChats`. Nothing calls them yet. Set WI-032 to `in progress`. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
 
-### TASK-193 — Save the open chat and reopen a saved one
+### TASK-193 — Save the open chat
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-109
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02
 - **Tier:** medium; the design fixes the rules
 - **Trivial:** no; the view model, the router and new files
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first: each kind of reply saved and reopened equal to the original, for every citation-integrity fixture (repeated verses and truncated tails included); Buscar marks; failures not saved; a retry saved in its place; the switch turned off while an answer is awaited; two quick replies in one conversation; a new chat, an opened chat and a deletion during a run; the notice "No se pudo guardar" with Reintentar (built here, and reused by TASK-194 for a failed rename); a chat whose stored version is no longer on the phone does not open ("No se pudo abrir el chat"); continuing a reopened chat while the active Bible version differs (earlier messages keep their version, the new question uses the active one); nothing sent on opening. Add the raw answer to `EffortAnswer.Detalle`, the session class, and the functions to open a chat and start a new one. `CharlarViewModel` has 6 constructor parameters and 10 functions (detekt limits 7 and 11), so it only forwards to the session class (one new parameter, no more than one new function), without `@Suppress`; if the task grows past the limits it is split into saving and reopening by the Manager. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest`; the gate passes.
+- **Action:** Split by the Manager on 2026-12-31: this task saves, TASK-196 reopens. Tests first, in new files (`CharlarViewModelTest` and `CharlarAiViewModelTest` are near the 600-line limit): `ExchangeOfTest` (each kind of reply becomes the right rows: `Detalle` as ASSISTANT with the raw text, `truncated` and the distinct cited verses; `Words` and `Reference` as RESULTS; empty, `too_many_words` and `no_verses` as EMPTY; `MissingReference` as the question alone; failures and `Unavailable` not saved; title from `QuestionText.oneLine`; the mode of the run that replied; the version on replies only; checking the raw answer against only the saved verses equals the original for every citation-integrity fixture), `OpenChatSessionTest` (two saves share one chat; a failed one is tried with the next; one that keeps failing does not block the others; order; switch off drops it; Gone never recreates the chat), `SavedChatsTest` additions (20 deletions and a save complete even with a collector that never finishes; `isStored`), `CharlarSavingTest` (every kind of reply saved; failures and banners not saved; a retry and "Buscar sin conexión" saved at their original positions; the switch turned off while an answer is awaited; two quick replies in one chat; Nuevo chat or an arrival during a run saves nothing and empties the field; a save running when the chat changes goes to the old chat; deleting the open chat, another chat and all chats, also during the first save; the notice "No se pudo guardar" appears, Reintentar saves the missing messages into the chat they belong to, it clears when a later save succeeds and shows again on a second failure), `EffortRouterTest` (`raw` is the provider's answer). Move the private `FakeChats` of `SavedChatsTest` to `testing/FakeChatRepository.kt` and make it keep messages. Code: `EffortAnswer.Detalle` gains `raw: ChatAnswer` (no default); `domain/chats/ExchangeOf.kt` (`AskedQuestion`, `exchangeOf`, the content codes of adr-025 as constants); `domain/chats/OpenChatSession.kt`; `SavedChats` announces deletions with `tryEmit` and `DROP_OLDEST` inside the lock, so it never suspends, and gets `isStored(id)`; `ui/charlar/CurrentVersion.kt` replaces two constructor parameters of `CharlarViewModel`, which ends with 6 constructor parameters and at most 9 functions and only forwards to `OpenChatModel` (state, `SavedChats`, scope, cancel; owns the session, the message ids, which only grow, and one queue for saves and deletions); `run` takes the question and the block id, and a retry keeps its ids; `CharlarUiState.failure` (`ChatFailure.Save(attempt)`); `ChatFailureNotice.kt` shows the notice above the text field, 10 seconds or until closed with TalkBack, reusing `MarkSnackbar`; `NoticeActions`; strings `charlar_save_failed` = "No se pudo guardar" and the existing `charlar_retry`. The androidTest `NoChats` of `FakeAppContainer` returns `AddResult.Added(conversationId ?: 1L)` and `exists = true`; one new `ChatFailureNoticeTest`. User answers: decisions.md rows 72 to 74. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` on the emulator for the Charlar tests; the gate passes.
+
+### TASK-196 — Reopen a saved chat
+
+- [ ] **Done**
+- **Work Item:** WI-032
+- **Depends on:** TASK-193
+- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
+- **Tier:** medium; the design fixes the rules
+- **Trivial:** no; a use case, the store and the view model
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Tests first: `OpenSavedChatTest` (the round trip `exchangeOf`, store, open gives an equal answer for each kind and every integrity fixture, comparing `limit` only when the list was cut; marks; a missing version; an absent chat; failed reads; an unknown content code; one read per version), `RoomChatRepositoryTest` additions (`lastPosition` with an unknown last role, then an add that succeeds), `CharlarReopeningTest` (opening makes no router call and no `OpenPassage`; continuing with another active version keeps the old labels; new positions come after the last one; a failed open keeps the current chat; leaving a chat and reopening it while its save runs shows the last reply; two quick opens show the second; a mode that cannot be selected opens as Buscar). Code: `domain/search/QueryWords.kt` taken out of `SearchExactText`; `OpenedChat.lastPosition` computed from all rows, unknown roles included; `domain/chats/OpenSavedChat.kt` (the chat is read alone first, the Bible after; every stored version must be on the phone; each reply rebuilt as an `EffortAnswer`, `CheckCitations` for answers with the stored verses and `truncated`); `ui/charlar/RestoredMessages.kt`; `OpenChatModel.open(id)` (waits on the queue; on success cancels the running question, starts the session with that id, continues the ids after the last position, restores the mode, empties the field, closes the sheet, raises `openings` and sends `CharlarEvent.ChatOpened`; on failure sets `ChatFailure.Open(id)` and keeps the current chat; tapping the open chat only sends the event); `ChatLog` scrolls when `openings` changes; the string `charlar_open_failed` = "No se pudo abrir el chat". Nothing in the app calls it until TASK-110. User answers: decisions.md rows 75 and 76. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for the Charlar tests; the gate passes.
 
 ### TASK-110 — Build the saved chats drawer
 
 - [ ] **Done**
 - **Work Item:** WI-032
-- **Depends on:** TASK-193
+- **Depends on:** TASK-196
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02
 - **Tier:** medium; an approved page and the Leer drawer as pattern
 - **Trivial:** no; the shell and several states
@@ -575,7 +586,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done**
 - **Work Item:** WI-049
-- **Depends on:** TASK-193, TASK-155, TASK-157, TASK-173
+- **Depends on:** TASK-193, TASK-196, TASK-155, TASK-157, TASK-173
 - **Acceptance criteria:** AC-FR049-05, AC-FR050-01
 - **Tier:** medium; it follows the WI-031 wiring
 - **Trivial:** no; several files
@@ -645,7 +656,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 - [ ] **Done**
 - **Work Item:** WI-050
-- **Depends on:** TASK-107, TASK-193, TASK-187
+- **Depends on:** TASK-107, TASK-193, TASK-196, TASK-187
 - **Acceptance criteria:** AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR034-02, AC-FR051-01, AC-FR051-02, AC-FR051-03
 - **Tier:** medium; approved pages and a clear design
 - **Trivial:** no; several files and new states

@@ -7,6 +7,7 @@ import io.github.gamug.evangeliza.domain.charlar.AnswerSection
 import io.github.gamug.evangeliza.domain.charlar.CheckedAnswer
 import io.github.gamug.evangeliza.domain.charlar.Citation
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
+import io.github.gamug.evangeliza.domain.provider.ChatAnswer
 import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.domain.search.EffortMode
 import io.github.gamug.evangeliza.domain.search.PassageTarget
@@ -41,7 +42,12 @@ private val ANSWER = CheckedAnswer(
 class ChatSheetTest : CharlarViewModelFixture() {
     private fun TestScope.asked(): CharlarViewModel {
         router.answer = { _, version ->
-            EffortAnswer.Detalle(versionInfo(version.code), ANSWER, mapOf(43 to "Juan"))
+            EffortAnswer.Detalle(
+                versionInfo(version.code),
+                ANSWER,
+                mapOf(43 to "Juan"),
+                ChatAnswer("Dios amó.")
+            )
         }
         val viewModel = viewModel()
         viewModel.selectMode(EffortMode.BUSCAR_EN_DETALLE)
