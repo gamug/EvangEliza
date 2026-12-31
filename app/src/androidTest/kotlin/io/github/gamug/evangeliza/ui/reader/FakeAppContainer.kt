@@ -69,8 +69,7 @@ class FakeAppContainer(
     var routing: EffortRouting? = null
     private val defaultRouting: EffortRouting by lazy {
         val buscar = SearchBuscar(resolve, exact, readingRepository, searchPreferences, logger)
-        // Not given to the router yet: TASK-107 turns the mode on.
-        EffortRouter(buscar, readingRepository, logger)
+        EffortRouter(buscar, readingRepository, logger, answerInDetail)
     }
     override val effortRouting: EffortRouting get() = routing ?: defaultRouting
     override var vectorDownloads: VectorDownloads = NoVectorDownloads

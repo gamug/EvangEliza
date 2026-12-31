@@ -95,17 +95,30 @@ class DefaultAppContainerTest {
     }
 
     @Test
-    fun theRouterIsNotGivenAnswerInDetail() = runBlocking {
-        // TASK-107 turns the mode on and inverts this.
-        val answer = container.effortRouting.route(
+    fun theRouterIsGivenAnswerInDetail() = runBlocking {
+        val noKey = DefaultAppContainer(RuntimeEnvironment.getApplication(), defaultKey = "")
+
+        // A blank question ends before any search or request; a router without answerInDetail says Unavailable.
+        val answer = noKey.effortRouting.route(
             EffortMode.BUSCAR_EN_DETALLE,
-            // A router that had answerInDetail would answer NoVerses (or a failure) for this
-            // text, as wiresAnswerInDetail shows; only an unwired router says Unavailable.
             " \n ",
             versionInfo("rvg_2004")
         ) { }
 
-        assertEquals(EffortAnswer.Unavailable(EffortMode.BUSCAR_EN_DETALLE), answer)
+        assertEquals(EffortAnswer.NoVerses, answer)
+    }
+
+    @Test
+    fun pensamientoProfundoStaysUnavailable() = runBlocking {
+        val noKey = DefaultAppContainer(RuntimeEnvironment.getApplication(), defaultKey = "")
+
+        val answer = noKey.effortRouting.route(
+            EffortMode.PENSAMIENTO_PROFUNDO,
+            " \n ",
+            versionInfo("rvg_2004")
+        ) { }
+
+        assertEquals(EffortAnswer.Unavailable(EffortMode.PENSAMIENTO_PROFUNDO), answer)
     }
 
     @Test

@@ -43,6 +43,12 @@ class BannerActions(
     val sheet: SheetActions = SheetActions()
 )
 
+/**
+ * The ways to the settings: [onOpenSearch] opens the search settings (null hides the button of the cut-off note)
+ * and [onOpenAi] opens the AI settings, with the rejected key shown.
+ */
+class SettingsActions(val onOpenSearch: (() -> Unit)? = null, val onOpenAi: () -> Unit = {})
+
 /** What the Charlar screen can ask for. */
 class CharlarActions(
     val onDraftChange: (String) -> Unit,
@@ -50,6 +56,5 @@ class CharlarActions(
     val onSelectMode: (EffortMode) -> Unit,
     val onOpenPassage: (BuscarItem, ChatMessage.Block) -> Unit,
     val banner: BannerActions,
-    /** Opens the search settings; null hides the button of the cut-off note. */
-    val onOpenSearchSettings: (() -> Unit)? = null
+    val settings: SettingsActions = SettingsActions()
 )

@@ -119,7 +119,9 @@ class CharlarScreenTest {
                 onOpenCitation = { citation, _ -> citations += citation },
                 onAcknowledgeNotice = { acknowledged++ }
             ),
-            onOpenSearchSettings = if (withSettings) ({ settings++ }) else null
+            settings = SettingsActions(
+                onOpenSearch = if (withSettings) ({ settings++ }) else null
+            )
         )
         composeRule.setContent {
             val density = LocalDensity.current.density

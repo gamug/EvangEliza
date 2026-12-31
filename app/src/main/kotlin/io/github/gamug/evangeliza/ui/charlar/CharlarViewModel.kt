@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /** The skeleton cards show when an answer takes longer than this (AC-FR015-01). */
@@ -141,11 +142,16 @@ class CharlarViewModel(
         _events.trySend(CharlarEvent.OpenPassage(link))
     }
 
-    /** "Usar el modo Buscar": the same text is searched in place of the banner. */
+    /**
+     * "Usar el modo Buscar" and "Buscar sin conexión": the same text is searched in place of the banner, and the
+     * field takes it only when the Reader has written nothing there.
+     */
     fun useBuscar(blockId: Int) {
         val query = _state.value.queryToRerun(blockId) ?: return
         _state.update {
-            it.copy(mode = EffortMode.BUSCAR).withQueryMode(query.id, EffortMode.BUSCAR)
+            it.copy(mode = EffortMode.BUSCAR)
+                .withQueryMode(query.id, EffortMode.BUSCAR)
+                .withDraftIfEmpty(query.text)
         }
         _events.trySend(CharlarEvent.ModeAnnounced(EffortMode.BUSCAR))
         run(blockId, EffortMode.BUSCAR, query.text)
@@ -174,6 +180,7 @@ class CharlarViewModel(
     }
 
     private fun run(blockId: Int, mode: EffortMode, text: String) {
+        running?.cancel()
         _state.update {
             it.withBody(blockId, BlockBody.Searching(skeleton = false)).copy(busy = true)
         }
@@ -192,7 +199,9 @@ class CharlarViewModel(
             // The phases arrive off the main thread: they only update the state.
             val answer = versionOrNull()?.let { version ->
                 router.route(mode, text, version) { phase ->
-                    _state.update { it.withBody(blockId, BlockBody.Waiting(phase)) }
+                    _state.update {
+                        if (isActive) it.withBody(blockId, BlockBody.Waiting(phase)) else it
+                    }
                 }
             }
             skeleton?.cancel()
