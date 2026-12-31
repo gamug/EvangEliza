@@ -115,7 +115,7 @@ Release 1 exit criteria: search meets the top-5 quality metric on the Spanish te
 
 - Gradle modules: `app` (Android, packages `ui`, `domain`, `data`), `core` (pure Kotlin/JVM, no Android dependency: tokenizer, CSV parser, text normalizer, index file format, vector scan, hybrid ranking), and `index-builder` (Kotlin/JVM, offline, never shipped). `app` and `index-builder` depend on `core`. `ui` depends on `domain`, `data` implements the `domain` interfaces, and `domain` imports neither `android`, `androidx`, nor `data`. The `core` module and its placement are decided by adr-013 (constitution 1.1.1, Project structure).
 - Storage: Room schema v1 holds the Bible text and every Release 1 user table (adr-003, adr-009), and the schema JSON is exported and committed. The vector index files follow the format ADR of WI-021 (adr-004). Model loading, index scans, imports, and downloads run off the UI thread.
-- Network: only the selected LLM provider (adr-007) and the public vector host (adr-006). Every call has explicit timeouts and bounded retries with exponential backoff.
+- Network: only the selected LLM provider (adr-007) and the public vector host (adr-006). Every call has explicit timeouts; downloads use bounded retries with exponential backoff, and Buscar en detalle has no automatic retry (adr-024).
 - Dependencies: no library is added without the approval and ADR named in its Work Item.
 
 ### Release 1 verification
