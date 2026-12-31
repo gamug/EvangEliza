@@ -206,6 +206,20 @@ class SavedChatsTest {
     }
 
     @Test
+    fun deletingAChatThatIsAlreadyGoneSaysGoneAndAnnouncesNothing() = runTest {
+        val id = (savedChats.add(null, exchange()) as SaveOutcome.Saved).conversationId
+        val seen = mutableListOf<Deletion>()
+        val collector = launch { savedChats.deletions.collect { seen.add(it) } }
+        runCurrent()
+
+        assertEquals(ChangeOutcome.Gone, savedChats.delete(id + 1))
+        runCurrent()
+        collector.cancel()
+
+        assertEquals(emptyList<Deletion>(), seen)
+    }
+
+    @Test
     fun aFailedDeletionKeepsEverythingAndAnnouncesNothing() = runTest {
         savedChats.add(null, exchange())
         repository.failure = ErrorCode.STORAGE

@@ -83,9 +83,12 @@ class SavedChats(
         }
 
     suspend fun delete(id: Long): ChangeOutcome = guarded("delete", ChangeOutcome::Failed) {
-        repository.delete(id)
-        _deletions.emit(Deletion.One(id))
-        ChangeOutcome.Done
+        if (repository.delete(id)) {
+            _deletions.emit(Deletion.One(id))
+            ChangeOutcome.Done
+        } else {
+            ChangeOutcome.Gone
+        }
     }
 
     suspend fun deleteAll(): ChangeOutcome = guarded("delete_all", ChangeOutcome::Failed) {
