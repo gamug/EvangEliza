@@ -21,7 +21,7 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 
 - **FR:** FR-021
 - **Tasks:** TASK-184, TASK-185, TASK-105, TASK-106, TASK-190, TASK-107, TASK-191, TASK-108, TASK-192
-- **Acceptance criteria:** AC-FR014-03, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02, AC-FR049-03
+- **Acceptance criteria:** AC-FR013-01, AC-FR014-03, AC-FR017-01, AC-FR018-01, AC-FR019-01, AC-FR020-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR045-02, AC-FR049-02, AC-FR049-03, AC-FR051-01, AC-FR051-03
 - **PRs:** #147, #148, #149, #150, #152, #153, #154, #155, #156, #157
 - **Completed:** 2026-12-31
 - **Evidence:** Buscar en detalle works end to end: the privacy notice, the three waiting phases, the checked answer, the citation preview, the answer sheet with Copiar and Compartir, every failure banner with its buttons, repair of a failed search install on Reintentar (TASK-191, adr-024 respected), and Preguntar a la IA from the verse menu (TASK-108). TASK-192 reads separate verses in a question. Each pull request passed the gate, gitleaks and the three CI checks after two review rounds; the instrumented tests ran on the read-only AVD (API 26, port 5580).

@@ -407,7 +407,7 @@ class QuestionReferencesTest {
     }
 
     @Test
-    fun aCommaInProseAddsNothing() = runTest {
+    fun aCommaInProseAddsOnlyAFittingNumber() = runTest {
         val john316 = listOf(id(JOHN, 3, 16))
 
         assertEquals(john316, read("Juan 3:16, creo que sí"))
@@ -423,6 +423,7 @@ class QuestionReferencesTest {
 
         assertEquals(john316, read("Juan 3:16, 2"))
         assertEquals(john316, read("Juan 3:16, 16"))
+        assertEquals(john316, read("Juan 3:16, 16, 17"))
         assertEquals(john316, read("Juan 3:16, 19-18"))
     }
 
