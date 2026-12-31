@@ -9,12 +9,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -34,6 +36,7 @@ import org.junit.Test
 private const val TITLE = "Chats guardados"
 private const val FAITH = "¿Qué es la fe?"
 private const val GRACE = "¿Qué es la gracia?"
+private const val FOLLOW_UP = "�Y la esperanza?"
 private const val HISTORY_MENU = "Abrir historial y marcadores"
 
 /** S-16 in the shell: the drawer of the saved chats opens from Charlar and takes the chat in and out (AC-FR034-01). */
@@ -89,6 +92,7 @@ class SavedChatsDrawerTest {
     @Test
     fun anOpenedChatClosesTheDrawerAndShowsItsLastMessage() {
         chats.ask(FAITH)
+        chats.ask(FOLLOW_UP)
         chats.openDrawer()
         composeRule.onNodeWithText("Nuevo chat").performClick()
         chats.ask(GRACE)
@@ -98,10 +102,16 @@ class SavedChatsDrawerTest {
         composeRule.onNode(chats.row(FAITH)).performClick()
 
         composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithTag(CharlarTags.BUBBLE).fetchSemanticsNodes().size == 1
+            composeRule.onAllNodesWithTag(CharlarTags.BUBBLE).fetchSemanticsNodes().any {
+                it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
+                    text.text == FOLLOW_UP
+                } ==
+                    true
+            }
         }
         assertClosed()
-        composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertTextContains(FAITH)
+        // The log scrolls to the end: the last question is on screen, and the other chat's last one is not.
+        composeRule.onAllNodesWithTag(CharlarTags.BUBBLE).onLast().assertTextContains(FOLLOW_UP)
     }
 
     @Test
@@ -118,12 +128,24 @@ class SavedChatsDrawerTest {
     }
 
     @Test
-    fun aChatSavedAsItWasAskedShowsInTheListMarkedAsOpen() {
+    fun aSavedChatShowsMarkedAsOpenAndIsReadAsOpen() {
         chats.ask(FAITH)
         chats.openDrawer()
         chats.waitForRow(FAITH)
 
         composeRule.onNode(chats.row(FAITH)).assertIsSelected()
+        composeRule.onNode(chats.row("Chat abierto. $FAITH")).assertExists()
+    }
+
+    @Test
+    fun openingTheDrawerHidesTheKeyboardAndTakesTheFocusOutOfTheField() {
+        composeRule.onNodeWithTag(CharlarTags.FIELD).performClick()
+        composeRule.onNodeWithTag(CharlarTags.FIELD).assertIsFocused()
+
+        chats.openDrawerWithKeyboardUp()
+
+        composeRule.onNodeWithTag(CharlarTags.FIELD).assertIsNotFocused()
+        composeRule.waitUntil(5_000) { !chats.keyboardShows() }
     }
 
     @Test

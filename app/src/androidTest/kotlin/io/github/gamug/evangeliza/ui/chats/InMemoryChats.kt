@@ -9,6 +9,7 @@ import io.github.gamug.evangeliza.domain.chats.OpenedChat
 import io.github.gamug.evangeliza.domain.chats.SavedConversation
 import io.github.gamug.evangeliza.domain.chats.SavedExchange
 import io.github.gamug.evangeliza.domain.search.EffortMode
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Test helper: saved chats in memory, newest first. Each of [failList], [failOpen] and [failAdd] makes that read or
@@ -18,6 +19,9 @@ class InMemoryChats : ChatRepository {
     var failList = false
     var failOpen = false
     var failAdd = false
+
+    /** A read of a chat waits for this before it answers or fails. */
+    var openGate: CompletableDeferred<Unit>? = null
     private val titles = mutableMapOf<Long, String>()
     private val modes = mutableMapOf<Long, EffortMode>()
     private val updated = mutableMapOf<Long, Long>()
@@ -42,6 +46,7 @@ class InMemoryChats : ChatRepository {
     }
 
     override suspend fun open(id: Long): OpenedChat? {
+        openGate?.await()
         if (failOpen) throw DomainException(ErrorCode.STORAGE, "read failed")
         if (id !in titles) return null
         val messages = rows.getValue(id).sortedBy { it.position }

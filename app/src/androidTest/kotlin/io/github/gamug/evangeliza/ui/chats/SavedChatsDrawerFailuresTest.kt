@@ -1,19 +1,26 @@
 package io.github.gamug.evangeliza.ui.chats
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.gamug.evangeliza.ui.charlar.CharlarTags
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -90,13 +97,58 @@ class SavedChatsDrawerFailuresTest {
         harness.chats.failAdd = true
         harness.ask(FAITH)
         harness.waitForText(SAVE_FAILED)
+        val inDrawer = hasText(SAVE_FAILED) and hasAnyAncestor(hasTestTag(SAVED_CHATS_PANEL_TAG))
 
         harness.openDrawer()
+        harness.waitFor(inDrawer)
         waitForCount(SAVE_FAILED, 1)
 
         composeRule.onNodeWithContentDescription("Cerrar").performClick()
         waitForCount(TITLE, 0)
         waitForCount(SAVE_FAILED, 1)
+        composeRule.onAllNodes(inDrawer).assertCountEquals(0)
+    }
+
+    @Test
+    fun closingTheDrawerWhileAChatOpensDoesNotCancelTheOpening() {
+        openWithTwoChats()
+        val gate = CompletableDeferred<Unit>()
+        harness.chats.openGate = gate
+
+        composeRule.onNode(harness.row(FAITH)).performClick()
+        composeRule.onNodeWithContentDescription("Cerrar").performClick()
+        waitForCount(TITLE, 0)
+        gate.complete(Unit)
+
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodesWithTag(CharlarTags.BUBBLE).fetchSemanticsNodes().let {
+                it.size == 1 && it.single().config.getOrNull(SemanticsProperties.Text)
+                    ?.any { text -> text.text == FAITH } == true
+            }
+        }
+    }
+
+    @Test
+    fun aFailureAfterTheDrawerClosedShowsOverTheFieldWithReintentarNotInTheDrawer() {
+        openWithTwoChats()
+        val gate = CompletableDeferred<Unit>()
+        harness.chats.openGate = gate
+        harness.chats.failOpen = true
+
+        composeRule.onNode(harness.row(FAITH)).performClick()
+        composeRule.onNodeWithContentDescription("Cerrar").performClick()
+        waitForCount(TITLE, 0)
+        gate.complete(Unit)
+        harness.waitForText(OPEN_FAILED)
+
+        composeRule.onAllNodesWithText(OPEN_FAILED).assertCountEquals(1)
+        composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertTextContains(GRACE)
+        harness.chats.failOpen = false
+        composeRule.onNodeWithText("Reintentar").performClick()
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodesWithText(OPEN_FAILED).fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithTag(CharlarTags.BUBBLE).assertTextContains(FAITH)
     }
 
     @Test

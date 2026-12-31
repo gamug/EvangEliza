@@ -1,6 +1,7 @@
 package io.github.gamug.evangeliza.ui.chats
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -11,7 +12,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.gamug.evangeliza.core.bible.VerseId
@@ -84,9 +87,12 @@ class ChatsHarness(private val rule: AndroidComposeTestRule<*, ComponentActivity
 
     /** Types [question] and sends it; returns when its answer is on the screen. */
     fun ask(question: String) {
-        rule.onNodeWithTag(CharlarTags.FIELD).performTextInput(question)
+        val answered = rule.onAllNodesWithTag(CharlarTags.RESULTS).fetchSemanticsNodes().size
+        rule.onNodeWithTag(CharlarTags.FIELD).performTextReplacement(question)
         rule.onNodeWithTag(CharlarTags.SEND).performClick()
-        waitForTag(CharlarTags.RESULTS)
+        rule.waitUntil(WAIT_MILLIS) {
+            rule.onAllNodesWithTag(CharlarTags.RESULTS).fetchSemanticsNodes().size > answered
+        }
         hideKeyboard()
     }
 
@@ -108,6 +114,21 @@ class ChatsHarness(private val rule: AndroidComposeTestRule<*, ComponentActivity
     fun openDrawer() {
         rule.onNodeWithContentDescription(MENU).performClick()
         rule.waitForIdle()
+    }
+
+    /** Opens the drawer with the keyboard up, through the action: a tap is out of reach when the window pans. */
+    fun openDrawerWithKeyboardUp() {
+        rule.onNodeWithContentDescription(MENU).performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+    }
+
+    fun keyboardShows(): Boolean {
+        val root = ViewCompat.getRootWindowInsets(rule.activity.window.decorView)
+        return root?.isVisible(WindowInsetsCompat.Type.ime()) == true
+    }
+
+    fun waitFor(matcher: SemanticsMatcher) {
+        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
     fun waitForTag(tag: String) {
