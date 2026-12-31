@@ -82,7 +82,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-106 — Add the citation preview and the answer sheet
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-105
 - **Acceptance criteria:** AC-FR019-01, AC-FR020-01

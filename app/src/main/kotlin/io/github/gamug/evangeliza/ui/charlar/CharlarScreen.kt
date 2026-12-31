@@ -68,6 +68,24 @@ fun CharlarScreen(
         ComposeField(state, actions, fieldFocus)
         ModeListBox(state.mode, actions.onSelectMode)
         if (announcement.isNotEmpty()) Announcement(announcement)
+        ChatSheets(state, actions.banner.sheet)
+    }
+}
+
+/** The sheet over the chat, if one is open and its answer is still there. */
+@Composable
+private fun ChatSheets(state: CharlarUiState, actions: SheetActions) {
+    val sheet = state.sheet ?: return
+    val block = state.block(sheet.blockId)
+    val body = block?.body as? BlockBody.Answer
+    if (block != null && body != null) {
+        when (sheet) {
+            is ChatSheet.Preview -> CitationPreview(block, body.books, sheet.citation, actions)
+
+            is ChatSheet.Answer -> state.query(block.queryId)?.let {
+                AnswerSheet(block, it.text, actions)
+            }
+        }
     }
 }
 

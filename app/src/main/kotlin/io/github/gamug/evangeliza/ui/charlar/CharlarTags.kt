@@ -47,6 +47,18 @@ object CharlarTags {
     const val TRUNCATED = "charlar_truncated"
     const val NO_VERSES = "charlar_no_verses"
 
+    /** The "Acciones de la respuesta" button at the end of an answer. */
+    const val ANSWER_ACTIONS = "charlar_answer_actions"
+    const val PREVIEW = "charlar_preview"
+    const val PREVIEW_CLOSE = "charlar_preview_close"
+    const val PREVIEW_TEXT = "charlar_preview_text"
+    const val PREVIEW_OPEN = "charlar_preview_open"
+    const val ANSWER_SHEET = "charlar_answer_sheet"
+    const val ANSWER_SHEET_CLOSE = "charlar_answer_sheet_close"
+    const val ANSWER_SHEET_QUESTION = "charlar_answer_sheet_question"
+    const val ANSWER_SHEET_COPY = "charlar_answer_sheet_copy"
+    const val ANSWER_SHEET_SHARE = "charlar_answer_sheet_share"
+
     /** The text of the card of [id]. */
     fun card(id: VerseId): String = "charlar_card_${id.book}_${id.chapter}_${id.verse}"
 

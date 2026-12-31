@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -34,17 +36,20 @@ import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.charlar.AnswerBlock
 import io.github.gamug.evangeliza.domain.charlar.AnswerPart
 import io.github.gamug.evangeliza.domain.charlar.AnswerSection
+import io.github.gamug.evangeliza.domain.charlar.CheckedAnswer
 import io.github.gamug.evangeliza.domain.charlar.Citation
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 
 /**
  * The answer of Buscar en detalle (FR-022, AC-FR019-01, AC-FR020-01): the label, the sections in the order of the
- * model, the note of the dropped citations and the line of a cut answer. It uses the whole width.
+ * model, the note of the dropped citations, the line of a cut answer and the foot with "Acciones de la respuesta".
+ * It uses the whole width.
  */
 @Composable
 internal fun AnswerView(
     body: BlockBody.Answer,
     onOpenCitation: (Citation) -> Unit,
+    onOpenActions: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val answer = body.answer
@@ -54,10 +59,57 @@ internal fun AnswerView(
             .testTag(CharlarTags.ANSWER),
         verticalArrangement = Arrangement.spacedBy(SPACE_MD)
     ) {
-        AnswerLabel()
-        answer.sections.forEach { SectionView(it, body.books, onOpenCitation) }
+        AnswerContent(answer, body.books, onOpenCitation)
         if (answer.dropped > 0) DroppedNote(answer.dropped)
         if (answer.truncated) TruncatedLine()
+        AnswerFoot(onOpenActions)
+    }
+}
+
+/**
+ * The label and the sections of [answer], in the order of the model. The chips open their preview through
+ * [onOpenCitation]; null makes them plain labels (the sheet of the answer).
+ */
+@Composable
+internal fun AnswerContent(
+    answer: CheckedAnswer,
+    books: Map<Int, String>,
+    onOpenCitation: ((Citation) -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SPACE_MD)
+    ) {
+        AnswerLabel()
+        answer.sections.forEach { SectionView(it, books, onOpenCitation) }
+    }
+}
+
+/** The foot of every answer: one 48 dp button, at the end, that opens the sheet of the answer. */
+@Composable
+private fun AnswerFoot(onOpen: () -> Unit) {
+    val name = stringResource(R.string.charlar_answer_actions)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SPACE_LG),
+        horizontalArrangement = Arrangement.End
+    ) {
+        IconButton(
+            onClick = onOpen,
+            modifier = Modifier
+                .size(TARGET)
+                .testTag(CharlarTags.ANSWER_ACTIONS)
+                .semantics { contentDescription = name }
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_more),
+                contentDescription = null,
+                tint = EvangelizaTheme.colors.ink,
+                modifier = Modifier.size(ICON)
+            )
+        }
     }
 }
 
@@ -87,7 +139,7 @@ private fun AnswerLabel() {
 private fun SectionView(
     section: AnswerSection,
     books: Map<Int, String>,
-    onOpen: (Citation) -> Unit
+    onOpen: ((Citation) -> Unit)?
 ) {
     val bodyStyle = EvangelizaTheme.textStyles.body
     when (section.part) {
@@ -115,7 +167,7 @@ private fun Blocks(
     blocks: List<AnswerBlock>,
     books: Map<Int, String>,
     style: TextStyle,
-    onOpen: (Citation) -> Unit
+    onOpen: ((Citation) -> Unit)?
 ) {
     blocks.forEach { block ->
         Column(verticalArrangement = Arrangement.spacedBy(SPACE_SM)) {
@@ -147,7 +199,7 @@ private fun TraditionsCard(
     blocks: List<AnswerBlock>,
     books: Map<Int, String>,
     style: TextStyle,
-    onOpen: (Citation) -> Unit
+    onOpen: ((Citation) -> Unit)?
 ) {
     val colors = EvangelizaTheme.colors
     val shape = RoundedCornerShape(RADIUS_MD)
@@ -255,7 +307,7 @@ private fun DetailsButton(open: Boolean, onChange: (Boolean) -> Unit) {
 
 /** The answer was cut by the provider; there is no Reintentar (the Reader asks again in the field). */
 @Composable
-private fun TruncatedLine() {
+internal fun TruncatedLine() {
     val colors = EvangelizaTheme.colors
     Row(
         modifier = Modifier
