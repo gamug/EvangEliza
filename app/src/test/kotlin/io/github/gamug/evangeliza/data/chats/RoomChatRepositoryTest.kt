@@ -318,6 +318,40 @@ class RoomChatRepositoryTest {
     }
 
     @Test
+    fun theLastPositionCountsAnUnknownRoleAndTheNextAddAfterItSucceeds() = runBlocking {
+        val id = create()
+        execute(
+            "INSERT INTO message(conversation_id, position, role, content, created_at) " +
+                "VALUES($id, 5, 'sistema', 'Texto secreto', 1)"
+        )
+
+        val opened = requireNotNull(repository.open(id))
+
+        assertEquals(listOf(0, 1), opened.messages.map { it.position })
+        assertEquals(5, opened.lastPosition)
+        val next = opened.lastPosition + 1
+        val added = repository.add(
+            id,
+            exchange(messages = listOf(question(next), answer(next + 1))),
+            11
+        )
+        assertEquals(AddResult.Added(id), added)
+        assertEquals(
+            listOf(0, 1, 6, 7),
+            requireNotNull(repository.open(id)).messages.map {
+                it.position
+            }
+        )
+    }
+
+    @Test
+    fun theLastPositionIsTheHighestOfAChatWithKnownRoles() = runBlocking {
+        val id = create()
+
+        assertEquals(1, requireNotNull(repository.open(id)).lastPosition)
+    }
+
+    @Test
     fun anUnknownModeReadsAsBuscarAndIsNotKnown() = runBlocking {
         val id = create()
         execute("UPDATE conversation SET mode = 'modo_del_futuro' WHERE id = $id")

@@ -7,7 +7,7 @@ import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.chats.AskedQuestion
-import io.github.gamug.evangeliza.domain.chats.SavedChats
+import io.github.gamug.evangeliza.domain.chats.ChatStore
 import io.github.gamug.evangeliza.domain.chats.exchangeOf
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.search.EffortMode
@@ -46,7 +46,7 @@ class CharlarViewModel(
     private val version: CurrentVersion,
     vectorDownloads: VectorDownloads,
     private val aiNotice: AiNotice,
-    savedChats: SavedChats,
+    store: ChatStore,
     private val display: BuscarDisplay = BuscarDisplay()
 ) : ViewModel() {
     private val _state = MutableStateFlow(CharlarUiState())
@@ -64,7 +64,13 @@ class CharlarViewModel(
     internal val sheet = ChatSheetModel(_state)
 
     /** The open chat: its message ids, its saving and the notice "No se pudo guardar". */
-    internal val chat = OpenChatModel(_state, savedChats, viewModelScope) { running?.cancel() }
+    internal val chat = OpenChatModel(
+        _state,
+        store,
+        viewModelScope,
+        cancelRun = { running?.cancel() },
+        send = { _events.trySend(it) }
+    )
 
     init {
         viewModelScope.launch {

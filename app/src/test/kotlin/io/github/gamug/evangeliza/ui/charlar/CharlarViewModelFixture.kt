@@ -10,7 +10,9 @@ import io.github.gamug.evangeliza.domain.charlar.CheckedAnswer
 import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.charlar.EffortRouting
+import io.github.gamug.evangeliza.domain.chats.ChatStore
 import io.github.gamug.evangeliza.domain.chats.HistorySetting
+import io.github.gamug.evangeliza.domain.chats.OpenSavedChat
 import io.github.gamug.evangeliza.domain.chats.SavedChats
 import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
@@ -32,6 +34,7 @@ import io.github.gamug.evangeliza.testing.bookInfo
 import io.github.gamug.evangeliza.testing.fakeVersion
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -141,6 +144,10 @@ abstract class CharlarViewModelFixture {
         HistorySetting(FakeSettingsRepository(), RedactingLogger(RecordingLogSink()))
     internal val savedChats =
         SavedChats(chats, saveSwitch, RedactingLogger(RecordingLogSink())) { SAVED_AT }
+    internal val store = ChatStore(
+        savedChats,
+        OpenSavedChat(chats, reading, RedactingLogger(RecordingLogSink()), Dispatchers.Unconfined)
+    )
 
     internal fun TestScope.viewModel(): CharlarViewModel {
         val viewModel = CharlarViewModel(
@@ -148,7 +155,7 @@ abstract class CharlarViewModelFixture {
             version = CurrentVersion(ResolveReadingVersion(reading, active), active),
             vectorDownloads = downloads,
             aiNotice = notice,
-            savedChats = savedChats,
+            store = store,
             display = BuscarDisplay(skeletonDelay = SKELETON_MILLIS.milliseconds)
         )
         advanceUntilIdle()

@@ -18,6 +18,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.gamug.evangeliza.AppContainer
 import io.github.gamug.evangeliza.R
 import io.github.gamug.evangeliza.domain.AppLogger
+import io.github.gamug.evangeliza.domain.chats.ChatStore
+import io.github.gamug.evangeliza.domain.chats.OpenSavedChat
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.ui.navigation.CharlarNavigation
 import io.github.gamug.evangeliza.ui.navigation.CharlarScreens
@@ -45,7 +47,15 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
             ),
             vectorDownloads = container.vectorDownloads,
             aiNotice = container.aiNotice,
-            savedChats = container.savedChats,
+            store = ChatStore(
+                container.savedChats,
+                OpenSavedChat(
+                    container.chats,
+                    container.readingRepository,
+                    container.logger,
+                    container.dispatchers.io
+                )
+            ),
             display = BuscarDisplay(
                 timing = BuscarTiming(container.debugDiagnostics, container.logger)
             )

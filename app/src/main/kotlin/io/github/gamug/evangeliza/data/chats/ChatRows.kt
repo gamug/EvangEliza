@@ -48,8 +48,15 @@ internal fun ChatMessage.toRow(conversationId: Long, at: Long) = MessageEntity(
 internal fun ChatMessage.verseRows(messageId: Long): List<MessageVerseEntity> =
     verses.distinct().map { MessageVerseEntity(messageId, it.toString(), versionCode.orEmpty()) }
 
-/** The messages that have a known role, in the order given; the count of the others is [skipped]. */
-internal class ReadMessages(val messages: List<ChatMessage>, val skipped: Int)
+/**
+ * The messages that have a known role, in the order given; the count of the others is [skipped]. [lastPosition] is
+ * the highest position of all the rows, or -1 when there are none.
+ */
+internal class ReadMessages(
+    val messages: List<ChatMessage>,
+    val skipped: Int,
+    val lastPosition: Int
+)
 
 internal fun readMessages(
     rows: List<MessageEntity>,
@@ -69,5 +76,5 @@ internal fun readMessages(
                 .sorted()
         )
     }
-    return ReadMessages(known, rows.size - known.size)
+    return ReadMessages(known, rows.size - known.size, rows.maxOfOrNull { it.position } ?: -1)
 }

@@ -1,6 +1,5 @@
 package io.github.gamug.evangeliza.domain.search
 
-import io.github.gamug.evangeliza.core.text.TextNormalizer
 import io.github.gamug.evangeliza.core.text.WordMarker
 
 /** Domain layer (FR-038): the verses of one version that hold every word of a query, in any order. */
@@ -11,7 +10,7 @@ class SearchExactText(private val repository: ExactTextRepository) {
         limit: Int = ExactSearchLimits.DEFAULT_LIMIT
     ): ExactSearchResult {
         require(limit >= 1) { "limit must be at least 1" }
-        val words = TextNormalizer.normalize(query).split(' ').filter { it.isNotEmpty() }.distinct()
+        val words = QueryWords.of(query)
         return when {
             words.isEmpty() -> ExactSearchResult.EMPTY
 

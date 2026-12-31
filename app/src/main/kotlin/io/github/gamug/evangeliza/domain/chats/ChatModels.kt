@@ -40,8 +40,16 @@ data class SavedConversation(
     val updatedAt: Long
 )
 
-/** A saved chat with its messages in order of position; messages of an unknown role are left out. */
-data class OpenedChat(val conversation: SavedConversation, val messages: List<ChatMessage>)
+/**
+ * A saved chat with its messages in order of position; messages of an unknown role are left out. [lastPosition] is
+ * the highest position of every row, unknown roles included, or -1 for a chat without rows: a chat that continues
+ * takes the positions after it.
+ */
+data class OpenedChat(
+    val conversation: SavedConversation,
+    val messages: List<ChatMessage>,
+    val lastPosition: Int
+)
 
 /** How adding an exchange to the store ended. */
 sealed interface AddResult {
