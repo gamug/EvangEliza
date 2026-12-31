@@ -53,7 +53,7 @@ class RoomChatRepository(private val database: EvangelizaDatabase, private val l
                 mapOf("skipped" to read.skipped)
             )
         }
-        OpenedChat(conversation.toSaved(), read.messages)
+        OpenedChat(conversation.toSaved(), read.messages, read.lastPosition)
     }
 
     override suspend fun rename(id: Long, title: String): Boolean = database.writeAtomically {

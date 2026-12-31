@@ -16,9 +16,9 @@ import io.github.gamug.evangeliza.ui.reader.menu.talkBackOn
 
 /**
  * The notice over the text field when a reply could not be saved (answer 73): "No se pudo guardar" with Reintentar,
- * the snackbar of the reader. It stays 10 seconds, or until it is closed when TalkBack is on. A new [failure] shows
- * it again; a tap on Reintentar calls [NoticeActions.onRetryFailure] and any other end calls
- * [NoticeActions.onDismissFailure].
+ * or "No se pudo abrir el chat" when a saved chat could not be opened (answer 71), the snackbar of the reader. It
+ * stays 10 seconds, or until it is closed when TalkBack is on. A new [failure] shows it again; a tap on Reintentar
+ * calls [NoticeActions.onRetryFailure] and any other end calls [NoticeActions.onDismissFailure].
  */
 @Composable
 internal fun ChatFailureNotice(
@@ -27,7 +27,9 @@ internal fun ChatFailureNotice(
     modifier: Modifier = Modifier
 ) {
     val host = remember { SnackbarHostState() }
-    val message = stringResource(R.string.charlar_save_failed)
+    val saveFailed = stringResource(R.string.charlar_save_failed)
+    val openFailed = stringResource(R.string.charlar_open_failed)
+    val message = if (failure is ChatFailure.Open) openFailed else saveFailed
     val retry = stringResource(R.string.charlar_retry)
     val talkBack = LocalContext.current.talkBackOn()
     LaunchedEffect(failure) {

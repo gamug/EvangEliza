@@ -28,13 +28,18 @@ data class CharlarUiState(
     /** The sheet that is open over the chat, if any; it belongs to the view model so it survives a rotation. */
     val sheet: ChatSheet? = null,
     /** The notice over the field when a reply could not be saved (answer 73); it outlives a change of chat. */
-    val failure: ChatFailure? = null
+    val failure: ChatFailure? = null,
+    /** Counts every saved chat that opened; the log scrolls to its last message each time it grows (answer 75). */
+    val openings: Int = 0
 )
 
 /** A failure shown as a notice with Reintentar; [attempt] grows with each one, so a repeat shows again. */
 sealed interface ChatFailure {
     /** The replies could not be saved. */
     data class Save(val attempt: Int) : ChatFailure
+
+    /** The saved chat [conversationId] could not be opened (answer 71); the current chat stays. */
+    data class Open(val conversationId: Long, val attempt: Int) : ChatFailure
 }
 
 /** A sheet over the chat (WI-031): [blockId] is the block whose answer it shows. */
@@ -120,6 +125,9 @@ sealed interface CharlarEvent {
 
     /** The answer is on the screen: it is read aloud once. */
     data object AnswerReady : CharlarEvent
+
+    /** A saved chat is open, or was tapped while open: the drawer closes. */
+    data object ChatOpened : CharlarEvent
 }
 
 /** The download card only shows in an AI mode, after the notice: Buscar needs no download. */

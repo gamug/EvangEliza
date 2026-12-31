@@ -9,6 +9,8 @@ import io.github.gamug.evangeliza.domain.chats.OpenedChat
 import io.github.gamug.evangeliza.domain.chats.SavedConversation
 import io.github.gamug.evangeliza.domain.chats.SavedExchange
 import io.github.gamug.evangeliza.domain.search.EffortMode
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.CompletableDeferred
 
 /**
@@ -27,6 +29,15 @@ class FakeChatRepository : ChatRepository {
     var gate: CompletableDeferred<Unit>? = null
     var failure: ErrorCode? = null
     var failExists = false
+
+    /** Opening fails with this code while it is set; [openGate] makes an open wait. */
+    var failOpen: ErrorCode? = null
+    var openGate: CompletableDeferred<Unit>? = null
+
+    /** The gated read ends even when its job was cancelled, like a blocking read that cannot be interrupted. */
+    var openIgnoresCancel = false
+    var opened = 0
+        private set
     private var nextId = 1L
 
     override suspend fun add(conversationId: Long?, exchange: SavedExchange, at: Long): AddResult {
@@ -49,7 +60,38 @@ class FakeChatRepository : ChatRepository {
 
     override suspend fun list(): List<SavedConversation> = emptyList()
 
-    override suspend fun open(id: Long): OpenedChat? = null
+    override suspend fun open(id: Long): OpenedChat? {
+        opened++
+        if (openIgnoresCancel) {
+            openGate?.let { gate ->
+                suspendCoroutine { next -> gate.invokeOnCompletion { next.resume(Unit) } }
+            }
+        } else {
+            openGate?.await()
+        }
+        failOpen?.let { throw DomainException(it, "read failed") }
+        if (id !in chats) return null
+        val rows = messages[id].orEmpty().sortedBy { it.position }
+        val conversation = SavedConversation(
+            id,
+            titles[id].orEmpty(),
+            modes[id] ?: EffortMode.BUSCAR,
+            modeKnown = true,
+            createdAt = 1L,
+            updatedAt = 1L
+        )
+        return OpenedChat(conversation, rows, rows.maxOfOrNull { it.position } ?: -1)
+    }
+
+    /** Stores a chat that was saved earlier; returns its id. */
+    fun seed(title: String, mode: EffortMode, rows: List<ChatMessage>): Long {
+        val id = nextId++
+        chats.add(id)
+        messages[id] = rows.toMutableList()
+        titles[id] = title
+        modes[id] = mode
+        return id
+    }
 
     override suspend fun rename(id: Long, title: String): Boolean {
         failure?.let { throw DomainException(it, "write failed") }
