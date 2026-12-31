@@ -164,6 +164,32 @@ class RoomChatRepositoryTest {
     }
 
     @Test
+    fun theVerseRowsKeepTheVersionOfTheirMessage() = runBlocking {
+        create()
+
+        val versions = database.useWriterConnection { connection ->
+            connection.usePrepared("SELECT DISTINCT version_code FROM message_verse") {
+                buildList {
+                    while (it.step()) add(it.getText(0))
+                }
+            }
+        }
+
+        assertEquals(listOf("rvg_2004"), versions)
+    }
+
+    @Test
+    fun aStoredVerseIdThatCannotBeReadIsLeftOutAndTheChatStillOpens() = runBlocking {
+        val id = create()
+        execute(
+            "INSERT INTO message_verse (message_id, verse_id, version_code) " +
+                "SELECT id, 'not-a-verse', 'rvg_2004' FROM message WHERE role = 'assistant'"
+        )
+
+        assertEquals(listOf(john316), requireNotNull(repository.open(id)).messages[1].verses)
+    }
+
+    @Test
     fun anAnswerCitingTheSameVerseTwiceSavesWithoutAKeyError() = runBlocking {
         val id = create(
             exchange = exchange(messages = listOf(question(0), answer(1, john316, john316)))
