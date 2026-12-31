@@ -93,7 +93,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-190 — Record adr-024 for what Buscar en detalle sends
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-031
 - **Depends on:** TASK-185
 - **Acceptance criteria:** AC-FR018-01, AC-FR049-02

@@ -1003,10 +1003,10 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 
 ### `adr-024`: Limit what Buscar en detalle sends to the AI provider, with no automatic retry
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Proposed on**: 2026-12-30
-- **Approved by**: N/A
-- **Approved on**: N/A
+- **Approved by**: gamug
+- **Approved on**: 2026-12-30
 - **Rejected by**: N/A
 - **Rejected on**: N/A
 - **Rejection reason**: N/A
