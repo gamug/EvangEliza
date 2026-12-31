@@ -59,6 +59,7 @@ internal class OpenChatModel(
 
     /** Opens an empty chat: the question that runs stops and is not saved, and the field takes [draft] (answer 74). */
     fun startNew(mode: EffortMode, draft: String) {
+        opening?.cancel()
         cancelRun()
         session = OpenChatSession(savedChats, conversationId = null)
         state.update {
@@ -83,11 +84,11 @@ internal class OpenChatModel(
      * replaces one that still waits. The chat that is open only sends the event.
      */
     fun open(id: Long) {
+        opening?.cancel()
         if (id == session.conversationId) {
             send(CharlarEvent.ChatOpened)
             return
         }
-        opening?.cancel()
         opening = scope.launch {
             queue.withLock {
                 val outcome = store.opener(id)
@@ -98,7 +99,8 @@ internal class OpenChatModel(
                     ids = maxOf(ids, outcome.chat.lastPosition + 1)
                     state.update { it.opened(outcome.chat) }
                     send(CharlarEvent.ChatOpened)
-                } else {
+                } else if (state.value.failure !is ChatFailure.Save) {
+                    // A notice of a save stays (answer 77); the code of this failure is only logged by the opener.
                     state.update { it.copy(failure = ChatFailure.Open(id, ++attempts)) }
                 }
             }

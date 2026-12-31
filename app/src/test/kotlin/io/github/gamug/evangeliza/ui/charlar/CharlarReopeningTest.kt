@@ -224,6 +224,74 @@ class CharlarReopeningTest : CharlarViewModelFixture() {
     }
 
     @Test
+    fun tappingTheOpenChatCancelsAnOpeningThatStillWaits() = runTest {
+        val viewModel = opened()
+        send(viewModel, "uno")
+        val other = seedChat("otro")
+        val gate = CompletableDeferred<Unit>()
+        chats.gate = gate
+        send(viewModel, "dos")
+
+        viewModel.chat.open(other)
+        advanceUntilIdle()
+        viewModel.chat.open(1L)
+        advanceUntilIdle()
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf("uno", "dos"), viewModel.texts())
+        assertEquals(0, viewModel.state.value.openings)
+        send(viewModel, "tres")
+        assertEquals(listOf(0, 1, 2, 3, 4, 5), chats.messages.getValue(1L).map { it.position })
+    }
+
+    @Test
+    fun aNewChatCancelsAnOpeningThatStillWaits() = runTest {
+        val viewModel = opened()
+        send(viewModel, "uno")
+        val other = seedChat("otro")
+        val gate = CompletableDeferred<Unit>()
+        chats.gate = gate
+        send(viewModel, "dos")
+
+        viewModel.chat.open(other)
+        advanceUntilIdle()
+        viewModel.chat.newChat()
+        advanceUntilIdle()
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(emptyList<String>(), viewModel.texts())
+        assertEquals(0, viewModel.state.value.openings)
+        assertEquals(listOf(0, 1, 2, 3), chats.messages.getValue(1L).map { it.position })
+    }
+
+    @Test
+    fun aFailedOpenKeepsTheSaveNoticeAndReintentarStillSaves() = runTest {
+        chats.failure = ErrorCode.STORAGE
+        val viewModel = opened()
+        send(viewModel, "uno")
+        val before = viewModel.state.value.failure
+        assertEquals(ChatFailure.Save(1), before)
+        val other = seedChat("otro")
+        chats.failOpen = ErrorCode.STORAGE
+
+        open(viewModel, other)
+
+        assertEquals(before, viewModel.state.value.failure)
+        assertEquals(listOf("uno"), viewModel.texts())
+
+        chats.failure = null
+        chats.failOpen = null
+        viewModel.chat.retryFailure()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.failure)
+        val created = (chats.chats - other).single()
+        assertEquals(listOf(0, 1), chats.messages.getValue(created).map { it.position })
+    }
+
+    @Test
     fun tappingTheOpenChatOnlySendsTheEvent() = runTest {
         val viewModel = opened()
         val seen = events(viewModel)

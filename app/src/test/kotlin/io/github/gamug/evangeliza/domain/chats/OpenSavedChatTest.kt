@@ -37,6 +37,7 @@ private const val OTHER = "rv_1909"
 private val version = versionInfo(RVG)
 private val books = mapOf(1 to "Génesis", 19 to "Salmos", 43 to "Juan", 49 to "Efesios")
 private val LIGHT = VerseId(1, 1, 3)
+private val JOHN_3_1 = VerseId(43, 3, 1)
 private val JOHN_3_16 = VerseId(43, 3, 16)
 private val JOHN_3_17 = VerseId(43, 3, 17)
 
@@ -46,6 +47,7 @@ private val bibleVerses = listOf(
     Verse(LIGHT, "And God said, Let there be light: and there was light."),
     Verse(VerseId(19, 23, 1), "The LORD is my shepherd; I shall not want."),
     Verse(VerseId(19, 23, 2), "He maketh me to lie down in green pastures."),
+    Verse(JOHN_3_1, "Había un hombre de los fariseos."),
     Verse(JOHN_3_16, "Dios amó al mundo."),
     Verse(JOHN_3_17, "Dios no envió a su Hijo para condenar."),
     Verse(VerseId(43, 1, 1), "In the beginning was the Word, and the Word was with God."),
@@ -171,6 +173,22 @@ class OpenSavedChatTest {
         assertEquals(items, restored.items)
         assertFalse(restored.cutOff)
         assertEquals(version, restored.version)
+    }
+
+    @Test
+    fun aChapterReferenceReopensAtItsFirstStoredVerse() = runTest {
+        val first = item(JOHN_3_1, textOf(JOHN_3_1), null)
+        val items = listOf(first, item(JOHN_3_16, textOf(JOHN_3_16), null))
+        val original = BuscarResult.Reference(version, PassageTarget(43, 3, null), items, false, 15)
+        val id = store(
+            exchangeOf(asked(EffortMode.BUSCAR, "Juan 3"), EffortAnswer.Buscar(original), RVG)
+        )
+
+        val answer = reopened(id).exchanges.single().reply?.answer as EffortAnswer.Buscar
+        val restored = answer.result as BuscarResult.Reference
+
+        assertEquals(PassageTarget(43, 3, 1), restored.open)
+        assertEquals(items, restored.items)
     }
 
     @Test
