@@ -30,6 +30,7 @@ import io.github.gamug.evangeliza.ui.settings.isLargeText
 import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
 
 const val SAVED_CHATS_LIST_TAG = "saved_chats_list"
+const val SAVED_CHATS_PANEL_TAG = "saved_chats_panel"
 
 private val BORDER = Dp(value = 1f)
 private val ROW_HEIGHT = Dp(value = 64f)
@@ -69,7 +70,7 @@ fun SavedChatsPanel(
             HorizontalDivider(thickness = BORDER, color = EvangelizaTheme.colors.line)
             SaveHistoryRow(state.saving, actions.onSaving)
         }
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().testTag(SAVED_CHATS_PANEL_TAG)) {
             DrawerHead(stringResource(R.string.saved_chats_title), actions.onClose)
             HorizontalDivider(thickness = BORDER, color = EvangelizaTheme.colors.line)
             NewChatRow(actions.onNew)

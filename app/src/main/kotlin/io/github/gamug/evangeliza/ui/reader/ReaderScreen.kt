@@ -220,7 +220,11 @@ private fun TopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Without a history the empty room keeps the title centred.
-        if (onOpenHistory == null) Spacer(Modifier.width(TARGET)) else MenuButton(onOpenHistory)
+        if (onOpenHistory == null) {
+            Spacer(Modifier.width(TARGET))
+        } else {
+            MenuButton(stringResource(R.string.reader_menu_a11y), onOpenHistory)
+        }
         TitleBlock(
             title = title,
             version = chapter?.version?.name,
@@ -237,10 +241,9 @@ private fun TopBar(
     HorizontalDivider(thickness = BORDER, color = colors.line)
 }
 
-/** Opens the drawer with the history (S-06). */
+/** The menu button of a top bar, which opens a drawer: the history of the reader (S-06) or the chats of Charlar. */
 @Composable
-private fun MenuButton(onClick: () -> Unit) {
-    val label = stringResource(R.string.reader_menu_a11y)
+internal fun MenuButton(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(TARGET)

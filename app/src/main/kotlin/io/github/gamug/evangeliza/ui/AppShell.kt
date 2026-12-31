@@ -3,17 +3,10 @@ package io.github.gamug.evangeliza.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DrawerState
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
@@ -21,6 +14,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.gamug.evangeliza.ui.navigation.AppNavHost
+import io.github.gamug.evangeliza.ui.navigation.CharlarDrawer
 import io.github.gamug.evangeliza.ui.navigation.EvangelizaTabBar
 import io.github.gamug.evangeliza.ui.navigation.LeerScreens
 import io.github.gamug.evangeliza.ui.navigation.OtherTabScreens
@@ -31,8 +25,6 @@ import io.github.gamug.evangeliza.ui.navigation.TabPlaceholder
 import io.github.gamug.evangeliza.ui.navigation.TopLevelTab
 import io.github.gamug.evangeliza.ui.navigation.navigateToTab
 import io.github.gamug.evangeliza.ui.navigation.topLevelTab
-import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
-import kotlinx.coroutines.launch
 
 @Composable
 fun AppShell(
@@ -43,73 +35,36 @@ fun AppShell(
     otherScreens: OtherTabScreens = OtherTabScreens()
 ) {
     val entry by navController.currentBackStackEntryAsState()
-    val selected = entry?.destination.topLevelTab()
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
+    val drawer = rememberShellDrawerState()
     val links = rememberSaveable(saver = ShellLinks.Saver) { ShellLinks() }
-    val shell = remember(leerScreens, otherScreens, drawerState, scope, links) {
+    val hasChatDrawer = otherScreens.charlar != null
+    val shell = remember(leerScreens, otherScreens, drawer, links) {
         ShellScreens(
             leer = leerScreens,
             ajustes = otherScreens.ajustes,
-            openLeerDrawer = { scope.launch { drawerState.open() } },
+            openLeerDrawer = { drawer.open(TopLevelTab.Leer) },
             charlar = otherScreens.charlar,
-            links = links
+            links = links,
+            charlarDrawer = CharlarDrawer(
+                open = if (hasChatDrawer) ({ drawer.open(TopLevelTab.Charlar) }) else null,
+                close = drawer::close,
+                isOpen = drawer::isOpen
+            )
         )
-    }
-    // The drawer belongs to the Leer tab: another tab closes it at once.
-    LaunchedEffect(selected) {
-        if (selected != TopLevelTab.Leer) drawerState.snapTo(DrawerValue.Closed)
     }
     val content: @Composable () -> Unit = {
         ShellScaffold(modifier, navController, tabContent, shell, entry)
     }
-    if (leerScreens == null) {
+    if (leerScreens == null && otherScreens.charlar == null) {
         content()
     } else {
-        val owner = if (selected == TopLevelTab.Leer) leerGraphEntry(navController, entry) else null
-        ModalNavigationDrawer(
-            drawerContent = {
-                DrawerSheet(drawerState) { open ->
-                    if (owner != null) {
-                        leerScreens.Drawer(
-                            owner = owner,
-                            open = open,
-                            onClose = { scope.launch { drawerState.close() } }
-                        )
-                    }
-                }
-            },
-            drawerState = drawerState,
-            // Closed, the edge drag must not take the chapter swipe of the reader.
-            gesturesEnabled = drawerState.isOpen,
-            content = content
+        ShellDrawer(
+            drawer,
+            navController,
+            entry,
+            DrawerScreens(leerScreens, otherScreens.charlar),
+            content
         )
-        // It must stay after AppNavHost: the callback registered last handles back first.
-        BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
-    }
-}
-
-// The entry of the Leer graph, which owns what the reader and the drawer share.
-private fun leerGraphEntry(navController: NavHostController, current: NavBackStackEntry?) =
-    if (current ==
-        null
-    ) {
-        null
-    } else {
-        runCatching { navController.getBackStackEntry(Routes.LEER) }.getOrNull()
-    }
-
-/** The sheet of the drawer; [content] is told whether the drawer is open or opening. */
-@Composable
-private fun DrawerSheet(state: DrawerState, content: @Composable (open: Boolean) -> Unit) {
-    val colors = EvangelizaTheme.colors
-    val open = state.targetValue == DrawerValue.Open
-    ModalDrawerSheet(
-        drawerContainerColor = colors.surface,
-        drawerContentColor = colors.ink
-    ) {
-        // Nothing is composed while the drawer is closed, so it costs nothing and is not read aloud.
-        if (open || !state.isClosed) content(open)
     }
 }
 

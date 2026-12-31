@@ -93,7 +93,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-110 — Build the saved chats drawer
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-197
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02

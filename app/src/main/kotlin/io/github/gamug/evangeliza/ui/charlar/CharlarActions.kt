@@ -55,9 +55,14 @@ class BannerActions(
 
 /**
  * The ways to the settings: [onOpenSearch] opens the search settings (null hides the button of the cut-off note)
- * and [onOpenAi] opens the AI settings, with the rejected key shown.
+ * and [onOpenAi] opens the AI settings, with the rejected key shown. [onOpenDrawer] opens the drawer of the saved
+ * chats; null hides the menu button of the top bar.
  */
-class SettingsActions(val onOpenSearch: (() -> Unit)? = null, val onOpenAi: () -> Unit = {})
+class SettingsActions(
+    val onOpenSearch: (() -> Unit)? = null,
+    val onOpenAi: () -> Unit = {},
+    val onOpenDrawer: (() -> Unit)? = null
+)
 
 /** What the Charlar screen can ask for. */
 class CharlarActions(
