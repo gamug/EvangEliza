@@ -9,6 +9,8 @@ import io.github.gamug.evangeliza.domain.chats.OpenedChat
 import io.github.gamug.evangeliza.domain.chats.SavedConversation
 import io.github.gamug.evangeliza.domain.chats.SavedExchange
 import io.github.gamug.evangeliza.domain.search.EffortMode
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.CompletableDeferred
 
 /**
@@ -31,6 +33,9 @@ class FakeChatRepository : ChatRepository {
     /** Opening fails with this code while it is set; [openGate] makes an open wait. */
     var failOpen: ErrorCode? = null
     var openGate: CompletableDeferred<Unit>? = null
+
+    /** The gated read ends even when its job was cancelled, like a blocking read that cannot be interrupted. */
+    var openIgnoresCancel = false
     var opened = 0
         private set
     private var nextId = 1L
@@ -57,7 +62,13 @@ class FakeChatRepository : ChatRepository {
 
     override suspend fun open(id: Long): OpenedChat? {
         opened++
-        openGate?.await()
+        if (openIgnoresCancel) {
+            openGate?.let { gate ->
+                suspendCoroutine { next -> gate.invokeOnCompletion { next.resume(Unit) } }
+            }
+        } else {
+            openGate?.await()
+        }
         failOpen?.let { throw DomainException(it, "read failed") }
         if (id !in chats) return null
         val rows = messages[id].orEmpty().sortedBy { it.position }

@@ -267,6 +267,28 @@ class CharlarReopeningTest : CharlarViewModelFixture() {
     }
 
     @Test
+    fun anOpeningCancelledWhileItsReadFailsShowsNoNoticeWhenItIsReleased() = runTest {
+        val viewModel = opened()
+        send(viewModel, "uno")
+        val gate = CompletableDeferred<Unit>()
+        chats.openGate = gate
+        chats.openIgnoresCancel = true
+        chats.failOpen = ErrorCode.STORAGE
+
+        viewModel.chat.open(seedChat("otro"))
+        advanceUntilIdle()
+        viewModel.chat.newChat()
+        val fresh = viewModel.state.value
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(emptyList<String>(), viewModel.texts())
+        assertEquals(fresh, viewModel.state.value)
+        assertEquals(0, viewModel.state.value.openings)
+        assertNull(viewModel.state.value.failure)
+    }
+
+    @Test
     fun aFailedOpenKeepsTheSaveNoticeAndReintentarStillSaves() = runTest {
         chats.failure = ErrorCode.STORAGE
         val viewModel = opened()

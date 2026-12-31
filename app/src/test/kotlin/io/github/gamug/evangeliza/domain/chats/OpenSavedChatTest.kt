@@ -176,6 +176,22 @@ class OpenSavedChatTest {
     }
 
     @Test
+    fun referenceCardsHaveNoMarksEvenWhenTheQuestionWordsAreInTheirText() = runTest {
+        val items = listOf(item(JOHN_3_16, textOf(JOHN_3_16), null))
+        val original = BuscarResult.Reference(version, PassageTarget(43, 3, 16), items, false, 15)
+        val id = store(
+            exchangeOf(asked(EffortMode.BUSCAR, "Dios amó"), EffortAnswer.Buscar(original), RVG)
+        )
+
+        val answer = reopened(id).exchanges.single().reply?.answer as EffortAnswer.Buscar
+        val restored = answer.result as BuscarResult.Reference
+
+        assertTrue(textOf(JOHN_3_16).contains("Dios"))
+        assertTrue(restored.items.single().marks.isEmpty())
+        assertFalse(restored.items.single().exactMatch)
+    }
+
+    @Test
     fun aChapterReferenceReopensAtItsFirstStoredVerse() = runTest {
         val first = item(JOHN_3_1, textOf(JOHN_3_1), null)
         val items = listOf(first, item(JOHN_3_16, textOf(JOHN_3_16), null))
