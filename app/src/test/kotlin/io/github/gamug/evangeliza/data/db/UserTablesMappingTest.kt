@@ -134,8 +134,18 @@ class UserTablesMappingTest {
 
     @Test
     fun conversationAndItsMessagesMatchTheirTables() {
-        val conversation = ConversationEntity(1L, "título", createdAt = 5L, updatedAt = 6L)
-        val message = MessageEntity(2L, conversation.id, 0, "user", "pregunta", createdAt = 7L)
+        val conversation =
+            ConversationEntity(1L, "título", createdAt = 5L, updatedAt = 6L, mode = "buscar")
+        val message = MessageEntity(
+            2L,
+            conversation.id,
+            0,
+            "assistant",
+            "respuesta",
+            createdAt = 7L,
+            versionCode = "a",
+            truncated = true
+        )
         val sent = MessageVerseEntity(message.id, "1-1-1", "a")
 
         assertRowMatches(
@@ -143,7 +153,8 @@ class UserTablesMappingTest {
             "id" to conversation.id,
             "title" to conversation.title,
             "created_at" to conversation.createdAt,
-            "updated_at" to conversation.updatedAt
+            "updated_at" to conversation.updatedAt,
+            "mode" to conversation.mode
         )
         assertRowMatches(
             "message",
@@ -152,7 +163,9 @@ class UserTablesMappingTest {
             "position" to message.position,
             "role" to message.role,
             "content" to message.content,
-            "created_at" to message.createdAt
+            "created_at" to message.createdAt,
+            "version_code" to requireNotNull(message.versionCode),
+            "truncated" to if (message.truncated) 1 else 0
         )
         assertRowMatches(
             "message_verse",

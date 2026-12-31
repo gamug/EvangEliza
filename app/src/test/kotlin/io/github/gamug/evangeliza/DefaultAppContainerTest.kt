@@ -1,6 +1,7 @@
 package io.github.gamug.evangeliza
 
 import io.github.gamug.evangeliza.data.DefaultDispatcherProvider
+import io.github.gamug.evangeliza.data.chats.RoomChatRepository
 import io.github.gamug.evangeliza.data.reading.RoomReadingRepository
 import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
@@ -49,6 +50,14 @@ class DefaultAppContainerTest {
     fun wiresTheBibleImport() {
         assertTrue(container.bibleImport is DefaultBibleImport)
         assertSame(container.bibleImport, container.bibleImport)
+    }
+
+    @Test
+    fun wiresTheSavedChatsOverOneRoomRepositoryAndOneSwitch() {
+        assertTrue(container.chats is RoomChatRepository)
+        assertSame(container.chats, container.chats)
+        assertSame(container.historySetting, container.historySetting)
+        assertSame(container.savedChats, container.savedChats)
     }
 
     @Test

@@ -15,7 +15,10 @@ import io.github.gamug.evangeliza.data.db.entities.ReadingPositionEntity
 import io.github.gamug.evangeliza.data.db.entities.SettingEntity
 import io.github.gamug.evangeliza.data.db.entities.VerseEntity
 
-/** Schema v2 (adr-016, adr-017). Every later change is a numbered migration; data is never wiped. */
+/**
+ * Schema v3 (adr-016, adr-017, adr-025). Every later change is a numbered migration; data is never
+ * wiped.
+ */
 @Database(
     entities = [
         BibleVersionEntity::class,
@@ -31,7 +34,7 @@ import io.github.gamug.evangeliza.data.db.entities.VerseEntity
         MessageEntity::class,
         MessageVerseEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class EvangelizaDatabase : RoomDatabase() {
@@ -48,4 +51,8 @@ abstract class EvangelizaDatabase : RoomDatabase() {
     abstract fun highlightDao(): HighlightDao
 
     abstract fun noteDao(): NoteDao
+
+    abstract fun chatDao(): ChatDao
+
+    abstract fun chatReadDao(): ChatReadDao
 }

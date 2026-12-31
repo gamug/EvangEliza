@@ -70,4 +70,17 @@ object SettingKeys {
         encode = AiNoticeRecord::code,
         decode = { stored -> AiNoticeRecord.entries.firstOrNull { it.code == stored } }
     )
+
+    /** "Guardar historial" (FR-035): `on` or `off`; no row, or any other value, means on. */
+    val SaveHistoryKey = SettingKey<Boolean>(
+        name = "chat.save_history",
+        encode = { if (it) "on" else "off" },
+        decode = { stored ->
+            when (stored) {
+                "on" -> true
+                "off" -> false
+                else -> null
+            }
+        }
+    )
 }

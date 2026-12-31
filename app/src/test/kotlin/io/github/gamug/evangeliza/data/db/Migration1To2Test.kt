@@ -1,9 +1,6 @@
 package io.github.gamug.evangeliza.data.db
 
 import android.database.sqlite.SQLiteDatabase
-import java.io.File
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -11,7 +8,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** Builds a real v1 database from the exported `1.json`, then opens it with the current code. */
+/** Builds a real v1 database from the exported `1.json`, then opens it through the whole chain. */
 @RunWith(RobolectricTestRunner::class)
 class Migration1To2Test {
     private val context = RuntimeEnvironment.getApplication()
@@ -32,11 +29,13 @@ class Migration1To2Test {
             db.execSQL("INSERT INTO bookmark VALUES('1-1-2', 11)")
             db.execSQL("INSERT INTO note VALUES('1-1-3', 'Nota inventada', 12, 13)")
             db.execSQL("INSERT INTO highlight VALUES('1-1-4', 'green', 14, 15)")
+            db.execSQL("INSERT INTO conversation VALUES(1, 'Título inventado', 16, 17)")
+            db.execSQL("INSERT INTO message VALUES(1, 1, 0, 'user', 'Pregunta inventada', 18)")
         }
 
         openMigrated()
 
-        assertEquals(listOf("2"), row("PRAGMA user_version"))
+        assertEquals(listOf("3"), row("PRAGMA user_version"))
         assertEquals(
             listOf("a", "Versión inventada", "Licencia", "FULL", "1", "3", "abc", "10"),
             row("SELECT * FROM bible_version")
@@ -53,7 +52,15 @@ class Migration1To2Test {
                     "text_hash, color, note_id, created_at, updated_at FROM highlight"
             )
         )
-        assertIdentityOfVersion2()
+        assertEquals(
+            listOf("Título inventado", "16", "17", "buscar"),
+            row("SELECT title, created_at, updated_at, mode FROM conversation")
+        )
+        assertEquals(
+            listOf("Pregunta inventada", null, "0"),
+            row("SELECT content, version_code, truncated FROM message")
+        )
+        assertIdentityOfVersion3()
     }
 
     @Test
@@ -62,41 +69,22 @@ class Migration1To2Test {
 
         openMigrated()
 
-        assertEquals(listOf("2"), row("PRAGMA user_version"))
+        assertEquals(listOf("3"), row("PRAGMA user_version"))
         assertEquals(listOf("0"), row("SELECT COUNT(*) FROM note"))
         assertEquals(listOf("0"), row("SELECT COUNT(*) FROM highlight"))
-        assertIdentityOfVersion2()
+        assertIdentityOfVersion3()
     }
 
-    // The identity Room writes after a migration is the compiled one: it must be the exported one.
-    private fun assertIdentityOfVersion2() {
+    // The chain 1 -> 2 -> 3 ends with the identity of the compiled schema: the exported 3.json.
+    private fun assertIdentityOfVersion3() {
         assertEquals(
-            listOf(schema(2).getString("identityHash")),
+            listOf(exportedSchema(3).getString("identityHash")),
             row("SELECT identity_hash FROM room_master_table WHERE id = 42")
         )
     }
 
-    private fun createVersion1(insert: (SQLiteDatabase) -> Unit) {
-        val file = context.getDatabasePath("evangeliza.db")
-        file.parentFile?.mkdirs()
-        val schema = schema(1)
-        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
-            schema.getJSONArray("entities").objects().forEach { entity ->
-                val table = entity.getString("tableName")
-                val statements =
-                    listOf(entity) + entity.optJSONArray("indices")?.objects().orEmpty()
-                statements.forEach {
-                    db.execSQL(it.getString("createSql").replace("\${TABLE_NAME}", table))
-                }
-            }
-            val setup = schema.getJSONArray("setupQueries")
-            for (index in 0 until setup.length()) {
-                db.execSQL(setup.getString(index))
-            }
-            insert(db)
-            db.version = 1
-        }
-    }
+    private fun createVersion1(insert: (SQLiteDatabase) -> Unit) =
+        createExportedDatabase(context, 1, insert)
 
     // Room validates the schema after a migration, so a mismatch fails here.
     private fun openMigrated() {
@@ -110,11 +98,4 @@ class Migration1To2Test {
             check(!cursor.moveToNext()) { "more than one row: $query" }
             values
         }
-
-    private fun schema(version: Int): JSONObject {
-        val path = "schemas/io.github.gamug.evangeliza.data.db.EvangelizaDatabase/$version.json"
-        return JSONObject(File(path).readText()).getJSONObject("database")
-    }
-
-    private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map(::getJSONObject)
 }

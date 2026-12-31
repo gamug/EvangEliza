@@ -17,6 +17,13 @@ import io.github.gamug.evangeliza.domain.charlar.EffortRouting
 import io.github.gamug.evangeliza.domain.charlar.QuestionReferences
 import io.github.gamug.evangeliza.domain.charlar.RetrieveVerses
 import io.github.gamug.evangeliza.domain.charlar.SelectedProvider
+import io.github.gamug.evangeliza.domain.chats.AddResult
+import io.github.gamug.evangeliza.domain.chats.ChatRepository
+import io.github.gamug.evangeliza.domain.chats.HistorySetting
+import io.github.gamug.evangeliza.domain.chats.OpenedChat
+import io.github.gamug.evangeliza.domain.chats.SavedChats
+import io.github.gamug.evangeliza.domain.chats.SavedConversation
+import io.github.gamug.evangeliza.domain.chats.SavedExchange
 import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
 import io.github.gamug.evangeliza.domain.provider.AiProviderFactory
@@ -91,6 +98,11 @@ class FakeAppContainer(
         AnswerInDetail(ask, selectedProvider, dispatchers.io)
     }
     override val aiNotice: AiNotice by lazy { AiNotice(FakeSettingsRepository(), logger) }
+    override val chats: ChatRepository = NoChats
+    override val historySetting: HistorySetting by lazy {
+        HistorySetting(FakeSettingsRepository(), logger)
+    }
+    override val savedChats: SavedChats by lazy { SavedChats(chats, historySetting, logger) }
     override val debugDiagnostics: Boolean = false
 }
 
@@ -101,6 +113,26 @@ private object NoUserKeys : UserKeyRepository {
     override suspend fun put(providerCode: String, key: Secret) = Unit
 
     override suspend fun remove(providerCode: String) = Unit
+}
+
+/** Test helper: no chat is ever saved. */
+private object NoChats : ChatRepository {
+    override suspend fun add(conversationId: Long?, exchange: SavedExchange, at: Long) =
+        AddResult.Gone
+
+    override suspend fun list(): List<SavedConversation> = emptyList()
+
+    override suspend fun open(id: Long): OpenedChat? = null
+
+    override suspend fun rename(id: Long, title: String) = false
+
+    override suspend fun delete(id: Long) = false
+
+    override suspend fun deleteAll() = Unit
+
+    override suspend fun count() = 0
+
+    override suspend fun exists(id: Long) = false
 }
 
 /** Test helper: nothing is downloadable. */

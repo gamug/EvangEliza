@@ -49,7 +49,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-109 — Store and read conversations in Room
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-108
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02
