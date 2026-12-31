@@ -1712,6 +1712,8 @@ Estados:
 | delete-error | three rows kept; snackbar "No se pudo borrar" with Reintentar | AC-FR035-03 |
 | rename (aprobada) | the chosen row (the first one when opened from the state selector) as a field with Guardar nombre and Cancelar | AC-FR034-02 |
 
+- Additions (WI-032, answers 61 to 68 of `docs/design/decisions.md`): a fourth group "Anteriores" holds chats seven days old or more, with the date as "d MMM" ("12 dic."); a chat that cannot be read shows the notice "No se pudo abrir el chat" with Reintentar and the drawer stays open; opening another chat or Nuevo chat while an answer is awaited cancels that question and does not save it. In S-13, a chat that cannot be saved shows "No se pudo guardar" with Reintentar. In Ajustes > Privacidad, Borrar todo says "Borra el chat guardado." when there is one chat. Where this section and `screens/saved-chats.html` differ, the page applies: with saving off, "Los chats nuevos no se guardarán." is the subtitle of the switch.
+
 ### S-18: settings-versions.html
 
 Purpose and entry: the version list, Screen inventory row S-18. It opens from S-17 (Ajustes > Versiones; PRODUCT.md:90).

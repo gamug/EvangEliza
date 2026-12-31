@@ -1042,3 +1042,43 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 - **Rejected Options**: Option 2: it breaks the limit of 4 calls, uses up the 60 seconds and spends the Reader's quota without asking. Option 3: it sends more personal data than the constitution allows and would need an amendment.
 - **Traceability**: `FR-014`, `FR-018`, `FR-021`, `FR-022`, `FR-025`, `FR-049`, `AC-FR014-03`, `AC-FR018-01`, `AC-FR049-02`, `WI-029`, `WI-031`, `TASK-185`, `TASK-190`, `TASK-107`, `adr-007`, `adr-008`, `adr-023`
 - **External Docs**: N/A
+
+### `adr-025`: Room schema v3: saved chats keep their mode, and answers keep only the references they name
+
+- **Status**: Accepted
+- **Proposed on**: 2026-12-31
+- **Approved by**: gamug
+- **Approved on**: 2026-12-31
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**: Schema v1 (adr-016) created `conversation`, `message` and `message_verse` before the chat was designed, and nothing writes them yet. The approved design stores the mode of each chat (U-3, U-15). A reopened reply also needs its Bible version and whether it was cut. adr-016 keeps every verse sent with a question, up to about 120 per answer.
+- **Decision Drivers**:
+  - **Business goal**: The Reader finds a chat again as it was, and controls and deletes it (FR-034, FR-035).
+  - **Technical constraint**: No licensed verse text in user rows (adr-017); every citation is checked against verses that were sent (adr-008); data is migrated, never wiped (adr-016).
+  - **Quality attribute**: Deletion ends in under 1 second; an unknown value never makes a chat unreadable.
+- **Considered Options**:
+  1. Three added columns, the raw answer, and only the verse ids that the tags of the answer name
+  2. The same columns with every sent verse id
+  3. The rendered answer with its verse text
+- **Decision**: Option 1.
+  - `conversation.mode` TEXT NOT NULL DEFAULT 'buscar': `buscar`, `buscar_en_detalle` or `pensamiento_profundo`; the mode of the last saved message.
+  - `message.version_code` TEXT, null for a question: the Bible version of the reply.
+  - `message.truncated` INTEGER NOT NULL DEFAULT 0: the provider cut the answer, or the result list was cut at the maximum.
+  - `message.role`: `user`, `assistant`, and the new `results` (Buscar cards) and `empty` (a reply without verses). A reader skips a role it does not know and logs it.
+  - `message.content`: the question as typed; the raw answer with its tags; `words` or `reference` for `results`; `no_results`, `too_many_words` or `no_verses` for `empty`.
+  - `message.position`: the order in the chat; gaps are allowed.
+  - `message_verse`: for an answer, the sent verses that the tags of the answer name, repeats included; for `results`, the verses shown. This narrows adr-016, which kept all the sent verses. Checking the raw answer again against this set, with the stored `truncated` flag, gives the same citations and the same number of dropped ones, because a tag whose verse was not sent is dropped in both checks.
+  - The verse text is read from the stored version when the chat opens. No verse text, key, provider name or error is added to these rows.
+  - Migration 2 to 3 adds the columns with `ALTER TABLE`. No table is rebuilt and no row is lost.
+- **Consequences (Positive)**: No licensed text in chats; few rows per answer; citations are checked again on every opening.
+- **Consequences (Trade-offs)**: The sent verses that the answer did not name cannot be recovered; a corrected Bible text shows in old chats; chats are not encrypted beyond Android's own app storage.
+- **Mitigation**: A test compares both checks on every citation-integrity fixture, repeated verses and truncated tails included; backup stays off in the manifest.
+- **Rejected Options**: Option 2: many more rows and slower deletion for the same screen. Option 3: it keeps licensed text in user rows, which adr-017 rejected.
+- **Traceability**: `FR-034`, `FR-035`, `AC-FR034-01`, `AC-FR034-02`, `WI-032`, `TASK-109`, `TASK-193`, `adr-008`, `adr-016`, `adr-017`, `adr-024`
+- **External Docs**: N/A
