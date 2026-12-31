@@ -210,7 +210,7 @@ internal fun HistoryLoading() {
 private val SKELETON_WIDTH = Dp(value = 120f)
 
 @Composable
-private fun SkeletonBlock(modifier: Modifier) {
+internal fun SkeletonBlock(modifier: Modifier) {
     Box(
         modifier
             .height(SKELETON_LINE)

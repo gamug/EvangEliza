@@ -69,7 +69,8 @@ internal class OpenChatModel(
                 messages = emptyList(),
                 busy = false,
                 sheet = null,
-                arrivals = it.arrivals + 1
+                arrivals = it.arrivals + 1,
+                conversationId = null
             )
         }
     }
@@ -133,7 +134,13 @@ internal class OpenChatModel(
         withContext(NonCancellable) {
             queue.withLock {
                 when (owner.save(exchange)) {
-                    SessionSave.DONE -> clearSaveFailure()
+                    SessionSave.DONE -> {
+                        clearSaveFailure()
+                        // A late save of a chat that was left must not mark the one that is open now.
+                        if (owner === session) {
+                            state.update { it.copy(conversationId = owner.conversationId) }
+                        }
+                    }
 
                     SessionSave.FAILED -> {
                         failed = owner
@@ -169,5 +176,6 @@ private fun CharlarUiState.opened(chat: RestoredChat) = copy(
     sheet = null,
     arrivals = arrivals + 1,
     openings = openings + 1,
+    conversationId = chat.conversationId,
     failure = failure.takeUnless { it is ChatFailure.Open }
 )

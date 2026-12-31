@@ -30,7 +30,9 @@ data class CharlarUiState(
     /** The notice over the field when a reply could not be saved (answer 73); it outlives a change of chat. */
     val failure: ChatFailure? = null,
     /** Counts every saved chat that opened; the log scrolls to its last message each time it grows (answer 75). */
-    val openings: Int = 0
+    val openings: Int = 0,
+    /** The id of the saved chat that is open; null for a new chat and until its first save is stored (WI-032). */
+    val conversationId: Long? = null
 )
 
 /** A failure shown as a notice with Reintentar; [attempt] grows with each one, so a repeat shows again. */

@@ -80,16 +80,27 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: `OpenSavedChatTest` (the round trip `exchangeOf`, store, open gives an equal answer for each kind and every integrity fixture, comparing `limit` only when the list was cut; marks; a missing version; an absent chat; failed reads; an unknown content code; one read per version), `RoomChatRepositoryTest` additions (`lastPosition` with an unknown last role, then an add that succeeds), `CharlarReopeningTest` (opening makes no router call and no `OpenPassage`; continuing with another active version keeps the old labels; new positions come after the last one; a failed open keeps the current chat; leaving a chat and reopening it while its save runs shows the last reply; two quick opens show the second; a mode that cannot be selected opens as Buscar). Code: `domain/search/QueryWords.kt` taken out of `SearchExactText`; `OpenedChat.lastPosition` computed from all rows, unknown roles included; `domain/chats/OpenSavedChat.kt` (the chat is read alone first, the Bible after; every stored version must be on the phone; each reply rebuilt as an `EffortAnswer`, `CheckCitations` for answers with the stored verses and `truncated`); `ui/charlar/RestoredMessages.kt`; `OpenChatModel.open(id)` (waits on the queue; on success cancels the running question, starts the session with that id, continues the ids after the last position, restores the mode, empties the field, closes the sheet, raises `openings` and sends `CharlarEvent.ChatOpened`; on failure sets `ChatFailure.Open(id)` and keeps the current chat; tapping the open chat only sends the event); `ChatLog` scrolls when `openings` changes; the string `charlar_open_failed` = "No se pudo abrir el chat". Nothing in the app calls it until TASK-110. User answers: decisions.md rows 75 and 76. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for the Charlar tests; the gate passes.
 
+### TASK-197 — Build the list of saved chats
+
+- [x] **Done**
+- **Work Item:** WI-032
+- **Depends on:** TASK-196
+- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
+- **Tier:** medium; an approved page and the reading history as pattern
+- **Trivial:** no; a view model, a domain signal and new views
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Split by the Manager on 2026-12-31: this task builds the list and its panel, TASK-110 puts it in the shell. The design is in PLAN WI-032, "Drawer: build". Tests first: `SavedChatsTest` and `HistoryGroupsTest` additions, `SavedChatsViewModelTest`, `OpenChatIdTest`, `SavedChatsPanelTest`. Code: `SavedChats.changes`; `CharlarUiState.conversationId`; `groupByDay` generic with `groupHistory` over it; `ui/chats` with `SavedChatsViewModel`, `SavedChatsPanel`, `SavedChatsRows` and `SaveHistoryRow`; `DrawerHead` and `SkeletonBlock` shared. States: waiting, loading after 300 ms, empty (switch on and off), load error "No se pudieron cargar tus chats" with Reintentar, filled, and the switch "Guardar historial" with its failure state (the notice is drawn by TASK-110). Leave out the options button and Borrar todo. Nothing in the app opens the panel until TASK-110. User answers: decisions rows 83 to 85. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for the panel and `HistoryDrawerTest`; the gate passes.
+
 ### TASK-110 — Build the saved chats drawer
 
 - [ ] **Done**
 - **Work Item:** WI-032
-- **Depends on:** TASK-196
+- **Depends on:** TASK-197
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02
-- **Tier:** medium; an approved page and the Leer drawer as pattern
-- **Trivial:** no; the shell and several states
+- **Tier:** medium; the Leer drawer as pattern and a fixed design
+- **Trivial:** no; the shell, the chat screen and the notices
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. Build from `screens/saved-chats.html`: the menu button in the Charlar top bar, the drawer over the tab bar, Nuevo chat, the groups (Hoy, Ayer, Esta semana, Anteriores) with title, mode and time, the open chat marked, opening a chat and its failure ("No se pudo abrir el chat" with Reintentar), loading, empty (switch on and off), load error ("No se pudieron cargar tus chats" with Reintentar), and the switch "Guardar historial" with its failure. Leave out the options button and Borrar todo until TASK-194. The shell keeps one drawer whose content depends on the tab: the Leer owner stays as it is, a Charlar owner entry gives the Charlar drawer its view model, the gestures stay off for the chapter swipe, and Back closes the drawer first. The Leer drawer and the chapter swipe do not change. Verify: `connectedDebugAndroidTest`; the gate passes.
+- **Action:** Tests first: `SavedChatsDrawerTest` in the shell and a menu button test (design in PLAN WI-032, "Drawer: build"). Code: `ui/ShellDrawer.kt` (one drawer whose content depends on the tab, closed at once by a change of tab, gestures only while open, Back closes it first; the Leer drawer and the chapter swipe do not change and their tests pass unedited); `CharlarDrawer` in `CharlarNavigation` and `ShellScreens`; `CharlarScreens.Drawer`; the menu button "Abrir chats guardados" in the Charlar top bar; `SavedChatsRoute` over the view model of the chat; `CharlarRoute` closes the drawer on `ChatOpened` (only it collects the events); Nuevo chat without keyboard; opening a chat and its failure "No se pudo abrir el chat" with Reintentar; the shared `FailureNotice`, shown in the drawer or over the text field, never in both. User answers: decisions rows 79 to 82. Verify: `connectedDebugAndroidTest`; the gate passes. The switch failure ("No se pudo guardar" with Reintentar, above the switch) is drawn here with the shared `FailureNotice` in the panel notice slot, and its test is part of `SavedChatsDrawerTest`; TASK-197 keeps only the state, `retrySaving` and `dismissFailure`.
 
 ### TASK-194 — Delete and rename chats in the drawer
 

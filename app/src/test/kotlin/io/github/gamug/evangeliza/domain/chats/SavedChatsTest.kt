@@ -236,4 +236,53 @@ class SavedChatsTest {
         assertTrue(text, text.contains("STORAGE"))
         assertFalse(text.contains("Pregunta inventada"))
     }
+
+    @Test
+    fun changesStartAtZeroAndGrowOncePerStoredWrite() = runTest {
+        assertEquals(0L, savedChats.changes.value)
+
+        val id = (savedChats.add(null, exchange()) as SaveOutcome.Saved).conversationId
+        assertEquals(1L, savedChats.changes.value)
+
+        savedChats.add(id, exchange("Otra"))
+        assertEquals(2L, savedChats.changes.value)
+
+        assertEquals(ChangeOutcome.Done, savedChats.rename(id, "Nuevo nombre"))
+        assertEquals(3L, savedChats.changes.value)
+
+        assertEquals(ChangeOutcome.Done, savedChats.delete(id))
+        assertEquals(4L, savedChats.changes.value)
+
+        assertEquals(ChangeOutcome.Done, savedChats.deleteAll())
+        assertEquals(5L, savedChats.changes.value)
+    }
+
+    @Test
+    fun changesDoNotGrowForASwitchThatIsOffOrAChatThatIsGone() = runTest {
+        val id = (savedChats.add(null, exchange()) as SaveOutcome.Saved).conversationId
+        savedChats.delete(id)
+        val before = savedChats.changes.value
+
+        assertEquals(SaveOutcome.Gone, savedChats.add(id, exchange("Otra")))
+        assertEquals(ChangeOutcome.Gone, savedChats.rename(id, "Nombre"))
+        assertEquals(ChangeOutcome.Gone, savedChats.delete(id))
+        history.change(on = false)
+        assertEquals(SaveOutcome.NotSaved, savedChats.add(null, exchange("Tercera")))
+
+        assertEquals(before, savedChats.changes.value)
+    }
+
+    @Test
+    fun changesDoNotGrowForAFailedWrite() = runTest {
+        val id = (savedChats.add(null, exchange()) as SaveOutcome.Saved).conversationId
+        val before = savedChats.changes.value
+        repository.failure = ErrorCode.STORAGE
+
+        assertTrue(savedChats.add(id, exchange("Otra")) is SaveOutcome.Failed)
+        assertTrue(savedChats.rename(id, "Nombre") is ChangeOutcome.Failed)
+        assertTrue(savedChats.delete(id) is ChangeOutcome.Failed)
+        assertTrue(savedChats.deleteAll() is ChangeOutcome.Failed)
+
+        assertEquals(before, savedChats.changes.value)
+    }
 }

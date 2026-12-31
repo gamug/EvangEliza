@@ -8,8 +8,12 @@ import io.github.gamug.evangeliza.domain.info
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -66,6 +70,14 @@ class SavedChats(
 
     /** Emits after each deletion that was stored; it never suspends a write, so a slow collector loses the oldest. */
     val deletions: SharedFlow<Deletion> = _deletions.asSharedFlow()
+    private val _changes = MutableStateFlow(0L)
+
+    /**
+     * Grows by one inside the lock after each write that was stored (a save, a rename, a deletion), never for a
+     * switch that is off, a chat that is gone or a failure. It never suspends a write; a list that follows it reads
+     * again on each new value.
+     */
+    val changes: StateFlow<Long> = _changes.asStateFlow()
 
     /** Saves [exchange] into the chat [conversationId], or into a new chat when it is null. */
     suspend fun add(conversationId: Long?, exchange: SavedExchange): SaveOutcome =
@@ -75,7 +87,11 @@ class SavedChats(
                 SaveOutcome.NotSaved
             } else {
                 when (val added = repository.add(conversationId, exchange, now())) {
-                    is AddResult.Added -> SaveOutcome.Saved(added.conversationId)
+                    is AddResult.Added -> {
+                        _changes.update { it + 1 }
+                        SaveOutcome.Saved(added.conversationId)
+                    }
+
                     AddResult.Gone -> SaveOutcome.Gone
                 }
             }
@@ -83,11 +99,17 @@ class SavedChats(
 
     suspend fun rename(id: Long, title: String): ChangeOutcome =
         guarded("rename", ChangeOutcome::Failed) {
-            if (repository.rename(id, title)) ChangeOutcome.Done else ChangeOutcome.Gone
+            if (repository.rename(id, title)) {
+                _changes.update { it + 1 }
+                ChangeOutcome.Done
+            } else {
+                ChangeOutcome.Gone
+            }
         }
 
     suspend fun delete(id: Long): ChangeOutcome = guarded("delete", ChangeOutcome::Failed) {
         if (repository.delete(id)) {
+            _changes.update { it + 1 }
             _deletions.tryEmit(Deletion.One(id))
             ChangeOutcome.Done
         } else {
@@ -97,6 +119,7 @@ class SavedChats(
 
     suspend fun deleteAll(): ChangeOutcome = guarded("delete_all", ChangeOutcome::Failed) {
         repository.deleteAll()
+        _changes.update { it + 1 }
         _deletions.tryEmit(Deletion.All)
         ChangeOutcome.Done
     }

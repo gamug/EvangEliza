@@ -38,6 +38,14 @@ class FakeChatRepository : ChatRepository {
     var openIgnoresCancel = false
     var opened = 0
         private set
+
+    /** The list fails with this code while it is set; [listGate] makes a read wait. [listed] counts the reads. */
+    var failList: ErrorCode? = null
+    var listGate: CompletableDeferred<Unit>? = null
+    var listed = 0
+        private set
+    val updated = mutableMapOf<Long, Long>()
+    val unknownModes = mutableSetOf<Long>()
     private var nextId = 1L
 
     override suspend fun add(conversationId: Long?, exchange: SavedExchange, at: Long): AddResult {
@@ -55,10 +63,27 @@ class FakeChatRepository : ChatRepository {
         messages.getOrPut(id) { mutableListOf() }.addAll(exchange.messages)
         titles.putIfAbsent(id, exchange.title)
         modes[id] = exchange.mode
+        updated[id] = at
         return AddResult.Added(id)
     }
 
-    override suspend fun list(): List<SavedConversation> = emptyList()
+    override suspend fun list(): List<SavedConversation> {
+        listed++
+        listGate?.await()
+        failList?.let { throw DomainException(it, "read failed") }
+        val newestFirst = compareByDescending<Long> { updated[it] ?: 1L }.thenByDescending { it }
+        return chats.sortedWith(newestFirst)
+            .map { id ->
+                SavedConversation(
+                    id,
+                    titles[id].orEmpty(),
+                    modes[id] ?: EffortMode.BUSCAR,
+                    modeKnown = id !in unknownModes,
+                    createdAt = updated[id] ?: 1L,
+                    updatedAt = updated[id] ?: 1L
+                )
+            }
+    }
 
     override suspend fun open(id: Long): OpenedChat? {
         opened++
@@ -84,12 +109,13 @@ class FakeChatRepository : ChatRepository {
     }
 
     /** Stores a chat that was saved earlier; returns its id. */
-    fun seed(title: String, mode: EffortMode, rows: List<ChatMessage>): Long {
+    fun seed(title: String, mode: EffortMode, rows: List<ChatMessage>, updatedAt: Long = 1L): Long {
         val id = nextId++
         chats.add(id)
         messages[id] = rows.toMutableList()
         titles[id] = title
         modes[id] = mode
+        updated[id] = updatedAt
         return id
     }
 

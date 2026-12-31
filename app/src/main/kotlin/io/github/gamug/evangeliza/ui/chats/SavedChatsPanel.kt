@@ -1,0 +1,133 @@
+package io.github.gamug.evangeliza.ui.chats
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
+import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.ui.drawer.DrawerHead
+import io.github.gamug.evangeliza.ui.history.GroupHeader
+import io.github.gamug.evangeliza.ui.settings.isLargeText
+import io.github.gamug.evangeliza.ui.theme.EvangelizaTheme
+
+const val SAVED_CHATS_LIST_TAG = "saved_chats_list"
+
+private val BORDER = Dp(value = 1f)
+private val ROW_HEIGHT = Dp(value = 64f)
+private val SPACE_MD = Dp(value = 12f)
+private val SPACE_LG = Dp(value = 16f)
+private val ICON = Dp(value = 24f)
+
+// Under this height the footer scrolls with the list (answer 85); at large text it does too.
+private val LOW_PANEL = Dp(value = 480f)
+
+/** What the panel asks of its owner. */
+class SavedChatsActions(
+    val onNew: () -> Unit,
+    val onOpen: (Long) -> Unit,
+    val onRetry: () -> Unit,
+    val onSaving: (Boolean) -> Unit,
+    val onClose: () -> Unit
+)
+
+/**
+ * S-16: the drawer of Charlar. Its head, "Nuevo chat", the list or the block of the state, the [notice] slot right
+ * above "Guardar historial" (answer 84) and the footer. The footer is fixed, and becomes the last item of the list at
+ * large text or when the panel is low (answer 85). [openChat] is the id of the chat that is open, if saved.
+ */
+@Composable
+fun SavedChatsPanel(
+    state: SavedChatsUiState,
+    openChat: Long?,
+    actions: SavedChatsActions,
+    modifier: Modifier = Modifier,
+    notice: @Composable () -> Unit = {}
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val scrolls = isLargeText() || maxHeight < LOW_PANEL
+        val footer: @Composable () -> Unit = {
+            notice()
+            HorizontalDivider(thickness = BORDER, color = EvangelizaTheme.colors.line)
+            SaveHistoryRow(state.saving, actions.onSaving)
+        }
+        Column(modifier = Modifier.fillMaxSize()) {
+            DrawerHead(stringResource(R.string.saved_chats_title), actions.onClose)
+            HorizontalDivider(thickness = BORDER, color = EvangelizaTheme.colors.line)
+            NewChatRow(actions.onNew)
+            LazyColumn(modifier = Modifier.weight(1f).testTag(SAVED_CHATS_LIST_TAG)) {
+                chatItems(state, openChat, actions)
+                if (scrolls) item(key = "footer") { Column { footer() } }
+            }
+            if (!scrolls) Column { footer() }
+        }
+    }
+}
+
+@Composable
+private fun NewChatRow(onNew: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ROW_HEIGHT)
+            .clickable(role = Role.Button, onClick = onNew)
+            .padding(horizontal = SPACE_LG, vertical = SPACE_MD),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_plus),
+            contentDescription = null,
+            tint = EvangelizaTheme.colors.accent,
+            modifier = Modifier.size(ICON)
+        )
+        Text(
+            text = stringResource(R.string.saved_chats_new),
+            style = EvangelizaTheme.textStyles.subtitle,
+            color = EvangelizaTheme.colors.ink,
+            modifier = Modifier.padding(start = SPACE_MD)
+        )
+    }
+}
+
+private fun LazyListScope.chatItems(
+    state: SavedChatsUiState,
+    openChat: Long?,
+    actions: SavedChatsActions
+) {
+    when (val list = state.list) {
+        SavedChatsList.Waiting -> Unit
+
+        SavedChatsList.Loading -> item(key = "loading") { SavedChatsPlaceholders() }
+
+        SavedChatsList.Empty -> item(key = "empty") { SavedChatsEmpty(state.saving) }
+
+        SavedChatsList.Error -> item(key = "error") { SavedChatsError(actions.onRetry) }
+
+        is SavedChatsList.Loaded -> list.sections.forEach { section ->
+            item(key = "group-${section.group}") { GroupHeader(section.group) }
+            items(section.entries, key = { it.id }) { chat ->
+                SavedChatRow(chat, section.group, list.zone, chat.id == openChat) {
+                    actions.onOpen(chat.id)
+                }
+            }
+        }
+    }
+}
