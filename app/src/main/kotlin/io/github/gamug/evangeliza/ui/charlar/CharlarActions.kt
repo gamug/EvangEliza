@@ -30,16 +30,26 @@ class SheetActions(
 )
 
 /**
- * The actions of the banners of a block (both receive the id of the block), of the download card, of the notice and
- * of the answer: [onOpenCitation] is a tap on a verified chip (it opens the preview), [onAcknowledgeNotice] is
- * "Entendido" and [sheet] holds the taps of the sheets.
+ * The taps of the notices: [onAcknowledge] is "Entendido" of the notice before the first AI question, [onRetryFailure]
+ * is "Reintentar" of "No se pudo guardar" and [onDismissFailure] is that notice going away without a tap.
+ */
+class NoticeActions(
+    val onAcknowledge: () -> Unit = {},
+    val onRetryFailure: () -> Unit = {},
+    val onDismissFailure: () -> Unit = {}
+)
+
+/**
+ * The actions of the banners of a block (both receive the id of the block), of the download card, of the notices and
+ * of the answer: [onOpenCitation] is a tap on a verified chip (it opens the preview), [notice] holds the taps of the
+ * notices and [sheet] holds the taps of the sheets.
  */
 class BannerActions(
     val onUseBuscar: (Int) -> Unit,
     val onRetry: (Int) -> Unit,
     val download: DownloadActions = DownloadActions.NONE,
     val onOpenCitation: (Citation, ChatMessage.Block) -> Unit = { _, _ -> },
-    val onAcknowledgeNotice: () -> Unit = {},
+    val notice: NoticeActions = NoticeActions(),
     val sheet: SheetActions = SheetActions()
 )
 

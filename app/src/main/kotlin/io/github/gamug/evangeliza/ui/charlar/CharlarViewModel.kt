@@ -3,16 +3,15 @@ package io.github.gamug.evangeliza.ui.charlar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.gamug.evangeliza.core.bible.VerseId
-import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.charlar.EffortRouting
+import io.github.gamug.evangeliza.domain.chats.AskedQuestion
+import io.github.gamug.evangeliza.domain.chats.SavedChats
+import io.github.gamug.evangeliza.domain.chats.exchangeOf
 import io.github.gamug.evangeliza.domain.download.VectorDownloads
-import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
-import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.search.EffortMode
 import io.github.gamug.evangeliza.domain.search.PassageTarget
-import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.AiNotice
 import io.github.gamug.evangeliza.ui.navigation.CharlarArrival
 import io.github.gamug.evangeliza.ui.navigation.PassageLink
@@ -22,6 +21,7 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,10 +43,10 @@ class BuscarDisplay(val skeletonDelay: Duration = SKELETON_DELAY, val timing: Bu
  */
 class CharlarViewModel(
     private val router: EffortRouting,
-    private val resolveVersion: ResolveReadingVersion,
-    activeVersion: ActiveVersion,
+    private val version: CurrentVersion,
     vectorDownloads: VectorDownloads,
     private val aiNotice: AiNotice,
+    savedChats: SavedChats,
     private val display: BuscarDisplay = BuscarDisplay()
 ) : ViewModel() {
     private val _state = MutableStateFlow(CharlarUiState())
@@ -55,8 +55,6 @@ class CharlarViewModel(
     private val _events = Channel<CharlarEvent>(Channel.BUFFERED)
     val events: Flow<CharlarEvent> = _events.receiveAsFlow()
 
-    private var nextId = 0
-    private var currentCode: String? = null
     private var running: Job? = null
 
     /** The download card of the version being read (FR-045, FR-046). */
@@ -65,14 +63,14 @@ class CharlarViewModel(
     /** The sheet over the chat: the preview of a citation and the sheet of an answer. */
     internal val sheet = ChatSheetModel(_state)
 
+    /** The open chat: its message ids, its saving and the notice "No se pudo guardar". */
+    internal val chat = OpenChatModel(_state, savedChats, viewModelScope) { running?.cancel() }
+
     init {
         viewModelScope.launch {
-            activeVersion.selected.collect {
-                versionOrNull()?.let { version ->
-                    currentCode = version.code
-                    download.follow(version.code, version.name)
-                    _state.update { it.copy(versionName = version.name) }
-                }
+            version.follow { current ->
+                download.follow(current.code, current.name)
+                _state.update { it.copy(versionName = current.name) }
             }
         }
         viewModelScope.launch {
@@ -114,11 +112,11 @@ class CharlarViewModel(
         if (!current.canSend) return
         val text = current.draft.trim()
         download.dismiss()
-        val query = ChatMessage.Query(nextId++, text, current.mode)
+        val query = ChatMessage.Query(chat.nextId(), text, current.mode)
         val block = ChatMessage.Block(
-            id = nextId++,
+            id = chat.nextId(),
             queryId = query.id,
-            versionCode = currentCode.orEmpty(),
+            versionCode = version.code.orEmpty(),
             versionName = current.versionName,
             body = BlockBody.Searching(skeleton = false)
         )
@@ -132,14 +130,14 @@ class CharlarViewModel(
             )
         }
         if (ai) acknowledgeNotice()
-        run(block.id, query.mode, text)
+        run(query, block.id)
     }
 
     /** A tap on "Abrir capítulo"; the verse fades only when the card was searched in the version now read. */
     fun openPassage(id: VerseId, block: ChatMessage.Block) {
         _state.update { it.copy(sheet = null) }
         val target = PassageTarget(id.book, id.chapter, id.verse)
-        val link = PassageLink(target, flash = block.versionCode == currentCode)
+        val link = PassageLink(target, flash = block.versionCode == version.code)
         _events.trySend(CharlarEvent.OpenPassage(link))
     }
 
@@ -155,33 +153,24 @@ class CharlarViewModel(
                 .withDraftIfEmpty(query.text)
         }
         _events.trySend(CharlarEvent.ModeAnnounced(EffortMode.BUSCAR))
-        run(blockId, EffortMode.BUSCAR, query.text)
+        run(query.copy(mode = EffortMode.BUSCAR), blockId)
     }
 
     /** "Reintentar": the same text is asked again in its mode; a search that could not run is repaired first. */
     fun retry(blockId: Int) {
         val query = _state.value.queryToRerun(blockId) ?: return
         val repair = _state.value.block(blockId)?.body is BlockBody.Unavailable
-        run(blockId, query.mode, query.text, repair)
+        run(query, blockId, repair)
     }
 
     /** Another tab opens a new chat: nothing is run, only the field is filled. */
     fun arrive(arrival: CharlarArrival) {
-        running?.cancel()
-        _state.update {
-            it.copy(
-                mode = arrival.mode,
-                draft = arrival.text,
-                messages = emptyList(),
-                busy = false,
-                sheet = null,
-                arrivals = it.arrivals + 1
-            )
-        }
+        chat.startNew(arrival.mode, arrival.text)
         _events.trySend(CharlarEvent.FocusField)
     }
 
-    private fun run(blockId: Int, mode: EffortMode, text: String, repair: Boolean = false) {
+    private fun run(query: ChatMessage.Query, blockId: Int, repair: Boolean = false) {
+        val mode = query.mode
         running?.cancel()
         _state.update {
             it.withBody(blockId, BlockBody.Searching(skeleton = false)).copy(busy = true)
@@ -204,24 +193,23 @@ class CharlarViewModel(
                     if (isActive) it.withBody(blockId, BlockBody.Waiting(phase)) else it
                 }
             }
-            val answer = versionOrNull()?.let { version ->
+            val resolved = version.resolved()
+            val answer = resolved?.let { current ->
                 if (repair) {
                     onPhase(DetallePhase.EXPANDING)
-                    router.repairSearch(version.code)
+                    router.repairSearch(current.code)
                 }
-                router.route(mode, text, version, onPhase)
+                router.route(mode, query.text, current, onPhase)
             }
             skeleton?.cancel()
+            // A run that was cancelled while it waited shows and saves nothing.
+            ensureActive()
             answer?.passageLink()?.let { _events.trySend(CharlarEvent.OpenPassage(it)) }
             _state.update { it.answered(blockId, mode, answer) }
             if (answer is EffortAnswer.Detalle) _events.trySend(CharlarEvent.AnswerReady)
+            val asked = AskedQuestion(query.id, blockId, query.text, mode)
+            chat.replied(answer?.let { exchangeOf(asked, it, resolved?.code.orEmpty()) })
             display.timing?.report(started.elapsedNow())
         }
-    }
-
-    private suspend fun versionOrNull(): VersionInfo? = try {
-        resolveVersion()
-    } catch (_: DomainException) {
-        null
     }
 }

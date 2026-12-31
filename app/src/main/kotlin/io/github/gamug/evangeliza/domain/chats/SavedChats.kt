@@ -6,6 +6,7 @@ import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.error
 import io.github.gamug.evangeliza.domain.info
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -58,9 +59,12 @@ class SavedChats(
     private val now: () -> Long = System::currentTimeMillis
 ) {
     private val writes = Mutex()
-    private val _deletions = MutableSharedFlow<Deletion>(extraBufferCapacity = ANNOUNCEMENTS_KEPT)
+    private val _deletions = MutableSharedFlow<Deletion>(
+        extraBufferCapacity = ANNOUNCEMENTS_KEPT,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
 
-    /** Emits after each deletion that was stored. */
+    /** Emits after each deletion that was stored; it never suspends a write, so a slow collector loses the oldest. */
     val deletions: SharedFlow<Deletion> = _deletions.asSharedFlow()
 
     /** Saves [exchange] into the chat [conversationId], or into a new chat when it is null. */
@@ -84,7 +88,7 @@ class SavedChats(
 
     suspend fun delete(id: Long): ChangeOutcome = guarded("delete", ChangeOutcome::Failed) {
         if (repository.delete(id)) {
-            _deletions.emit(Deletion.One(id))
+            _deletions.tryEmit(Deletion.One(id))
             ChangeOutcome.Done
         } else {
             ChangeOutcome.Gone
@@ -93,8 +97,16 @@ class SavedChats(
 
     suspend fun deleteAll(): ChangeOutcome = guarded("delete_all", ChangeOutcome::Failed) {
         repository.deleteAll()
-        _deletions.emit(Deletion.All)
+        _deletions.tryEmit(Deletion.All)
         ChangeOutcome.Done
+    }
+
+    /** True when the chat is stored. A check that fails reads as deleted, and only its code is logged. */
+    suspend fun isStored(id: Long): Boolean = try {
+        repository.exists(id)
+    } catch (e: DomainException) {
+        logger.error(TAG, "chat check failed", mapOf("code" to e.code.name), e)
+        false
     }
 
     private suspend fun <T> guarded(

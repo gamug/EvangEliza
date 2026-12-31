@@ -26,8 +26,16 @@ data class CharlarUiState(
     /** The notice "Antes de preguntar"; no question goes to an AI mode while it is [AiNoticeStatus.UNKNOWN]. */
     val notice: AiNoticeStatus = AiNoticeStatus.UNKNOWN,
     /** The sheet that is open over the chat, if any; it belongs to the view model so it survives a rotation. */
-    val sheet: ChatSheet? = null
+    val sheet: ChatSheet? = null,
+    /** The notice over the field when a reply could not be saved (answer 73); it outlives a change of chat. */
+    val failure: ChatFailure? = null
 )
+
+/** A failure shown as a notice with Reintentar; [attempt] grows with each one, so a repeat shows again. */
+sealed interface ChatFailure {
+    /** The replies could not be saved. */
+    data class Save(val attempt: Int) : ChatFailure
+}
 
 /** A sheet over the chat (WI-031): [blockId] is the block whose answer it shows. */
 sealed interface ChatSheet {

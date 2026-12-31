@@ -18,6 +18,7 @@ import io.github.gamug.evangeliza.domain.charlar.Citation
 import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.charlar.EffortRouting
+import io.github.gamug.evangeliza.domain.provider.ChatAnswer
 import io.github.gamug.evangeliza.domain.reading.Verse
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.search.EffortMode
@@ -61,7 +62,7 @@ private object AnsweringRouter : EffortRouting {
             dropped = 0,
             truncated = false
         )
-        return EffortAnswer.Detalle(version, answer, mapOf(JOHN to "Juan"))
+        return EffortAnswer.Detalle(version, answer, mapOf(JOHN to "Juan"), ChatAnswer("Dios amó."))
     }
 }
 

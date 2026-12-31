@@ -59,12 +59,13 @@ fun CharlarScreen(
         TopBar(state.versionName)
         ChatLog(state, actions, Modifier.weight(1f))
         if (state.showsNotice) {
-            NoticeCard(actions.banner.onAcknowledgeNotice, Modifier.padding(vertical = SPACE_SM))
+            NoticeCard(actions.banner.notice.onAcknowledge, Modifier.padding(vertical = SPACE_SM))
         } else {
             state.visibleDownloadCard()?.let {
                 DownloadCardView(it, actions.banner.download, Modifier.padding(vertical = SPACE_SM))
             }
         }
+        ChatFailureNotice(state.failure, actions.banner.notice)
         ComposeField(state, actions, fieldFocus)
         ModeListBox(state.mode, actions.onSelectMode)
         if (announcement.isNotEmpty()) Announcement(announcement)

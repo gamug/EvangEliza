@@ -3,6 +3,7 @@ package io.github.gamug.evangeliza.domain.charlar
 import io.github.gamug.evangeliza.domain.AppLogger
 import io.github.gamug.evangeliza.domain.DomainException
 import io.github.gamug.evangeliza.domain.ErrorCode
+import io.github.gamug.evangeliza.domain.provider.ChatAnswer
 import io.github.gamug.evangeliza.domain.reading.ReadingRepository
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
 import io.github.gamug.evangeliza.domain.search.BuscarResult
@@ -16,11 +17,15 @@ private const val TAG = "EffortRouter"
 sealed interface EffortAnswer {
     data class Buscar(val result: BuscarResult) : EffortAnswer
 
-    /** A checked answer of Buscar en detalle, with the version it was written for and its book names. */
+    /**
+     * A checked answer of Buscar en detalle, with the version it was written for and its book names. [raw] is the
+     * answer as the provider wrote it, which is what a saved chat keeps (adr-025).
+     */
     data class Detalle(
         val version: VersionInfo,
         val answer: CheckedAnswer,
-        val books: Map<Int, String>
+        val books: Map<Int, String>,
+        val raw: ChatAnswer
     ) : EffortAnswer
 
     /** No verse was found for the question; nothing was sent for the answer. */
@@ -108,7 +113,7 @@ class EffortRouter(
             logger.warn(TAG, "the answer had no text left", mapOf("dropped" to answer.dropped))
             EffortAnswer.Failed(ErrorCode.UNKNOWN)
         } else {
-            EffortAnswer.Detalle(version, answer, books)
+            EffortAnswer.Detalle(version, answer, books, outcome.answer)
         }
     }
 }

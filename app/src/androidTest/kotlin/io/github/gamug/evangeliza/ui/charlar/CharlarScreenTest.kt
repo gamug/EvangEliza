@@ -117,7 +117,7 @@ class CharlarScreenTest {
                 onUseBuscar = { used += it },
                 onRetry = { retried += it },
                 onOpenCitation = { citation, _ -> citations += citation },
-                onAcknowledgeNotice = { acknowledged++ }
+                notice = NoticeActions(onAcknowledge = { acknowledged++ })
             ),
             settings = SettingsActions(
                 onOpenSearch = if (withSettings) ({ settings++ }) else null

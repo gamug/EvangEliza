@@ -10,6 +10,8 @@ import io.github.gamug.evangeliza.domain.charlar.CheckedAnswer
 import io.github.gamug.evangeliza.domain.charlar.DetallePhase
 import io.github.gamug.evangeliza.domain.charlar.EffortAnswer
 import io.github.gamug.evangeliza.domain.charlar.EffortRouting
+import io.github.gamug.evangeliza.domain.chats.HistorySetting
+import io.github.gamug.evangeliza.domain.chats.SavedChats
 import io.github.gamug.evangeliza.domain.download.DownloadState
 import io.github.gamug.evangeliza.domain.reading.ResolveReadingVersion
 import io.github.gamug.evangeliza.domain.reading.VersionInfo
@@ -20,6 +22,7 @@ import io.github.gamug.evangeliza.domain.settings.ActiveVersion
 import io.github.gamug.evangeliza.domain.settings.AiNotice
 import io.github.gamug.evangeliza.domain.settings.SettingKey
 import io.github.gamug.evangeliza.domain.settings.SettingsRepository
+import io.github.gamug.evangeliza.testing.FakeChatRepository
 import io.github.gamug.evangeliza.testing.FakeReadingRepository
 import io.github.gamug.evangeliza.testing.FakeSettingsRepository
 import io.github.gamug.evangeliza.testing.FakeVectorDownloads
@@ -41,6 +44,7 @@ internal const val RVG = "rvg_2004"
 internal const val RV1909 = "rv_1909"
 internal const val SKELETON_MILLIS = 300L
 internal const val SIZE_1909 = 12_205_312L
+internal const val SAVED_AT = 77L
 
 /** Test helper: records the calls and answers what [answer] says, after [gate] opens. */
 internal class RecordingRouter : EffortRouting {
@@ -132,14 +136,19 @@ abstract class CharlarViewModelFixture {
     internal val noticeStore = FakeSettingsRepository()
     internal val noticeGate = GatedSettings(noticeStore)
     internal val notice = AiNotice(noticeGate, RedactingLogger(RecordingLogSink()))
+    internal val chats = FakeChatRepository()
+    internal val saveSwitch =
+        HistorySetting(FakeSettingsRepository(), RedactingLogger(RecordingLogSink()))
+    internal val savedChats =
+        SavedChats(chats, saveSwitch, RedactingLogger(RecordingLogSink())) { SAVED_AT }
 
     internal fun TestScope.viewModel(): CharlarViewModel {
         val viewModel = CharlarViewModel(
             router = router,
-            resolveVersion = ResolveReadingVersion(reading, active),
-            activeVersion = active,
+            version = CurrentVersion(ResolveReadingVersion(reading, active), active),
             vectorDownloads = downloads,
             aiNotice = notice,
+            savedChats = savedChats,
             display = BuscarDisplay(skeletonDelay = SKELETON_MILLIS.milliseconds)
         )
         advanceUntilIdle()

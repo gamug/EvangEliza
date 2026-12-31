@@ -115,10 +115,10 @@ private object NoUserKeys : UserKeyRepository {
     override suspend fun remove(providerCode: String) = Unit
 }
 
-/** Test helper: no chat is ever saved. */
+/** Test helper: every exchange is accepted and no chat is stored; the chat it is added to always exists. */
 private object NoChats : ChatRepository {
     override suspend fun add(conversationId: Long?, exchange: SavedExchange, at: Long) =
-        AddResult.Gone
+        AddResult.Added(conversationId ?: 1L)
 
     override suspend fun list(): List<SavedConversation> = emptyList()
 
@@ -132,7 +132,7 @@ private object NoChats : ChatRepository {
 
     override suspend fun count() = 0
 
-    override suspend fun exists(id: Long) = false
+    override suspend fun exists(id: Long) = true
 }
 
 /** Test helper: nothing is downloadable. */

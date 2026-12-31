@@ -39,13 +39,13 @@ private fun CharlarRoute(container: AppContainer, navigation: CharlarNavigation)
     val viewModel = viewModel {
         CharlarViewModel(
             router = container.effortRouting,
-            resolveVersion = ResolveReadingVersion(
-                container.readingRepository,
+            version = CurrentVersion(
+                ResolveReadingVersion(container.readingRepository, container.activeVersion),
                 container.activeVersion
             ),
-            activeVersion = container.activeVersion,
             vectorDownloads = container.vectorDownloads,
             aiNotice = container.aiNotice,
+            savedChats = container.savedChats,
             display = BuscarDisplay(
                 timing = BuscarTiming(container.debugDiagnostics, container.logger)
             )
@@ -128,7 +128,11 @@ private fun charlarActions(
             viewModel.download::dismiss
         ),
         onOpenCitation = viewModel.sheet::preview,
-        onAcknowledgeNotice = viewModel::acknowledgeNotice,
+        notice = NoticeActions(
+            viewModel::acknowledgeNotice,
+            viewModel.chat::retryFailure,
+            viewModel.chat::dismissFailure
+        ),
         sheet = SheetActions(
             viewModel.sheet::answer,
             viewModel::openPassage,

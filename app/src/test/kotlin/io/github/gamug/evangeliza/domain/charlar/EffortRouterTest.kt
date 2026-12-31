@@ -138,6 +138,15 @@ class EffortRouterTest {
     }
 
     @Test
+    fun theRawAnswerIsTheOneTheProviderWroteWithItsTags() = runTest {
+        asking.outcome = { answered("Dice [v:43-3-17] y [v:43-3-16].", truncated = true) }
+
+        val answer = detail() as EffortAnswer.Detalle
+
+        assertEquals(ChatAnswer("Dice [v:43-3-17] y [v:43-3-16].", truncated = true), answer.raw)
+    }
+
+    @Test
     fun truncatedIsPassedOn() = runTest {
         asking.outcome = { answered("Dios amó.", truncated = true) }
 
