@@ -61,7 +61,7 @@ fun LeerDrawer(
 ) {
     val pane = stringResource(R.string.drawer_pane)
     Column(modifier = modifier.fillMaxSize().semantics { paneTitle = pane }) {
-        DrawerHead(onClose)
+        DrawerHead(stringResource(R.string.drawer_title), onClose)
         HorizontalDivider(thickness = BORDER, color = EvangelizaTheme.colors.line)
         DrawerTabs(tab, onTab)
         content()
@@ -104,8 +104,9 @@ private fun DrawerTabs(tab: DrawerTab, onTab: (DrawerTab) -> Unit) {
     }
 }
 
+/** The head of a drawer: its [title] as a heading and the Cerrar button. */
 @Composable
-private fun DrawerHead(onClose: () -> Unit) {
+internal fun DrawerHead(title: String, onClose: () -> Unit) {
     val colors = EvangelizaTheme.colors
     val close = stringResource(R.string.drawer_close)
     Row(
@@ -116,7 +117,7 @@ private fun DrawerHead(onClose: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(R.string.drawer_title),
+            text = title,
             style = EvangelizaTheme.textStyles.title,
             color = colors.ink,
             modifier = Modifier

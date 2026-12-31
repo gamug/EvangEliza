@@ -82,7 +82,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-197 — Build the list of saved chats
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-196
 - **Acceptance criteria:** AC-FR034-01, AC-FR034-02

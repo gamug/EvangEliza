@@ -109,4 +109,21 @@ class HistoryGroupsTest {
     fun noEntriesGiveNoGroups() {
         assertEquals(emptyList<HistorySection>(), groupHistory(emptyList(), 0L, bogota))
     }
+
+    @Test
+    fun anyKindOfEntryIsGroupedByTheTimeThatTheCallerReads() {
+        val now = at(bogota, 12, 17)
+        val chats = listOf(
+            "a" to at(bogota, 12, 17, hour = 9),
+            "b" to at(bogota, 12, 16, hour = 9),
+            "c" to at(bogota, 12, 14, hour = 9),
+            "d" to at(bogota, 11, 1)
+        )
+
+        val sections: List<DaySection<Pair<String, Long>>> =
+            groupByDay(chats, now, bogota) { it.second }
+
+        assertEquals(HistoryGroup.entries, sections.map { it.group })
+        assertEquals(listOf("a", "b", "c", "d"), sections.map { it.entries.single().first })
+    }
 }
