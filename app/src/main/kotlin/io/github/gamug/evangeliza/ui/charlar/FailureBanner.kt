@@ -32,7 +32,7 @@ internal fun FailureBanner(
             if (index == 0) {
                 BannerPrimaryButton(action.label, action.icon, action.tag, active, tap)
             } else {
-                BannerButton(action.label, action.tag, active, tap)
+                BannerButton(action.label, action.tag, active, bold = true, onClick = tap)
             }
         }
     }

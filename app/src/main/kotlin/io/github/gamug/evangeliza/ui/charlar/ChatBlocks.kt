@@ -267,12 +267,13 @@ internal fun FailedBlock(
     }
 }
 
-/** A text button of a banner; it is dimmed while it [enabled] is false. */
+/** A text button of a banner; dimmed while [enabled] is false, bold only in the AI failure banner ([bold]). */
 @Composable
 internal fun BannerButton(
     @StringRes label: Int,
     tag: String,
     enabled: Boolean,
+    bold: Boolean = false,
     onClick: () -> Unit
 ) {
     TextButton(
@@ -286,7 +287,7 @@ internal fun BannerButton(
         Text(
             text = stringResource(label),
             style = EvangelizaTheme.textStyles.body,
-            fontWeight = FontWeight.W700,
+            fontWeight = if (bold) FontWeight.W700 else null,
             color = EvangelizaTheme.colors.accent
         )
     }
@@ -328,7 +329,7 @@ internal fun BannerPrimaryButton(
             text = stringResource(label),
             style = EvangelizaTheme.textStyles.body,
             fontWeight = FontWeight.W700,
-            modifier = Modifier.padding(start = if (icon != null) SPACE_SM else Dp.Hairline)
+            modifier = Modifier.padding(start = if (icon != null) SPACE_SM else Dp(value = 0f))
         )
     }
 }
