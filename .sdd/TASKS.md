@@ -4,7 +4,7 @@ Task register for the hierarchy `FR > WI > Task` defined in [`PLAN.md`](./PLAN.m
 
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043, WI-044
+**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-031, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043, WI-044
 
 Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added to this register carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
 
@@ -42,109 +42,6 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Depends on:** TASK-090
 - **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 - **Action:** Tune the fusion constant. If needed, change the embedding preprocessing (a new preprocessing version, the TASK-072 ADR updated, and the indexes rebuilt with approval). Calibrate the relevance indicator in the designed form. Write `docs/evaluation/search-quality.md` with the per-version results and the verdict. Verify: `./gradlew :index-builder:evaluateSearch` output is in the report; the gate passes.
-
-## WI-031 — Charlar: AI modes and citations
-
-- [ ] **Done** (checked only when every task below is checked)
-
-### TASK-184 — Add the missing states to the Charlar page
-
-- [x] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-151
-- **Acceptance criteria:** AC-FR014-03, AC-FR051-01, AC-FR051-03
-- **Tier:** medium; it draws recorded answers and approved copy
-- **Trivial:** no; several files and a page approval
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** In `docs/design/screens/charlar.html` add the card "Antes de preguntar" (empty chat and chat with messages), the dialog "Antes de crear la prédica", Crear prédica disabled without a checked verse or a Buscar result, the banner for too many messages, the other prédica failures (texts of the user's answer of 2026-12-29), and the truncated prédica. In `screens/settings-ai.html` and `screens/settings-privacy.html` add the sentence "Al crear una prédica, también se envían los mensajes que elijas." Correct the caption that cites AC-FR013-01 for the 3 rounds and 60 seconds to AC-FR049-02. Update `sdd-covers`, `ux-stories.md` and `index.html` where needed. Set WI-031 to `in progress`. Show the three pages to the user and record the new approvals in the same pull request. Verify: `python scripts/validate_sdd.py design` and `tracking`; the gate passes.
-
-### TASK-185 — Wire the providers to Buscar en detalle
-
-- [x] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-099, TASK-104, TASK-133
-- **Acceptance criteria:** AC-FR018-01, AC-FR021-03
-- **Tier:** medium; every interface it joins exists
-- **Trivial:** no; several files in two layers
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. Build `AiProviderFactory` and its implementation, `SelectedProvider`, `QuestionText`, `AnswerInDetail`, `AiNotice` with its `setting` key, and the container entries. No screen or router uses them yet. Test that a missing key gives AUTHENTICATION and sends nothing, that a storage failure while reading the key gives STORAGE, that a database timeout is not a provider timeout, that no key reaches a log or message, that line breaks become one space in the request, and that no HTTP client is built before the first question. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
-
-### TASK-105 — Show the notice, the wait, and the answer in Charlar
-
-- [x] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-083, TASK-184, TASK-185
-- **Acceptance criteria:** AC-FR014-03, AC-FR019-01, AC-FR020-01, AC-FR049-02, AC-FR049-03
-- **Tier:** medium; approved pages and a clear design
-- **Trivial:** no; several files and new states
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. Extend `EffortRouting` and `CharlarViewModel` with the phases and outcomes. Build the notice card, the status line, the answer with its quotes, chips, Interpretación, Tradiciones, dropped note and truncated line, the no-verses block, and the send button rule for every mode. The container does not pass `answerInDetail` yet, so the AI mode still answers that search is not available. Keep the existing test that Pensamiento profundo sends nothing. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
-
-### TASK-106 — Add the citation preview and the answer sheet
-
-- [x] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-105
-- **Acceptance criteria:** AC-FR019-01, AC-FR020-01
-- **Tier:** medium; approved pages and an existing sheet pattern
-- **Trivial:** no; several files
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. A chip opens the preview (one verse or a range) with Abrir capítulo in the active version. "Acciones de la respuesta" opens the sheet with Copiar and Compartir. Build the copy format as a pure function that TASK-138 (WI-050) reuses later. "Respuesta copiada" shows only on API 26 to 32. The open sheet survives rotation. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
-
-### TASK-190 — Record adr-024 for what Buscar en detalle sends
-
-- [x] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-185
-- **Acceptance criteria:** AC-FR018-01, AC-FR049-02
-- **Tier:** strong; it records what leaves the device, and TASK-107 depends on it
-- **Trivial:** no; an architecture decision
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Add adr-024 as `Proposed`: the data each Buscar en detalle request holds, read from the request builders in the code (the approved instructions, the question, the tagged verses with their context), the notice shown first, and no automatic retry as an exception to the constitution's bounded retries. It changes no code and no constitution text. Stop until the user accepts it. Verify: the approval is recorded in `adr.md`; `validate_config.py check` and `render --verify`; the gate passes.
-
-### TASK-107 — Handle failures and turn Buscar en detalle on
-
-- [x] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-106, TASK-190
-- **Acceptance criteria:** AC-FR018-01, AC-FR021-01, AC-FR021-02, AC-FR021-03, AC-FR049-02
-- **Tier:** medium; the design fixes the whole mapping
-- **Trivial:** no; several files, and it turns the mode on
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first, one per `ErrorCode`. Build the banners, Reintentar in the original mode, "Buscar sin conexión", "Usar el modo Buscar", and "Abrir ajustes de IA" with return to the same chat. Then pass `answerInDetail` to the router, with a test that guards it. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
-
-### TASK-191 — Let Reintentar repair a failed search install
-
-- [x] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-107
-- **Acceptance criteria:** AC-FR017-01
-- **Tier:** medium; it touches the search installer
-- **Trivial:** no; a behaviour change in the search engine setup
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** First confirm in `SearchAssetInstaller.kt` and `DefaultSemanticSearch.kt` that a failed install (a damaged model file, no free space) is kept until the app restarts, so "Reintentar" on "La búsqueda no está disponible" can keep failing. Added by the user's decision of 2026-12-31 (TASK-107, V5). By the user's decision of 2026-12-31, a retry also deletes a damaged downloaded index (RV 1909, RV 1858) and sets it up again through the existing download card (AC-FR045-02); the download starts at once. If confirmed, tests first: a retry repairs a failed install and the search works afterwards; "Usar el modo Buscar" keeps working. If it is not a real problem, record why and close the task. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
-
-### TASK-108 — Wire Preguntar a la IA
-
-- [x] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-107
-- **Acceptance criteria:** AC-FR018-01
-- **Tier:** medium; it follows the "Buscar pasajes relacionados" chain
-- **Trivial:** no; menu, host and navigation files change
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. Enable the row, open a new Buscar en detalle chat with "<referencia> " in the box, and send nothing. Cover one verse, a range, and separate verses, and record in a test what `QuestionReferences` finds for separate verses. Prepare the end-of-Work-Item phone checklist (moved from TASK-189): US-005 SCENARIO 1, 2, 3 and 5 with a real provider and offline, the three themes, and 200 % text. Verify: `connectedDebugAndroidTest` on the emulator; the gate passes.
-
-### TASK-192 — Read separate verses in a question
-
-- [ ] **Done**
-- **Work Item:** WI-031
-- **Depends on:** TASK-108
-- **Acceptance criteria:** AC-FR018-01
-- **Tier:** medium; it changes how a question names verses
-- **Trivial:** no; a behaviour change in the retrieval of verses
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Added by the user's decision of 2026-12-31 (TASK-108). Today `QuestionReferences` finds only the first run of "Juan 3:16, 18-19" (3:16), because `ReferenceParser` rejects a comma between numbers. Tests first: "Juan 3:16, 18-19 " finds 3:16 and 18-19, "Juan 3:16-17, 19" finds 3:16-17 and 19, "1 Juan 4:7, 9" finds 4:7 and 4:9, within the existing 20-verse limit, and a comma in plain prose ("Juan 3:16, creo que…") still gives only 3:16. Flip the recording test of TASK-108 (`separateVersesGiveOnlyTheFirstRun`). Typed questions and "Buscar pasajes relacionados" gain it too. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
 
 ## WI-032 — Saved chats and history controls
 
