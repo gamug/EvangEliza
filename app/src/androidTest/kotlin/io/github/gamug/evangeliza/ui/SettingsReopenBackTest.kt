@@ -35,7 +35,7 @@ private const val OPEN_AI_AGAIN = "Abrir ajustes de IA"
 private const val BACK_TO_AJUSTES = "Volver a Ajustes"
 private const val BACK_TO_CHARLAR = "Volver a Charlar"
 
-/** A chat that only asks the shell to open the AI settings. */
+/** A stub chat (not the real Charlar screen) that only asks the shell to open the AI settings. */
 private object ChatThatOpensAiAgain : CharlarScreens {
     @Composable
     override fun Chat(navigation: CharlarNavigation) {

@@ -25,7 +25,7 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 - **PRs:** #167, #168
 - **Completed:** 2027-01-01
 - **Evidence:** Closed without an app code change, by the user's decision: the defect was not reproduced. Four guard tests in `SettingsReopenBackTest` (Back from a reopened IA page and from a reopened Privacidad page shows the Ajustes list, Back from that list goes to Leer, and Back from IA opened from Charlar shows the chat) pass on the API 26 emulator, together with `AjustesNavigationTest`, `AiSettingsNavigationTest`, `AppShellTest` and `PrivacySettingsFlowTest`. About 10 other sequences did not reproduce it either: a real key event, repeated reopening, tab round trips with the stack restored, leaving with system Back, a fast Back during the fade and an activity recreate. The real app driven with adb on the emulator did not reproduce it. The first sighting was in a TASK-195 test and may have been an artefact of that harness.
-- Left open: point 14 of "Phone checklist for WI-032" in `docs/ENVIRONMENT.md` checks it on the phone; if it fails, a new Work Item reopens it with the exact steps.
+- Left open: point 14 of "Phone checklist for WI-032" in `docs/ENVIRONMENT.md` checks it on the phone, including IA opened from Charlar; if it fails, a new Work Item reopens it with the exact steps. The guard for IA opened from Charlar uses a stub chat (the navigation path is covered, the real Charlar screen is not); the real Charlar was not tried because it needs a rejected provider key.
 
 ## WI-032 — Saved chats and history controls
 
