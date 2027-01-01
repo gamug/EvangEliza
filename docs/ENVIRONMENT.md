@@ -632,7 +632,7 @@ Run this one pass after TASK-195 is merged. Use the debug or the signed release 
 11. Real rotation: with the delete dialog open, with the rename field open (the typed text stays), and with the drawer open; Cancelar after the rotation returns the focus to the right button.
 12. The date format in the list ("12 dic.") and the order of the day sections (row 64), with the phone language set to Spanish.
 13. Ajustes > Privacidad has no sentence about prédicas, and neither has Ajustes > IA.
-14. Back on a reopened settings page (WI-051, not reproduced on the emulator): open Ajustes > IA, tap "Volver a Ajustes", open IA again and press system Back; the Ajustes list must show, not Leer. Repeat with Privacidad. From the list, system Back goes to Leer. Then from Charlar: send a message with a key that the provider rejects, tap the link that opens IA, tap "Volver a Charlar", open IA again and press system Back; the chat must show. If any step fails, note which tab you used before and whether you came from Charlar.
+14. Back on a reopened settings page (WI-051, not reproduced on the emulator): open Ajustes > IA, tap "Volver a Ajustes", open IA again and press system Back; the Ajustes list must show, not Leer. Repeat with Privacidad. From the list, system Back goes to Leer. Then from Charlar: save a wrong key in Ajustes > IA, send a message in Charlar, tap the button "Abrir ajustes de IA", tap "Volver a Charlar", open IA again and press system Back; the chat must show. If any step fails, note which tab you used before and whether you came from Charlar.
 
 ## Play internal testing (manual upload)
 
