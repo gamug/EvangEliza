@@ -43,6 +43,21 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 - **Action:** Tune the fusion constant. If needed, change the embedding preprocessing (a new preprocessing version, the TASK-072 ADR updated, and the indexes rebuilt with approval). Calibrate the relevance indicator in the designed form. Write `docs/evaluation/search-quality.md` with the per-version results and the verdict. Verify: `./gradlew :index-builder:evaluateSearch` output is in the report; the gate passes.
 
+## WI-051 — Fix system Back on a reopened settings page
+
+- [ ] **Done** (checked only when every task below is checked)
+
+### TASK-199 — Return to the Ajustes list from a reopened page
+
+- [ ] **Done**
+- **Work Item:** WI-051
+- **Depends on:** TASK-195, TASK-099
+- **Acceptance criteria:** AC-FR024-01, AC-FR035-01
+- **Tier:** medium; a small change in one file with a clear design
+- **Trivial:** no; the cause is not proven, and another cause needs a new decision
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** Write the instrumented tests first and see the reopen tests fail: for IA and for Privacidad, open, leave with "Volver a Ajustes", open again, system Back shows the list, and Back again shows Leer; and the same path for IA opened from Charlar, which returns to the chat. Confirm which handler takes Back, then fix `AppShell.kt` as the WI-051 design says; with any other cause, stop and return to the Manager. Replace point 14 of "Phone checklist for WI-032" in `docs/ENVIRONMENT.md` with a check that Back returns to the list. Verify: the new tests, `AjustesNavigationTest`, `AiSettingsNavigationTest`, `AppShellTest` and `PrivacySettingsFlowTest` pass on the emulator; the gate passes.
+
 ## WI-033 — Privacy, Spanish UI, and API 26 conformance
 
 - [ ] **Done** (checked only when every task below is checked)

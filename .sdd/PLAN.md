@@ -104,7 +104,7 @@ The roadmap in section 7 of [`docs/PRODUCT.md`](../docs/PRODUCT.md) orders the d
 | Stage | Scope | Requirements | Work Items | Starts when |
 | :--- | :--- | :--- | :--- | :--- |
 | Phase 0, spike gate | ONNX Runtime 16 KB page support, Kotlin tokenizer parity, search latency under 2 seconds on a 4 GB device, Play install size (`RSK-014`, `RSK-006`, `RSK-001`, `RSK-018`) | none; it checks stack assumptions (Work Items parented to `FR-013`) | WI-008 to WI-012 | WI-007 is done. **Phase 0 passed on 2026-12-18** (go approved by the user): RSK-014, RSK-006, RSK-001 and RSK-018 all PASS and no FAIL needs an ADR |
-| Release 1, MVP | Reader, versions, notes, Charlar (one screen with the Buscar, Buscar en detalle, and Pensamiento profundo (disabled) modes) with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048`, `FR-049` | WI-013 to WI-039 and WI-041 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
+| Release 1, MVP | Reader, versions, notes, Charlar (one screen with the Buscar, Buscar en detalle, and Pensamiento profundo (disabled) modes) with provider setup, saved-chat controls | `FR-002`, `FR-003`, `FR-004`, `FR-005`, `FR-006`, `FR-007`, `FR-008`, `FR-009`, `FR-010`, `FR-011`, `FR-012`, `FR-013`, `FR-014`, `FR-015`, `FR-016`, `FR-017`, `FR-018`, `FR-019`, `FR-020`, `FR-021`, `FR-022`, `FR-023`, `FR-024`, `FR-025`, `FR-026`, `FR-027`, `FR-034`, `FR-035`, `FR-038`, `FR-045`, `FR-046`, `FR-047`, `FR-048`, `FR-049` | WI-013 to WI-039, WI-041 and WI-051 | the spike gate passes (WI-013, a design-only WI, may start once WI-007 is done) |
 | Release 2 | Sermon workspace and AI outline; selecting chat messages and Crear prédica | `FR-028`, `FR-029`, `FR-030`, `FR-031`, `FR-032`, `FR-051` | WI-050 (the other Work Items are planned when the stage starts) | Release 1 is released |
 | Release 3 | Verse context explorer | `FR-033` | planned when the stage starts | Release 2 is released |
 | Release 4 | Cross-references and topics, preaching mode, scope filters, topics and people, offline Bible knowledge graph for Pensamiento profundo | `FR-036`, `FR-037`, `FR-039`, `FR-040`, `FR-041`, `FR-042`, `FR-043`, `FR-044`, `FR-050` | WI-040, WI-045 to WI-049 (the other Work Items are planned when the stage starts) | Release 3 is released, after the dataset license and numbering checks |
@@ -1160,6 +1160,31 @@ To raise at approval: its rule 6 speaks of the verses around each verse, but tho
 **Choices the documents do not state** (the user can overturn them): the character limit counts the message and verse text, not the instructions; Back does nothing while a prédica is made, until TASK-189.
 
 **Exit criteria:** US-005 SCENARIO 7 passes on a phone with a real provider and offline, both ADRs are Accepted, the constitution is amended, the prédica text is approved and pinned by hash, and the gate passes.
+
+### WI-051 — Fix system Back on a reopened settings page
+
+**Parent:** FR-024  
+**Also covers:** FR-035  
+**Depends on:** WI-032, WI-043, WI-044  
+**Acceptance criteria:** AC-FR024-01, AC-FR035-01  
+**Interface work:** code  
+**Status:** pending
+
+Defect found in TASK-195: open Ajustes > IA or > Privacidad, leave with "Volver a Ajustes", open it again and press system Back. The app goes to Leer instead of the Ajustes list. WI-032 and WI-044 are closed, so the fix has its own Work Item. It runs before WI-033.
+
+**Behaviour (already decided, no page changes).** Back on a sub-screen returns to the list (`docs/DESIGN.md`, General back rule, S-18 to S-22). Back on the list goes to Leer (Q11, revised on 2026-12-18). IA opened from Charlar returns to the chat (answer 22).
+
+**Cause (to confirm in the task).** The on-screen button pops the stack correctly. The likely cause is the `BackHandler` of `AppShell.kt`: its `enabled` value comes from `previousBackStackEntry`, which is not Compose state, and the handler goes to Leer without checking the stack again.
+
+**Design (2027-01-01, Manager; no Designers).** If the cause is confirmed, the handler reads the stack when Back is pressed: it goes to Leer only when the entry below belongs to Leer, and otherwise pops one entry. Its `enabled` condition stays, so `NavHost` keeps its own back handling on the pages. Any other cause goes back to the Manager before a fix. No dependency, ADR, schema or CI change.
+
+**Risks.** The cause may be in the navigation library, which this design does not fix. **Verification.** Instrumented tests on the emulator, seen failing first. **Rollback.** Revert the pull request.
+
+**Expected cost.** Design: 1 Manager (strong). Planning pull request: 1 cheap and 1 medium Reviewer. Build: 1 medium Developer, 1 cheap and 1 medium Reviewer, and the Manager once.
+
+**Choices the documents do not state:** the parent requirement (no requirement or criterion names system Back; FR-024 and FR-035 own the two pages where it was found); the order before WI-033.
+
+**Exit criteria:** the new tests and the existing navigation tests pass on the emulator, and the gate passes.
 
 ## Planning rules
 
