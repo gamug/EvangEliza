@@ -1,10 +1,12 @@
 import contextlib
+import hashlib
 import io
 import sqlite3
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -55,6 +57,36 @@ def write_graph(path):
     graph.execute("INSERT INTO label VALUES ('e/1', 'Zorobabel')")
     graph.commit()
     graph.close()
+
+def write_sides_graph(path):
+    """Five single verses that the invented versions lack, with the alignment claims that classify them."""
+    graph = sqlite3.connect(path)
+    graph.execute("CREATE TABLE passage (iri, from_ordinal, to_ordinal, shard)")
+    graph.execute("CREATE TABLE claim (subject, object, kind, predicate)")
+    graph.execute("CREATE TABLE label (iri, text)")
+    graph.executemany("INSERT INTO passage VALUES (?, ?, ?, ?)", [
+        ("p/only-object", 1001003, 1001003, "tvtms/p.ttl"),
+        ("p/mixed-source", 1001004, 1001004, "nave/p.ttl"),
+        ("p/mixed-source", 1001004, 1001004, "tvtms/p.ttl"),
+        ("p/both-sides", 1001005, 1001005, "tvtms/p.ttl"),
+        ("p/only-subject", 1001006, 1001006, "tvtms/p.ttl"),
+    ])
+    graph.executemany("INSERT INTO claim VALUES (?, ?, 'AlignmentClaim', ?)", [
+        ("p/only-subject", "p/only-object", BO + "alignsTo"),
+        ("p/only-subject", "p/mixed-source", BO + "alignsTo"),
+        ("p/only-subject", "p/both-sides", BO + "alignsTo"),
+        ("p/both-sides", "p/only-object", BO + "alignsTo"),
+    ])
+    graph.commit()
+    graph.close()
+
+
+def run_report(folder):
+    out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+    with contextlib.redirect_stdout(out):
+        code = cgn.main(["--graph", str(folder / "index.sqlite"), "--bible", str(folder)])
+    out.seek(0)
+    return code, out.read()
 
 
 class CompareGraphNumberingTest(unittest.TestCase):
@@ -122,6 +154,50 @@ class CompareGraphNumberingTest(unittest.TestCase):
         long_words = {word.lower() for line in OLD.values() for word in cgn.words(line) if len(word) > 3}
         self.assertEqual(len(long_words), 14)
         self.assertEqual(long_words & printed, set())
+
+    def test_a_moved_break_needs_three_words(self):
+        first = verses({1001001: "uno dos tres cuatro", 1001002: "cinco seis siete ocho"})
+        two = verses({1001001: "uno dos tres cuatro cinco seis", 1001002: "siete ocho"})
+        three = verses({1001001: "uno dos tres cuatro cinco seis siete", 1001002: "ocho"})
+        self.assertEqual(cgn.moved_boundaries(first, two), [])
+        self.assertEqual(cgn.moved_boundaries(first, three), [(1001001, "longer", 3)])
+
+    def test_only_a_tvtms_passage_that_is_an_object_and_never_a_subject_is_the_other_side(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            for version in cgn.VERSIONS:
+                write_version(folder, version, OLD)
+            write_sides_graph(folder / "index.sqlite")
+            code, text = run_report(folder)
+        self.assertEqual(code, 0)
+        self.assertIn("rv_1909: 4 of 4 single verses, 1 of them only on the other-tradition side", text)
+        self.assertIn("1001003 GEN 1:3 tvtms (other side)\n", text)
+        # Object of a claim, but from two sources.
+        self.assertIn("1001004 GEN 1:4 nave,tvtms\n", text)
+        # Subject and object of claims.
+        self.assertIn("1001005 GEN 1:5 tvtms\n", text)
+        # Subject only.
+        self.assertIn("1001006 GEN 1:6 tvtms\n", text)
+        self.assertEqual(text.count("(other side)"), 3)
+
+    def test_the_graph_is_opened_read_only_and_left_unchanged(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            for version in cgn.VERSIONS:
+                write_version(folder, version, OLD)
+            path = folder / "index.sqlite"
+            write_graph(path)
+            before = (path.stat().st_size, hashlib.sha256(path.read_bytes()).hexdigest())
+            run_report(folder)
+
+            def write_into_the_graph(graph, versions, tvtms=None):
+                graph.execute("CREATE TABLE intruder (a)")
+
+            stderr = io.StringIO()
+            with mock.patch.object(cgn, "report", write_into_the_graph), contextlib.redirect_stderr(stderr):
+                self.assertEqual(cgn.main(["--graph", str(path), "--bible", name]), 2)
+            self.assertIn("readonly", stderr.getvalue())
+            self.assertEqual((path.stat().st_size, hashlib.sha256(path.read_bytes()).hexdigest()), before)
 
     def test_a_missing_file_is_a_setup_error(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()):

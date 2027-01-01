@@ -1084,7 +1084,7 @@ Table B has 28 rows for 1909, 1 for Gómez and 5 for 1858.
 
 ###### 5. Questions for the user
 
-Each can be answered with its letter. The first option is the recommended one.
+Each can be answered with its letter. The first option is the recommended one, except in question 2, where the recommended option offered to the user was (b).
 
 1. **Nave's licence**, after the pages are checked. (a) Use Nave's if the CSV licence is confirmed and a primary source shows the 1896 edition. (b) Also write to Brady Stephenson and wait for his answer. (c) Leave Nave's out; its topics, 29,738 topic vectors, name matches and most theme routes go with it.
 2. **The `JESUS, THE CHRIST` entry**, which comes from Bible Study Tools. (a) Keep it if the terms of the page allow it; if not, replace it from CCEL. (b) Replace it from CCEL in any case, as decision 3 says; you would copy it in a browser and the graph would be built again. (c) Use the cut entry of the CSV; the most important topic would be incomplete.
@@ -1111,7 +1111,7 @@ The user answered the eight questions of section 5 on 2027-01-01. In questions 3
 | `JESUS, THE CHRIST` | https://www.biblestudytools.com/concordances/naves-topical-bible/jesus-the-christ.html | Footer: "Copyright © 2027, Bible Study Tools. All rights reserved." No reuse terms were found. |
 | Nave's book | https://www.ccel.org/ccel/nave/bible | Not read: HTTP 403 to a script. |
 
-**Age of the book.** Title 17, chapter 3, of the United States Code, on copyright.gov, sets the length of copyright in that country. Section 304(a)(1)(A) says that a copyright in its first term on 1 January 1978 lasts "28 years from the date it was originally secured", and section 305 ends the terms at the end of the calendar year. The page does not say "public domain" for a work of 1896. Our reading is that the terms of a work first published in 1896 ended long ago, and this is not legal advice. No other country was checked, and the year 1896 comes from the notes, not from a primary source.
+**Age of the book.** Title 17, chapter 3, of the United States Code, on copyright.gov, sets the length of copyright in that country. Section 304(a)(1)(A) says that a copyright in its first term on 1 January 1978 lasts "28 years from the date it was originally secured", and section 305 ends the terms at the end of the calendar year. The page does not say "public domain" for a work of 1896. Our reading is that the terms of a work first published in 1896 ended long ago, and this is not legal advice. A work of 1896 could also have been renewed under sections 304(a)(2) and (b), which this sentence does not cite. No other country was checked, and the year 1896 comes from the notes, not from a primary source.
 
 **Decisions.**
 
@@ -1122,7 +1122,7 @@ The user answered the eight questions of section 5 on 2027-01-01. In questions 3
 5. Moved verse breaks: table B is used after a person checks it against an English Bible, because none is on the development machine. Until that check is recorded, table B is not applied.
 6. Philippians 1:16 and 1:17: both verses are read (table C).
 7. The TIPNR AI descriptions (15,505) are used only to find people and places, are never shown, and the credits say so. The graph schema does not change.
-8. Decisions 1 and 4 to 7 of `ontology/README.md`, the rejection of the Bible Ontology as data (design reference only), and the owner's Adventist note as a future item are approved as written. The risks of decision 8 are accepted as recorded above.
+8. Decisions 1 and 4 to 7 of `ontology/README.md`, the rejection of the Bible Ontology as data (design reference only), and the owner's Adventist note as a future item are approved as written. Decision 8 (accept declared licences with no extra check) was not asked: the user's decision of 2026-12-28 replaced it, and the checks of this report stand in its place.
 
 **Still to do because of these answers.** None of these blocks the exporter (TASK-153), which takes a list of allowed sources.
 
