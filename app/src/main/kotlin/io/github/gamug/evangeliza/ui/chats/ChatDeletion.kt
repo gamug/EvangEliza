@@ -114,10 +114,19 @@ private fun SavedChatsUiState.finished(
         asking = null,
         deleting = false,
         failure = failure.takeUnless { it is DeleteFailure },
+        // A chat that is gone cannot be renamed, and no button of it is left to take the focus back.
+        renaming = renaming?.takeUnless { target.covers(it.id) },
+        opener = opener.takeUnless { target == DeleteTarget.All || it.isCoveredBy(target) },
         announcement = DeleteAnnouncement(all = target == DeleteTarget.All, serial = number)
             .takeIf { open }
     )
 }
+
+private fun DeleteTarget.covers(id: Long) =
+    this == DeleteTarget.All || (this is DeleteTarget.One && this.id == id)
+
+private fun DeleteTarget?.isCoveredBy(target: DeleteTarget) =
+    this is DeleteTarget.One && target.covers(id)
 
 /** The number of chats that the list shows; the dialog of Borrar todo says it (answer 88). */
 internal fun SavedChatsList.chatCount(): Int =

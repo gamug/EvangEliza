@@ -1,5 +1,7 @@
 package io.github.gamug.evangeliza.ui.chats
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -73,8 +75,8 @@ internal class OpenerFocus {
 }
 
 /**
- * The button "Opciones de <título>" at the end of a chat row, outside the merged row, and its menu. Until the
- * renaming comes (TASK-198) the menu has only Borrar.
+ * The button "Opciones de <título>" at the end of a chat row, outside the merged row, and its menu. The menu has
+ * Cambiar nombre, then Borrar.
  */
 @Composable
 internal fun ChatOptions(chat: SavedConversation, actions: SavedChatsActions) {
@@ -110,27 +112,37 @@ internal fun ChatOptions(chat: SavedConversation, actions: SavedChatsActions) {
             modifier = Modifier.semantics { contentDescription = menuLabel },
             containerColor = colors.surface
         ) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = stringResource(R.string.saved_chats_delete),
-                        style = EvangelizaTheme.textStyles.body,
-                        color = colors.ink
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_trash),
-                        contentDescription = null,
-                        tint = colors.ink,
-                        modifier = Modifier.size(ICON)
-                    )
-                },
-                onClick = {
-                    expanded = false
-                    actions.onDelete(DeleteTarget.One(chat.id, chat.title))
-                }
-            )
+            OptionItem(R.string.saved_chats_rename, R.drawable.ic_edit) {
+                expanded = false
+                actions.rows.onRename(chat)
+            }
+            OptionItem(R.string.saved_chats_delete, R.drawable.ic_trash) {
+                expanded = false
+                actions.rows.onDelete(DeleteTarget.One(chat.id, chat.title))
+            }
         }
     }
+}
+
+@Composable
+private fun OptionItem(@StringRes text: Int, @DrawableRes icon: Int, onClick: () -> Unit) {
+    val colors = EvangelizaTheme.colors
+    DropdownMenuItem(
+        text = {
+            Text(
+                text = stringResource(text),
+                style = EvangelizaTheme.textStyles.body,
+                color = colors.ink
+            )
+        },
+        leadingIcon = {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                tint = colors.ink,
+                modifier = Modifier.size(ICON)
+            )
+        },
+        onClick = onClick
+    )
 }

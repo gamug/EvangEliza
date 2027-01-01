@@ -4,6 +4,7 @@ import io.github.gamug.evangeliza.domain.ErrorCode
 import io.github.gamug.evangeliza.domain.RedactingLogger
 import io.github.gamug.evangeliza.domain.chats.HistorySetting
 import io.github.gamug.evangeliza.domain.chats.SavedChats
+import io.github.gamug.evangeliza.domain.chats.SavedConversation
 import io.github.gamug.evangeliza.domain.search.EffortMode
 import io.github.gamug.evangeliza.testing.FakeChatRepository
 import io.github.gamug.evangeliza.testing.FakeSettingsRepository
@@ -404,6 +405,85 @@ class ChatDeletionTest {
 
         deletion.ask(DeleteTarget.All)
         assertNull(state.failure)
+    }
+
+    private fun startRenaming(id: Long, title: String) =
+        model.renaming.start(SavedConversation(id, title, EffortMode.BUSCAR, true, NOW, NOW))
+
+    @Test
+    fun deletingTheChatThatIsRenamedEndsTheRenameAndForgetsTheOpener() = runTest {
+        val id = seed("uno")
+        seed("dos")
+        following()
+        advanceUntilIdle()
+        startRenaming(id, "uno")
+
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertNull(state.renaming)
+        assertNull(state.opener)
+    }
+
+    @Test
+    fun deletingAnotherChatKeepsTheRename() = runTest {
+        val id = seed("uno")
+        val other = seed("dos")
+        following()
+        advanceUntilIdle()
+        startRenaming(id, "uno")
+
+        deletion.ask(DeleteTarget.One(other, "dos"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertEquals(id, state.renaming?.id)
+    }
+
+    @Test
+    fun deletingAllChatsEndsTheRename() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        startRenaming(id, "uno")
+
+        deletion.ask(DeleteTarget.All)
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertNull(state.renaming)
+        assertNull(state.opener)
+    }
+
+    @Test
+    fun aChatThatWasAlreadyGoneEndsItsRenameToo() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        startRenaming(id, "uno")
+        repository.chats.remove(id)
+
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertNull(state.renaming)
+    }
+
+    @Test
+    fun aFailedDeletionKeepsTheRename() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        startRenaming(id, "uno")
+        repository.failure = ErrorCode.STORAGE
+
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertEquals(id, state.renaming?.id)
     }
 
     @Test

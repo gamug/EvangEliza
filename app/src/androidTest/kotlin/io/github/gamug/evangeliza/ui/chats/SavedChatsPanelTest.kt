@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +74,9 @@ class SavedChatsPanelTest {
     private val opened = mutableListOf<Long>()
     private val saving = mutableListOf<Boolean>()
     private val deleted = mutableListOf<DeleteTarget>()
+    private val renamed = mutableListOf<Long>()
+    private var saved = 0
+    private var cancelled = 0
     private var created = 0
     private var retried = 0
     private var closed = 0
@@ -98,7 +102,12 @@ class SavedChatsPanelTest {
             onRetry = { retried++ },
             onSaving = { saving += it },
             onClose = { closed++ },
-            onDelete = { deleted += it }
+            rows = RowActions(
+                onDelete = { deleted += it },
+                onRename = { renamed += it.id },
+                onSave = { saved++ },
+                onCancel = { cancelled++ }
+            )
         )
         composeRule.setContent {
             val density = LocalDensity.current.density
@@ -232,16 +241,66 @@ class SavedChatsPanelTest {
     }
 
     @Test
-    fun theMenuHasOnlyBorrarAndItAsksToDeleteThatChat() {
+    fun theMenuHasCambiarNombreBeforeBorrarAndEachAsksForItsChat() {
         show(loaded(faith, pardon))
 
         composeRule.onNode(options(PARDON)).performClick()
         composeRule.onNodeWithText("Borrar").assertIsDisplayed()
-        composeRule.onAllNodesWithText("Cambiar nombre").assertCountEquals(0)
+        composeRule.onNodeWithText("Cambiar nombre").assertIsDisplayed()
+        val rename = composeRule.onNodeWithText("Cambiar nombre").getBoundsInRoot()
+        val delete = composeRule.onNodeWithText("Borrar").getBoundsInRoot()
+        assertTrue(rename.bottom <= delete.top)
+        composeRule.onNodeWithText("Cambiar nombre").performClick()
+        assertEquals(listOf(2L), renamed)
+        assertTrue(deleted.isEmpty())
+
+        composeRule.onNode(options(PARDON)).performClick()
         composeRule.onNodeWithText("Borrar").performClick()
 
         assertEquals(listOf<DeleteTarget>(DeleteTarget.One(2L, PARDON)), deleted)
         composeRule.onAllNodesWithText("Borrar").assertCountEquals(0)
+    }
+
+    @Test
+    fun theRowOfTheChatThatIsRenamedBecomesTheFieldAndTheOthersStay() {
+        val session = RenameSession(2L, PARDON, TextFieldState(PARDON))
+        show(loaded(faith, pardon).copy(renaming = session))
+
+        composeRule.onNodeWithTag(RENAME_FIELD_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("Nombre del chat").assertIsDisplayed()
+        composeRule.onNodeWithTag(RENAME_SAVE_TAG).assertIsDisplayed().assertIsEnabled()
+        composeRule.onNodeWithTag(RENAME_CANCEL_TAG).assertIsDisplayed().assertIsEnabled()
+        composeRule.onNodeWithContentDescription("Guardar nombre").assertExists()
+        composeRule.onNodeWithContentDescription("Cancelar el cambio de nombre").assertExists()
+        composeRule.onAllNodes(options(PARDON)).assertCountEquals(0)
+        composeRule.onNode(options(FAITH)).assertIsDisplayed()
+        composeRule.onNodeWithTag(RENAME_SAVE_TAG).performClick()
+        composeRule.onNodeWithTag(RENAME_CANCEL_TAG).performClick()
+        assertEquals(1, saved)
+        assertEquals(1, cancelled)
+    }
+
+    @Test
+    fun guardarNombreIsOffWithAnEmptyFieldAndEverythingIsOffWhileSaving() {
+        val empty = RenameSession(2L, PARDON, TextFieldState(""))
+        show(loaded(faith, pardon).copy(renaming = empty))
+        composeRule.onNodeWithTag(RENAME_SAVE_TAG).assertIsNotEnabled()
+        composeRule.onNodeWithTag(RENAME_CANCEL_TAG).assertIsEnabled()
+
+        composeRule.runOnUiThread {
+            ui.value = loaded(faith, pardon)
+                .copy(renaming = RenameSession(2L, PARDON, TextFieldState("x"), saving = true))
+        }
+        composeRule.onNodeWithTag(RENAME_SAVE_TAG).assertIsNotEnabled()
+        composeRule.onNodeWithTag(RENAME_CANCEL_TAG).assertIsNotEnabled()
+    }
+
+    @Test
+    fun theFieldOfTheNameIsNotHiddenByTheKeyboardAtLittleHeight() {
+        val session = RenameSession(3L, OTHER, TextFieldState(OTHER))
+        show(loaded(faith, pardon, unknown).copy(renaming = session), height = LOW)
+
+        composeRule.onNodeWithTag(RENAME_FIELD_TAG).assertIsDisplayed()
     }
 
     @Test

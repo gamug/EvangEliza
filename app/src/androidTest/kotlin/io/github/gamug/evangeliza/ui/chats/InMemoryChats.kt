@@ -20,6 +20,14 @@ class InMemoryChats : ChatRepository {
     var failOpen = false
     var failAdd = false
     var failDelete = false
+    var failRename = false
+
+    /** A rename waits for this before it writes. */
+    var renameGate: CompletableDeferred<Unit>? = null
+
+    /** How many renames started. */
+    var renames = 0
+        private set
 
     /** A deletion of one chat or of all chats waits for this before it writes. */
     var deleteGate: CompletableDeferred<Unit>? = null
@@ -58,6 +66,9 @@ class InMemoryChats : ChatRepository {
     }
 
     override suspend fun rename(id: Long, title: String): Boolean {
+        renames++
+        renameGate?.await()
+        if (failRename) throw DomainException(ErrorCode.STORAGE, "write failed")
         if (id !in titles) return false
         titles[id] = title
         return true
