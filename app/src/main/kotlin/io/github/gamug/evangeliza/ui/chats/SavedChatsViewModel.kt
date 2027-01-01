@@ -51,7 +51,8 @@ data class SwitchFailure(val target: Boolean, val attempt: Int) : DrawerFailure
 /**
  * [saving] is the switch "Guardar historial": on until the value was read, and off when it cannot be read. [asking]
  * is the deletion that the dialog asks about, [deleting] is true while it runs and [announcement] is what a screen
- * reader says when a deletion ended (see [ChatDeletion]).
+ * reader says when a deletion ended and [opener] is what opened the dialog, so the focus can return to it (see
+ * [ChatDeletion]); they live here so a turn of the screen keeps them.
  */
 data class SavedChatsUiState(
     val list: SavedChatsList = SavedChatsList.Waiting,
@@ -59,7 +60,8 @@ data class SavedChatsUiState(
     val failure: DrawerFailure? = null,
     val asking: DeleteTarget? = null,
     val deleting: Boolean = false,
-    val announcement: DeleteAnnouncement? = null
+    val announcement: DeleteAnnouncement? = null,
+    val opener: DeleteTarget? = null
 )
 
 /**

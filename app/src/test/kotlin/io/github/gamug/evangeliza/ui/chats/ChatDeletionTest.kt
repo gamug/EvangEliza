@@ -267,7 +267,19 @@ class ChatDeletionTest {
     }
 
     @Test
-    fun leavingClosesTheDialogAndForgetsTheAnnouncement() = runTest {
+    fun leavingClosesTheDialogAndForgetsTheOpener() = runTest {
+        val id = seed("uno")
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        assertEquals(DeleteTarget.One(id, "uno"), state.opener)
+
+        deletion.leave()
+
+        assertNull(state.asking)
+        assertNull(state.opener)
+    }
+
+    @Test
+    fun leavingForgetsTheAnnouncementOfADeletionThatEnded() = runTest {
         val id = seed("uno")
         following()
         advanceUntilIdle()
@@ -275,16 +287,37 @@ class ChatDeletionTest {
         deletion.confirm()
         advanceUntilIdle()
         assertTrue(state.announcement != null)
-        deletion.ask(DeleteTarget.All)
 
         deletion.leave()
 
-        assertNull(state.asking)
         assertNull(state.announcement)
     }
 
     @Test
-    fun leavingWhileTheDeletionRunsKeepsTheDialogUntilItEnds() = runTest {
+    fun cancelKeepsTheOpenerSoTheFocusCanReturnToIt() = runTest {
+        val id = seed("uno")
+
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.cancel()
+
+        assertNull(state.asking)
+        assertEquals(DeleteTarget.One(id, "uno"), state.opener)
+    }
+
+    @Test
+    fun theOpenerFocusIsArmedFromTheStateAndTurnsOffWhenItIsGone() {
+        val focus = OpenerFocus()
+
+        focus.arm(DeleteTarget.One(7L, "uno"))
+        assertEquals(7L, focus.armed)
+        focus.arm(DeleteTarget.All)
+        assertEquals(OpenerFocus.ALL, focus.armed)
+        focus.arm(null)
+        assertNull(focus.armed)
+    }
+
+    @Test
+    fun aDeletionThatEndsAfterTheDrawerClosedIsNotAnnouncedNorOnReopening() = runTest {
         val id = seed("uno")
         following()
         advanceUntilIdle()
@@ -294,9 +327,40 @@ class ChatDeletionTest {
         advanceUntilIdle()
 
         deletion.leave()
+        repository.deleteGate?.complete(Unit)
+        advanceUntilIdle()
 
-        assertTrue(state.deleting)
-        assertTrue(state.asking != null)
+        assertFalse(state.deleting)
+        assertNull(state.asking)
+        assertNull(state.announcement)
+        assertEquals(emptyList<String>(), titles())
+
+        // The drawer opens again and a later deletion is announced as usual.
+        val other = seed("dos")
+        repository.deleteGate = null
+        deletion.ask(DeleteTarget.One(other, "dos"))
+        assertNull(state.announcement)
+        deletion.confirm()
+        advanceUntilIdle()
+        assertEquals(false, state.announcement?.all)
+    }
+
+    @Test
+    fun aFailedDeletionReplacesAStoredSwitchNoticeAndTheNewestComesFirst() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        settings.failWrites = true
+        model.setSaving(false)
+        advanceUntilIdle()
+        assertTrue(state.failure is SwitchFailure)
+        repository.failure = ErrorCode.STORAGE
+
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        assertTrue(state.failure is DeleteFailure)
     }
 
     @Test

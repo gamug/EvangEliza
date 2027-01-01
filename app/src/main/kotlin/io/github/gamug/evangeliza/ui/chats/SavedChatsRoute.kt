@@ -62,7 +62,7 @@ internal fun SavedChatsRoute(
     DisposableEffect(open) {
         onDispose {
             if (open && activity?.isChangingConfigurations != true) {
-                leaveDrawer(model, charlar, actions.opener)
+                leaveDrawer(model, charlar)
             }
         }
     }
@@ -127,13 +127,8 @@ private fun DrawerNotice(
     }
 }
 
-private fun leaveDrawer(
-    model: SavedChatsViewModel,
-    charlar: CharlarViewModel,
-    opener: OpenerFocus
-) {
+private fun leaveDrawer(model: SavedChatsViewModel, charlar: CharlarViewModel) {
     model.dismissFailure()
     model.deletion.leave()
-    opener.leave()
     if (charlar.state.value.failure is ChatFailure.Open) charlar.chat.dismissFailure()
 }

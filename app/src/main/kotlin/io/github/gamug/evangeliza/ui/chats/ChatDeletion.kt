@@ -35,10 +35,14 @@ internal class ChatDeletion(
     private val refresh: () -> Unit
 ) {
     private var serial = 0
+    private var closed = false
 
     /** The Reader chose Borrar in the menu or Borrar todo: the dialog asks, unless a deletion runs. */
-    fun ask(target: DeleteTarget) = state.update {
-        if (it.deleting) it else it.copy(asking = target, announcement = null)
+    fun ask(target: DeleteTarget) {
+        closed = false
+        state.update {
+            if (it.deleting) it else it.copy(asking = target, opener = target, announcement = null)
+        }
     }
 
     /** Cancelar, Back or a tap outside the dialog; it does nothing while the deletion runs. */
@@ -54,9 +58,16 @@ internal class ChatDeletion(
         (state.value.failure as? DeleteFailure)?.let { run(it.target) }
     }
 
-    /** The drawer closed: no dialog and no announcement stay behind. A deletion that runs ends by itself. */
-    fun leave() = state.update {
-        if (it.deleting) it else it.copy(asking = null, announcement = null)
+    /**
+     * The drawer closed: no dialog, opener or announcement stay behind. A deletion that runs ends by itself, without
+     * an announcement, so one never outlives the session of the drawer that it belongs to.
+     */
+    fun leave() {
+        closed = true
+        state.update {
+            val busy = it.deleting
+            it.copy(asking = if (busy) it.asking else null, opener = null, announcement = null)
+        }
     }
 
     private fun run(target: DeleteTarget) {
@@ -72,7 +83,7 @@ internal class ChatDeletion(
                 DeleteTarget.All -> saved.deleteAll()
             }
             val number = ++serial
-            state.update { it.finished(target, outcome, number) }
+            state.update { it.finished(target, outcome, number, spoken = !closed) }
             // A chat that was already gone does not grow SavedChats.changes, so the list is read here.
             if (outcome !is ChangeOutcome.Failed) refresh()
         }
@@ -82,7 +93,8 @@ internal class ChatDeletion(
 private fun SavedChatsUiState.finished(
     target: DeleteTarget,
     outcome: ChangeOutcome,
-    number: Int
+    number: Int,
+    spoken: Boolean
 ): SavedChatsUiState = when (outcome) {
     is ChangeOutcome.Failed ->
         copy(asking = null, deleting = false, failure = DeleteFailure(target, number))
@@ -92,6 +104,7 @@ private fun SavedChatsUiState.finished(
         deleting = false,
         failure = failure.takeUnless { it is DeleteFailure },
         announcement = DeleteAnnouncement(all = target == DeleteTarget.All, serial = number)
+            .takeIf { spoken }
     )
 }
 

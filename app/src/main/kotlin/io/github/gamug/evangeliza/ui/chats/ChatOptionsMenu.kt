@@ -40,7 +40,6 @@ private val ICON = Dp(value = 24f)
  */
 internal class OpenerFocus {
     private val requesters = mutableMapOf<Any, FocusRequester>()
-    private var last: Any? = null
 
     /** The key of the button that can take the focus, if any. */
     var armed: Any? by mutableStateOf(null)
@@ -54,21 +53,18 @@ internal class OpenerFocus {
         requesters.remove(key)
     }
 
-    /** [key] opened the dialog. */
-    fun opened(key: Any) {
-        last = key
-        armed = key
-    }
-
-    /** The drawer closed: no button takes the focus. */
-    fun leave() {
-        last = null
-        armed = null
+    /** What opened the dialog, from the state of the view model; null when the drawer closed. */
+    fun arm(opener: DeleteTarget?) {
+        armed = when (opener) {
+            is DeleteTarget.One -> opener.id
+            DeleteTarget.All -> ALL
+            null -> null
+        }
     }
 
     /** Puts the focus on the button that opened the dialog, when it is still on the screen. */
     fun restore() {
-        last?.let { requesters[it] }?.requestFocus()
+        armed?.let { requesters[it] }?.requestFocus()
     }
 
     companion object {
@@ -132,7 +128,6 @@ internal fun ChatOptions(chat: SavedConversation, actions: SavedChatsActions) {
                 },
                 onClick = {
                     expanded = false
-                    actions.opener.opened(chat.id)
                     actions.onDelete(DeleteTarget.One(chat.id, chat.title))
                 }
             )

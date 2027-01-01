@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -75,6 +76,7 @@ fun SavedChatsPanel(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val scrolls = isLargeText() || maxHeight < LOW_PANEL
         val title = remember { FocusRequester() }
+        SideEffect { actions.opener.arm(state.opener) }
         LaunchedEffect(state.announcement) {
             if (state.announcement != null) {
                 withFrameNanos { }

@@ -148,7 +148,6 @@ internal fun DeleteAllRow(enabled: Boolean, actions: SavedChatsActions) {
             .focusProperties { canFocus = armed }
             .focusRequester(requester)
             .clickable(enabled = enabled, role = Role.Button) {
-                actions.opener.opened(OpenerFocus.ALL)
                 actions.onDelete(DeleteTarget.All)
             }
             .padding(horizontal = SPACE_LG, vertical = SPACE_MD)
