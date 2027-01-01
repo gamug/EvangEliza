@@ -128,6 +128,21 @@
     <string name="settings_row_reading">Lectura</string>
     <string name="settings_back">Volver a Ajustes</string>
     <string name="settings_row_ai">IA</string>
+    <string name="settings_row_privacy">Privacidad</string>
+    <string name="privacy_title">Privacidad</string>
+    <string name="privacy_data_heading">Tus datos</string>
+    <string name="privacy_card_local">Tus marcadores, resaltados, notas, chats y ajustes se guardan solo en este dispositivo.</string>
+    <string name="privacy_card_account">No necesitas una cuenta.</string>
+    <string name="privacy_card_provider">Tu pregunta y los versículos que la app encuentre se envían al proveedor de IA elegido en Ajustes &gt; IA.</string>
+    <string name="privacy_card_search">Tus búsquedas no salen del dispositivo.</string>
+    <string name="privacy_chats_heading">Chats</string>
+    <plurals name="privacy_delete_all_count">
+        <item quantity="one">Borra el chat guardado.</item>
+        <item quantity="many">Borra los %1$d chats guardados.</item>
+        <item quantity="other">Borra los %1$d chats guardados.</item>
+    </plurals>
+    <string name="privacy_delete_all_none">No hay chats guardados.</string>
+    <string name="privacy_save_failed">No se pudo guardar</string>
     <string name="ai_title">IA</string>
     <string name="ai_back_charlar">Volver a Charlar</string>
     <string name="ai_providers">Proveedor</string>

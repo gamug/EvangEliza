@@ -123,12 +123,18 @@ private fun NavGraphBuilder.ajustesGraph(
                     },
                     onOpenAi = {
                         navController.navigate(Routes.ajustesAi()) { launchSingleTop = true }
+                    },
+                    onOpenPrivacy = {
+                        navController.navigate(Routes.AJUSTES_PRIVACY) { launchSingleTop = true }
                     }
                 )
             }
         }
         composable(route = Routes.AJUSTES_VERSIONS) {
             screens?.Versions(onBack = { navController.popIfCurrent(Routes.AJUSTES_VERSIONS) })
+        }
+        composable(route = Routes.AJUSTES_PRIVACY) {
+            screens?.Privacy(onBack = { navController.popIfCurrent(Routes.AJUSTES_PRIVACY) })
         }
         composable(route = Routes.AJUSTES_READING) {
             screens?.Reading(

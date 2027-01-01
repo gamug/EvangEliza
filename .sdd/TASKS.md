@@ -126,7 +126,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-195 — Build Ajustes > Privacidad and measure deletion
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-194, TASK-198
 - **Acceptance criteria:** AC-FR034-01, AC-FR035-01, AC-FR035-03
