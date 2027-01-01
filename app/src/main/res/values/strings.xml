@@ -287,6 +287,22 @@
     <string name="saved_chats_switch">Guardar historial</string>
     <string name="saved_chats_switch_on">Guarda tus chats en este dispositivo.</string>
     <string name="saved_chats_switch_off">Los chats nuevos no se guardarán.</string>
+    <string name="saved_chats_options_a11y">Opciones de %1$s</string>
+    <string name="saved_chats_options_menu_a11y">Opciones del chat</string>
+    <string name="saved_chats_delete">Borrar</string>
+    <string name="saved_chats_delete_all">Borrar todo</string>
+    <string name="saved_chats_cancel">Cancelar</string>
+    <string name="saved_chats_delete_title">¿Borrar este chat?</string>
+    <string name="saved_chats_delete_body">«%1$s» se borrará de este dispositivo. No se puede deshacer.</string>
+    <string name="saved_chats_delete_all_title">¿Borrar todos los chats?</string>
+    <plurals name="saved_chats_delete_all_body">
+        <item quantity="one">Se borrará %1$d chat de este dispositivo. No se puede deshacer.</item>
+        <item quantity="many">Se borrarán %1$d chats de este dispositivo. No se puede deshacer.</item>
+        <item quantity="other">Se borrarán %1$d chats de este dispositivo. No se puede deshacer.</item>
+    </plurals>
+    <string name="saved_chats_deleted_a11y">Chat borrado</string>
+    <string name="saved_chats_deleted_all_a11y">Se borraron todos los chats</string>
+    <string name="saved_chats_delete_failed">No se pudo borrar</string>
     <string name="charlar_too_many_title">Tu búsqueda tiene demasiadas palabras</string>
     <string name="charlar_too_many_body">Usa como máximo 32 palabras o una referencia, como «Juan 3:16».</string>
     <string name="charlar_failed_title">No se pudo hacer la búsqueda</string>

@@ -48,7 +48,8 @@ fun AppShell(
             charlarDrawer = CharlarDrawer(
                 open = if (hasChatDrawer) ({ drawer.open(TopLevelTab.Charlar) }) else null,
                 close = drawer::close,
-                isOpen = drawer::isOpen
+                isOpen = drawer::isOpen,
+                isShowing = drawer::isShowing
             )
         )
     }

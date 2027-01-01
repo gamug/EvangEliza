@@ -102,22 +102,33 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
 - **Action:** Tests first: `SavedChatsDrawerTest` in the shell and a menu button test (design in PLAN WI-032, "Drawer: build"). Code: `ui/ShellDrawer.kt` (one drawer whose content depends on the tab, closed at once by a change of tab, gestures only while open, Back closes it first; the Leer drawer and the chapter swipe do not change and their tests pass unedited); `CharlarDrawer` in `CharlarNavigation` and `ShellScreens`; `CharlarScreens.Drawer`; the menu button "Abrir chats guardados" in the Charlar top bar; `SavedChatsRoute` over the view model of the chat; `CharlarRoute` closes the drawer on `ChatOpened` (only it collects the events); Nuevo chat without keyboard; opening a chat and its failure "No se pudo abrir el chat" with Reintentar; the shared `FailureNotice`, shown in the drawer or over the text field, never in both. User answers: decisions rows 79 to 82. Verify: `connectedDebugAndroidTest`; the gate passes. The switch failure ("No se pudo guardar" with Reintentar, above the switch) is drawn here with the shared `FailureNotice` in the panel notice slot, and its test is part of `SavedChatsDrawerTest`; TASK-197 keeps only the state, `retrySaving` and `dismissFailure`.
 
-### TASK-194 — Delete and rename chats in the drawer
+### TASK-194 — Delete chats in the drawer
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-110
 - **Acceptance criteria:** AC-FR035-01, AC-FR035-02, AC-FR035-03
 - **Tier:** medium; an approved page
-- **Trivial:** no; dialogs, a menu and failures
+- **Trivial:** no; a menu, dialogs, a state class and failures
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. Build the options menu, Cambiar nombre, both confirmation dialogs with Cancelar focused, singular and plural counts, "Chat borrado" for TalkBack, Borrar todo disabled with no chats, and the notice "No se pudo borrar" with Reintentar (the notice "No se pudo guardar" of TASK-193 is reused for a failed rename). Deleting the open chat shows a new one; every other chat stays. No build goes to testers between TASK-193 and this task (chats are saved but cannot be deleted in the app). Verify: `connectedDebugAndroidTest`; the gate passes.
+- **Action:** Split by the Manager on 2026-12-31: this task deletes, TASK-198 renames. The design is in PLAN WI-032, "Drawer: delete and rename". Tests first: `ChatDeletionTest`, `CharlarDeletionTest`, `ChatDeleteDialogsTest`, `SavedChatsDrawerDeleteTest` and additions to `SavedChatsPanelTest` (the harness `row(title)` must not match "Opciones de <título>"; `thePanelHasNoOptionsButtonAndNoBorrarTodo` is replaced). Code: `ChatDeletion`; the sealed `DrawerFailure`; the options button and its menu, with only Borrar until TASK-198; both dialogs with Cancelar focused and singular and plural counts; Borrar todo, off with no chats, while loading and after a failed read; "Chat borrado" and "Se borraron todos los chats" for a screen reader; "No se pudo borrar" with Reintentar; the notice slot out of the scrolling footer; the notices of a deleted chat removed in `OpenChatModel.onDeletion`; `CancelFocusButton` taken out of `AiRemoveKeyDialog` (its tests pass unedited). Deleting the open chat shows a new one; every other chat stays. No build goes to testers between TASK-193 and this task. User answers: decisions rows 86 to 93. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for `ui/chats`, `ui/charlar` and the AI settings; the gate passes.
+
+### TASK-198 — Rename a chat in the drawer
+
+- [ ] **Done**
+- **Work Item:** WI-032
+- **Depends on:** TASK-194
+- **Acceptance criteria:** AC-FR034-02
+- **Tier:** medium; an approved page and a fixed design
+- **Trivial:** no; a state class, a field with keyboard and focus, and a failure
+- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
+- **Action:** The design is in PLAN WI-032, "Drawer: delete and rename". Tests first: `ChatRenamingTest`, `ChatRenameRowTest` and `SavedChatsDrawerRenameTest`. Code: `ChatRenaming`; Cambiar nombre as the first item of the menu; the row as a field with Guardar nombre and Cancelar el cambio de nombre; `RenameFailure` with "No se pudo guardar" and Reintentar; `ic_edit`; `imePadding` on the panel; Back leaves the field before it closes the drawer. User answers: decisions rows 94 to 99. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for `ui/chats`; the gate passes.
 
 ### TASK-195 — Build Ajustes > Privacidad and measure deletion
 
 - [ ] **Done**
 - **Work Item:** WI-032
-- **Depends on:** TASK-194
+- **Depends on:** TASK-194, TASK-198
 - **Acceptance criteria:** AC-FR034-01, AC-FR035-01, AC-FR035-03
 - **Tier:** medium; an approved page and existing settings screens
 - **Trivial:** no; a screen, a route and a measurement

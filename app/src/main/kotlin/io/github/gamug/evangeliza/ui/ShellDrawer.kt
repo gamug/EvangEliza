@@ -49,6 +49,9 @@ internal class ShellDrawerState(
 
     /** True while the drawer is open or opening. */
     fun isOpen(): Boolean = state.targetValue == DrawerValue.Open
+
+    /** True from the start of the opening to the end of the closing, when the sheet can still hold the focus. */
+    fun isShowing(): Boolean = isOpen() || !state.isClosed
 }
 
 @Composable

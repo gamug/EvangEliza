@@ -156,8 +156,25 @@ internal class OpenChatModel(
         }
     }
 
-    // The queue is held: the open chat was stored, and a new chat starts when it is gone.
+    // The queue is held. The notice of a deleted chat goes with it (answer 93); then the open chat was stored, and a
+    // new chat starts when it is gone.
     private suspend fun onDeletion(deletion: Deletion) {
+        val shown = state.value.failure
+        val owner = failed?.conversationId
+        val noticeGone = when {
+            shown is ChatFailure.Open && deletion is Deletion.One ->
+                shown.conversationId == deletion.conversationId
+
+            shown is ChatFailure.Save && deletion is Deletion.One ->
+                owner == deletion.conversationId
+
+            shown is ChatFailure.Open -> true
+
+            shown is ChatFailure.Save -> owner != null && !savedChats.isStored(owner)
+
+            else -> false
+        }
+        if (noticeGone) dismissFailure()
         val open = session.conversationId ?: return
         val gone = when (deletion) {
             is Deletion.One -> deletion.conversationId == open

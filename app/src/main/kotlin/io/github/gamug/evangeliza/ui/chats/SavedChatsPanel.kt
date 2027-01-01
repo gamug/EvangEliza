@@ -16,8 +16,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,19 +46,24 @@ private val ICON = Dp(value = 24f)
 // Under this height the footer scrolls with the list (answer 85); at large text it does too.
 private val LOW_PANEL = Dp(value = 480f)
 
-/** What the panel asks of its owner. */
+/** What the panel asks of its owner. [opener] remembers which button opened the dialog of a deletion. */
 class SavedChatsActions(
     val onNew: () -> Unit,
     val onOpen: (Long) -> Unit,
     val onRetry: () -> Unit,
     val onSaving: (Boolean) -> Unit,
-    val onClose: () -> Unit
-)
+    val onClose: () -> Unit,
+    val onDelete: (DeleteTarget) -> Unit
+) {
+    internal val opener = OpenerFocus()
+}
 
 /**
- * S-16: the drawer of Charlar. Its head, "Nuevo chat", the list or the block of the state, the [notice] slot right
- * above "Guardar historial" (answer 84) and the footer. The footer is fixed, and becomes the last item of the list at
- * large text or when the panel is low (answer 85). [openChat] is the id of the chat that is open, if saved.
+ * S-16: the drawer of Charlar. Its head, "Nuevo chat", the list or the block of the state, the [notice] slot between
+ * the list and the footer in every layout (answers 84 and 92) and the footer: "Guardar historial" and "Borrar todo".
+ * The footer is fixed, and becomes the last item of the list at large text or when the panel is low (answer 85); the
+ * notice never scrolls. [openChat] is the id of the chat that is open, if saved. After a deletion the focus goes to
+ * the title (answer 90).
  */
 @Composable
 fun SavedChatsPanel(
@@ -65,19 +75,33 @@ fun SavedChatsPanel(
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val scrolls = isLargeText() || maxHeight < LOW_PANEL
+        val title = remember { FocusRequester() }
+        SideEffect { actions.opener.arm(state.opener) }
+        LaunchedEffect(state.announcement) {
+            if (state.announcement != null) {
+                withFrameNanos { }
+                title.requestFocus()
+            }
+        }
         val footer: @Composable () -> Unit = {
-            notice()
             HorizontalDivider(thickness = BORDER, color = EvangelizaTheme.colors.line)
             SaveHistoryRow(state.saving, actions.onSaving)
+            DeleteAllRow(enabled = state.list is SavedChatsList.Loaded, actions = actions)
         }
         Column(modifier = Modifier.fillMaxSize().testTag(SAVED_CHATS_PANEL_TAG)) {
-            DrawerHead(stringResource(R.string.saved_chats_title), actions.onClose)
+            DrawerHead(
+                stringResource(R.string.saved_chats_title),
+                actions.onClose,
+                titleFocus = title,
+                titleCanFocus = state.announcement != null
+            )
             HorizontalDivider(thickness = BORDER, color = EvangelizaTheme.colors.line)
             NewChatRow(actions.onNew)
             LazyColumn(modifier = Modifier.weight(1f).testTag(SAVED_CHATS_LIST_TAG)) {
                 chatItems(state, openChat, actions)
                 if (scrolls) item(key = "footer") { Column { footer() } }
             }
+            notice()
             if (!scrolls) Column { footer() }
         }
     }
@@ -125,9 +149,7 @@ private fun LazyListScope.chatItems(
         is SavedChatsList.Loaded -> list.sections.forEach { section ->
             item(key = "group-${section.group}") { GroupHeader(section.group) }
             items(section.entries, key = { it.id }) { chat ->
-                SavedChatRow(chat, section.group, list.zone, chat.id == openChat) {
-                    actions.onOpen(chat.id)
-                }
+                SavedChatRow(chat, section.group, list.zone, chat.id == openChat, actions)
             }
         }
     }

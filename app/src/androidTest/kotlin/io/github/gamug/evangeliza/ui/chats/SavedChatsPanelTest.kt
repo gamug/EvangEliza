@@ -9,18 +9,25 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -65,6 +72,7 @@ class SavedChatsPanelTest {
     private val ui = mutableStateOf(SavedChatsUiState())
     private val opened = mutableListOf<Long>()
     private val saving = mutableListOf<Boolean>()
+    private val deleted = mutableListOf<DeleteTarget>()
     private var created = 0
     private var retried = 0
     private var closed = 0
@@ -89,14 +97,18 @@ class SavedChatsPanelTest {
             onOpen = { opened += it },
             onRetry = { retried++ },
             onSaving = { saving += it },
-            onClose = { closed++ }
+            onClose = { closed++ },
+            onDelete = { deleted += it }
         )
         composeRule.setContent {
             val density = LocalDensity.current.density
             CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
                 EvangelizaTheme {
                     Box(Modifier.height(height.dp)) {
-                        SavedChatsPanel(ui.value, open, actions) { notice?.let { Text(it) } }
+                        SavedChatsPanel(ui.value, open, actions) {
+                            notice?.let { Text(it) }
+                            DeleteSpoken(ui.value.announcement)
+                        }
                     }
                 }
             }
@@ -104,7 +116,11 @@ class SavedChatsPanelTest {
         composeRule.waitForIdle()
     }
 
-    private fun description(text: String) = hasContentDescription(text, substring = true)
+    // The row of a chat, not its button "Opciones de <título>".
+    private fun description(text: String) = hasContentDescription(text, substring = true) and
+        !hasContentDescription("Opciones de ", substring = true)
+
+    private fun options(title: String) = hasContentDescription("Opciones de $title")
 
     @Test
     fun chatsShowTheirGroupTitleModeAndTime() {
@@ -203,11 +219,122 @@ class SavedChatsPanelTest {
     }
 
     @Test
-    fun thePanelHasNoOptionsButtonAndNoBorrarTodo() {
+    fun eachChatHasAnOptionsButtonOfFortyEightDpOutsideTheRowThatOpensIt() {
         show(loaded(faith, pardon))
 
-        composeRule.onAllNodes(description("Opciones")).assertCountEquals(0)
-        composeRule.onAllNodesWithText("Borrar todo").assertCountEquals(0)
+        composeRule.onNode(options(FAITH)).assertIsDisplayed()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        composeRule.onNode(options(PARDON)).assertIsDisplayed()
+        // The button is a node of its own: the row and the button both name the chat.
+        composeRule.onAllNodes(hasContentDescription(FAITH, substring = true)).assertCountEquals(2)
+        composeRule.onNode(options(PARDON)).performClick()
+        assertTrue(opened.isEmpty())
+    }
+
+    @Test
+    fun theMenuHasOnlyBorrarAndItAsksToDeleteThatChat() {
+        show(loaded(faith, pardon))
+
+        composeRule.onNode(options(PARDON)).performClick()
+        composeRule.onNodeWithText("Borrar").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Cambiar nombre").assertCountEquals(0)
+        composeRule.onNodeWithText("Borrar").performClick()
+
+        assertEquals(listOf<DeleteTarget>(DeleteTarget.One(2L, PARDON)), deleted)
+        composeRule.onAllNodesWithText("Borrar").assertCountEquals(0)
+    }
+
+    @Test
+    fun borrarTodoIsTheLastRowOfTheFooterAndAsksToDeleteEverything() {
+        show(loaded(faith, pardon))
+
+        val all = composeRule.onNodeWithTag(DELETE_ALL_TAG)
+        all.assertIsDisplayed().assertIsEnabled()
+        val switch = composeRule.onNode(isToggleable()).getBoundsInRoot()
+        assertTrue(all.getBoundsInRoot().top >= switch.bottom)
+        all.performClick()
+
+        assertEquals(listOf<DeleteTarget>(DeleteTarget.All), deleted)
+    }
+
+    @Test
+    fun borrarTodoIsOffWhileWaitingLoadingEmptyAndAfterAFailedRead() {
+        val states = listOf(
+            SavedChatsList.Waiting,
+            SavedChatsList.Loading,
+            SavedChatsList.Empty,
+            SavedChatsList.Error
+        )
+        show(SavedChatsUiState(list = states.first()))
+
+        states.forEach { list ->
+            composeRule.runOnUiThread { ui.value = SavedChatsUiState(list = list) }
+            composeRule.onNodeWithTag(DELETE_ALL_TAG).assertIsDisplayed().assertIsNotEnabled()
+        }
+        composeRule.onNodeWithTag(DELETE_ALL_TAG).performClick()
+        assertTrue(deleted.isEmpty())
+
+        composeRule.runOnUiThread { ui.value = loaded(faith) }
+        composeRule.onNodeWithTag(DELETE_ALL_TAG).assertIsEnabled()
+    }
+
+    @Test
+    fun theNoticeStaysInViewAtLittleHeightWhileTheFooterScrolls() {
+        show(loaded(faith, pardon, unknown), height = LOW, notice = "No se pudo borrar")
+
+        composeRule.onNodeWithText("No se pudo borrar").assertIsDisplayed()
+        composeRule.onNodeWithTag(SAVED_CHATS_LIST_TAG).performScrollToNode(isToggleable())
+        composeRule.onNodeWithText("No se pudo borrar").assertIsDisplayed()
+        composeRule.onNodeWithTag(SAVED_CHATS_LIST_TAG).performScrollToNode(
+            hasTestTag(DELETE_ALL_TAG)
+        )
+        composeRule.onNodeWithTag(DELETE_ALL_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun theNoticeStaysInViewAtTwoHundredPercentText() {
+        show(
+            loaded(faith, pardon, unknown),
+            fontScale = LARGE_TEXT,
+            height = LOW + 200,
+            notice = "No se pudo borrar"
+        )
+
+        composeRule.onNodeWithText("No se pudo borrar").assertIsDisplayed()
+        composeRule.onNodeWithTag(SAVED_CHATS_LIST_TAG).performScrollToNode(isToggleable())
+        composeRule.onNodeWithText("No se pudo borrar").assertIsDisplayed()
+    }
+
+    @Test
+    fun afterADeletionTheFocusGoesToTheTitleAndTheEndIsReadAloud() {
+        show(loaded(faith, pardon))
+        composeRule.onAllNodes(hasTestTag(DELETE_SPOKEN_TAG)).assertCountEquals(0)
+
+        composeRule.runOnUiThread {
+            ui.value = loaded(faith).copy(announcement = DeleteAnnouncement(false, 1))
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Chats guardados").assertIsFocused()
+        composeRule.onNodeWithTag(DELETE_SPOKEN_TAG).assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.LiveRegion,
+                LiveRegionMode.Polite
+            )
+        )
+        composeRule.onNodeWithTag(DELETE_SPOKEN_TAG).assert(
+            hasContentDescription("Chat borrado")
+        )
+
+        composeRule.runOnUiThread {
+            ui.value = SavedChatsUiState(
+                list = SavedChatsList.Empty,
+                announcement = DeleteAnnouncement(true, 2)
+            )
+        }
+        composeRule.onNodeWithTag(DELETE_SPOKEN_TAG).assert(
+            hasContentDescription("Se borraron todos los chats")
+        )
     }
 
     @Test
