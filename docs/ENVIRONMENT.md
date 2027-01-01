@@ -615,6 +615,25 @@ Run this one pass after TASK-192 is merged. Use the debug install over USB, and 
 12. TASK-191, no space: start from a fresh install with storage almost full (this erases the app's data, so agree it with the user first). Ask a question, free the space and tap retry: search works without a restart.
 13. TASK-191, damaged file: with RV 1909 downloaded, stop the app and damage its `.vec` file (the folder is in `VectorFileLayout.kt`; reach it with `adb shell run-as`). Reopen, ask and tap retry: the download restarts, the question is answered with exact words meanwhile, and meaning search works afterwards.
 
+## Phone checklist for WI-032 (saved chats, run once at the end of the Work Item)
+
+Run this one pass after TASK-195 is merged. Use the debug or the signed release install over USB, and never `connectedDebugAndroidTest` on the phone (it uninstalls the app). Prefer an older phone as well as the reference phone for the focus and keyboard items, because `FocusManager.clearFocus` does nothing on Android 8 and 9.
+
+1. Save and reopen: with "Guardar historial" on, ask in Charlar, open the drawer (menu button "Abrir chats guardados"), open the chat from the list, and continue it. The chat is the same after closing and reopening the app.
+2. The switch: turn it off in the drawer and in Ajustes > Privacidad; both show the same value and the drawer says new chats will not be saved. A chat already saved stays in the list.
+3. Rename: Cambiar nombre opens the field at once with the keyboard and the cursor at the end; the keyboard Listo key saves; an empty name keeps the check off; Atrás leaves the field first and a second Atrás closes the drawer; after saving, the focus is on the button that reads "Opciones de <new name>". Check that the keyboard never hides the field of the last chat (`imePadding`; its emulator test does not prove it).
+4. Delete one chat: the dialog shows the name (cut at about 80 characters), Cancelar has the focus, the buttons go off while it runs, the list keeps the other chats, and the drawer stays open. Delete the open chat: Charlar shows a new empty chat.
+5. Borrar todo in the drawer and in Ajustes > Privacidad: the count is right for one and for several chats, the result is "Se borraron todos los chats", and the open saved chat becomes a new empty chat.
+6. Deletion time on the reference phone: install the test APK with `./gradlew :app:installDebug :app:installDebugAndroidTest` and run `adb shell am instrument -w -e class io.github.gamug.evangeliza.data.chats.ChatDeletionTimingTest io.github.gamug.evangeliza.test/androidx.test.runner.AndroidJUnitRunner`. It uses its own database file with 300 chats of 10 exchanges. Deleting one chat and all chats must each take less than 1 second; note both times from the `ChatDeletionTiming` log (the emulator gave 1.73 ms and 13.98 ms).
+7. Failures: with no space left or a full disk it is hard to force one, so note only whether "No se pudo guardar" and "No se pudo borrar" appear with Reintentar if you meet them.
+8. Light, sepia and dark themes: the drawer, the options menu, both dialogs, the rename field, the notices and Ajustes > Privacidad (the contrast of Borrar todo and of the disabled row at 45 %).
+9. 200 % text and landscape: the notice stays in view between the list and the footer; the footer scrolls; nothing is cut off.
+10. TalkBack: "Chat borrado" and "Se borraron todos los chats" are read once; the field reads its label and the current name (its `contentDescription` may hide the text); after a delete the focus is on the title "Chats guardados", after Cancelar on the button that opened the dialog, and after a rename on the button of that chat.
+11. Real rotation: with the delete dialog open, with the rename field open (the typed text stays), and with the drawer open; Cancelar after the rotation returns the focus to the right button.
+12. The date format in the list ("12 dic.") and the order of the day sections (row 64), with the phone language set to Spanish.
+13. Ajustes > Privacidad has no sentence about prédicas, and neither has Ajustes > IA.
+14. Known defect, not fixed: open a settings sub-screen, leave it with "Volver a Ajustes", open it again and press system Back; it goes to Leer instead of the Ajustes list. Note whether it happens.
+
 ## Play internal testing (manual upload)
 
 Development builds reach the reference phone through Google Play internal testing (TASK-119). The upload key stays outside the repository and the build reads it from the environment. No password is ever typed into a file, a command that is kept in history, or a chat.
