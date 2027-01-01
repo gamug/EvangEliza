@@ -200,6 +200,31 @@ class ChatRenamingTest {
     }
 
     @Test
+    fun startingAnotherChatWhileSavingIsIgnoredAndTheWriteRunsOnce() = runTest {
+        val one = seed("uno")
+        val two = seed("dos")
+        repository.renameGate = CompletableDeferred()
+        renaming.start(chat(one, "uno"))
+        type("nuevo")
+        renaming.save()
+        advanceUntilIdle()
+        val session = checkNotNull(state.renaming)
+
+        renaming.start(chat(two, "dos"))
+        advanceUntilIdle()
+
+        assertTrue(session === state.renaming)
+        assertEquals(one, state.renaming?.id)
+        assertEquals("nuevo", field().text.toString())
+        assertTrue(state.renaming?.saving == true)
+        repository.renameGate?.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(1, repository.renameCalls)
+        assertEquals("nuevo", repository.titles[one])
+        assertEquals("dos", repository.titles[two])
+    }
+
+    @Test
     fun aFailureKeepsTheFieldWithWhatWasTypedAndReintentarSavesTheCurrentText() = runTest {
         val id = seed("uno")
         following()
