@@ -23,7 +23,7 @@ ksp = "2.3.16"
 robolectric = "4.18.1"
 okhttp = "5.5.1"
 # android-all-instrumented for SDK 35, the SDK pinned in app/src/test/resources/robolectric.properties (adr-016).
-robolectricSdk = "15-robolectric-14663667-2-i7"
+robolectricSdk = "17-robolectric-16653203-i7"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
