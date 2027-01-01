@@ -17,6 +17,16 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 
 `PRs` may be `none` only for `FR-001` Work Items. Open the last pull request first, then add its number here in a follow-up commit. `validate_sdd.py tracking` fails on the commit before the number is added; only the head of the pull request has to pass. A closed Work Item is not reopened: further work gets a new one.
 
+## WI-032 — Saved chats and history controls
+
+- **FR:** FR-034
+- **Tasks:** TASK-109, TASK-193, TASK-196, TASK-197, TASK-110, TASK-194, TASK-198, TASK-195
+- **Acceptance criteria:** AC-FR034-01, AC-FR034-02, AC-FR035-01, AC-FR035-02, AC-FR035-03
+- **PRs:** #159, #160, #161, #162, #163, #164, #165, #166
+- **Completed:** 2027-01-01
+- **Evidence:** Charlar saves each chat while "Guardar historial" is on; the drawer "Chats guardados" lists, opens, renames and deletes chats (one or all); Ajustes > Privacidad has the same switch and Borrar todo, which also closes the open saved chat. Deleting one chat takes 1.73 ms and all of 300 chats with 10 exchanges each 13.98 ms on the API 26 emulator (`ChatDeletionTimingTest`). Every pull request passed the gate, gitleaks and the three CI checks after two review rounds with mutation checks; the instrumented tests ran on the read-only AVD (API 26, port 5580).
+- Left open: the phone checklist for WI-032 is PENDING, not passed: the drawer in three themes, 200% text and landscape; TalkBack (the reading of "Chat borrado", "Se borraron todos los chats", the field label and "Opciones de <nombre>"); rotation with a dialog or the rename field open; focus and keyboard on an older Android (`FocusManager.clearFocus` does nothing on API 26/27), the real keyboard and Listo; the date format "12 dic." (row 64); `imePadding` (its emulator test does not discriminate). Known and not fixed: in the shell, leaving a settings sub-screen with "Volver a Ajustes", opening it again and pressing system Back goes to Leer instead of the Ajustes list (found in TASK-195, also with IA; probably the `BackHandler` in `AppShell.kt`); after a failed rename save the field has no focus or keyboard until tapped.
+
 ## WI-031 — Charlar: AI modes and citations
 
 - **FR:** FR-021

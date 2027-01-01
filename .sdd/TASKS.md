@@ -4,7 +4,7 @@ Task register for the hierarchy `FR > WI > Task` defined in [`PLAN.md`](./PLAN.m
 
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-031, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043, WI-044
+**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-031, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043, WI-044, WI-032
 
 Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added to this register carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
 
@@ -42,98 +42,6 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Depends on:** TASK-090
 - **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 - **Action:** Tune the fusion constant. If needed, change the embedding preprocessing (a new preprocessing version, the TASK-072 ADR updated, and the indexes rebuilt with approval). Calibrate the relevance indicator in the designed form. Write `docs/evaluation/search-quality.md` with the per-version results and the verdict. Verify: `./gradlew :index-builder:evaluateSearch` output is in the report; the gate passes.
-
-## WI-032 — Saved chats and history controls
-
-- [ ] **Done** (checked only when every task below is checked)
-
-### TASK-109 — Store and read conversations in Room
-
-- [x] **Done**
-- **Work Item:** WI-032
-- **Depends on:** TASK-108
-- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
-- **Tier:** medium; adr-025 fixes the schema and Migration1To2 is the pattern
-- **Trivial:** no; a schema change and several files
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first: the migration from the exported version 2 with rows in every chat table, the exported `3.json`, cascade deletion, one transaction per save, a failed write that leaves no partial data, the cascade deleting `message` and `message_verse` rows through the real database with foreign keys on, an answer that cites the same verse twice saving without a key error, the chain test that a version 1 database opens as version 3 through `DatabaseFactory`, logs with codes and counts only (never a question, an answer or a verse), adding to a deleted chat, an unknown role and an unknown mode, and `HistorySetting` (no row, off, failed read, failed change). Build the migration (`ALTER TABLE` only; the entities declare the defaults of adr-025, `defaultValue = "'buscar'"` and `"0"`, or Room's schema check fails after the migration; commit the exported `3.json`), the DAO, `ChatRepository`, `RoomChatRepository`, `HistorySetting` and `SavedChats`. Nothing calls them yet. Set WI-032 to `in progress`. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
-
-### TASK-193 — Save the open chat
-
-- [x] **Done**
-- **Work Item:** WI-032
-- **Depends on:** TASK-109
-- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
-- **Tier:** medium; the design fixes the rules
-- **Trivial:** no; the view model, the router and new files
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Split by the Manager on 2026-12-31: this task saves, TASK-196 reopens. Tests first, in new files (`CharlarViewModelTest` and `CharlarAiViewModelTest` are near the 600-line limit): `ExchangeOfTest` (each kind of reply becomes the right rows: `Detalle` as ASSISTANT with the raw text, `truncated` and the distinct cited verses; `Words` and `Reference` as RESULTS; empty, `too_many_words` and `no_verses` as EMPTY; `MissingReference` as the question alone; failures and `Unavailable` not saved; title from `QuestionText.oneLine`; the mode of the run that replied; the version on replies only; checking the raw answer against only the saved verses equals the original for every citation-integrity fixture), `OpenChatSessionTest` (two saves share one chat; a failed one is tried with the next; one that keeps failing does not block the others; order; switch off drops it; Gone never recreates the chat), `SavedChatsTest` additions (20 deletions and a save complete even with a collector that never finishes; `isStored`), `CharlarSavingTest` (every kind of reply saved; failures and banners not saved; a retry and "Buscar sin conexión" saved at their original positions; the switch turned off while an answer is awaited; two quick replies in one chat; Nuevo chat or an arrival during a run saves nothing and empties the field; a save running when the chat changes goes to the old chat; deleting the open chat, another chat and all chats, also during the first save; the notice "No se pudo guardar" appears, Reintentar saves the missing messages into the chat they belong to, it clears when a later save succeeds and shows again on a second failure), `EffortRouterTest` (`raw` is the provider's answer). Move the private `FakeChats` of `SavedChatsTest` to `testing/FakeChatRepository.kt` and make it keep messages. Code: `EffortAnswer.Detalle` gains `raw: ChatAnswer` (no default); `domain/chats/ExchangeOf.kt` (`AskedQuestion`, `exchangeOf`, the content codes of adr-025 as constants); `domain/chats/OpenChatSession.kt`; `SavedChats` announces deletions with `tryEmit` and `DROP_OLDEST` inside the lock, so it never suspends, and gets `isStored(id)`; `ui/charlar/CurrentVersion.kt` replaces two constructor parameters of `CharlarViewModel`, which ends with 6 constructor parameters and at most 9 functions and only forwards to `OpenChatModel` (state, `SavedChats`, scope, cancel; owns the session, the message ids, which only grow, and one queue for saves and deletions); `run` takes the question and the block id, and a retry keeps its ids; `CharlarUiState.failure` (`ChatFailure.Save(attempt)`); `ChatFailureNotice.kt` shows the notice above the text field, 10 seconds or until closed with TalkBack, reusing `MarkSnackbar`; `NoticeActions`; strings `charlar_save_failed` = "No se pudo guardar" and the existing `charlar_retry`. The androidTest `NoChats` of `FakeAppContainer` returns `AddResult.Added(conversationId ?: 1L)` and `exists = true`; one new `ChatFailureNoticeTest`. User answers: decisions.md rows 72 to 74. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` on the emulator for the Charlar tests; the gate passes.
-
-### TASK-196 — Reopen a saved chat
-
-- [x] **Done**
-- **Work Item:** WI-032
-- **Depends on:** TASK-193
-- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
-- **Tier:** medium; the design fixes the rules
-- **Trivial:** no; a use case, the store and the view model
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first: `OpenSavedChatTest` (the round trip `exchangeOf`, store, open gives an equal answer for each kind and every integrity fixture, comparing `limit` only when the list was cut; marks; a missing version; an absent chat; failed reads; an unknown content code; one read per version), `RoomChatRepositoryTest` additions (`lastPosition` with an unknown last role, then an add that succeeds), `CharlarReopeningTest` (opening makes no router call and no `OpenPassage`; continuing with another active version keeps the old labels; new positions come after the last one; a failed open keeps the current chat; leaving a chat and reopening it while its save runs shows the last reply; two quick opens show the second; a mode that cannot be selected opens as Buscar). Code: `domain/search/QueryWords.kt` taken out of `SearchExactText`; `OpenedChat.lastPosition` computed from all rows, unknown roles included; `domain/chats/OpenSavedChat.kt` (the chat is read alone first, the Bible after; every stored version must be on the phone; each reply rebuilt as an `EffortAnswer`, `CheckCitations` for answers with the stored verses and `truncated`); `ui/charlar/RestoredMessages.kt`; `OpenChatModel.open(id)` (waits on the queue; on success cancels the running question, starts the session with that id, continues the ids after the last position, restores the mode, empties the field, closes the sheet, raises `openings` and sends `CharlarEvent.ChatOpened`; on failure sets `ChatFailure.Open(id)` and keeps the current chat; tapping the open chat only sends the event); `ChatLog` scrolls when `openings` changes; the string `charlar_open_failed` = "No se pudo abrir el chat". Nothing in the app calls it until TASK-110. User answers: decisions.md rows 75 and 76. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for the Charlar tests; the gate passes.
-
-### TASK-197 — Build the list of saved chats
-
-- [x] **Done**
-- **Work Item:** WI-032
-- **Depends on:** TASK-196
-- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
-- **Tier:** medium; an approved page and the reading history as pattern
-- **Trivial:** no; a view model, a domain signal and new views
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Split by the Manager on 2026-12-31: this task builds the list and its panel, TASK-110 puts it in the shell. The design is in PLAN WI-032, "Drawer: build". Tests first: `SavedChatsTest` and `HistoryGroupsTest` additions, `SavedChatsViewModelTest`, `OpenChatIdTest`, `SavedChatsPanelTest`. Code: `SavedChats.changes`; `CharlarUiState.conversationId`; `groupByDay` generic with `groupHistory` over it; `ui/chats` with `SavedChatsViewModel`, `SavedChatsPanel`, `SavedChatsRows` and `SaveHistoryRow`; `DrawerHead` and `SkeletonBlock` shared. States: waiting, loading after 300 ms, empty (switch on and off), load error "No se pudieron cargar tus chats" with Reintentar, filled, and the switch "Guardar historial" with its failure state (the notice is drawn by TASK-110). Leave out the options button and Borrar todo. Nothing in the app opens the panel until TASK-110. User answers: decisions rows 83 to 85. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for the panel and `HistoryDrawerTest`; the gate passes.
-
-### TASK-110 — Build the saved chats drawer
-
-- [x] **Done**
-- **Work Item:** WI-032
-- **Depends on:** TASK-197
-- **Acceptance criteria:** AC-FR034-01, AC-FR034-02
-- **Tier:** medium; the Leer drawer as pattern and a fixed design
-- **Trivial:** no; the shell, the chat screen and the notices
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first: `SavedChatsDrawerTest` in the shell and a menu button test (design in PLAN WI-032, "Drawer: build"). Code: `ui/ShellDrawer.kt` (one drawer whose content depends on the tab, closed at once by a change of tab, gestures only while open, Back closes it first; the Leer drawer and the chapter swipe do not change and their tests pass unedited); `CharlarDrawer` in `CharlarNavigation` and `ShellScreens`; `CharlarScreens.Drawer`; the menu button "Abrir chats guardados" in the Charlar top bar; `SavedChatsRoute` over the view model of the chat; `CharlarRoute` closes the drawer on `ChatOpened` (only it collects the events); Nuevo chat without keyboard; opening a chat and its failure "No se pudo abrir el chat" with Reintentar; the shared `FailureNotice`, shown in the drawer or over the text field, never in both. User answers: decisions rows 79 to 82. Verify: `connectedDebugAndroidTest`; the gate passes. The switch failure ("No se pudo guardar" with Reintentar, above the switch) is drawn here with the shared `FailureNotice` in the panel notice slot, and its test is part of `SavedChatsDrawerTest`; TASK-197 keeps only the state, `retrySaving` and `dismissFailure`.
-
-### TASK-194 — Delete chats in the drawer
-
-- [x] **Done**
-- **Work Item:** WI-032
-- **Depends on:** TASK-110
-- **Acceptance criteria:** AC-FR035-01, AC-FR035-02, AC-FR035-03
-- **Tier:** medium; an approved page
-- **Trivial:** no; a menu, dialogs, a state class and failures
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Split by the Manager on 2026-12-31: this task deletes, TASK-198 renames. The design is in PLAN WI-032, "Drawer: delete and rename". Tests first: `ChatDeletionTest`, `CharlarDeletionTest`, `ChatDeleteDialogsTest`, `SavedChatsDrawerDeleteTest` and additions to `SavedChatsPanelTest` (the harness `row(title)` must not match "Opciones de <título>"; `thePanelHasNoOptionsButtonAndNoBorrarTodo` is replaced). Code: `ChatDeletion`; the sealed `DrawerFailure`; the options button and its menu, with only Borrar until TASK-198; both dialogs with Cancelar focused and singular and plural counts; Borrar todo, off with no chats, while loading and after a failed read; "Chat borrado" and "Se borraron todos los chats" for a screen reader; "No se pudo borrar" with Reintentar; the notice slot out of the scrolling footer; the notices of a deleted chat removed in `OpenChatModel.onDeletion`; `CancelFocusButton` taken out of `AiRemoveKeyDialog` (its tests pass unedited). Deleting the open chat shows a new one; every other chat stays. No build goes to testers between TASK-193 and this task. User answers: decisions rows 86 to 93. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for `ui/chats`, `ui/charlar` and the AI settings; the gate passes.
-
-### TASK-198 — Rename a chat in the drawer
-
-- [x] **Done**
-- **Work Item:** WI-032
-- **Depends on:** TASK-194
-- **Acceptance criteria:** AC-FR034-02
-- **Tier:** medium; an approved page and a fixed design
-- **Trivial:** no; a state class, a field with keyboard and focus, and a failure
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** The design is in PLAN WI-032, "Drawer: delete and rename". Tests first: `ChatRenamingTest`, `ChatRenameRowTest` and `SavedChatsDrawerRenameTest`. Code: `ChatRenaming`; Cambiar nombre as the first item of the menu; the row as a field with Guardar nombre and Cancelar el cambio de nombre; `RenameFailure` with "No se pudo guardar" and Reintentar; `ic_edit`; `imePadding` on the panel; Back leaves the field before it closes the drawer. User answers: decisions rows 94 to 99. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest` for `ui/chats`; the gate passes.
-
-### TASK-195 — Build Ajustes > Privacidad and measure deletion
-
-- [x] **Done**
-- **Work Item:** WI-032
-- **Depends on:** TASK-194, TASK-198
-- **Acceptance criteria:** AC-FR034-01, AC-FR035-01, AC-FR035-03
-- **Tier:** medium; an approved page and existing settings screens
-- **Trivial:** no; a screen, a route and a measurement
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first. Build `screens/settings-privacy.html`: the row Privacidad after IA, the card, the switch, Borrar todo with its count ("Borra el chat guardado." for one), dialog, the snackbar "Se borraron todos los chats", notices and disabled state. Leave out "Al crear una prédica, también se envían los mensajes que elijas." and check that Ajustes > IA leaves it out too (answer 52). Borrar todo here also closes the open saved chat. Add an instrumented test on its own database file with 300 chats of 10 exchanges that times deleting one and all. Give the user the phone checklist of the Work Item, with the deletion time under 1 second on the reference device, and close WI-032. Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; `connectedDebugAndroidTest`; the gate passes.
 
 ## WI-033 — Privacy, Spanish UI, and API 26 conformance
 
