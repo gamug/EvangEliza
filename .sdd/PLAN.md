@@ -1168,7 +1168,7 @@ To raise at approval: its rule 6 speaks of the verses around each verse, but tho
 **Depends on:** WI-032, WI-043, WI-044  
 **Acceptance criteria:** AC-FR024-01, AC-FR035-01  
 **Interface work:** code  
-**Status:** pending
+**Status:** done
 
 Defect found in TASK-195: open Ajustes > IA or > Privacidad, leave with "Volver a Ajustes", open it again and press system Back. The app goes to Leer instead of the Ajustes list. WI-032 and WI-044 are closed, so the fix has its own Work Item. It runs before WI-033 by choice, not by dependency, so that the TASK-112 smoke test uses the fixed shell.
 
@@ -1185,6 +1185,8 @@ Defect found in TASK-195: open Ajustes > IA or > Privacidad, leave with "Volver 
 **Choices the documents do not state:** the parent requirement (no requirement or criterion names system Back; FR-024 and FR-035 own the two pages where it was found); the order before WI-033.
 
 **Exit criteria:** the new tests and the existing navigation tests pass on the emulator, and the gate passes.
+
+**Closed without a code change: not reproduced** (user decision, 2027-01-01). The guard tests stay, and the exact steps are point 14 of the WI-032 phone checklist.
 
 ## Planning rules
 

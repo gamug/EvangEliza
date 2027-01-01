@@ -4,7 +4,7 @@ Task register for the hierarchy `FR > WI > Task` defined in [`PLAN.md`](./PLAN.m
 
 `$SKILL_DIR` is the directory containing the `sdd-init` skill's `SKILL.md` (see "Running the tooling" there); commands run from the project root.
 
-**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-031, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043, WI-044, WI-032
+**Completed Work Items:** WI-001, WI-002, WI-003, WI-004, WI-005, WI-006, WI-007, WI-008, WI-009, WI-010, WI-011, WI-012, WI-013, WI-014, WI-015, WI-016, WI-017, WI-018, WI-019, WI-020, WI-021, WI-022, WI-023, WI-024, WI-025, WI-027, WI-028, WI-029, WI-030, WI-031, WI-037, WI-038, WI-039, WI-041, WI-042, WI-043, WI-044, WI-032, WI-051
 
 Every Work Item and task carries a checkbox: `[ ]` is the template value and `[x]` means done. The change that finishes a Work Item's last task also closes the Work Item: it moves the section to `.sdd/CHANGELOG.md` in the shape shown there, adds the ID to the `Completed Work Items` line, and sets the `Status` in `.sdd/PLAN.md` to `done`. A Work Item whose tasks are all checked therefore never stays in `.sdd/TASKS.md`. Work Items and tasks added to this register carry the same boxes and fields and follow the same rule. Every task added to `.sdd/TASKS.md` for `FR-002` onward also carries: `- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.`
 
@@ -42,21 +42,6 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Depends on:** TASK-090
 - **Acceptance criteria:** AC-FR013-02, AC-FR015-01
 - **Action:** Tune the fusion constant. If needed, change the embedding preprocessing (a new preprocessing version, the TASK-072 ADR updated, and the indexes rebuilt with approval). Calibrate the relevance indicator in the designed form. Write `docs/evaluation/search-quality.md` with the per-version results and the verdict. Verify: `./gradlew :index-builder:evaluateSearch` output is in the report; the gate passes.
-
-## WI-051 — Fix system Back on a reopened settings page
-
-- [ ] **Done** (checked only when every task below is checked)
-
-### TASK-199 — Return to the Ajustes list from a reopened page
-
-- [ ] **Done**
-- **Work Item:** WI-051
-- **Depends on:** TASK-195, TASK-099
-- **Acceptance criteria:** AC-FR024-01, AC-FR035-01
-- **Tier:** medium; a small change in one file with a clear design
-- **Trivial:** no; the cause is not proven, and another cause needs a new decision
-- **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Write the instrumented tests first and see the reopen tests fail: for IA and for Privacidad, open, leave with "Volver a Ajustes", open again, system Back shows the list, and Back again shows Leer; and the same path for IA opened from Charlar, which returns to the chat. Confirm which handler takes Back (the shell handler with an old `startIsBelow`, the restored stack of `navigateToTab`, or the order against the NavHost handler), then fix `AppShell.kt` as the WI-051 design says; with any other cause, including one in the navigation library, stop and return to the Manager. Replace point 14 of "Phone checklist for WI-032" in `docs/ENVIRONMENT.md` with a check that Back returns to the list, and update the "Known and not fixed" line of WI-032 in `.sdd/CHANGELOG.md` when closing WI-051, and close WI-051 as the constitution says (its CHANGELOG entry, both Done boxes, the Completed Work Items line, and the PLAN status set to `done`). Verify: the new tests, `AjustesNavigationTest`, `AiSettingsNavigationTest`, `AppShellTest` and `PrivacySettingsFlowTest` pass on the emulator; the gate passes.
 
 ## WI-033 — Privacy, Spanish UI, and API 26 conformance
 

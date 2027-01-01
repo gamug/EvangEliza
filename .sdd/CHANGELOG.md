@@ -17,6 +17,16 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 
 `PRs` may be `none` only for `FR-001` Work Items. Open the last pull request first, then add its number here in a follow-up commit. `validate_sdd.py tracking` fails on the commit before the number is added; only the head of the pull request has to pass. A closed Work Item is not reopened: further work gets a new one.
 
+## WI-051 — Fix system Back on a reopened settings page
+
+- **FR:** FR-024
+- **Tasks:** TASK-199
+- **Acceptance criteria:** AC-FR024-01, AC-FR035-01
+- **PRs:** #167, #168
+- **Completed:** 2027-01-01
+- **Evidence:** Closed without an app code change, by the user's decision: the defect was not reproduced. Four guard tests in `SettingsReopenBackTest` (Back from a reopened IA page and from a reopened Privacidad page shows the Ajustes list, Back from that list goes to Leer, and Back from IA opened from Charlar shows the chat) pass on the API 26 emulator, together with `AjustesNavigationTest`, `AiSettingsNavigationTest`, `AppShellTest` and `PrivacySettingsFlowTest`. About 10 other sequences did not reproduce it either: a real key event, repeated reopening, tab round trips with the stack restored, leaving with system Back, a fast Back during the fade and an activity recreate. The real app driven with adb on the emulator did not reproduce it. The first sighting was in a TASK-195 test and may have been an artefact of that harness.
+- Left open: point 14 of "Phone checklist for WI-032" in `docs/ENVIRONMENT.md` checks it on the phone; if it fails, a new Work Item reopens it with the exact steps.
+
 ## WI-032 — Saved chats and history controls
 
 - **FR:** FR-034
@@ -25,7 +35,7 @@ The `Completed` date of the entries written for the v2 upgrade (WI-001 to WI-041
 - **PRs:** #159, #160, #161, #162, #163, #164, #165, #166
 - **Completed:** 2027-01-01
 - **Evidence:** Charlar saves each chat while "Guardar historial" is on; the drawer "Chats guardados" lists, opens, renames and deletes chats (one or all); Ajustes > Privacidad has the same switch and Borrar todo, which also closes the open saved chat. Deleting one chat takes 1.73 ms and all of 300 chats with 10 exchanges each 13.98 ms on the API 26 emulator (`ChatDeletionTimingTest`). Every pull request passed the gate, gitleaks and the three CI checks after two review rounds with mutation checks; the instrumented tests ran on the read-only AVD (API 26, port 5580).
-- Left open: the phone checklist for WI-032 ("Phone checklist for WI-032" in `docs/ENVIRONMENT.md`, 14 points) is PENDING, not passed: the drawer in three themes, 200% text and landscape; TalkBack (the reading of "Chat borrado", "Se borraron todos los chats", the field label and "Opciones de <nombre>"); rotation with a dialog or the rename field open; focus and keyboard on an older Android (`FocusManager.clearFocus` does nothing on API 26/27), the real keyboard and Listo; the date format "12 dic." (row 64); `imePadding` (its emulator test does not discriminate). Known and not fixed: in the shell, leaving a settings sub-screen with "Volver a Ajustes", opening it again and pressing system Back goes to Leer instead of the Ajustes list (found in TASK-195, also with IA; probably the `BackHandler` in `AppShell.kt`); after a failed rename save the field has no focus or keyboard until tapped.
+- Left open: the phone checklist for WI-032 ("Phone checklist for WI-032" in `docs/ENVIRONMENT.md`, 14 points) is PENDING, not passed: the drawer in three themes, 200% text and landscape; TalkBack (the reading of "Chat borrado", "Se borraron todos los chats", the field label and "Opciones de <nombre>"); rotation with a dialog or the rename field open; focus and keyboard on an older Android (`FocusManager.clearFocus` does nothing on API 26/27), the real keyboard and Listo; the date format "12 dic." (row 64); `imePadding` (its emulator test does not discriminate). Known and not fixed: in the shell, leaving a settings sub-screen with "Volver a Ajustes", opening it again and pressing system Back went to Leer instead of the Ajustes list (found in TASK-195, also with IA); it was not reproduced in WI-051 (point 14 of the checklist still checks it on the phone); after a failed rename save the field has no focus or keyboard until tapped.
 
 ## WI-031 — Charlar: AI modes and citations
 
