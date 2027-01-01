@@ -153,7 +153,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-134 — Verify the licences and the verse numbering
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-047, TASK-108
 - **Acceptance criteria:** AC-FR050-01

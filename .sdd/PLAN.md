@@ -886,7 +886,7 @@ Release 4, started after WI-031 (user decision, 2026-12-28). `Pensamiento profun
 
 **User decisions (2026-12-28).** The licences of Nave's and of the OpenBible cross-references are verified before any export. The graph is downloaded on first use from a public Hugging Face dataset, and the app holds no token. The 15,505 description vectors are included. The exporter uses the Python standard library only and lives in this repository. Node texts are embedded again in `index-builder` with the app's own encoder, because P's vectors came from another ONNX file of the same model (`model_int8.onnx`, SHA-256 `9ddfd8b4…`, against the app's `model_quantized.onnx`, `df7a9a29…`). Progress uses own code. The parity recorder is a script in `scripts/`, needs a `bible-ontology` checkout, never runs in CI, and writes no text.
 
-**Dataset decision:** pending TASK-134.
+**Dataset decision:** made in TASK-134 (2027-01-01); see the decisions in section 6 of its report below.
 
 **Release files.** `graph.sqlite`, `nodes.vec`, and a manifest in the app assets (`assets/graph/manifest.properties`: format, release, schema, and URL, bytes and SHA-256 per file). URLs name a fixed revision, never a moving branch.
 
@@ -911,6 +911,204 @@ Release 4, started after WI-031 (user decision, 2026-12-28). `Pensamiento profun
 **Rollback.** Revert the pull requests, or ship an app update whose manifest names the earlier release. Published releases are not deleted.
 
 **Exit criteria:** adr-026 is Accepted (with the exception to byte-identical output approved), the licence and numbering reports are approved, the parity, install and offline query tests pass, the real build report is committed, the release is published with the user's approval, and the gate passes.
+
+##### 2027-01-01 — TASK-134 report (approved by the user on 2027-01-01)
+
+This report was a draft until the user approved it; section 6 records the decisions. No web page was read for the draft itself. The evidence is the notes in `ontology/`, the `bible-ontology` repository at commit `0ed5fbb`, and the pinned source files kept beside it, whose SHA-256 values equal those in its `sources.toml`. No verse text was copied.
+
+**Result in short**
+
+- No licence is fully verified yet. Four source files carry their own licence line. For Nave's and the geocoding data there is only what the notes say. The pages to open are listed under Pages to verify.
+- The plan's numbers are confirmed: 45 of 27,887 for 1909 and Gómez, and 5 of 7,339 for 1858. Most are not errors: 39 of the 45 are Hebrew, Latin or Greek numbers that only the alignment claims use, and 6 are wrong references in the Nave's data. Of the 5, 1 is such a number, 3 are wrong Nave's references, and 1 is a real difference (2 Corinthians 13:14).
+- Gómez and 1909 have the same number of verses in every chapter. 1858 differs in 2 chapters.
+- The count hides a second problem: in some places the verse break moved, so both verses exist but part of the text is in the neighbour. This was found for 28 English verses in 1909, 1 in Gómez and 5 in 1858.
+
+###### 1. Sources and licences
+
+"Seen" says what local evidence proves. Every licence still needs web verification.
+
+| Source | Edition pinned | Licence as declared | Official page | Seen |
+|---|---|---|---|---|
+| Nave's Topical Bible | `NavesTopicalDictionary.csv` of `BradyStephenson/bible-data`, commit `720a8da6d220ff676e424c468069c7d67be2ca49`; the book is from 1896 | CC BY 4.0 on the CSV; the 1896 book is believed to be public domain | https://github.com/BradyStephenson/bible-data | The notes only (licence read on 2026-12-18). The CSV has no licence line. The notes found only secondary statements that the book is public domain, and say that some wording in the CSV is not from 1896. |
+| Nave's, entry `JESUS, THE CHRIST` | `data/nave-patch.json`, fetched 2026-12-21; it gives 273 topics and 1,842 references | None recorded | https://www.biblestudytools.com/concordances/naves-topical-bible/jesus-the-christ.html | The patch names a Bible Study Tools page, not CCEL as decision 3 below says. It holds headings and references, no prose. The terms of the page were never recorded. |
+| OpenBible cross references | `cross-references.zip`, header dated 2026-12-21; 10 votes or more, 46,296 links | CC BY, no version stated | https://www.openbible.info/labs/cross-references/ | The header of the file says `www.openbible.info CC-BY 2026-12-21`. The notes did not check that the Treasury of Scripture Knowledge, its base, is public domain. |
+| OpenBible topical Bible | `topic-scores.zip`, header dated 2026-12-21 | CC BY, no version stated | https://www.openbible.info/topics/ | The header of the file says `CC-BY License: www.openbible.info/topics`. |
+| OpenBible geocoding | `openbibleinfo/Bible-Geocoding-Data`, commit `7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f` | CC BY 4.0; the OpenStreetMap parts are ODbL 1.0 | https://github.com/openbibleinfo/Bible-Geocoding-Data | The notes only. The import report lists 144 coordinates refused because they come from OpenStreetMap, so none should be in the graph. |
+| TIPNR (STEPBible) | `STEPBible/STEPBible-Data`, commit `5de0a47f35f0fc13dfe1430d104e5db8a4285f9c` | CC BY 4.0 | https://github.com/STEPBible/STEPBible-Data | The header of the file states CC BY 4.0, allows use in software, and asks users not to post copies of the file. The notes found no `LICENSE` file. |
+| TVTMS (STEPBible) | Same commit as TIPNR | CC BY 4.0 | https://github.com/STEPBible/STEPBible-Data | The header of the file says the same as TIPNR's. |
+| Name matches and place matches | Made by `gamug/bible-ontology` from the files above: 3,706 name matches and 665 place matches | CC BY 4.0 | https://github.com/gamug/bible-ontology | The `README.md` of the repository. The matches suggested by an AI model are not in the local graph index. |
+
+Two points about what is published. The export would hold no copy of the TIPNR file, so the request in its header is respected on our reading, which is not legal advice. The 15,505 description vectors are made from the TIPNR descriptions, which an AI model wrote.
+
+**Attribution text proposed** for Ajustes > Acerca de, the manifest and the dataset page, taken from `sources.toml`. CC BY also asks for a link to the licence and a note of changes, so each line would carry both.
+
+| Source | Text |
+|---|---|
+| Nave's | Nave's Topical Bible by Orville J. Nave; digital text from the bible-data repository of Brady Stephenson |
+| OpenBible cross references | OpenBible.info (www.openbible.info) |
+| OpenBible topical Bible | OpenBible.info (www.openbible.info/topics) |
+| OpenBible geocoding | OpenBible.info Bible Geocoding Data (www.openbible.info/geo) |
+| TIPNR and TVTMS | STEP Bible (www.STEPBible.org), based on work at Tyndale House Cambridge; source: STEPBible.github.io/STEPBible-Data |
+| Name and place matches | The lines of the sources they join |
+
+**Pages to verify.** Record the date and the exact licence words of each.
+
+| For | Page | What to confirm |
+|---|---|---|
+| Nave's CSV | https://github.com/BradyStephenson/bible-data/blob/720a8da6d220ff676e424c468069c7d67be2ca49/LICENSE and https://github.com/BradyStephenson/bible-data/blob/720a8da6d220ff676e424c468069c7d67be2ca49/README.md | CC BY 4.0, that it covers the Nave's file, and the credit it asks for |
+| Nave's CSV | https://doi.org/10.5281/zenodo.19539956 | The licence field and the citation |
+| Nave's book | https://www.ccel.org/ccel/nave/bible (open it in a browser; it blocks scripts) | The rights statement and the edition |
+| Nave's book | A scan of the title page of the 1896 or 1897 edition; start at https://archive.org/search?query=nave+topical+bible | The publication year, from a primary source |
+| Nave's book | https://www.copyright.gov/circs/circ15a.pdf | The United States rule for works of that age; other countries count from the author's death, which the notes do not record |
+| Nave's patch | https://www.biblestudytools.com/concordances/naves-topical-bible/jesus-the-christ.html and the terms page linked in its footer | Whether headings and references may be reused |
+| Cross references | https://www.openbible.info/labs/cross-references/ | The licence, its version, and the origin of the data |
+| Topical Bible | https://www.openbible.info/topics/ | The licence and its version |
+| Geocoding | https://github.com/openbibleinfo/Bible-Geocoding-Data/blob/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/readme.md | CC BY 4.0 and the OpenStreetMap exception |
+| TIPNR and TVTMS | https://github.com/STEPBible/STEPBible-Data/blob/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/README.md | CC BY 4.0, the credit, and the request about copies |
+| CC BY terms | https://creativecommons.org/licenses/by/4.0/ | The credit, link and change note that the licence asks for |
+
+###### 2. Decisions to approve or change
+
+These are decisions 1 to 8 of `ontology/README.md` (2026-12-18). The last column says where something later differs.
+
+| # | Decision | To note |
+|---|---|---|
+| 1 | The graph uses TIPNR, Nave's and the OpenBible cross references. | Decision 7 adds two more sources. |
+| 2 | The TIPNR descriptions written by AI are shown with an AI label, and only when `Interpretación IA` is on. | The plan above stores no description text, only vectors for the search, so there would be nothing to show. See question 7. |
+| 3 | The Nave's text comes from Brady Stephenson's CSV. The cut entry `JESUS, THE CHRIST` is completed by hand from CCEL. | The repository used Bible Study Tools instead, by a later decision of the owner (2026-12-21, adr-021 of that repository). See question 2. |
+| 4 | Topics and names keep their English label, and the verse is shown in Spanish from the active version. Nothing is translated in Release 4. | No change for this Work Item. |
+| 5 | Only cross references with 10 votes or more are used. | The graph has 46,296. |
+| 6 | A cross reference to several verses is kept as a range, and a query returns every verse in it. | No change. |
+| 7 | The OpenBible topical Bible and geocoding are included and labelled. The topics are marked as what people search for and never mixed with Nave's. | No change. |
+| 8 | The declared licences are accepted with no extra check. | Replaced for Nave's and the cross references by the decision of 2026-12-28, which asks for verification before any export. This task checks the others too. |
+
+**Rejected as data: Bible Ontology (bibleontology.org).** It is a real ontology with typed relations and is declared CC BY 4.0, but most of its graph was drafted by AI, which the owner does not want as the base. It stays a design reference, and nothing is imported from it.
+
+**Future item: Adventist selection.** The owner wants a selection of links based on Adventist bibliography, in the second release of the graph, not now. The bibliography, the selection rule and who defines it are open. `FR-022` does not let a denominational view be presented as the only one, so it would have to be a labelled choice that the Reader can turn off, with its own requirement and approval.
+
+###### 3. Numbering comparison
+
+**How to repeat it.** The script reads only local files, takes a few seconds, and prints numbers and references, never verse text. It needs a `bible-ontology` checkout with its graph index built.
+
+```text
+python scripts/compare_graph_numbering.py --graph <bible-ontology>/.cache/graph/index.sqlite --tvtms <bible-ontology>/.cache/sources/tvtms/tvtms.txt
+```
+
+The graph index used has SHA-256 `3df59dcd18d0e9283f891a785b67eb4aadc5a8c7be5ffd6f1c7e27bfb50932aa`.
+
+**Versions**
+
+| Version | Verses | Chapters | Gaps inside chapters | Chapters whose last verse differs from 1909 |
+|---|---|---|---|---|
+| 1909 | 31,102 | 1,189 | 0 | |
+| Gómez 2004 | 31,102 | 1,189 | 0 | 0 |
+| 1858 (New Testament) | 7,957 | 260 | 0 | 2: 2 Corinthians 13 has 13 verses, not 14; 3 John has 15, not 14 |
+
+TVTMS states the last verse of 157 chapters where traditions differ. In its English column, 156 hold for 1909 and Gómez. The one that fails (Mark 16:8) is about Bibles without the long ending of Mark, not about numbering. For 1858, 12 of 15 hold; the other failures are the two chapters in the table.
+
+**Missing ordinals**
+
+| Group | Ordinals | 1909 and Gómez | 1858 |
+|---|---|---|---|
+| Used only on the Hebrew, Latin or Greek side of an alignment claim | EXO 21:37; NUM 20:30; DEU 23:26, 28:69; JOS 4:25, 5:16; 1KI 5:29, 5:30, 5:31, 5:32; 2CH 1:18, 13:23; NEH 3:36, 3:37, 3:38; JOB 40:28; PSA 4:9, 20:10, 28:11, 43:22, 43:23, 47:10, 56:14, 125:6, 135:26; ECC 4:17; SNG 5:17; ISA 8:23, 45:26; JER 8:23, 38:35, 38:36, 38:37; HOS 2:25; MIC 4:14; MAL 3:22, 3:23, 3:24; MRK 8:39 | 39 | 1 (MRK 8:39) |
+| References that do not exist in the English numbering, all from Nave's, one reference each | EXO 3:29; 1CH 22:27, 22:30; MRK 18:42, 18:43; LUK 109:8 | 6 | 3 (MRK, LUK) |
+| A real difference of the version | 2CO 13:14 | 0 | 1 |
+| Total | | 45 | 5 |
+
+**Ranges.** The graph has 18,261 ranges; 843 end at verse 999 and 174 cross chapters. In 1909 and Gómez, 191 have an end that does not exist: 190 are only on the other side of an alignment claim, and 1 is 3 John 1:7-15 in the topical Bible, which uses 15 verses. In 1858 there is 1, also on the other side of an alignment claim.
+
+**Alignment claims.** There are 1,131: 258 Hebrew, 371 Latin and 502 Greek. The English side always exists in 1909 and Gómez. The other side does not exist in 351 of them. In the other 780 it exists but is a number of another tradition. So the other side must never be used to fetch a verse. It can only be shown as a number, which is how the Python agent uses it.
+
+**Moved verse breaks.** Two checks found them: comparing the versions with each other, and looking for the English names of TIPNR in the Spanish verses. The names were in the expected verse 25,813 times in 1909 and 25,815 times in Gómez. They were only in a neighbouring verse in 37 and 25 verses, mostly because of wording.
+
+**Limits.** There is no English Bible on this computer. That Gómez, and not 1909, follows the English break was judged from knowledge of the King James text, and a person should check the rows of table B against one (for example https://www.gutenberg.org/ebooks/10). A break that moved in the same way in all the versions, in a verse with no name, would not be found.
+
+###### 4. Exception table proposed
+
+The first column is the graph's English number, the second the verse or verses to read in that version. A verse that is not listed keeps its number. A range starts at the first verse of its start and ends at the last verse of its end. The opposite direction is derived from the same rows: a verse of the version leads to every English verse that reads it.
+
+**Table A. Needed: without it the verse is wrong or missing**
+
+| Version | English | Read |
+|---|---|---|
+| 1858 | 2CO 13:13 | 13:12 |
+| 1858 | 2CO 13:14 | 13:13 |
+| 1858 | 3JN 1:14 | 1:14-15 |
+| 1909, Gómez | 3JN 1:15 (only as the end of a range) | 1:14 |
+| All | EXO 3:29; 1CH 22:27; 1CH 22:30; MRK 18:42; MRK 18:43; LUK 109:8 | Dropped and counted |
+| All | The other side of an alignment claim | Never mapped |
+| 1858 | Every Old Testament verse | Not in this version; dropped and counted |
+
+**Table B. Moved breaks: both verses exist, and part of the text is in the neighbour**
+
+| English | 1909 | Gómez | 1858 |
+|---|---|---|---|
+| JDG 6:30 | 6:29-30 | | |
+| 1SA 10:25 | 10:25-26 | | |
+| 1SA 28:12 | 28:12-13 | | |
+| 2SA 2:32 | 2:31-32 | | |
+| 2SA 5:15 | 5:15-16 | | |
+| 1KI 16:29 | 16:29-30 | 16:29-30 | |
+| 1KI 22:22 | 22:21-22 | | |
+| 1CH 1:13 | 1:13-14 | | |
+| 1CH 1:31 | 1:30-31 | | |
+| 1CH 1:32 | 1:31-32 | | |
+| 1CH 2:34 | 2:34-35 | | |
+| 1CH 6:57 | 6:57-58 | | |
+| 1CH 22:4 | 22:3-4 | | |
+| 1CH 29:9 | 29:9-10 | | |
+| PSA 137:3 | 137:3-4 | | |
+| MAT 28:9 | 28:8-9 | | 28:8-9 |
+| MRK 6:27 | 6:27-28 | | 6:27-28 |
+| LUK 1:74 | 1:73-74 | | 1:73-74 |
+| LUK 3:25 | 3:25-26 | | |
+| LUK 3:27 | 3:27-28 | | |
+| LUK 3:29 | 3:29-30 | | |
+| LUK 3:31 | 3:31-32 | | |
+| LUK 3:33 | 3:33-34 | | |
+| LUK 3:35 | 3:35-36 | | |
+| LUK 3:37 | 3:37-38 | | |
+| LUK 7:19 | 7:18-19 | | 7:18-19 |
+| ACT 10:46 | 10:46-47 | | |
+| ACT 13:33 | | | 13:32-33 |
+| ACT 24:19 | 24:18-19 | 24:18-19 | 24:18-19 |
+| ROM 1:3 | 1:3-4 | | |
+
+ACT 24:19 is different from the rest: the three versions agree, and it is TIPNR that puts a name one verse later.
+
+**Table C. Philippians 1:16 and 1:17.** TVTMS says that the King James has these two verses in the opposite order to other English Bibles. The Reina Valera versions follow the King James order. The graph mixes sources that may use either order, and a number alone does not say which. Proposed for all versions: each of the two reads 1:16-17.
+
+###### 5. Questions for the user
+
+Each can be answered with its letter. The first option is the recommended one.
+
+1. **Nave's licence**, after the pages are checked. (a) Use Nave's if the CSV licence is confirmed and a primary source shows the 1896 edition. (b) Also write to Brady Stephenson and wait for his answer. (c) Leave Nave's out; its topics, 29,738 topic vectors, name matches and most theme routes go with it.
+2. **The `JESUS, THE CHRIST` entry**, which comes from Bible Study Tools. (a) Keep it if the terms of the page allow it; if not, replace it from CCEL. (b) Replace it from CCEL in any case, as decision 3 says; you would copy it in a browser and the graph would be built again. (c) Use the cut entry of the CSV; the most important topic would be incomplete.
+3. **OpenBible says "CC BY" without a version.** (a) Accept it if the site confirms CC BY, and repeat its words with no version. (b) Write to the author first. (c) Leave out the cross references and the topics.
+4. **The six wrong Nave's references.** (a) Drop and count them; nothing is guessed. (b) Correct only MRK 18:42 and 18:43 to LUK 18:42 and 18:43, which the entry suggests, and drop the other four.
+5. **Moved verse breaks.** (a) Use table B after a person checks it; the answer then reads two verses in those places. (b) Use table A only; in those places the verse shown would lack part of the text, or the name that led to it.
+6. **Philippians 1:16 and 1:17.** (a) Read both verses, as in table C. (b) Keep the numbers as they are; some links would show the wrong one of the two.
+7. **AI descriptions of TIPNR.** (a) Use them only to find people and places, never show them, and say so in the credits. (b) Store and show them with an AI label behind `Interpretación IA`; this changes the graph schema, adds size, and needs that setting to exist. (c) Leave them out, with their 15,505 vectors.
+8. **Decisions 1 and 4 to 7, the rejection of Bible Ontology, and the Adventist item.** (a) Approve them as written. (b) Change one; say which.
+
+###### 6. Decisions of the user (2027-01-01)
+
+The user answered the eight questions of section 5 with the recommended option each time. The Coordinator read the official pages on 2027-01-01 (after the draft above was written, which says that no page was read).
+
+**Pages read on 2027-01-01.** BibleData (Nave's): the GitHub `LICENSE` and `README.md` at the pinned commit say CC BY 4.0 (`README` last updated 2026-04-26, "including for commercial purposes"), and the Zenodo record (version v1.0.0, 2026-04-12) has CC BY 4.0 in its Rights field but says "Attribution-NonCommercial-ShareAlike 4.0" in its description, so the licence is inconsistent and the author is to be asked. The copyright.gov text of Title 17, chapter 3 points to a work first published in 1896 not being protected (not legal advice). OpenBible cross references and topics: "Unless otherwise indicated, all content is licensed under a Creative Commons Attribution License", no version, the link goes to CC BY 4.0. Bible Geocoding Data: CC BY 4.0, and OpenStreetMap data under ODbL 1.0. STEPBible-Data: CC BY 4.0, credit "STEP Bible" linked to www.STEPBible.org. Bible Study Tools (the `JESUS, THE CHRIST` entry): "All rights reserved", no reuse terms. CCEL returned 403 to a script.
+
+**Decisions.**
+
+1. Nave's: use it, and write to Brady Stephenson to ask which licence applies. If the answer is NC-SA, the graph is published free of charge, without commercial use and under the same licence. The work is not stopped.
+2. `JESUS, THE CHRIST`: the user copies the entry from CCEL by hand in a browser (the text is from 1896, as decision 3 of `ontology/README.md` says), and the graph is built again with it. The Bible Study Tools copy is not used.
+3. OpenBible: accepted. The credits repeat its words, "Creative Commons Attribution License", with a link to openbible.info and no version number.
+4. The six wrong Nave's references (EXO 3:29, 1CH 22:27, 1CH 22:30, MRK 18:42, MRK 18:43, LUK 109:8) are dropped and counted in the report. Nothing is guessed.
+5. Moved verse breaks: table B is used after a person checks it against an English Bible, because none is on the development machine. Until that check is recorded, table B is not applied.
+6. Philippians 1:16 and 1:17: both verses are read (table C).
+7. The TIPNR AI descriptions (15,505) are used only to find people and places, are never shown, and the credits say so. The graph schema does not change.
+8. Decisions 1 and 4 to 7 of `ontology/README.md`, the rejection of the Bible Ontology as data (design reference only), and the owner's Adventist note as a future item are approved as written. The approved licences of decision 8 are those recorded above.
+
+**Still to do because of these answers (not blocking the next tasks).** The email to Brady Stephenson (a draft is written for the user to send); the manual copy of the `JESUS, THE CHRIST` entry from CCEL (needed before TASK-156, the real build); the person's check of table B (needed before TASK-177 applies it). The exporter (TASK-153) takes a list of allowed sources, so none of these blocks it.
 
 ### WI-041 — Switch the search model to multilingual-e5-base (adr-020)
 
