@@ -346,6 +346,67 @@ class ChatDeletionTest {
     }
 
     @Test
+    fun aSecondConfirmOrRetryWhileDeletingRunsTheDeletionOnce() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.deleteGate = CompletableDeferred()
+        deletion.ask(DeleteTarget.One(id, "uno"))
+
+        deletion.confirm()
+        deletion.confirm()
+        deletion.retry()
+        advanceUntilIdle()
+        repository.deleteGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, repository.deleteCalls)
+    }
+
+    @Test
+    fun anAskThatIsIgnoredWhileDeletingDoesNotStartANewSession() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.deleteGate = CompletableDeferred()
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        deletion.leave()
+        deletion.ask(DeleteTarget.All)
+        repository.deleteGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertNull(state.announcement)
+        assertNull(state.asking)
+    }
+
+    @Test
+    fun aDeletionThatFailsAfterTheDrawerClosedShowsNoNoticeOnReopening() = runTest {
+        val id = seed("uno")
+        following()
+        advanceUntilIdle()
+        repository.deleteGate = CompletableDeferred()
+        repository.failure = ErrorCode.STORAGE
+        deletion.ask(DeleteTarget.One(id, "uno"))
+        deletion.confirm()
+        advanceUntilIdle()
+
+        deletion.leave()
+        repository.deleteGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertNull(state.failure)
+        assertNull(state.asking)
+        assertFalse(state.deleting)
+        assertEquals(listOf("uno"), titles())
+
+        deletion.ask(DeleteTarget.All)
+        assertNull(state.failure)
+    }
+
+    @Test
     fun aFailedDeletionReplacesAStoredSwitchNoticeAndTheNewestComesFirst() = runTest {
         val id = seed("uno")
         following()

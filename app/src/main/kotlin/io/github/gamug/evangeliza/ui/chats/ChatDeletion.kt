@@ -38,10 +38,13 @@ internal class ChatDeletion(
     private var closed = false
 
     /** The Reader chose Borrar in the menu or Borrar todo: the dialog asks, unless a deletion runs. */
-    fun ask(target: DeleteTarget) {
-        closed = false
-        state.update {
-            if (it.deleting) it else it.copy(asking = target, opener = target, announcement = null)
+    fun ask(target: DeleteTarget) = state.update {
+        if (it.deleting) {
+            it
+        } else {
+            // A new session of the drawer: only an ask that is taken starts it.
+            closed = false
+            it.copy(asking = target, opener = target, announcement = null)
         }
     }
 
@@ -83,7 +86,7 @@ internal class ChatDeletion(
                 DeleteTarget.All -> saved.deleteAll()
             }
             val number = ++serial
-            state.update { it.finished(target, outcome, number, spoken = !closed) }
+            state.update { it.finished(target, outcome, number, open = !closed) }
             // A chat that was already gone does not grow SavedChats.changes, so the list is read here.
             if (outcome !is ChangeOutcome.Failed) refresh()
         }
@@ -94,17 +97,25 @@ private fun SavedChatsUiState.finished(
     target: DeleteTarget,
     outcome: ChangeOutcome,
     number: Int,
-    spoken: Boolean
+    open: Boolean
 ): SavedChatsUiState = when (outcome) {
-    is ChangeOutcome.Failed ->
-        copy(asking = null, deleting = false, failure = DeleteFailure(target, number))
+    // A failure that comes after the drawer closed shows no notice: notices go when the drawer closes (row 80).
+    is ChangeOutcome.Failed -> copy(
+        asking = null,
+        deleting = false,
+        failure = if (open) {
+            DeleteFailure(target, number)
+        } else {
+            failure.takeUnless { it is DeleteFailure }
+        }
+    )
 
     else -> copy(
         asking = null,
         deleting = false,
         failure = failure.takeUnless { it is DeleteFailure },
         announcement = DeleteAnnouncement(all = target == DeleteTarget.All, serial = number)
-            .takeIf { spoken }
+            .takeIf { open }
     )
 }
 
