@@ -13,6 +13,7 @@ object Routes {
     const val AJUSTES_ROOT = "ajustes/root"
     const val AJUSTES_READING = "ajustes/lectura"
     const val AJUSTES_VERSIONS = "ajustes/versiones"
+    const val AJUSTES_PRIVACY = "ajustes/privacidad"
 
     /**
      * The AI settings. [AJUSTES_AI_PATTERN] adds two optional arguments: "key rejected" shows the

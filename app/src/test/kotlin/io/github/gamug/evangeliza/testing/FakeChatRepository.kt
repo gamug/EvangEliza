@@ -154,7 +154,10 @@ class FakeChatRepository : ChatRepository {
         chats.clear()
     }
 
-    override suspend fun count(): Int = chats.size
+    override suspend fun count(): Int {
+        failList?.let { throw DomainException(it, "read failed") }
+        return chats.size
+    }
 
     override suspend fun exists(id: Long): Boolean {
         if (failExists) throw DomainException(ErrorCode.STORAGE, "read failed")

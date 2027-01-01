@@ -7,7 +7,12 @@ import androidx.compose.runtime.Composable
 interface AjustesScreens {
     /** S-17, the root list. */
     @Composable
-    fun Root(onOpenVersions: () -> Unit, onOpenReading: () -> Unit, onOpenAi: () -> Unit)
+    fun Root(
+        onOpenVersions: () -> Unit,
+        onOpenReading: () -> Unit,
+        onOpenAi: () -> Unit,
+        onOpenPrivacy: () -> Unit
+    )
 
     /** S-18, the versions and their license notes. */
     @Composable
@@ -23,4 +28,8 @@ interface AjustesScreens {
      */
     @Composable
     fun Ai(onBack: () -> Unit, @StringRes backLabel: Int, keyRejected: Boolean)
+
+    /** S-22, the switch "Guardar historial" and Borrar todo. */
+    @Composable
+    fun Privacy(onBack: () -> Unit)
 }

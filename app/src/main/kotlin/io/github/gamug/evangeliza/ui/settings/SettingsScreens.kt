@@ -19,9 +19,10 @@ fun rememberAjustesScreens(container: AppContainer): AjustesScreens = remember(c
         override fun Root(
             onOpenVersions: () -> Unit,
             onOpenReading: () -> Unit,
-            onOpenAi: () -> Unit
+            onOpenAi: () -> Unit,
+            onOpenPrivacy: () -> Unit
         ) {
-            SettingsScreen(onOpenVersions, onOpenReading, onOpenAi)
+            SettingsScreen(onOpenVersions, onOpenReading, onOpenAi, onOpenPrivacy)
         }
 
         @Composable
@@ -93,6 +94,18 @@ fun rememberAjustesScreens(container: AppContainer): AjustesScreens = remember(c
                 )
             }
             AiSettingsRoute(viewModel, onBack, backLabel, focusKey = keyRejected)
+        }
+
+        @Composable
+        override fun Privacy(onBack: () -> Unit) {
+            val viewModel = viewModel {
+                PrivacySettingsViewModel(
+                    chats = container.chats,
+                    saved = container.savedChats,
+                    history = container.historySetting
+                )
+            }
+            PrivacySettingsRoute(viewModel, onBack)
         }
     }
 }

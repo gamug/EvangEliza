@@ -88,7 +88,10 @@ class InMemoryChats : ChatRepository {
         titles.keys.toList().forEach(::forget)
     }
 
-    override suspend fun count() = titles.size
+    override suspend fun count(): Int {
+        if (failList) throw DomainException(ErrorCode.STORAGE, "read failed")
+        return titles.size
+    }
 
     override suspend fun exists(id: Long) = id in titles
 

@@ -32,6 +32,7 @@ import io.github.gamug.evangeliza.ui.theme.sourceSerif4
 internal const val SETTINGS_VERSIONS_ROW_TAG = "settings_row_versions"
 internal const val SETTINGS_READING_ROW_TAG = "settings_row_reading"
 internal const val SETTINGS_AI_ROW_TAG = "settings_row_ai"
+internal const val SETTINGS_PRIVACY_ROW_TAG = "settings_row_privacy"
 
 // Sizes of the mockup (docs/design/settings.html).
 private val TOP_BAR_HEIGHT = Dp(value = 56f)
@@ -41,12 +42,13 @@ private val SPACE_MD = Dp(value = 12f)
 private val SPACE_LG = Dp(value = 16f)
 private val ICON_SLOT = Dp(value = 24f)
 
-/** S-17, the root list of Ajustes: Versiones, Lectura, then IA. */
+/** S-17, the root list of Ajustes: Versiones, Lectura, IA, then Privacidad. */
 @Composable
 fun SettingsScreen(
     onOpenVersions: () -> Unit,
     onOpenReading: () -> Unit,
     onOpenAi: () -> Unit,
+    onOpenPrivacy: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = EvangelizaTheme.colors
@@ -94,6 +96,15 @@ fun SettingsScreen(
             // Decorative: the title names the row.
             Icon(
                 painter = painterResource(R.drawable.ic_sparkle),
+                contentDescription = null,
+                tint = colors.accent,
+                modifier = Modifier.size(ICON_SLOT)
+            )
+        }
+        SettingsRow(R.string.settings_row_privacy, SETTINGS_PRIVACY_ROW_TAG, onOpenPrivacy) {
+            // Decorative: the title names the row.
+            Icon(
+                painter = painterResource(R.drawable.ic_info),
                 contentDescription = null,
                 tint = colors.accent,
                 modifier = Modifier.size(ICON_SLOT)
