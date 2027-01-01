@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.ui.chats
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -55,7 +56,12 @@ internal fun SavedChatsRoute(
             onRetry = model::refresh,
             onSaving = model::setSaving,
             onClose = onClose,
-            onDelete = model.deletion::ask
+            rows = RowActions(
+                onDelete = model.deletion::ask,
+                onRename = model.renaming::start,
+                onSave = model.renaming::save,
+                onCancel = model.renaming::cancel
+            )
         )
     }
     LaunchedEffect(open) { if (open) model.follow() }
@@ -66,13 +72,9 @@ internal fun SavedChatsRoute(
             }
         }
     }
-    // After Cancelar the focus returns to the button that opened the dialog, once the dialog is gone.
-    LaunchedEffect(cancelled) {
-        if (cancelled > 0) {
-            withFrameNanos { }
-            actions.opener.restore()
-        }
-    }
+    ReturnFocus(cancelled, state.focusTick, actions.opener)
+    // Registered after the one of the shell, so Back leaves the field first and the next Back closes the drawer.
+    if (open && state.renaming != null) BackHandler { model.renaming.cancel() }
     SavedChatsPanel(state, chat.conversationId, actions) {
         if (open) {
             DeleteSpoken(state.announcement)
@@ -102,10 +104,16 @@ private fun DrawerNotice(
     model: SavedChatsViewModel,
     charlar: CharlarViewModel
 ) {
-    if (state.failure is DeleteFailure) {
+    if (state.failure is DeleteFailure || state.failure is RenameFailure) {
         FailureNotice(
             key = state.failure,
-            message = stringResource(R.string.saved_chats_delete_failed),
+            message = stringResource(
+                if (state.failure is DeleteFailure) {
+                    R.string.saved_chats_delete_failed
+                } else {
+                    R.string.charlar_save_failed
+                }
+            ),
             onRetry = model::retry,
             onDismiss = model::dismissFailure
         )
@@ -130,5 +138,18 @@ private fun DrawerNotice(
 private fun leaveDrawer(model: SavedChatsViewModel, charlar: CharlarViewModel) {
     model.dismissFailure()
     model.deletion.leave()
+    model.renaming.leave()
     if (charlar.state.value.failure is ChatFailure.Open) charlar.chat.dismissFailure()
+}
+
+// After Cancelar of the dialog, and when a name ends (saved or given up), the focus goes back to the button that
+// opened it, once the dialog or the field is gone (answers 90 and 99).
+@Composable
+private fun ReturnFocus(cancelled: Int, ended: Int, opener: OpenerFocus) {
+    LaunchedEffect(cancelled, ended) {
+        if (cancelled > 0 || ended > 0) {
+            withFrameNanos { }
+            opener.restore()
+        }
+    }
 }

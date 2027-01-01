@@ -37,6 +37,11 @@ class FakeChatRepository : ChatRepository {
     var deleteCalls = 0
         private set
 
+    /** A rename waits for this before it writes; [renameCalls] counts the renames that started. */
+    var renameGate: CompletableDeferred<Unit>? = null
+    var renameCalls = 0
+        private set
+
     /** Opening fails with this code while it is set; [openGate] makes an open wait. */
     var failOpen: ErrorCode? = null
     var openGate: CompletableDeferred<Unit>? = null
@@ -127,6 +132,8 @@ class FakeChatRepository : ChatRepository {
     }
 
     override suspend fun rename(id: Long, title: String): Boolean {
+        renameCalls++
+        renameGate?.await()
         failure?.let { throw DomainException(it, "write failed") }
         if (id !in chats) return false
         titles[id] = title

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import io.github.gamug.evangeliza.R
+import io.github.gamug.evangeliza.domain.chats.SavedConversation
 import io.github.gamug.evangeliza.ui.drawer.DrawerHead
 import io.github.gamug.evangeliza.ui.history.GroupHeader
 import io.github.gamug.evangeliza.ui.settings.isLargeText
@@ -46,6 +48,14 @@ private val ICON = Dp(value = 24f)
 // Under this height the footer scrolls with the list (answer 85); at large text it does too.
 private val LOW_PANEL = Dp(value = 480f)
 
+/** What the rows ask: to delete, to start a new name, to save it and to give it up. */
+class RowActions(
+    val onDelete: (DeleteTarget) -> Unit,
+    val onRename: (SavedConversation) -> Unit,
+    val onSave: () -> Unit,
+    val onCancel: () -> Unit
+)
+
 /** What the panel asks of its owner. [opener] remembers which button opened the dialog of a deletion. */
 class SavedChatsActions(
     val onNew: () -> Unit,
@@ -53,7 +63,7 @@ class SavedChatsActions(
     val onRetry: () -> Unit,
     val onSaving: (Boolean) -> Unit,
     val onClose: () -> Unit,
-    val onDelete: (DeleteTarget) -> Unit
+    val rows: RowActions
 ) {
     internal val opener = OpenerFocus()
 }
@@ -88,7 +98,7 @@ fun SavedChatsPanel(
             SaveHistoryRow(state.saving, actions.onSaving)
             DeleteAllRow(enabled = state.list is SavedChatsList.Loaded, actions = actions)
         }
-        Column(modifier = Modifier.fillMaxSize().testTag(SAVED_CHATS_PANEL_TAG)) {
+        Column(modifier = Modifier.fillMaxSize().imePadding().testTag(SAVED_CHATS_PANEL_TAG)) {
             DrawerHead(
                 stringResource(R.string.saved_chats_title),
                 actions.onClose,
@@ -149,7 +159,12 @@ private fun LazyListScope.chatItems(
         is SavedChatsList.Loaded -> list.sections.forEach { section ->
             item(key = "group-${section.group}") { GroupHeader(section.group) }
             items(section.entries, key = { it.id }) { chat ->
-                SavedChatRow(chat, section.group, list.zone, chat.id == openChat, actions)
+                val editing = state.renaming?.takeIf { it.id == chat.id }
+                if (editing != null) {
+                    ChatRenameRow(editing, actions.rows)
+                } else {
+                    SavedChatRow(chat, section.group, list.zone, chat.id == openChat, actions)
+                }
             }
         }
     }

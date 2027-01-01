@@ -289,6 +289,10 @@
     <string name="saved_chats_switch_off">Los chats nuevos no se guardarán.</string>
     <string name="saved_chats_options_a11y">Opciones de %1$s</string>
     <string name="saved_chats_options_menu_a11y">Opciones del chat</string>
+    <string name="saved_chats_rename">Cambiar nombre</string>
+    <string name="saved_chats_rename_label">Nombre del chat</string>
+    <string name="saved_chats_rename_save">Guardar nombre</string>
+    <string name="saved_chats_rename_cancel">Cancelar el cambio de nombre</string>
     <string name="saved_chats_delete">Borrar</string>
     <string name="saved_chats_delete_all">Borrar todo</string>
     <string name="saved_chats_cancel">Cancelar</string>

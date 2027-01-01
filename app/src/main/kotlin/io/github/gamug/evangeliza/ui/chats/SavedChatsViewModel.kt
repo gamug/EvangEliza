@@ -51,8 +51,9 @@ data class SwitchFailure(val target: Boolean, val attempt: Int) : DrawerFailure
 /**
  * [saving] is the switch "Guardar historial": on until the value was read, and off when it cannot be read. [asking]
  * is the deletion that the dialog asks about, [deleting] is true while it runs and [announcement] is what a screen
- * reader says when a deletion ended and [opener] is what opened the dialog, so the focus can return to it (see
- * [ChatDeletion]); they live here so a turn of the screen keeps them.
+ * reader says when a deletion ended and [opener] is what opened the dialog or the field, so the focus can return to
+ * it (see [ChatDeletion]). [renaming] is the name being changed and [focusTick] grows when the field ends, so the
+ * focus returns to the button of the chat; they live here so a turn of the screen keeps them.
  */
 data class SavedChatsUiState(
     val list: SavedChatsList = SavedChatsList.Waiting,
@@ -61,7 +62,9 @@ data class SavedChatsUiState(
     val asking: DeleteTarget? = null,
     val deleting: Boolean = false,
     val announcement: DeleteAnnouncement? = null,
-    val opener: DeleteTarget? = null
+    val opener: DeleteTarget? = null,
+    val renaming: RenameSession? = null,
+    val focusTick: Int = 0
 )
 
 /**
@@ -81,6 +84,9 @@ class SavedChatsViewModel(
 
     /** Deleting one chat or all of them; the panel and the dialog call it. */
     internal val deletion = ChatDeletion(_state, saved, viewModelScope, ::refresh)
+
+    /** Changing the name of a chat; the row, its field and the notice call it. */
+    internal val renaming = ChatRenaming(_state, saved, viewModelScope, ::refresh)
 
     private var read: Job? = null
     private var attempts = 0
@@ -136,11 +142,12 @@ class SavedChatsViewModel(
         (_state.value.failure as? SwitchFailure)?.let { setSaving(it.target) }
     }
 
-    /** "Reintentar" of whichever notice shows: the switch or the deletion that failed. */
+    /** "Reintentar" of whichever notice shows: the switch, the deletion, or the rename (it saves the field). */
     fun retry() {
         when (_state.value.failure) {
             is SwitchFailure -> retrySaving()
             is DeleteFailure -> deletion.retry()
+            is RenameFailure -> renaming.save()
             null -> Unit
         }
     }

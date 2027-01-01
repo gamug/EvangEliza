@@ -115,7 +115,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-198 — Rename a chat in the drawer
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-032
 - **Depends on:** TASK-194
 - **Acceptance criteria:** AC-FR034-02
