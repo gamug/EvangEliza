@@ -1170,17 +1170,17 @@ To raise at approval: its rule 6 speaks of the verses around each verse, but tho
 **Interface work:** code  
 **Status:** pending
 
-Defect found in TASK-195: open Ajustes > IA or > Privacidad, leave with "Volver a Ajustes", open it again and press system Back. The app goes to Leer instead of the Ajustes list. WI-032 and WI-044 are closed, so the fix has its own Work Item. It runs before WI-033.
+Defect found in TASK-195: open Ajustes > IA or > Privacidad, leave with "Volver a Ajustes", open it again and press system Back. The app goes to Leer instead of the Ajustes list. WI-032 and WI-044 are closed, so the fix has its own Work Item. It runs before WI-033 by choice, not by dependency, so that the TASK-112 smoke test uses the fixed shell.
 
-**Behaviour (already decided, no page changes).** Back on a sub-screen returns to the list (`docs/DESIGN.md`, General back rule, S-18 to S-22). Back on the list goes to Leer (Q11, revised on 2026-12-18). IA opened from Charlar returns to the chat (answer 22).
+**Behaviour (already decided, no page changes).** Back on a sub-screen returns to the list (`docs/DESIGN.md`, General back rule, S-18 to S-23). Back on the list goes to Leer (Q11, revised on 2026-12-18). IA opened from Charlar returns to the chat (answer 22).
 
-**Cause (to confirm in the task).** The on-screen button pops the stack correctly. The likely cause is the `BackHandler` of `AppShell.kt`: its `enabled` value comes from `previousBackStackEntry`, which is not Compose state, and the handler goes to Leer without checking the stack again.
+**Cause (to confirm in the task).** The on-screen button pops the stack correctly. The expected stack in the bug case is Leer > Ajustes list > page, so Back must pop to the list. The likely cause is the `BackHandler` of `AppShell.kt`: its `enabled` value (`startIsBelow`) comes from `previousBackStackEntry`, which is not Compose state, so it can be out of date, and the handler then goes to Leer without reading the stack again. The task must first prove what the stack and the handler are in the failing press.
 
-**Design (2027-01-01, Manager; no Designers).** If the cause is confirmed, the handler reads the stack when Back is pressed: it goes to Leer only when the entry below belongs to Leer, and otherwise pops one entry. Its `enabled` condition stays, so `NavHost` keeps its own back handling on the pages. Any other cause goes back to the Manager before a fix. No dependency, ADR, schema or CI change.
+**Design (2027-01-01, Manager; no Designers).** If the cause is confirmed, the handler reads the live stack at the moment Back is pressed, not the value of the last composition: it goes to Leer only when the entry below belongs to Leer, and otherwise pops one entry. The rule for the roots (Back at the root of Charlar or Ajustes goes to Leer, Q11) is the one already in the code and does not change. Its `enabled` condition stays, so `NavHost` keeps its own back handling on the pages. Any other cause goes back to the Manager before a fix. No dependency, ADR, schema or CI change.
 
 **Risks.** The cause may be in the navigation library, which this design does not fix. **Verification.** Instrumented tests on the emulator, seen failing first. **Rollback.** Revert the pull request.
 
-**Expected cost.** Design: 1 Manager (strong). Planning pull request: 1 cheap and 1 medium Reviewer. Build: 1 medium Developer, 1 cheap and 1 medium Reviewer, and the Manager once.
+**Expected cost.** Design: 1 Manager (strong; no Reader, because the scope is one file, and the cost is stated here after the design). Planning pull request: 1 cheap and 1 medium Reviewer. Build: 1 medium Developer, 1 cheap and 1 medium Reviewer, and the Manager once.
 
 **Choices the documents do not state:** the parent requirement (no requirement or criterion names system Back; FR-024 and FR-035 own the two pages where it was found); the order before WI-033.
 
