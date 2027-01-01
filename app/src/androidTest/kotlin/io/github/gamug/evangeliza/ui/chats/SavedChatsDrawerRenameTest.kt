@@ -296,6 +296,64 @@ class SavedChatsDrawerRenameTest {
     }
 
     @Test
+    fun borrarTodoWithAFieldOpenLeavesNoFieldAndTheNextBackClosesTheDrawer() {
+        openWithTwoChats()
+        startRenaming(FAITH)
+        harness.hideKeyboard()
+
+        composeRule.onNodeWithTag(DELETE_ALL_TAG).performClick()
+        harness.waitForTag(DELETE_DIALOG_TAG)
+        composeRule.onNodeWithTag(DELETE_CONFIRM_TAG).performClick()
+        harness.waitForText("Aún no tienes chats guardados")
+        waitUntilGone(DELETE_DIALOG_TAG)
+        composeRule.onAllNodesWithTag(RENAME_FIELD_TAG).assertCountEquals(0)
+
+        back()
+
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodesWithText(TITLE).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    @Test
+    fun deletingTheChatThatIsRenamedEndsTheFieldAndTheNextBackClosesTheDrawer() {
+        openWithTwoChats()
+        startRenaming(FAITH)
+        harness.hideKeyboard()
+        runBlocking { harness.chats.delete(FAITH_ID) }
+
+        composeRule.onNodeWithTag(DELETE_ALL_TAG).performClick()
+        harness.waitForTag(DELETE_DIALOG_TAG)
+        composeRule.onNodeWithTag(DELETE_CONFIRM_TAG).performClick()
+        waitUntilGone(RENAME_FIELD_TAG)
+
+        back()
+
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodesWithText(TITLE).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    @Test
+    fun openingAnotherChatDiscardsTheTypedText() {
+        openWithTwoChats()
+        startRenaming(GRACE)
+        composeRule.onNodeWithTag(RENAME_FIELD_TAG).performTextReplacement(NEW_NAME)
+        harness.hideKeyboard()
+
+        composeRule.onNode(harness.row(FAITH)).performClick()
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodesWithText(TITLE).fetchSemanticsNodes().isEmpty()
+        }
+        harness.openDrawer()
+        harness.waitForRow(GRACE)
+
+        composeRule.onAllNodesWithTag(RENAME_FIELD_TAG).assertCountEquals(0)
+        composeRule.onAllNodes(harness.row(NEW_NAME)).assertCountEquals(0)
+        assertEquals(0, harness.chats.renames)
+    }
+
+    @Test
     fun theKeyboardDoesNotHideTheFieldOfTheLastChat() {
         openWithTwoChats()
 

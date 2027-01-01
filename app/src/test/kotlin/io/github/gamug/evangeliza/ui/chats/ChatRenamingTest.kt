@@ -304,6 +304,48 @@ class ChatRenamingTest {
     }
 
     @Test
+    fun anOldOutcomeDoesNotTouchANewSessionOfTheSameChat() = runTest {
+        val id = seed("uno")
+        repository.renameGate = CompletableDeferred()
+        renaming.start(chat(id, "uno"))
+        type("dos")
+        renaming.save()
+        advanceUntilIdle()
+        renaming.leave()
+        renaming.start(chat(id, "uno"))
+        val second = checkNotNull(state.renaming)
+        type("tres")
+
+        repository.renameGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertTrue(second === state.renaming)
+        assertFalse(state.renaming?.saving == true)
+        assertEquals("tres", second.field.text.toString())
+        assertEquals(0, state.focusTick)
+    }
+
+    @Test
+    fun anOldFailureDoesNotShowOnANewSessionOfTheSameChat() = runTest {
+        val id = seed("uno")
+        repository.renameGate = CompletableDeferred()
+        repository.failure = ErrorCode.STORAGE
+        renaming.start(chat(id, "uno"))
+        type("dos")
+        renaming.save()
+        advanceUntilIdle()
+        renaming.leave()
+        renaming.start(chat(id, "uno"))
+        val second = checkNotNull(state.renaming)
+
+        repository.renameGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertNull(state.failure)
+        assertTrue(second === state.renaming)
+    }
+
+    @Test
     fun theNewestFailureReplacesTheOldOneAndASuccessClearsOnlyItsOwnKind() = runTest {
         val id = seed("uno")
         following()

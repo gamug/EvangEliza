@@ -66,7 +66,7 @@ internal class ChatRenaming(
         scope.launch {
             val outcome = saved.rename(session.id, name)
             val number = ++serial
-            state.update { it.finished(session.id, outcome, number, open = !closed) }
+            state.update { it.finished(session, outcome, number, open = !closed) }
             if (outcome !is ChangeOutcome.Failed) refresh()
         }
     }
@@ -94,12 +94,13 @@ internal class ChatRenaming(
 private fun isRename(failure: DrawerFailure?) = failure is RenameFailure
 
 private fun SavedChatsUiState.finished(
-    id: Long,
+    session: RenameSession,
     outcome: ChangeOutcome,
     number: Int,
     open: Boolean
 ): SavedChatsUiState {
-    val mine = renaming?.takeIf { it.id == id }
+    // The session, not the chat: an old outcome cannot touch a new session of the same chat.
+    val mine = renaming?.takeIf { it.field === session.field }
     val others = failure.takeUnless(::isRename)
     return when {
         mine == null -> copy(failure = others)
