@@ -44,13 +44,15 @@ def write_graph(path):
         ("p/GEN.1.1-GEN.1.999", 1001001, 1001999, "nave/p.ttl"),
         ("p/MAT.1.1-MAT.1.5", 40001001, 40001005, "topic-scores/p.ttl"),
         ("p/MAT.1.1", 40001001, 40001001, "tipnr/p.ttl"),
+        ("p/GEN.1.8", 1001008, 1001008, "tvtms/p.ttl"),
+        ("p/GEN.1.8-GEN.1.9", 1001008, 1001009, "tvtms/p.ttl"),
     ])
     graph.executemany("INSERT INTO claim VALUES (?, ?, ?, ?)", [
         ("p/GEN.1.1", "p/GEN.1.7", "AlignmentClaim", BO + "alignsTo"),
         ("e/1", "f/1", "Claim", BO + "hasForm"),
         ("f/1", "p/MAT.1.1", "Claim", BO + "occursIn"),
     ])
-    graph.execute("INSERT INTO label VALUES ('e/1', 'Zorobel')")
+    graph.execute("INSERT INTO label VALUES ('e/1', 'Zorobabel')")
     graph.commit()
     graph.close()
 
@@ -104,14 +106,22 @@ class CompareGraphNumberingTest(unittest.TestCase):
             out.seek(0)
             text = out.read()
         self.assertEqual(code, 0)
-        self.assertIn("rv_1909: 2 of 4 single verses, 1 of them only on the other-tradition side", text)
+        self.assertIn("rv_1909: 3 of 5 single verses, 1 of them only on the other-tradition side", text)
         self.assertIn("1001009 GEN 1:9 nave\n", text)
         self.assertIn("1001007 GEN 1:7 tvtms (other side)", text)
+        # In the TVTMS shard but in no alignment claim: missing, and not on the other side.
+        self.assertIn("1001008 GEN 1:8 tvtms\n", text)
+        self.assertIn("rv_1909: 2 ranges with a missing end, 0 of them only on the other-tradition side", text)
+        self.assertIn("GEN.1.8-GEN.1.9 tvtms\n", text)
         self.assertIn("rv_1858: 0 of 1 single verses", text)
         self.assertIn("MAT.1.1-MAT.1.5 topic-scores", text)
         self.assertIn("alignment claims 1: English side missing in rv_1909 0, other side missing 1", text)
-        for word in ("cuatro", "gato", "silla"):
-            self.assertNotIn(word, text.lower())
+        # The name that section 5 prints is the label of the graph, not the word of the verse.
+        self.assertIn("40001001 MAT 1:1: Zorobabel", text)
+        printed = {word.lower() for word in cgn.words(text)}
+        long_words = {word.lower() for line in OLD.values() for word in cgn.words(line) if len(word) > 3}
+        self.assertEqual(len(long_words), 14)
+        self.assertEqual(long_words & printed, set())
 
     def test_a_missing_file_is_a_setup_error(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()):

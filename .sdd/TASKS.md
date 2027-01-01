@@ -215,7 +215,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** strong; an error shows a wrong verse without any sign
 - **Trivial:** no; it changes which verses are used
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first: every row of the approved exception table, both directions, ranges, end verse 999, and Old Testament verses in Reina Valera 1858. Build `GraphVersification` in `core`; count what cannot be mapped. Verify: a local run on the three real versions, with counts committed; the gate passes.
+- **Action:** Prerequisite: a person has checked table B of the TASK-134 report (`.sdd/PLAN.md`) against an English Bible, and the check is recorded there; until then table B is not applied. Tests first: every row of the approved exception table, both directions, ranges, end verse 999, and Old Testament verses in Reina Valera 1858. Build `GraphVersification` in `core`; count what cannot be mapped. Verify: a local run on the three real versions, with counts committed; the gate passes.
 
 ### TASK-154 — Build the node vectors and their search
 
@@ -248,7 +248,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; it runs finished tools and reports
 - **Trivial:** no; it needs a user approval to upload
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Measure one embedding batch and tell the user the expected duration, then run the exporter and the embedding on the pinned inputs. Commit the report: commands, hashes, counts, sizes, query times, and top-5 overlap with P. Then ask the user to approve the upload, naming the dataset and the files; upload, and set the manifest. `HF_TOKEN` is never printed. Verify: a clean install downloads and opens the release; the gate passes.
+- **Action:** Prerequisite: the user has copied the `JESUS, THE CHRIST` entry of Nave's from CCEL by hand, and the graph was built again with it; without it, stop and ask the user (TASK-134 report, section 6 in `.sdd/PLAN.md`). Measure one embedding batch and tell the user the expected duration, then run the exporter and the embedding on the pinned inputs. Commit the report: commands, hashes, counts, sizes, query times, and top-5 overlap with P. Then ask the user to approve the upload, naming the dataset and the files; upload, and set the manifest. `HF_TOKEN` is never printed. Verify: a clean install downloads and opens the release; the gate passes.
 
 ## WI-045 — Design of Pensamiento profundo
 

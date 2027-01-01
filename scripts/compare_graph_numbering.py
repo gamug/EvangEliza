@@ -2,19 +2,24 @@
 """Compare the verse numbering of the knowledge graph with the Reina Valera files (TASK-134).
 
 Reads the SQLite index that the `bible-ontology` repository builds (`.cache/graph/index.sqlite`)
-and the three files in `bible/`, all read-only. It prints counts, book codes, ordinals and word
-counts, and never verse text, so its output can be committed. It writes nothing and uses no network.
+and the three files in `bible/`, all read-only. It prints counts, book codes, references, ordinals,
+source names and word counts. Section 5 also prints names of people and places: they are the English
+labels that the graph takes from TIPNR, not words read from a Bible file. It never prints verse text,
+so its output can be committed. It writes nothing and uses no network.
 
 An ordinal is book * 1000000 + chapter * 1000 + verse; verse 999 is the end of a chapter.
 
 Checks:
   1. the shape of each version, and the chapters whose last verse differs between versions;
-  2. graph verses and range ends that a version lacks, by source, split into the English side and
-     the other-tradition side of the TVTMS alignment claims;
-  3. ranges and alignment claims;
+  2. graph verses that a version lacks, by source. "Other side" marks a passage that is the object of
+     an alignment claim (a Hebrew, Latin or Greek number), is never the subject (the English number)
+     and comes from no source but TVTMS. A TVTMS passage in no claim is not marked;
+  3. ranges with an end that a version lacks, with the same mark, and alignment claims;
   4. verse boundaries that moved between two versions (words that sit in the neighbouring verse);
-  5. names: a TIPNR name expected in a verse but found only in a neighbouring verse;
-  6. names that one version has in a verse and another only in the neighbouring verse;
+  5. names: a TIPNR name expected in a verse but found only in a neighbouring verse. It prints the
+     reference and the TIPNR label;
+  6. names that one version has in a verse and another only in the neighbouring verse. It prints the
+     reference only;
   7. with --tvtms: the "last verse" tests of the English column of the TVTMS file.
 """
 
@@ -208,7 +213,8 @@ def report(graph, versions, tvtms=None):
         bounds[iri] = (start, end)
         sources[iri].add(shard.split("/")[0])
     alignments = graph.execute("SELECT subject, object FROM claim WHERE kind = 'AlignmentClaim'").fetchall()
-    only_other_side = {iri for iri, names in sources.items() if names == {"tvtms"}} - {s for s, _ in alignments}
+    subjects, objects = {s for s, _ in alignments}, {o for _, o in alignments}
+    only_other_side = {iri for iri in objects - subjects if sources[iri] == {"tvtms"}}
     singles = {iri: pair[0] for iri, pair in bounds.items() if pair[0] == pair[1]}
     for name, verses in versions.items():
         first_book = min(verses) // 1000000
