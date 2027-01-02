@@ -187,7 +187,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-178 — Write the parity recorder for the store
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-153
 - **Acceptance criteria:** AC-FR050-01
