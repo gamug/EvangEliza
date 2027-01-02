@@ -164,7 +164,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-135 — Propose adr-026 for the graph files and store
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-134
 - **Acceptance criteria:** AC-FR050-01
