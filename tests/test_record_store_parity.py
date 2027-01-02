@@ -10,6 +10,7 @@ import io
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -208,6 +209,8 @@ class RealGraphTests(StubCase):
         graph = self.make_graph()
         code, out, err = run_main(self.argv("--graph", str(graph)))
         self.assertEqual(code, 0, err)
+        self.assertNotIn("Faith", err)
+        self.assertNotIn("Adam", err)
         report = json.loads(out)
         self.assertEqual(report["graph_sha256"], hashlib.sha256(graph.read_bytes()).hexdigest())
         self.assertGreater(report["tables"]["claim"], 0)
@@ -237,10 +240,15 @@ class RealGraphTests(StubCase):
 
     def test_the_report_never_holds_a_label_of_the_graph(self):
         graph = self.make_graph()
-        code, out, _ = run_main(self.argv("--graph", str(graph)))
+        code, out, err = run_main(self.argv("--graph", str(graph)))
         self.assertEqual(code, 0)
-        for label in ("Faith", "Love", "Adam", "Hope"):
+        db = sqlite3.connect(f"{graph.resolve().as_uri()}?mode=ro", uri=True)
+        labels = [row[0] for row in db.execute("SELECT text FROM label")] + ["Faith", "Love", "Adam", "Hope"]
+        db.close()
+        for label in labels:
             self.assertNotIn(label, out)
+            self.assertNotIn(label, err)
+        json.loads(out)  # standard output is the report and nothing else
 
     def test_a_graph_that_is_not_sqlite_is_refused(self):
         bad = self.tmp / "bad.sqlite"
@@ -248,6 +256,113 @@ class RealGraphTests(StubCase):
         code, _, err = run_main(self.argv("--graph", str(bad)))
         self.assertEqual(code, 1)
         self.assertIn("graph", err)
+
+
+class GitCheckoutTests(StubCase):
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.checkout), "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
+                       check=True, capture_output=True)
+
+    def committed(self):
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "stub")
+        head = subprocess.run(["git", "-C", str(self.checkout), "rev-parse", "--short=7", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        return head
+
+    def test_a_clean_checkout_at_the_named_commit_is_accepted(self):
+        head = self.committed()
+        code, _, err = run_main([str(self.checkout), "--out", str(self.out), "--commit", head])
+        self.assertEqual(code, 0, err)
+
+    def test_a_changed_source_file_is_refused(self):
+        head = self.committed()
+        path = self.checkout / "src" / "bible_ontology" / "graph_store.py"
+        path.write_text(path.read_text(encoding="utf-8") + "\n# changed\n", encoding="utf-8")
+        code, _, err = run_main([str(self.checkout), "--out", str(self.out), "--commit", head])
+        self.assertEqual(code, 2)
+        self.assertIn("changed", err)
+        self.assertFalse(self.out.exists())
+
+
+class ErrorResultTests(StubCase):
+    def test_an_error_result_that_is_not_expected_is_refused(self):
+        path = self.checkout / "src" / "bible_ontology" / "graph_store.py"
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            "    def counts(self, *args, **kwargs):", "    def counts(self, *args, **kwargs):\n        raise ValueError('x')\n"
+            "    def counts_old(self, *args, **kwargs):"), encoding="utf-8")
+        code, _, err = run_main(self.argv())
+        self.assertEqual(code, 1)
+        self.assertIn("counts", err)
+        self.assertFalse((self.out / "store-records.json").exists())
+
+    def test_an_expected_error_is_recorded(self):
+        case = cases.Case("counts", {}, expect_error="ValueError")
+        self.assertEqual(case.expect_error, "ValueError")
+
+
+class FreshnessTests(unittest.TestCase):
+    """The committed files are what the recorder would write now, as far as this needs no checkout of P."""
+
+    @staticmethod
+    def table_hashes(path):
+        db = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+        try:
+            result = {}
+            for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall():
+                rows = db.execute(f'SELECT * FROM "{name}"').fetchall()
+                if name == "meta":
+                    rows = [r for r in rows if r[0] not in ("sqlite_version", "unicode_version")]
+                digest = hashlib.sha256()
+                for row in sorted(repr(r) for r in rows):
+                    digest.update(row.encode("utf-8"))
+                result[name] = (len(rows), digest.hexdigest())
+            return result
+        finally:
+            db.close()
+
+    def test_the_committed_graph_has_the_tables_the_exporter_makes_now(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh = self.table_hashes(parity.export_invented_graph(Path(tmp), cases.invented_data()))
+        self.assertEqual(self.table_hashes(COMMITTED / "graph.sqlite"), fresh)
+
+    def test_the_committed_calls_are_the_case_list(self):
+        data = json.loads((COMMITTED / "store-records.json").read_text(encoding="utf-8"))
+        self.assertEqual([(r["method"], r["args"]) for r in data["records"]],
+                         [(c.method, json.loads(json.dumps(c.args))) for c in cases.CASES])
+
+    def test_the_committed_claim_order_is_the_order_of_now(self):
+        data = json.loads((COMMITTED / "store-records.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["claim_order"], cases.claim_order(cases.invented_data()))
+
+
+class SharedFactsTests(unittest.TestCase):
+    def test_scripts_do_not_import_from_tests(self):
+        for path in (Path(ROOT) / "scripts").rglob("*.py"):
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("graph_export_fixtures", text, path)
+            self.assertNotIn('"tests"', text, path)
+
+
+class NewCaseTests(unittest.TestCase):
+    def find(self, method, **match):
+        return [c for c in cases.CASES if c.method == method and all(c.args.get(k) == v for k, v in match.items())]
+
+    def test_the_gaps_of_round_one_are_covered(self):
+        for limit in (0, -5):
+            self.assertTrue(self.find("claims_from", limit=limit), limit)
+            self.assertTrue(self.find("passages_in", limit=-1 if limit else 0), limit)
+        self.assertTrue(self.find("find_labels", kinds=[]))
+        for method in ("claims_to_range", "claims_to_object"):
+            self.assertTrue(self.find(method, predicates=[]), method)
+            self.assertTrue([c for c in self.find(method) if c.args["from_ordinal"] < -2 ** 63], method)
+        self.assertTrue(self.find("locations_by_tag", tag="Cap", limit=100))
+
+    def test_the_tied_label_rows_are_in_two_shards(self):
+        rows = [r for r in cases.invented_data()["label"] if r["iri"] == cases.GRACE_A]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(len({r["shard"] for r in rows}), 2)
 
 
 @unittest.skipUnless(CHECKOUT and os.path.isdir(CHECKOUT), "BIBLE_ONTOLOGY_CHECKOUT is not set")

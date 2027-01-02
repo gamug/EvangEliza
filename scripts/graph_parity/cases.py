@@ -1,7 +1,7 @@
 """The invented facts and the fixed list of calls that the parity recorder makes on P's store.
 
 Everything here is invented: the words are made up and no Bible text is in it. The facts extend the invented index of
-the exporter tests (`tests/graph_export_fixtures.py`), so that the same rows feed P's store and the exporter, and both
+the exporter tests (`facts.py`), so that the same rows feed P's store and the exporter, and both
 hold the same facts. The extras add what the calls need: ties, limits above 50, fold cases, several places for one
 geocoded place and more than five geocoded places for one TIPNR place.
 """
@@ -11,11 +11,9 @@ import sys
 from dataclasses import dataclass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "tests"))
-
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
-from graph_export_fixtures import (ADAM, ADAM_TOPIC, BASE, EDEN, EVE, FAITH, GEO_PLACE, HOPE, LOVE,  # noqa: E402
+from graph_parity.facts import (ADAM, ADAM_TOPIC, BASE, EDEN, EVE, FAITH, GEO_PLACE, HOPE, LOVE,  # noqa: E402
                                    NS, claim_iri, claim_row, default_data, node, passage, shard)
 from graph_export import schema  # noqa: E402
 
@@ -32,6 +30,7 @@ MANY = 55  # more than the 50 that a limit can reach
 class Case:
     method: str
     args: dict
+    expect_error: str = ""  # the name of the exception that P is expected to raise; a run that raises another stops
 
 
 def ns(name):
@@ -56,7 +55,7 @@ def invented_data():
     data["passage"] += [{"iri": passage(r), "from_ordinal": f, "to_ordinal": t, "shard": shard(k, "passage")}
                         for r, f, t, k in passages]
     labels = [(PENA, "Peña", "tipnr"), (STRASSE, "Straße", "nave"), (FIDELITY, "\ufb01delity", "nave"),
-              (AEON, "Æon", "nave"), (GRACE_A, "Grace", "nave"), (GRACE_A, "Grace Abounding", "nave"),
+              (AEON, "Æon", "nave"), (GRACE_A, "Grace", "nave"), (GRACE_A, "Grace Abounding", "topic-scores"),
               (GRACE_B, "Grace", "nave"), (GRACE_C, "Graceful", "nave"), (WILD, "50% sure_thing", "nave"),
               (PADDED, "  Padded ", "nave"), (LEVITES, "Levites", "tipnr"), (HOPE, "Hope and Faith", "topic-scores"),
               (ADAM, "ADAN", "name-match")]
@@ -111,6 +110,9 @@ def invented_data():
     for n, geo in enumerate(GEO_IDS):
         locations.append((node("location", f"openbible-{geo}-1"), 30.0 + n, 34.0 + n, (0.5, 0.9)[n % 2] if n < 6 else None,
                           "Eden" if n in (2, 3) else None, "geocoding"))
+    locations += [(node("location", f"openbible-g2-{n}"), 40.0 + n, 30.0, 0.25, None, "geocoding") for n in range(2, 9)]
+    locations += [(node("location", f"cap-{n:02d}"), 20.0 + n, 20.0, (None, 0.5, 0.75)[n % 3], "Cap", "tipnr")
+                  for n in range(12)]
     locations.append((node("location", "openbible-g1-2"), 30.25, 34.25, 0.5, None, "geocoding"))
     data["location"] = [row for row in data["location"] if row["iri"] != node("location", "openbible-g1-1")]
     data["location"] += [{"iri": i, "latitude": a, "longitude": b, "confidence": c, "tipnr_tag": g,
@@ -152,6 +154,8 @@ CASES = (
     _case("claims_from", subject=FAITH, predicates=_TOPIC_PREDICATES),
     _case("claims_from", subject=FAITH, predicates=_TOPIC_PREDICATES, limit=1),
     _case("claims_from", subject=FAITH, predicates=_TOPIC_PREDICATES, limit=2),
+    _case("claims_from", subject=FAITH, predicates=_TOPIC_PREDICATES, limit=0),
+    _case("claims_from", subject=FAITH, predicates=_TOPIC_PREDICATES, limit=-5),
     _case("claims_from", subject=FAITH, predicates=[]),
     _case("claims_from", subject=LOVE, predicates=[ns("topicPassage")]),
     _case("claims_from", subject=ADAM, predicates=[ns("siblingOf"), ns("parentOf")]),
@@ -175,6 +179,8 @@ CASES = (
     _case("passages_in", from_ordinal=1001001, to_ordinal=1001003, limit=10),
     _case("passages_in", from_ordinal=1001001, to_ordinal=1001003, limit=3),
     _case("passages_in", from_ordinal=1001002, to_ordinal=1001999, limit=100),
+    _case("passages_in", from_ordinal=1001001, to_ordinal=1001003, limit=0),
+    _case("passages_in", from_ordinal=1001001, to_ordinal=1001003, limit=-1),
     _case("passages_in", from_ordinal=1001999, to_ordinal=1001001, limit=10),
     _case("passages_in", from_ordinal=0, to_ordinal=BIG, limit=4),
     _case("find_labels", text="adan"),
@@ -207,6 +213,8 @@ CASES = (
     _case("find_labels", text="hope", kinds=["SEARCHTOPIC"]),
     _case("find_labels", text="hope", kinds=["group"]),
     _case("find_labels", text="levites", kinds=["group"]),
+    _case("find_labels", text="hope", kinds=[]),
+    _case("find_labels", text=None),
     _case("find_labels", text="tag", limit=100),
     _case("find_labels", text="tag", limit=-3),
     _case("find_labels", text="tag 07"),
@@ -222,6 +230,8 @@ CASES = (
     _case("claims_to_range", from_ordinal=20003005, to_ordinal=20003005, limit=100),
     _case("claims_to_range", from_ordinal=20003005, to_ordinal=20003005, limit=0),
     _case("claims_to_range", from_ordinal=0, to_ordinal=BIG, limit=5),
+    _case("claims_to_range", from_ordinal=-2 ** 63 - 1, to_ordinal=1001003, predicates=[], limit=3),
+    _case("claims_to_range", from_ordinal=1001001, to_ordinal=1001003, predicates=[]),
     _case("claims_to_object", from_ordinal=45012002, to_ordinal=45012003),
     _case("claims_to_object", from_ordinal=45012002, to_ordinal=45012002, inside=True),
     _case("claims_to_object", from_ordinal=45012002, to_ordinal=45012003, inside=True, limit=3),
@@ -231,6 +241,8 @@ CASES = (
     _case("claims_to_object", from_ordinal=1001003, to_ordinal=1001001),
     _case("claims_to_object", from_ordinal=20003005, to_ordinal=20003005, limit=100),
     _case("claims_to_object", from_ordinal=20003005, to_ordinal=20003005, limit=1),
+    _case("claims_to_object", from_ordinal=-2 ** 63 - 1, to_ordinal=1001003, predicates=[], limit=3),
+    _case("claims_to_object", from_ordinal=1001001, to_ordinal=1001003, predicates=[]),
     _case("source", iri=node("source", "nave")),
     _case("source", iri=node("source", "cross-references")),
     _case("source", iri=node("source", "nothing")),
@@ -246,6 +258,8 @@ CASES = (
     _case("locations_by_tag", tag="Eden", limit=1),
     _case("locations_by_tag", tag="Eden", limit=100),
     _case("locations_by_tag", tag="Eden", limit=0),
+    _case("locations_by_tag", tag="Cap", limit=100),
+    _case("locations_by_tag", tag="Cap", limit=10),
     _case("locations_by_tag", tag="eden"),
     _case("locations_by_tag", tag=""),
     _case("locations_by_tag", tag="Nowhere"),
@@ -253,6 +267,7 @@ CASES = (
     _case("place_match_locations", place=EDEN, limit=1),
     _case("place_match_locations", place=EDEN, limit=2),
     _case("place_match_locations", place=EDEN, limit=100),
+    _case("place_match_locations", place=EDEN, limit=10),
     _case("place_match_locations", place=ADAM),
     _case("place_match_locations", place=GEO_PLACE),
     _case("location_source", iri=EDEN_TWO),

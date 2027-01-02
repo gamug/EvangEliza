@@ -168,11 +168,19 @@ def check_commit(checkout, expected):
             from None
     if found != expected:
         raise UsageError(f"{checkout}: the commit is {found}, not {expected}; pass --commit to record another one")
+    try:
+        changed = subprocess.run(["git", "-C", checkout, "status", "--porcelain", "--", "src/bible_ontology"],
+                                 capture_output=True, text=True, timeout=60, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        raise UsageError(f"{checkout}: the state of src/bible_ontology cannot be read") from None
+    if changed:
+        raise UsageError(f"{checkout}: src/bible_ontology has changed files, so the records would not be P's "
+                         f"commit {expected}; restore them or use --no-commit-check")
 
 
 def write_p_index(path, data, version):
     """P's index of the invented facts: the exporter's fixture, with the two meta rows P's store needs."""
-    from graph_export_fixtures import NS, write_index
+    from graph_parity.facts import NS, write_index
     write_index(path, data)
     chainable = sorted(NS + name for name in export_graph.schema.PREDICATES)
     db = sqlite3.connect(path)
@@ -194,7 +202,10 @@ def run_cases(module, data, folder):
         for case in cases.CASES:
             try:
                 result = jsonable(getattr(store, case.method)(**case.args))
-            except (ValueError, TypeError, sqlite3.Error) as error:
+            except Exception as error:  # noqa: BLE001 - anything P raises is either expected or a stop
+                if type(error).__name__ != case.expect_error:
+                    raise ParityError(f"P's {case.method} raised {type(error).__name__} on a call that is not "
+                                      f"expected to fail") from None
                 result = {"error": type(error).__name__}
             records.append({"method": case.method, "args": case.args, "result": result})
     finally:
@@ -206,7 +217,7 @@ def run_cases(module, data, folder):
 
 def export_invented_graph(folder, data):
     """Run the exporter on the invented facts; return the path of the `graph.sqlite` it writes under `folder`."""
-    from graph_export_fixtures import make_inputs
+    from graph_parity.facts import make_inputs
     folder = os.fspath(folder)
     index, rows = make_inputs(os.path.join(folder, "in"), data)
     out = os.path.join(folder, "out")
@@ -304,7 +315,10 @@ def run(args):
         graph = export_invented_graph(folder, data)
         with open(graph, "rb") as handle:
             graph_bytes = handle.read()
-        count = table_counts(graph)["claim"]
+        counts = table_counts(graph)
+        if "claim" not in counts:
+            raise ParityError("the exported graph has no claim table")
+        count = counts["claim"]
     order = cases.claim_order(data)
     if len(order) != count:
         raise ParityError(f"the claim order has {len(order)} claims but the exported graph has {count}")
