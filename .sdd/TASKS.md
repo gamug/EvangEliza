@@ -176,7 +176,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-153 — Write the graph exporter
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-135
 - **Acceptance criteria:** AC-FR050-01
