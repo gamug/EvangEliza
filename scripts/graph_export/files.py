@@ -6,6 +6,11 @@ import os
 import shutil
 
 
+def clean(text):
+    """The text with control characters written as escapes, so that an IRI from an input cannot drive a terminal."""
+    return "".join(c if c.isprintable() or c == " " else f"\\u{ord(c):04x}" for c in str(text))
+
+
 def publish(temp, final):
     """Move a finished temporary file over its final name in one step."""
     os.replace(temp, final)

@@ -63,11 +63,24 @@ def state_path(out):
     return os.path.join(out, STATE_NAME)
 
 
+def well_formed(state):
+    """True for a saved progress with the fields that this exporter reads."""
+    if not isinstance(state, dict) or state.get("format") != 1:
+        return False
+    inputs, settings = state.get("inputs"), state.get("settings")
+    return (isinstance(inputs, dict) and isinstance(inputs.get("index"), str) and isinstance(inputs.get("rows"), dict)
+            and isinstance(settings, dict) and isinstance(settings.get("release"), str)
+            and isinstance(settings.get("sources"), list)
+            and isinstance(state.get("units"), dict) and isinstance(state.get("outputs"), dict)
+            and isinstance(state.get("complete"), bool)
+            and all(isinstance(e, dict) for e in (*state["units"].values(), *state["outputs"].values())))
+
+
 def read_state(out):
     try:
         with open(state_path(out), "rb") as file:
             state = json.loads(file.read().decode("utf-8"))
-        if isinstance(state, dict) and state.get("format") == 1:
+        if well_formed(state):
             return state
     except FileNotFoundError:
         return None
@@ -107,12 +120,16 @@ def status(out):
     if state is None:
         print(f"no saved progress in {out}")
         return 0
-    print(f"export of release {state['settings']['release']}: {'complete' if state['complete'] else 'not complete'}")
+    intact = all(output_is_valid(state, out, name) for name in OUTPUTS)
+    print(f"export of release {state['settings']['release']}: "
+          f"{'complete' if state['complete'] and intact else 'not complete'}")
     print(f"inputs: index {state['inputs']['index'][:12]}, {len(state['inputs']['rows'])} row files; "
           f"sources: {','.join(state['settings']['sources'])}")
     for name in STEPS:
         done = state["units"].get(name) or state["outputs"].get(name)
-        if state.get("running") == name:
+        if name in OUTPUTS and done and not output_is_valid(state, out, name):
+            line = "missing or changed"
+        elif state.get("running") == name:
             line = "running (stopped here if no run is active)"
         elif done:
             line = "done  " + (f"{done['rows']} rows" if "rows" in done else f"{done['bytes']} bytes")
@@ -144,10 +161,10 @@ def check_arguments(args):
         raise UsageError("--release must be a folder name: letters, digits, dot, dash and underscore")
 
 
-def hash_inputs(args, bars):
+def hash_inputs(args, bars, show=True):
     """SHA-256 of the index and of each retrieval file (line ends read as LF)."""
     present = [name for name in schema.CLASSES if os.path.isfile(os.path.join(args.rows, f"{name}.jsonl"))]
-    progress = Progress("inputs", 1 + len(present), bars=bars)
+    progress = Progress("inputs", 1 + len(present), stream=None if show else open(os.devnull, "w"), bars=bars)
     progress.update(0, "index")
     hashes = {"index": files.sha256_file(args.index), "rows": {}}
     for number, name in enumerate(present, 1):
@@ -300,6 +317,8 @@ def run_export(args, after_unit):
             raise UsageError(f"the saved progress in {out} was made with other inputs or settings ({', '.join(other)}); "
                              "restore them, or run again with --restart to start over")
     plan = load_plan(args, allowed, bars)
+    if hash_inputs(args, False, show=False) != hashes:
+        raise ExportError("an input changed while it was read; run the command again")
     state = state or new_state(hashes, settings)
     run = Run(args, plan, hashes, state, after_unit, bars)
     try:
@@ -309,7 +328,7 @@ def run_export(args, after_unit):
               file=sys.stderr)
         return 130
     except (OSError, ValueError, ExportError, sqlite3.Error) as error:
-        print(f"ERROR: the step '{run.step}' failed: {error}. Run the same command again to resume.", file=sys.stderr)
+        print(f"ERROR: the step '{run.step}' failed: {files.clean(error)}. Run the same command again to resume.", file=sys.stderr)
         return 1
     report(run, nothing_to_do=not run.worked)
     return 0
@@ -323,10 +342,10 @@ def main(argv=None, after_unit=None):
             return status(os.path.abspath(args.out))
         return run_export(args, after_unit)
     except UsageError as error:
-        print(f"ERROR: {error}", file=sys.stderr)
+        print(f"ERROR: {files.clean(error)}", file=sys.stderr)
         return 2
-    except ExportError as error:
-        print(f"ERROR: {error}. Nothing was written.", file=sys.stderr)
+    except (ExportError, OSError, ValueError, sqlite3.Error) as error:
+        print(f"ERROR: {files.clean(error)}. Nothing was written.", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print("stopped; run the same command again to resume.", file=sys.stderr)

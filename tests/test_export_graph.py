@@ -200,6 +200,9 @@ class SchemaAndContent(GraphCase):
         self.assertEqual(len(self.query("SELECT * FROM backing")), 5)
         backing = self.query("SELECT claim, passage FROM backing ORDER BY claim, passage")
         self.assertEqual(backing, sorted(backing))
+        pairs = [(claim, self.iri_of(p)) for claim, p in backing]
+        self.assertEqual(pairs, [(1, passage("GEN.1.2")), (2, passage("GEN.1")), (3, passage("GEN.1.1-GEN.1.3")),
+                                 (4, passage("ROM.12.2")), (6, passage("MAT.1.1"))])
         edges = {(self.iri_of(s), p, self.iri_of(o)) for s, p, o in self.query("SELECT subject, predicate, object FROM edge")}
         codes = export.schema.PREDICATE_CODE
         self.assertEqual(edges, {(FAITH, codes["parentTopic"], LOVE), (FAITH, codes["seeAlso"], LOVE),
@@ -712,7 +715,86 @@ class ResumeAndState(GraphCase):
         self.assertIn("Run the same command again", err)
 
 
+class InputChecks(GraphCase):
+    def test_an_index_that_is_not_marked_complete_stops(self):
+        db = sqlite3.connect(self.index)
+        db.execute("UPDATE meta SET value = '0' WHERE key = 'complete'")
+        db.commit()
+        db.close()
+        code, _, err = self.export()
+        self.assertEqual(code, 1)
+        self.assertIn("complete", err)
+        self.assertFalse(self.out.exists())
+
+    def test_a_passage_with_chapter_or_verse_zero_stops(self):
+        for ref, ordinal in (("GEN.0.1", 1000001), ("GEN.1.0", 1001000)):
+            data = copy.deepcopy(self.data)
+            data["passage"].append({"iri": passage(ref), "from_ordinal": ordinal, "to_ordinal": ordinal,
+                                    "shard": shard("tipnr", "passage")})
+            with self.subTest(ref):
+                argv = self.rebuild(data, name=ref)
+                code, _, err = run_cli(argv)
+                self.assertEqual(code, 1)
+                self.assertIn("chapter or verse", err)
+
+    def test_an_edge_of_a_left_out_source_with_an_unknown_predicate_is_not_read(self):
+        self.data["edge"].append({"subject": FAITH, "predicate": NS + "invented", "object": LOVE,
+                                  "shard": shard("nave")})
+        argv = self.rebuild(self.data)
+        code, _, err = run_cli([*argv, "--sources", ALL_SOURCES.replace("nave,", "")])
+        self.assertEqual(code, 0, err)
+
+    def test_an_index_that_is_not_a_database_is_a_clean_error(self):
+        self.index.write_bytes(b"this is not an sqlite file" * 100)
+        code, _, err = self.export()
+        self.assertEqual(code, 1)
+        self.assertIn("ERROR", err)
+        self.assertNotIn("Traceback", err)
+
+    def test_an_input_that_changes_while_it_is_read_is_rejected(self):
+        real = export.planning.load
+
+        def load_and_change(*args, **kwargs):
+            plan = real(*args, **kwargs)
+            with open(self.rows / "Topic.jsonl", "ab") as file:
+                file.write(b"\n")
+            return plan
+
+        with mock.patch.object(export.planning, "load", load_and_change):
+            code, _, err = self.export()
+        self.assertEqual(code, 1)
+        self.assertIn("changed while", err)
+        self.assertFalse((self.out / "graph.sqlite").exists())
+
+    def test_control_characters_of_an_iri_are_not_printed(self):
+        self.data["rows"]["Topic"].append((node("topic", "Bad\x1b[2Jname"), "Some text"))
+        code, _, err = run_cli(self.rebuild(self.data))
+        self.assertEqual(code, 1)
+        self.assertNotIn("\x1b", err)
+        self.assertIn("Bad", err)
+
+    def test_a_state_with_missing_fields_is_refused_and_status_does_not_fail(self):
+        self.out.mkdir()
+        (self.out / "export-state.json").write_text('{"format": 1}', encoding="utf-8")
+        code, _, err = self.export()
+        self.assertEqual((code, "--restart" in err), (2, True))
+        code, _, err = run_cli(["--status", "--out", str(self.out)])
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", err)
+
+
 class StatusView(GraphCase):
+    def test_status_does_not_call_a_removed_or_changed_output_complete(self):
+        self.export()
+        (self.out / "graph.sqlite").unlink()
+        code, out, _ = run_cli(["--status", "--out", str(self.out)])
+        self.assertIn("not complete", out)
+        self.assertRegex(out, r"graph.sqlite\s+missing or changed")
+        self.export()
+        with open(self.out / "node-texts.jsonl", "ab") as file:
+            file.write(b" ")
+        self.assertIn("not complete", run_cli(["--status", "--out", str(self.out)])[1])
+
     def test_without_saved_progress(self):
         code, out, err = run_cli(["--status", "--out", str(self.out)])
         self.assertEqual(code, 0)

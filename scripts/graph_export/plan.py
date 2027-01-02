@@ -195,6 +195,9 @@ class Loader:
             raise ExportError(f"the passage {iri} has an ordinal outside the books of the Bible (rebuilt IRI differs)")
         if last % 1000 == schema.CHAPTER_END and first % 1000 != 1:
             raise ExportError(f"the passage {iri} ends at verse 999 (a whole chapter) but does not start at verse 1")
+        for ordinal in ordinals:
+            if not (1 <= ordinal // 1000 % 1000 <= schema.CHAPTER_END and 1 <= ordinal % 1000 <= schema.CHAPTER_END):
+                raise ExportError(f"the passage {iri} has a chapter or verse outside 1 to 999")
         if first // 1000000 != last // 1000000:
             raise ExportError(f"the passage {iri} crosses from one book to another")
         if first > last:
@@ -274,10 +277,10 @@ class Loader:
 
     def load_edges(self, db):
         for subject, predicate, obj, shard in self.table(db, "edge"):
-            name = predicate_name(predicate, "an edge")
             if not self.keeps(shard_key(shard)):
                 self.left_out_nodes.update((subject, obj))
                 continue
+            name = predicate_name(predicate, "an edge")
             if name in schema.DROPPED_EDGE_PREDICATES:
                 self.plan.dropped[f"edges.{name}"] += 1
                 continue
@@ -399,6 +402,9 @@ def load(index, rows_folder, allowed, tick):
     loader = Loader(index, rows_folder, allowed, tick)
     db = loader.connect()
     try:
+        marker = db.execute("SELECT value FROM meta WHERE key = 'complete'").fetchone()
+        if marker is None or marker[0] != "1":
+            raise ExportError("the index is not marked complete (meta key 'complete' is not 1); build it again")
         loader.load_sources(db)
         loader.load_passages(db)
         loader.load_claims(db)
