@@ -458,6 +458,28 @@ class AllowedSources(GraphCase):
         self.assertEqual(meta["dropped.texts_of_left_out_sources"], "3")
         self.assertNotIn("dropped.texts_without_node", meta)
 
+    def test_a_text_is_skipped_only_when_its_node_is_in_rows_of_left_out_sources(self):
+        code, _, err = self.export("--sources", ALL_SOURCES.replace("nave,", ""))
+        self.assertEqual(code, 0, err)
+        self.data["claim"].append(claim_row("zz01", "siblingOf", node("person", "Lone"), EVE, "tipnr"))
+        self.data["rows"]["SearchTopic"].append((node("person", "Lone"), "An invented text of a lone node"))
+        argv = self.rebuild(self.data)
+        code, _, err = run_cli([*argv, "--sources", ALL_SOURCES.replace("nave,", "")])
+        self.assertEqual(code, 1)
+        self.assertIn(node("person", "Lone"), err)
+        self.assertNotIn("invented text", err)
+        self.assertFalse(Path(argv[argv.index("--out") + 1]).exists())
+
+    def test_the_credit_of_a_left_out_source_is_counted_apart_from_its_rows(self):
+        self.export("--sources", ALL_SOURCES.replace("nave,", ""))
+        meta = dict(self.query("SELECT key, value FROM meta"))
+        self.assertEqual(meta["dropped.left_out_credit.nave"], "1")
+        self.assertNotIn("dropped.left_out_credit.tipnr", meta)
+
+    def test_the_database_is_not_auto_vacuum(self):
+        self.export()
+        self.assertEqual(self.query("PRAGMA auto_vacuum"), [(0,)])
+
     def test_a_match_goes_when_the_source_it_is_made_from_is_left_out(self):
         code, out, err = self.export("--sources", ALL_SOURCES.replace("geocoding,", ""))
         self.assertEqual(code, 0, err)
@@ -480,7 +502,7 @@ class AllowedSources(GraphCase):
         argv = self.rebuild(self.data)
         self.assertEqual(run_cli(argv)[0], 0)
         db = sqlite3.connect(Path(argv[argv.index("--out") + 1]) / "graph.sqlite")
-        self.assertEqual(dict(db.execute("SELECT key, value FROM meta"))["dropped.left_out.extra"], "2")
+        self.assertEqual(dict(db.execute("SELECT key, value FROM meta"))["dropped.left_out.extra"], "1")
         db.close()
 
 

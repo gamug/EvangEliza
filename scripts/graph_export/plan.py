@@ -104,6 +104,7 @@ class Loader:
         self.plan = Plan()
         self.claim_status = {}  # claim IRI -> "kept" or "dropped"
         self.claim_rows = {}
+        self.left_out_nodes = set()  # IRIs used by rows of left-out sources (texts of these may be skipped)
 
     def connect(self):
         return sqlite3.connect(f"{self.path.resolve().as_uri()}?mode=ro", uri=True)
@@ -148,7 +149,7 @@ class Loader:
         self.all_keys = set(found)
 
     def keeps(self, key, count=1):
-        """True when the source counts; otherwise the rows are counted as left out."""
+        """True when the source counts; otherwise the rows are counted as `left_out.<key>` (credit rows: `left_out_credit`)."""
         if key in self.plan.sources:
             return True
         if key not in self.all_keys:
@@ -213,6 +214,7 @@ class Loader:
             kind, source_iri = row[4], row[11]
             if not self.keeps(source_key(source_iri)):
                 self.claim_status[iri] = "dropped"
+                self.left_out_nodes.update(row[2:4])
                 continue
             self.claim_status[iri] = "dropped"
             if kind in ("Claim", "AlignmentClaim"):
@@ -274,6 +276,7 @@ class Loader:
         for subject, predicate, obj, shard in self.table(db, "edge"):
             name = predicate_name(predicate, "an edge")
             if not self.keeps(shard_key(shard)):
+                self.left_out_nodes.update((subject, obj))
                 continue
             if name in schema.DROPPED_EDGE_PREDICATES:
                 self.plan.dropped[f"edges.{name}"] += 1
@@ -285,6 +288,7 @@ class Loader:
     def load_labels(self, db):
         for iri, text, shard in self.table(db, "label"):
             if not self.keeps(shard_key(shard)):
+                self.left_out_nodes.add(iri)
                 continue
             if iri.startswith(schema.PASSAGE_PREFIX) or iri in self.plan.passages:
                 raise ExportError(f"labelled passage: {iri} is a passage and has a label")
@@ -297,6 +301,7 @@ class Loader:
         for iri, latitude, longitude, confidence, tag, shard in self.table(db, "location"):
             key = shard_key(shard)
             if not self.keeps(key):
+                self.left_out_nodes.add(iri)
                 continue
             row = (latitude, longitude, confidence, tag, key)
             self.reference(iri, "a location")
@@ -309,6 +314,7 @@ class Loader:
     def load_describes(self, db):
         for description, target, shard in self.table(db, "describes"):
             if not self.keeps(shard_key(shard)):
+                self.left_out_nodes.update((description, target))
                 continue
             self.reference(description, "a description")
             self.reference(target, "a description")
@@ -317,12 +323,11 @@ class Loader:
     def count_source_rows(self):
         """The credit rows of the sources that are left out count as rows left out too."""
         for key in self.all_keys - set(self.plan.sources):
-            self.plan.dropped[f"left_out.{key}"] += 1
+            self.plan.dropped[f"left_out_credit.{key}"] += 1
 
     # -- texts of the vector classes -------------------------------------------------------------------------
 
     def load_texts(self):
-        self.left_out = any(key.startswith("left_out.") for key in self.plan.dropped)
         for name in schema.CLASSES:
             path = self.rows_folder / f"{name}.jsonl"
             if not path.is_file():
@@ -338,7 +343,7 @@ class Loader:
                 elif iri.startswith(schema.PASSAGE_PREFIX):
                     raise ExportError(f"{path.name} line {number}: {iri} is a passage and has a text")
                 elif iri not in self.plan.nodes:
-                    if self.left_out:
+                    if iri in self.left_out_nodes:
                         self.plan.dropped["texts_of_left_out_sources"] += 1
                         continue
                     raise ExportError(f"{path.name} line {number}: the node {iri} has a text but is not in the graph")

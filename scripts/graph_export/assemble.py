@@ -58,6 +58,7 @@ def build(final, plan, release, hashes, sizes, work, progress, done_before):
     files.remove_file(temp)
     db = sqlite3.connect(temp, isolation_level=None)
     try:
+        db.execute("PRAGMA auto_vacuum = 0")  # explicit: the file is never auto-vacuumed
         db.execute("PRAGMA page_size = 4096")
         db.execute("PRAGMA journal_mode = OFF")
         db.execute("PRAGMA synchronous = OFF")
