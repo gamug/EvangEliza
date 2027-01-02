@@ -1,4 +1,6 @@
-"""Invented input for the graph exporter tests and the parity recorder (TASK-153, TASK-178): a small index in the shape of the `bible-ontology` index.
+"""Invented input for the graph exporter tests and the parity recorder (TASK-153, TASK-178).
+
+A small index in the shape of the `bible-ontology` index.
 
 No Bible text is here. The labels, descriptions and topic names are invented words.
 """

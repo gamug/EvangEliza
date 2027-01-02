@@ -16,6 +16,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fixtures import ROOT
 
@@ -276,6 +277,13 @@ class GitCheckoutTests(StubCase):
         code, _, err = run_main([str(self.checkout), "--out", str(self.out), "--commit", head])
         self.assertEqual(code, 0, err)
 
+    def test_another_commit_is_refused(self):
+        self.committed()
+        code, _, err = run_main([str(self.checkout), "--out", str(self.out), "--commit", "abcdefg"])
+        self.assertEqual(code, 2)
+        self.assertIn("commit", err)
+        self.assertFalse(self.out.exists())
+
     def test_a_changed_source_file_is_refused(self):
         head = self.committed()
         path = self.checkout / "src" / "bible_ontology" / "graph_store.py"
@@ -297,9 +305,26 @@ class ErrorResultTests(StubCase):
         self.assertIn("counts", err)
         self.assertFalse((self.out / "store-records.json").exists())
 
+    def raising(self, name):
+        path = self.checkout / "src" / "bible_ontology" / "graph_store.py"
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            "    def counts(self, *args, **kwargs):", f"    def counts(self, *args, **kwargs):\n        raise {name}('x')\n"
+            "    def counts_old(self, *args, **kwargs):"), encoding="utf-8")
+
+    def run_counts(self, expect):
+        self.raising("ValueError")
+        only = (cases.Case("counts", {}, expect_error=expect),)
+        with mock.patch.object(cases, "CASES", only), tempfile.TemporaryDirectory() as folder:
+            with parity.p_module(str(self.checkout)) as module:
+                return parity.run_cases(module, cases.invented_data(), folder)
+
     def test_an_expected_error_is_recorded(self):
-        case = cases.Case("counts", {}, expect_error="ValueError")
-        self.assertEqual(case.expect_error, "ValueError")
+        self.assertEqual(self.run_counts("ValueError"),
+                         [{"method": "counts", "args": {}, "result": {"error": "ValueError"}}])
+
+    def test_another_error_than_the_expected_one_is_refused(self):
+        with self.assertRaises(parity.ParityError):
+            self.run_counts("TypeError")
 
 
 class FreshnessTests(unittest.TestCase):
@@ -335,6 +360,30 @@ class FreshnessTests(unittest.TestCase):
     def test_the_committed_claim_order_is_the_order_of_now(self):
         data = json.loads((COMMITTED / "store-records.json").read_text(encoding="utf-8"))
         self.assertEqual(data["claim_order"], cases.claim_order(cases.invented_data()))
+
+
+class ClaimIdTests(unittest.TestCase):
+    def test_claim_k_is_the_kth_iri_of_the_claim_order(self):
+        from graph_export import plan, schema
+        data = cases.invented_data()
+        by_iri = {row["iri"]: row for row in data["claim"]}
+        order = cases.claim_order(data)
+        with tempfile.TemporaryDirectory() as tmp:
+            db = sqlite3.connect(parity.export_invented_graph(Path(tmp), data))
+            try:
+                names = {}
+                for ident, kind, tail in db.execute("SELECT id, kind, tail FROM node"):
+                    names[ident] = schema.NAMESPACE + tail if kind == "term" else f"{schema.NODE_PREFIX}{kind}/{tail}"
+                for ident, first, last in db.execute("SELECT id, from_ordinal, to_ordinal FROM passage"):
+                    names[ident] = plan.passage_iri(first, last)
+                rows = db.execute("SELECT id, predicate, subject, object FROM claim ORDER BY id").fetchall()
+            finally:
+                db.close()
+        self.assertEqual([row[0] for row in rows], list(range(1, len(order) + 1)))
+        for (ident, predicate, subject, obj), iri in zip(rows, order):
+            source = by_iri[iri]
+            self.assertEqual(schema.PREDICATES[predicate - 1], source["predicate"][len(schema.NAMESPACE):], ident)
+            self.assertEqual((names[subject], names[obj]), (source["subject"], source["object"]), ident)
 
 
 class SharedFactsTests(unittest.TestCase):
