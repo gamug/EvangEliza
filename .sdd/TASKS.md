@@ -198,7 +198,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-136 — Build the graph store and its queries
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-178
 - **Acceptance criteria:** AC-FR050-01
