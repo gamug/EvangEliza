@@ -27,18 +27,22 @@ class SqliteGraphStore private constructor(private val query: GraphQuery) :
          * Opens [file], which must be `<release>/graph.sqlite`: the name of its folder is the release that the
          * file must name in `meta`. Throws [GraphRejectedException] when the file cannot be used.
          */
-        fun open(file: File): SqliteGraphStore {
+        fun open(file: File): SqliteGraphStore = open(file, GraphFileCheck::check)
+
+        /** As [open], with the checks given, so that a test can make them fail in any way. */
+        internal fun open(file: File, check: (SQLiteDatabase, String) -> Unit): SqliteGraphStore {
             val db =
                 try {
                     SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
                 } catch (error: SQLiteException) {
                     throw GraphRejectedException(GraphRejection.CANNOT_OPEN, error)
                 }
+            var passed = false
             try {
-                GraphFileCheck.check(db, file.absoluteFile.parentFile?.name.orEmpty())
-            } catch (rejected: GraphRejectedException) {
-                db.close()
-                throw rejected
+                check(db, file.absoluteFile.parentFile?.name.orEmpty())
+                passed = true
+            } finally {
+                if (!passed) db.close()
             }
             return SqliteGraphStore(GraphQuery(db))
         }

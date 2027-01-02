@@ -1,5 +1,6 @@
 package io.github.gamug.evangeliza.data.graph
 
+import android.database.sqlite.SQLiteDatabase
 import io.github.gamug.evangeliza.domain.graph.GraphRejectedException
 import io.github.gamug.evangeliza.domain.graph.GraphRejection
 import java.io.File
@@ -173,6 +174,24 @@ class SqliteGraphStoreRejectionTest {
                 missingTables = setOf("edge")
             }.write()
         assertEquals(GraphRejection.RELEASE_MISMATCH, reasonOf(releaseBeforeTable))
+    }
+
+    @Test
+    fun theDatabaseIsClosedWhenTheChecksFailInAnyWay() {
+        var opened: SQLiteDatabase? = null
+        val file = graph().write()
+
+        try {
+            SqliteGraphStore.open(file) { db, _ ->
+                opened = db
+                error("a failure that is not a rejection")
+            }
+            fail("the failure was swallowed")
+        } catch (expected: IllegalStateException) {
+            assertEquals("a failure that is not a rejection", expected.message)
+        }
+
+        assertEquals(false, opened!!.isOpen)
     }
 
     @Test

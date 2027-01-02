@@ -20,6 +20,11 @@ object GraphLimits {
  * The order of the rows is part of the contract. Where P orders by IRI the store orders by id, because ids are
  * ranked by the UTF-8 bytes of the IRI (adr-026, point 2). A limit that P clamps is clamped here in the same way.
  *
+ * Name-match claims are not in this store. In P a bridge by name (a claim of kind NameMatch or PlaceMatch, with no
+ * predicate) carries the passages that back it. The graph keeps `name_match` rows and `place_match` rows without
+ * those passages, so that backing is lost, and `claims_for` with `predicate=None` has no typed equivalent
+ * ([GraphClaimQueries.claimsFor] takes a predicate). Use [GraphNodeQueries.nameMatches] for the bridges.
+ *
  * Dropped columns and the results that P cuts at 4,000 characters (TASK-136). The cut is `MAX_RESULT_CHARS` of
  * P's `navigator_tools.py` (commit 0ed5fbb). Its tools read only these fields of a claim: predicate, subject,
  * object, score, votes, source, passages, and the claim IRI as the last sort key of `node_passages`. They read
@@ -88,7 +93,7 @@ interface GraphClaimQueries {
 
 /** The nodes: links, names, labels and descriptions. */
 interface GraphNodeQueries {
-    /** The predicates that a walk may chain. Schema 1.0 does not say which ones, so this is all of them. */
+    /** The ten predicates that P's walk may chain, by code: [GraphPredicate.chainable]. */
     fun chainable(): List<GraphPredicate>
 
     /** The links from this node with one of the predicates, by predicate, object. */
@@ -102,6 +107,10 @@ interface GraphNodeQueries {
      * the shorter label first, then by id. [kinds] keeps the nodes of exactly those kinds (case-sensitive) when
      * it is not empty. The limit is clamped to 1..50. The text is bound as a parameter and its wildcards are
      * literal.
+     *
+     * Two assumptions, both set by the exporter: the `folded` column of a label is P's fold of its text, and a
+     * node of kind `term` (an ontology term, IRI without `/id/`) has the kind `other`, as P's `find_labels`
+     * gives it.
      */
     fun findLabels(
         text: String,

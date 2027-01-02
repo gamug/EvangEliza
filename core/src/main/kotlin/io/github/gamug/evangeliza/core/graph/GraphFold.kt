@@ -15,7 +15,8 @@ import java.text.Normalizer
  *   app folds only what the Reader types.
  * - Python's `casefold` uses the full case folding. This code uses the simple lower case of each code point plus
  *   the full foldings that matter for European words (the sharp s, the final sigma, the Greek letters with an
- *   iota below). The Cherokee letters, which Python folds to upper case, are not handled.
+ *   iota below, and the Cyrillic letters U+1C80 to U+1C88).
+ *   The Cherokee letters, which Python folds to upper case, are not handled.
  * - Python removes the marks whose combining class is not zero. The test for that class is made here with a
  *   canonical reordering probe, so it follows the phone's tables as well.
  */
@@ -26,7 +27,7 @@ object GraphFold {
     private const val LAST_WITH_IOTA = 0x1FFC
     private const val SHARP_S = 0xDF
     private const val CAPITAL_SHARP_S = 0x1E9E
-    private val GREEK_VARIANTS =
+    private val SINGLE_FOLDINGS =
         mapOf(
             '\u03C2' to '\u03C3', // final sigma
             '\u03D0' to '\u03B2', // beta symbol
@@ -34,7 +35,16 @@ object GraphFold {
             '\u03D5' to '\u03C6', // phi symbol
             '\u03D6' to '\u03C0', // pi symbol
             '\u03F0' to '\u03BA', // kappa symbol
-            '\u03F1' to '\u03C1' // rho symbol
+            '\u03F1' to '\u03C1', // rho symbol
+            '\u1C80' to '\u0432', // Cyrillic rounded ve
+            '\u1C81' to '\u0434', // long-legged de
+            '\u1C82' to '\u043E', // narrow o
+            '\u1C83' to '\u0441', // wide es
+            '\u1C84' to '\u0442', // tall te
+            '\u1C85' to '\u0442', // three-legged te
+            '\u1C86' to '\u044A', // tall hard sign
+            '\u1C87' to '\u0463', // tall yat
+            '\u1C88' to '\uA64B' // unblended uk
         )
 
     /** The text in lower case without accents. */
@@ -67,7 +77,7 @@ object GraphFold {
 
         codePoint == IOTA_SUBSCRIPT -> String(Character.toChars(GREEK_IOTA))
 
-        isGreekVariant(codePoint) -> GREEK_VARIANTS.getValue(codePoint.toChar()).toString()
+        isSingleFolding(codePoint) -> SINGLE_FOLDINGS.getValue(codePoint.toChar()).toString()
 
         codePoint in FIRST_WITH_IOTA..LAST_WITH_IOTA -> withIotaLetter(
             Character.toLowerCase(codePoint)
@@ -76,8 +86,8 @@ object GraphFold {
         else -> String(Character.toChars(Character.toLowerCase(codePoint)))
     }
 
-    private fun isGreekVariant(codePoint: Int): Boolean =
-        Character.isBmpCodePoint(codePoint) && codePoint.toChar() in GREEK_VARIANTS
+    private fun isSingleFolding(codePoint: Int): Boolean =
+        Character.isBmpCodePoint(codePoint) && codePoint.toChar() in SINGLE_FOLDINGS
 
     /** A Greek letter with an iota below folds to the letter followed by a full iota. */
     private fun withIotaLetter(lowerCase: Int): CharSequence =

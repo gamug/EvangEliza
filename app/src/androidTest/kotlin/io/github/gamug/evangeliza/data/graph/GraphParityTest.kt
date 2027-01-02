@@ -21,9 +21,11 @@ import org.junit.runner.RunWith
  *
  * Skipped, because the typed API cannot ask for it (each is counted and listed in [EXPECTED_SKIPS]):
  * - #8 `claims_for` with `predicate=None`: P returns the name-match claims, which the graph keeps in `name_match`.
- * - #73 `find_labels` with `text=None`: the typed API takes a `String`.
- * - #89 and #100 `claims_to_range` and `claims_to_object` with an ordinal below `-2**63`: not a `Long`.
- * No recorded limit is a non-number, so that reason is never used.
+ * No other recorded call is skipped. Two cases are made expressible on purpose, as P reads them:
+ * - #73 `find_labels` with `text=None`: P searches for `str(None)`, so the text is "None".
+ * - #89 and #100 with an ordinal below `-2**63`: P clamps it to 64 bits, so it is `Long.MIN_VALUE`.
+ * A limit that is not an `Int` or an ordinal that is not an integer would be skipped with its own reason
+ * (`LIMIT_NOT_AN_INT`, `ORDINAL_NOT_A_LONG`); no recorded call has one.
  *
  * Compared after leaving out what the graph does not keep ([EXPECTED_DROPPED], rows of P's result):
  * - #5 `neighbours` of a passage with `crossReference`: the `crossReference` edge is dropped, its claims stay.
@@ -142,10 +144,7 @@ class GraphParityTest {
 
         val EXPECTED_SKIPS =
             mapOf(
-                8 to SkipReason.NAME_MATCH_CLAIMS,
-                73 to SkipReason.TEXT_IS_NONE,
-                89 to SkipReason.ORDINAL_OUT_OF_RANGE,
-                100 to SkipReason.ORDINAL_OUT_OF_RANGE
+                8 to SkipReason.NAME_MATCH_CLAIMS
             )
 
         val EXPECTED_DROPPED = mapOf(5 to 1, 16 to 2, 17 to 1, 22 to 1)

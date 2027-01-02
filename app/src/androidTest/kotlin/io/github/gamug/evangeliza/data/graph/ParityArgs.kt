@@ -1,6 +1,7 @@
 package io.github.gamug.evangeliza.data.graph
 
 import io.github.gamug.evangeliza.domain.graph.GraphPredicate
+import java.math.BigInteger
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -31,11 +32,10 @@ internal class ParityArgs(private val args: JsonObject, private val ids: ParityI
 
     fun string(name: String): String = args.getValue(name).jsonPrimitive.content
 
-    /** A text argument; `None` is not a `String`. */
+    /** A text argument. P turns `None` into the text "None" with `str()`, and so does this. */
     fun text(name: String): String {
         val value = args.getValue(name)
-        if (value is JsonNull) throw SkipCase(SkipReason.TEXT_IS_NONE)
-        return value.jsonPrimitive.content
+        return if (value is JsonNull) "None" else value.jsonPrimitive.content
     }
 
     /** The predicate; `None` asks P for the name-match claims, which are in another table. */
@@ -57,9 +57,18 @@ internal class ParityArgs(private val args: JsonObject, private val ids: ParityI
         else -> listOf(value.jsonPrimitive.content)
     }
 
-    /** An ordinal; one below the range of `Long` cannot be passed. */
+    /** An ordinal that P does not clamp (`passages_in`); one outside the range of `Long` cannot be passed. */
     fun ordinal(name: String): Long = (args.getValue(name) as? JsonPrimitive)?.longOrNull
-        ?: throw SkipCase(SkipReason.ORDINAL_OUT_OF_RANGE)
+        ?: throw SkipCase(SkipReason.ORDINAL_NOT_A_LONG)
+
+    /** An ordinal that P clamps to 64 bits (`claims_to_range`, `claims_to_object`), as P's `_whole` does. */
+    fun clampedOrdinal(name: String): Long {
+        val number = (args.getValue(name) as? JsonPrimitive)?.content?.toBigIntegerOrNull()
+            ?: throw SkipCase(SkipReason.ORDINAL_NOT_A_LONG)
+        return number.max(
+            BigInteger.valueOf(Long.MIN_VALUE)
+        ).min(BigInteger.valueOf(Long.MAX_VALUE)).toLong()
+    }
 
     /** The limit of the call, or [default] when the call does not give one. */
     fun limit(default: Int): Int {
@@ -68,7 +77,7 @@ internal class ParityArgs(private val args: JsonObject, private val ids: ParityI
         if (number == null ||
             number !in Int.MIN_VALUE..Int.MAX_VALUE
         ) {
-            throw SkipCase(SkipReason.LIMIT_NOT_NUMERIC)
+            throw SkipCase(SkipReason.LIMIT_NOT_AN_INT)
         }
         return number.toInt()
     }

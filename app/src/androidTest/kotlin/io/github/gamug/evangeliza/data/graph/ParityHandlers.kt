@@ -57,8 +57,8 @@ internal class ClaimHandlers(private val store: GraphClaimQueries, ids: ParityId
 
     private fun claimsToRange(args: ParityArgs, expected: JsonElement): Outcome = outcome(
         store.claimsToRange(
-            args.ordinal("from_ordinal"),
-            args.ordinal("to_ordinal"),
+            args.clampedOrdinal("from_ordinal"),
+            args.clampedOrdinal("to_ordinal"),
             args.predicates("predicates"),
             args.limit(GraphLimits.CLAIMS_TO_PASSAGE)
         ),
@@ -67,8 +67,8 @@ internal class ClaimHandlers(private val store: GraphClaimQueries, ids: ParityId
 
     private fun claimsToObject(args: ParityArgs, expected: JsonElement): Outcome = outcome(
         store.claimsToObject(
-            args.ordinal("from_ordinal"),
-            args.ordinal("to_ordinal"),
+            args.clampedOrdinal("from_ordinal"),
+            args.clampedOrdinal("to_ordinal"),
             args.predicates("predicates"),
             args.limit(GraphLimits.CLAIMS_TO_PASSAGE),
             args.flag("inside")

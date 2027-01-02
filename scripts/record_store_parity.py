@@ -178,24 +178,34 @@ def check_commit(checkout, expected):
                          f"commit {expected}; restore them or use --no-commit-check")
 
 
-def write_p_index(path, data, version):
+def p_chainable(module, checkout):
+    """The properties that P's ontology marks `bo:chainable true`, read by P's own `read_chainable`."""
+    ontology = os.path.join(checkout, "ontology")
+    if not os.path.isdir(ontology) or not callable(getattr(module, "read_chainable", None)):
+        raise UsageError(f"{checkout}: the ontology folder or P's read_chainable is missing; give a full checkout")
+    try:
+        return sorted(module.read_chainable(ontology))
+    except Exception as error:  # noqa: BLE001 - P's error class is its own
+        raise ParityError(f"P's read_chainable failed ({type(error).__name__})") from None
+
+
+def write_p_index(path, data, version, chainable):
     """P's index of the invented facts: the exporter's fixture, with the two meta rows P's store needs."""
-    from graph_parity.facts import NS, write_index
+    from graph_parity.facts import write_index
     write_index(path, data)
-    chainable = sorted(NS + name for name in export_graph.schema.PREDICATES)
     db = sqlite3.connect(path)
     db.execute("INSERT INTO meta VALUES ('stamp', ?)", (json.dumps({"version": version, "chainable": chainable}),))
     db.commit()
     db.close()
 
 
-def run_cases(module, data, folder):
+def run_cases(module, data, folder, checkout):
     """Call each method of P on the invented index; return the records."""
     missing = [name for name in cases.METHODS if not callable(getattr(module.GraphStore, name, None))]
     if missing:
         raise UsageError(f"P's GraphStore has no method {', '.join(missing)}; is this the commit the recorder knows?")
     index = os.path.join(folder, "index.sqlite")
-    write_p_index(index, data, getattr(module, "VERSION", 0))
+    write_p_index(index, data, getattr(module, "VERSION", 0), p_chainable(module, checkout))
     store = module.GraphStore(index)
     records = []
     try:
@@ -310,7 +320,7 @@ def run(args):
     data = cases.invented_data()
     words = vocabulary(data)
     with tempfile.TemporaryDirectory() as folder, p_module(checkout) as module:
-        records = run_cases(module, data, folder)
+        records = run_cases(module, data, folder, checkout)
         check_invented([record["result"] for record in records], words)
         graph = export_invented_graph(folder, data)
         with open(graph, "rb") as handle:

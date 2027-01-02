@@ -31,6 +31,8 @@ class GraphStoreNoNetworkTest {
             "import io.github.gamug.evangeliza.domain.download",
             "import io.github.gamug.evangeliza.domain.provider",
             "HttpURLConnection",
+            "HttpsURLConnection",
+            "URLConnection",
             "Socket(",
             "URL("
         )

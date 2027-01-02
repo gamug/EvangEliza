@@ -87,7 +87,9 @@ class GraphFoldTest {
                 "50% sure_thing" to "50% sure_thing",
                 "\ud83d\ude00\u00c9" to "\ud83d\ude00e",
                 "\u0300" to "",
-                "ab\u0342" to "ab"
+                "ab\u0342" to "ab",
+                "\u1c80\u1c81\u1c82\u1c83\u1c84\u1c85\u1c86\u1c87\u1c88" to
+                    "\u0432\u0434\u043e\u0441\u0442\u0442\u044a\u0463\ua64b"
             )
     }
 }

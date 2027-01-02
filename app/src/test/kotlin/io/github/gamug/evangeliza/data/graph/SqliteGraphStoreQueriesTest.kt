@@ -144,8 +144,11 @@ class SqliteGraphStoreQueriesTest {
     }
 
     @Test
-    fun chainableListsEveryPredicateOfTheSchemaInCodeOrder() {
-        assertEquals((1..17).toList(), store.chainable().map { it.code })
+    fun chainableIsTheFixedListOfTenOfPInCodeOrder() {
+        assertEquals(
+            listOf(2, 3, 4, 5, 8, 11, 12, 13, 15, 16),
+            store.chainable().map { it.code }
+        )
     }
 
     @Test
@@ -155,6 +158,14 @@ class SqliteGraphStoreQueriesTest {
             store.neighbours(1, listOf(ParentTopic, HasSubtopic))
         )
         assertEquals(emptyList<GraphEdge>(), store.neighbours(1, emptyList()))
+    }
+
+    @Test
+    fun neighboursGivesEachLinkOnceEvenWhenAPredicateIsAskedTwice() {
+        assertEquals(
+            listOf(GraphEdge(1, HasSubtopic, 2)),
+            store.neighbours(1, listOf(HasSubtopic, HasSubtopic))
+        )
     }
 
     @Test

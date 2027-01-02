@@ -11,7 +11,7 @@ import io.github.gamug.evangeliza.domain.graph.GraphPredicate
 internal class SqliteNodeQueries(private val query: GraphQuery) : GraphNodeQueries {
     private val labels = SqliteLabelSearch(query)
 
-    override fun chainable(): List<GraphPredicate> = GraphPredicate.entries.toList()
+    override fun chainable(): List<GraphPredicate> = GraphPredicate.chainable
 
     override fun neighbours(node: Long, predicates: Collection<GraphPredicate>): List<GraphEdge> {
         val wanted = codes(predicates)
@@ -19,7 +19,7 @@ internal class SqliteNodeQueries(private val query: GraphQuery) : GraphNodeQueri
             emptyList()
         } else {
             query.list(
-                "SELECT subject, predicate, object FROM edge WHERE subject = ? " +
+                "SELECT DISTINCT subject, predicate, object FROM edge WHERE subject = ? " +
                     "AND predicate IN (${marks(wanted.size)}) ORDER BY predicate, object",
                 listOf(node) + wanted
             ) { GraphEdge(it.long(), predicateOf(it.int()), it.long()) }
@@ -62,6 +62,6 @@ internal class SqliteNodeQueries(private val query: GraphQuery) : GraphNodeQueri
     }.firstOrNull()
 
     override fun counts(): GraphCounts = query.list(
-        "SELECT (SELECT count(*) FROM location), (SELECT count(DISTINCT description) FROM describes)"
+        "SELECT (SELECT count(DISTINCT node) FROM location), (SELECT count(DISTINCT description) FROM describes)"
     ) { GraphCounts(locations = it.long(), descriptions = it.long()) }.single()
 }

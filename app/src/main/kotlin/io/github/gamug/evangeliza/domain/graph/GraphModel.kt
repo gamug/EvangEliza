@@ -27,6 +27,26 @@ enum class GraphPredicate {
     val code: Int get() = ordinal + 1
 
     companion object {
+        /**
+         * The predicates that P's walk may chain: the ten that its ontology marks `bo:chainable true`
+         * (P `graph_store.py` `read_chainable`, `ontology/edges.ttl`, `ontology/topics.ttl`), by code. The
+         * list is fixed here because schema 1.0 does not store it. The graph does not keep the
+         * `crossReference` edges, nor the claims of `siblingOf`, `partnerOf` and `seeAlso` (their edges stay),
+         * but they stay in the list because P lists them.
+         */
+        val chainable: List<GraphPredicate> =
+            listOf(
+                AncestorOf,
+                ChildOf,
+                CrossReference,
+                DescendantOf,
+                HasSubtopic,
+                ParentOf,
+                ParentTopic,
+                PartnerOf,
+                SeeAlso,
+                SiblingOf
+            )
 
         /** The predicate with this code, or null when the code is not one of schema 1.0. */
         fun fromCode(code: Int): GraphPredicate? = entries.getOrNull(code - 1)

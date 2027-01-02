@@ -11,14 +11,11 @@ internal enum class SkipReason {
     /** The predicate is null: P returns the name-match claims, which the graph keeps in `name_match`. */
     NAME_MATCH_CLAIMS,
 
-    /** The text is None; the typed API takes a String. */
-    TEXT_IS_NONE,
+    /** An ordinal that is not an integer, or one that P does not clamp and that is outside the range of `Long`. */
+    ORDINAL_NOT_A_LONG,
 
-    /** An ordinal below the range of `Long`. */
-    ORDINAL_OUT_OF_RANGE,
-
-    /** A limit that is not a number. */
-    LIMIT_NOT_NUMERIC
+    /** A limit that is not an integer that fits in an `Int`. */
+    LIMIT_NOT_AN_INT
 }
 
 /**
