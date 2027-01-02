@@ -91,23 +91,16 @@
    "args": {},
    "method": "chainable",
    "result": [
-    "https://gamug.github.io/bible-ontology/ns#alignsTo",
     "https://gamug.github.io/bible-ontology/ns#ancestorOf",
     "https://gamug.github.io/bible-ontology/ns#childOf",
     "https://gamug.github.io/bible-ontology/ns#crossReference",
     "https://gamug.github.io/bible-ontology/ns#descendantOf",
-    "https://gamug.github.io/bible-ontology/ns#hasForm",
-    "https://gamug.github.io/bible-ontology/ns#hasLocation",
     "https://gamug.github.io/bible-ontology/ns#hasSubtopic",
-    "https://gamug.github.io/bible-ontology/ns#memberOfTribe",
-    "https://gamug.github.io/bible-ontology/ns#occursIn",
     "https://gamug.github.io/bible-ontology/ns#parentOf",
     "https://gamug.github.io/bible-ontology/ns#parentTopic",
     "https://gamug.github.io/bible-ontology/ns#partnerOf",
-    "https://gamug.github.io/bible-ontology/ns#relevantTo",
     "https://gamug.github.io/bible-ontology/ns#seeAlso",
-    "https://gamug.github.io/bible-ontology/ns#siblingOf",
-    "https://gamug.github.io/bible-ontology/ns#topicPassage"
+    "https://gamug.github.io/bible-ontology/ns#siblingOf"
    ]
   },
   {

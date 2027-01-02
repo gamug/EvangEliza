@@ -38,6 +38,14 @@ STUB = textwrap.dedent('''
 
     VERSION = 3
     REPLY = Path(__file__).with_name("reply.json")
+    NS = "https://gamug.github.io/bible-ontology/ns#"
+
+
+    def read_chainable(ontology):
+        """P reads the properties annotated `bo:chainable true`; the stub names two and needs the folder."""
+        if not Path(ontology).is_dir():
+            raise GraphStoreError(f"{ontology}: no ontology folder")
+        return frozenset([NS + "parentOf", NS + "hasSubtopic"])
 
 
     @dataclasses.dataclass(frozen=True)
@@ -57,6 +65,10 @@ STUB = textwrap.dedent('''
 
         def close(self):
             self.db.close()
+
+        def chainable(self):
+            stamp = self.db.execute("SELECT value FROM meta WHERE key = 'stamp'").fetchone()[0]
+            return frozenset(json.loads(stamp)["chainable"])
 ''')
 METHOD_BODY = """
     def {name}(self, *args, **kwargs):
@@ -69,7 +81,8 @@ def make_stub(folder, reply=None):
     package = Path(folder) / "src" / "bible_ontology"
     package.mkdir(parents=True)
     (package / "__init__.py").write_text("", encoding="utf-8")
-    body = STUB + "".join(METHOD_BODY.format(name=name) for name in cases.METHODS)
+    (Path(folder) / "ontology").mkdir()
+    body = STUB + "".join(METHOD_BODY.format(name=name) for name in cases.METHODS if name != "chainable")
     (package / "graph_store.py").write_text(body, encoding="utf-8")
     replies = {name: [] for name in cases.METHODS}
     replies.update(reply or {})
@@ -139,6 +152,19 @@ class RecordTests(StubCase):
         self.assertEqual([r["method"] for r in data["records"]], [c.method for c in cases.CASES])
         self.assertEqual([r["args"] for r in data["records"]], [c.args for c in cases.CASES])
         self.assertIn("claim_order", data)
+
+    def test_the_chainable_result_is_the_set_that_the_ontology_of_p_gives(self):
+        code, _, err = run_main(self.argv())
+        self.assertEqual(code, 0, err)
+        data = json.loads((self.out / "store-records.json").read_text(encoding="utf-8"))
+        chainable = [r for r in data["records"] if r["method"] == "chainable"][0]["result"]
+        self.assertEqual(chainable, [cases.NS + "hasSubtopic", cases.NS + "parentOf"])
+
+    def test_a_checkout_without_an_ontology_folder_is_refused(self):
+        (self.checkout / "ontology").rmdir()
+        code, _, err = run_main(self.argv())
+        self.assertEqual(code, 2, err)
+        self.assertFalse((self.out / "store-records.json").exists())
 
     def test_the_bytes_are_the_same_on_a_rerun(self):
         run_main(self.argv())
@@ -316,7 +342,7 @@ class ErrorResultTests(StubCase):
         only = (cases.Case("counts", {}, expect_error=expect),)
         with mock.patch.object(cases, "CASES", only), tempfile.TemporaryDirectory() as folder:
             with parity.p_module(str(self.checkout)) as module:
-                return parity.run_cases(module, cases.invented_data(), folder)
+                return parity.run_cases(module, cases.invented_data(), folder, str(self.checkout))
 
     def test_an_expected_error_is_recorded(self):
         self.assertEqual(self.run_counts("ValueError"),
