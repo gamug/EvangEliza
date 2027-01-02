@@ -164,7 +164,8 @@ def check_arguments(args):
 def hash_inputs(args, bars, show=True):
     """SHA-256 of the index and of each retrieval file (line ends read as LF)."""
     present = [name for name in schema.CLASSES if os.path.isfile(os.path.join(args.rows, f"{name}.jsonl"))]
-    progress = Progress("inputs", 1 + len(present), stream=None if show else open(os.devnull, "w"), bars=bars)
+    quiet = None if show else open(os.devnull, "w")
+    progress = Progress("inputs", 1 + len(present), stream=None if show else quiet, bars=bars)
     progress.update(0, "index")
     hashes = {"index": files.sha256_file(args.index), "rows": {}}
     for number, name in enumerate(present, 1):
@@ -172,6 +173,8 @@ def hash_inputs(args, bars, show=True):
         hashes["rows"][name] = files.sha256_text_file(os.path.join(args.rows, f"{name}.jsonl"))
     progress.update(progress.total, "done")
     progress.finish()
+    if quiet is not None:
+        quiet.close()
     return hashes
 
 
