@@ -59,6 +59,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
   - the only hosts are the provider presets and the vector host
   - the request payload holds only the question and the verses
   - search uses no network
+  - the verse-index download (`VectorHttpClient.kt`) sends the generic `User-Agent` `Android` instead of `Evangeliza`, with its test (`VectorDownloaderTest`) updated (the user decided this on 2027-01-01 while accepting adr-026)
 
   Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
 
