@@ -59,6 +59,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
   - the only hosts are the provider presets and the vector host
   - the request payload holds only the question and the verses
   - search uses no network
+  - the verse-index download (`VectorHttpClient.kt`) sends the generic `User-Agent` `Android` instead of `Evangeliza`, with its test (`VectorDownloaderTest`) updated (the user decided this on 2027-01-01 while accepting adr-026)
 
   Verify: `./gradlew testDebugUnitTest jacocoCoverageVerification`; the gate passes.
 
@@ -164,7 +165,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-135 — Propose adr-026 for the graph files and store
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-134
 - **Acceptance criteria:** AC-FR050-01
@@ -182,7 +183,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; clear design with listed checks
 - **Trivial:** no; a new format and several files
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first, on invented data: each stop check, the allowed-source list, stop and resume equal to an uninterrupted run, changed inputs refused, `--restart`, and byte identity across hash seed, folder and line endings. Then write the exporter with the standard library only, and the shared progress helper (the user chose own progress code on 2026-12-28). Set the progress library to `own code` in `config.yaml`, with its `Configuration Decisions` row and a new render. Verify: `python -m unittest discover -s tests`; the gate passes.
+- **Action:** Tests first, on invented data: each stop check, the allowed-source list, stop and resume equal to an uninterrupted run, changed inputs refused, `--restart`, and byte identity across hash seed, folder and line endings. The exporter also writes the build-only file `indexes/graph/node-texts.jsonl` (id, class, text, in id order; git-ignored, never committed or uploaded, adr-026); test its content, its order and that it is byte-identical on a rerun. Then write the exporter with the standard library only, and the shared progress helper (the user chose own progress code on 2026-12-28). Set the progress library to `own code` in `config.yaml`, with its `Configuration Decisions` row and a new render. Verify: `python -m unittest discover -s tests`; the gate passes.
 
 ### TASK-178 — Write the parity recorder for the store
 
@@ -204,7 +205,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; the queries and their order are given by P
 - **Trivial:** no; a new interface other Work Items use
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first, from the TASK-178 records. Build `GraphStore`, `SqliteGraphStore` with platform SQLite opened read-only, and the label fold. Confirm that no dropped column changes a tool result that P cuts at 4,000 characters. Verify: `connectedDebugAndroidTest` on an API 26 emulator, reported in the pull request; the gate passes.
+- **Action:** Tests first, from the TASK-178 records, and one test for each rejection reason of `graph.sqlite` in the order adr-026 lists them. Build `GraphStore`, `SqliteGraphStore` with platform SQLite opened read-only, and the label fold. Confirm that no dropped column changes a tool result that P cuts at 4,000 characters. Verify: `connectedDebugAndroidTest` on an API 26 emulator, reported in the pull request; the gate passes.
 
 ### TASK-177 — Map graph verses to the Reina Valera versions
 
@@ -226,7 +227,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; it follows the adr-019 codec and the existing scan
 - **Trivial:** no; a new file format
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first: golden bytes, a rejected header, a graph hash that differs, stop and resume equal to an uninterrupted run, changed inputs refused, byte identity across working folder and line-ending setting, and tie order. The embedding step is a long process (constitution, Long processes): it shows done and total, elapsed and time left, and the item in progress, has a status view, writes atomically, and records the input hashes and the model identity in its saved progress. Build the `nodes.vec` codec in `core`, the resumable embedding step in `index-builder` with the app's encoder, and `NodeSearch`. Verify: the gate passes.
+- **Action:** Tests first: golden bytes, one test for each rejection reason of `nodes.vec` in the order adr-026 lists them, the text file `indexes/graph/node-texts.jsonl` of TASK-153 as the only input of the embedding step, a graph hash that differs, stop and resume equal to an uninterrupted run, changed inputs refused, byte identity across working folder and line-ending setting, and tie order. The embedding step is a long process (constitution, Long processes): it shows done and total, elapsed and time left, and the item in progress, has a status view, writes atomically, and records the input hashes and the model identity in its saved progress. Build the `nodes.vec` codec in `core`, the resumable embedding step in `index-builder` with the app's encoder, and `NodeSearch`. Verify: the gate passes.
 
 ### TASK-155 — Download, verify, and install the graph
 
@@ -237,7 +238,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; it reuses the vector download
 - **Trivial:** no; several files and shared download code
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first: resume, wrong size or hash, a stop before the pointer change, an update, an earlier release, too little space, and no network during queries. Add the manifest, the injected layout, and a hash computed as a stream. The vector download tests stay green. No screen is built. Verify: the gate passes.
+- **Action:** Tests first: resume, wrong size or hash, a stop before the pointer change, an update, an earlier release, too little space, no network during queries, and that every request of the graph download sends the generic `User-Agent` `Android` and never `Evangeliza` (adr-026; the verse-index client is changed by TASK-111, so this task sets and tests the header for its own requests). Add the manifest, the injected layout, and a hash computed as a stream. The vector download tests stay green. No screen is built. Verify: the gate passes.
 
 ### TASK-156 — Build, measure, and publish the real graph
 

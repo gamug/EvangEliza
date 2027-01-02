@@ -1082,3 +1082,152 @@ Schema v1 (adr-016) keys `note` and `highlight` by one `verse_id`. The user deci
 - **Rejected Options**: Option 2: many more rows and slower deletion for the same screen. Option 3: it keeps licensed text in user rows, which adr-017 rejected.
 - **Traceability**: `FR-034`, `FR-035`, `AC-FR034-01`, `AC-FR034-02`, `AC-FR035-01`, `AC-FR035-02`, `AC-FR035-03`, `WI-032`, `TASK-109`, `TASK-193`, `TASK-110`, `TASK-194`, `TASK-195`, `adr-008`, `adr-016`, `adr-017`, `adr-024`
 - **External Docs**: N/A
+
+### `adr-026`: Keep the Bible knowledge graph in a read-only SQLite file and a node-vector file, downloaded on demand
+
+- **Status**: Accepted
+- **Proposed on**: 2027-01-01
+- **Approved by**: gamug
+- **Approved on**: 2027-01-01
+- **Rejected by**: N/A
+- **Rejected on**: N/A
+- **Rejection reason**: N/A
+- **Deprecated by**: N/A
+- **Deprecated on**: N/A
+- **Deprecation reason**: N/A
+- **Supersedes**: N/A
+- **Superseded By**: N/A
+- **Context**:
+  - `Pensamiento profundo` is a Kotlin port of the owner's tested Python agent (repository `gamug/bible-ontology`, commit `0ed5fbb`, called P here). It needs P's graph and P's semantic search on the phone, with no network during a query (FR-050, AC-FR050-01).
+  - P keeps the graph in a SQLite index of 542 MB. It repeats the full address (IRI) of every node and the name of the source file in each row. P keeps its vectors in four Parquet files.
+  - P sorts by IRI in every query, and most of its queries have a `LIMIT`. A different order of tied rows would choose different verses, so the order of the rows is part of the result.
+  - P's vectors came from `model_int8.onnx` (SHA-256 `9ddfd8b4…`) of `Xenova/multilingual-e5-base` at revision `1ec92430…`, as P's `retrieval_vectors.py` pins it. The app uses another file of that repository and revision, `model_quantized.onnx` (`df7a9a29…`, adr-020). P also scales its int8 values per dimension over all the rows, and the app scales per vector (adr-019).
+  - TASK-134 checked the licences and the verse numbers. The user's answers of 2027-01-01 are in section 6 of its report (`.sdd/PLAN.md`, WI-040).
+  - The identifier adr-018 was named in earlier plans for this decision and was never written. This ADR takes its place.
+- **Decision Drivers**:
+  - **Business goal**: The Reader gets the results of the tested agent, and only a Reader who wants this mode downloads its files.
+  - **Technical constraint**: The same order of rows as P; the SQLite of Android 8.0 (API 26); no new library; no token in the app; no Bible text in the files.
+  - **Quality attribute**: A damaged or mixed download is never used, and its failure stays inside this mode. A published format changes only with an explicit version.
+- **Considered Options**:
+  1. A read-only SQLite file with integer ids, plus one node-vector file, downloaded on demand
+  2. New tables in the Room database (a new Room schema version)
+  3. P's index file as it is
+  4. Option 1 with P's vectors instead of new ones
+  5. Option 1 with recursive SQL for the graph walk
+  6. Option 1 with a full-text (FTS) table of names
+  7. Option 1 with the files inside the APK or the Play bundle
+- **Decision**: Option 1. A release is two files, `graph.sqlite` and `nodes.vec`, and the app knows them through a manifest in its assets.
+  - **1. `graph.sqlite`, schema 1.0.** The platform SQLite opens it read-only, outside Room. It uses no `STRICT` table, window function or generated column, because we believe that Android 8.0 (API 26) has SQLite 3.18. That version is not verified until TASK-136 runs the store on API 26. It is not left in WAL mode, so reading it creates no other file.
+    - `meta` (key, value): `schema_version`, `release`, `base_iri`, `sqlite_version` (the one that wrote the file) and `sources` (the ones included), which are required; also the SHA-256 of each input and the counts of rows kept and dropped. It holds no date or time of the build.
+    - `node` (id, kind, tail): everything that is not a passage, including the description nodes and the 94 ontology terms, because the vectors name them. Kind is the part of the IRI after `/id/`, and `term` for an ontology term. The IRI is rebuilt from the base IRI, the kind and the tail.
+    - `passage` (id, from_ordinal, to_ordinal): an ordinal is `book x 1000000 + chapter x 1000 + verse` in the English numbering. The IRI is rebuilt from the two ordinals, and an end verse of 999 means a whole chapter.
+    - `label` (node, text, folded): the English label and its folded form, which is P's fold computed at build time. The app folds only what it searches for.
+    - `claim` (id, predicate, subject, object, votes, score, source): a statement of a source. An alignment claim is the one with the predicate `alignsTo`.
+    - `backing` (claim, passage): the passages that support a claim.
+    - `edge` (subject, predicate, object): the direct links between nodes.
+    - `name_match` (subject, target, method, ambiguous, candidate_count, source): a TIPNR name and a Nave's topic that the rules matched.
+    - `location` (node, latitude, longitude, confidence, tipnr_tag, source).
+    - `place_match` (place, claims, source) and `place_match_location` (place, location): the geocoded places matched to a TIPNR place, with P's limit of 5 already applied.
+    - `describes` (description, node): the node that a description is about. It is a link with no text.
+    - `source` (id, iri, label, licence, attribution, url): the credits. The licence words are those approved in TASK-134, not those of P where they differ.
+    - Opening: the store rejects the file with exactly one reason. The checks run in this order:
+      - `CANNOT_OPEN`: the file is missing, is not SQLite, or gives an SQLite error while these checks run.
+      - `UNSUPPORTED_SCHEMA`: `schema_version` is missing, is not `major.minor`, or has a major other than 1.
+      - `MISSING_META`: another required key is missing or empty.
+      - `RELEASE_MISMATCH`: `release` is not the name of the folder.
+      - `MISSING_TABLE`: a table of schema 1.0 is missing.
+  - **2. Order contract.** It is part of schema 1.0.
+    - Nodes and passages share one range of ids, 1 to N, given in ascending order of their full IRI, compared as UTF-8 bytes. This is the order of Python and of SQLite's `BINARY`. Claims have their own range, by claim IRI, and sources have theirs. So `ORDER BY id` gives the same order as P's `ORDER BY iri`, and a dropped row does not change the order of the others.
+    - Predicates are fixed codes in the order of their names: 1 `alignsTo`, 2 `ancestorOf`, 3 `childOf`, 4 `crossReference`, 5 `descendantOf`, 6 `hasForm`, 7 `hasLocation`, 8 `hasSubtopic`, 9 `memberOfTribe`, 10 `occursIn`, 11 `parentOf`, 12 `parentTopic`, 13 `partnerOf`, 14 `relevantTo`, 15 `seeAlso`, 16 `siblingOf`, 17 `topicPassage`. So `ORDER BY predicate` also equals P's.
+    - An id is valid only inside its release. It is never stored in user data.
+  - **3. What is dropped.** Claim IRIs, markers, descent kinds and the shard of each row; the `crossReference` edges (their claims stay); the sibling, partner and see-also claims (their edges stay); and the name table of P's full-text index. The store holds no Bible text and no description text. 391 claims lose the mark that TIPNR puts on an uncertain or special link, so the store cannot tell the app that such a link is uncertain. Of the 4,432 see-also claims, 1,259 have no target and so no edge, and they are lost completely.
+  - **4. `nodes.vec`, format 1.0.** One file with the same rules as adr-019: little-endian, a 4096-byte header, offsets from the start of the file, and the vectors from a multiple of 16384 bytes.
+    - Rows: one per embedded node, in P's four classes. The current graph gives 52,051 rows: 15,505 `AiDescription`, 6,714 `SearchTopic`, 94 `TBox` and 29,738 `Topic`. The count is read from the header and is not part of the format, because the sources and the Nave's entry that is still to be replaced can change it. The limit is 100,000 rows.
+    - Blocks: node ids (int32), scales (float32), and 768 int8 values per row, quantized as in adr-019.
+    - Row order: by class in the order above, then by node id. Ids rise strictly inside a class. Each class is searched on its own and equal scores keep the lower row first, which is P's rule.
+    - Header, offsets 0 to 72 as in adr-019, with these differences: the magic is `EVZNOD` followed by CR LF; offset 34 (uint16) is the number of classes, 4; offset 40 (uint64) is the offset of the node-id table.
+    - Header, other fields: `72`, 32 bytes, SHA-256 of the payload; `104`, 32 bytes, SHA-256 of the model file; `136`, 128 bytes, model ID with its revision; `264`, 32 bytes, **SHA-256 of `graph.sqlite`**, as raw bytes; `296`, 32 bytes, passage prefix; `328`, 32 bytes, query prefix; `360`, four entries of 16 bytes: class code (1 to 4, in the order above), first row, row count and zero, each uint32. The rest, up to 4095, is zero.
+    - Preprocessing version 1 of adr-019 and the model of adr-020, over the text that P embeds for each node. `index-builder` makes the vectors with the app's own tokenizer and encoder.
+    - The description texts and the texts of the ontology terms are not in `graph.sqlite`, so the exporter also writes `indexes/graph/node-texts.jsonl`, with the id, class and text of each row, and `index-builder` reads it. It is a build file: it is never committed, uploaded or put in the app. `/indexes/` is already ignored by Git. Another path would need a new `.gitignore` entry, which the user must approve.
+    - The file is memory-mapped read-only. Only the ids and the scales are copied to the heap, about 0.4 MB.
+    - Rejection: the reader rejects the file with exactly one reason, as adr-019 does. The checks run in this order:
+      - `TRUNCATED`: fewer than 4096 bytes, or fewer bytes than the file size in the header.
+      - `BAD_MAGIC`.
+      - `UNSUPPORTED_VERSION`: format major other than 1.
+      - `BAD_HEADER`: header size other than 4096, flags not zero, unknown quantization, a class count other than 4, a row count outside 1 to 100,000, a dimension outside 1 to 4096, offsets or file size other than the canonical values, or a malformed string field.
+      - `BAD_CLASSES`: class codes other than 1, 2, 3 and 4 in that order, a first row that is not the sum of the row counts before it, or row counts whose sum is not the row count of the header. A class may have 0 rows, for example when a source is left out.
+      - `SIZE_MISMATCH`: bytes after the file size.
+      - `PAYLOAD_HASH_MISMATCH`: only when verification is requested, which is at build and at install.
+      - `MODEL_MISMATCH`: model ID or model SHA-256 differs.
+      - `PREPROCESSING_MISMATCH`: preprocessing version, normalization version, or either prefix differs.
+      - `DIMENSION_MISMATCH`: a dimension other than 768.
+      - `GRAPH_MISMATCH`: the graph hash in the header is not the SHA-256 of `graph.sqlite`. It is checked at build and at install.
+      - `BAD_NODE_IDS`: an id below 1, or ids that do not rise strictly inside a class.
+      - `BAD_SCALES`: a scale that is not finite or is negative.
+    - Reserved bytes are not interpreted.
+    - Why not adr-019: its id table accepts only packed verse numbers, with books 1 to 66 and one rising list, and its header names a Bible version. A node id is neither, there are four lists, and there is no field for the graph that the ids belong to. Changing the meaning of those fields needs a new major version there, and the verse indexes would have to change for a use that is not theirs. The quantizer, the scan and the download are reused; the codec is new.
+  - **5. Hosting and manifest.** The two files are in a public Hugging Face dataset. The app holds no token.
+    - `assets/graph/manifest.properties` has the manifest format, the release name, the schema version, and the URL, bytes and SHA-256 of each file. It is the only source of download addresses. A URL names a commit of the dataset, never a branch.
+    - The download is an HTTPS GET with a `Range` header and a generic `User-Agent` with no app name, which the user chose on 2027-01-01. The value is `Android`, chosen by the user on 2027-01-01, with no version or device data. It sends no question, identifier, key or cookie. The host, and the Hugging Face content network that a redirect may lead to, see the phone's IP address.
+    - Open item: `VectorHttpClient.kt` (verse indexes) and `ProviderHttp.kt` (AI providers) still send `Evangeliza`. adr-024 allows that name for the providers of Buscar en detalle, and no ADR allows it for the verse indexes. Neither is changed here, and the graph download must not take the header of `VectorHttpClient.kt`.
+    - A published release is not changed or deleted. Each upload needs the user's approval.
+  - **6. Download and install.** The download starts on first use, and only after the Reader accepts it.
+    - The resumable download of the verse indexes is reused, with its own folder and its own checks. SHA-256 is computed as a stream, because today's check reads the whole file into memory.
+    - Files go to `filesDir/graph/<release>/`. Before use, the size and SHA-256 of both files must equal the manifest, the headers and the schema version must be supported, and the graph hash in `nodes.vec` must be that of `graph.sqlite`. Opening the files later runs the checks of points 1 and 4 without the three hash checks (file, payload and graph).
+    - The file `current` names the release in use. It changes in one atomic step, and only after both files pass. Until then the earlier release, if there is one, stays in use (AC-FR050-06). The folder of the earlier release is deleted after the change.
+    - A file that does not pass or does not open is discarded, and only `Pensamiento profundo` is turned off. Reading, Buscar and Buscar en detalle do not use these files.
+  - **7. Exception to byte-identical output, approved by the user on 2027-01-01.** The constitution says: "a rerun on the same pinned inputs gives byte-identical output", and "An exception needs the user's approval and is recorded in `.sdd/PLAN.md` with the parts that may differ." The WI-040 section of the PLAN records this one.
+    - Condition: another SQLite version writes `graph.sqlite`. SQLite puts its own version number in the file and may lay out the pages in another way. `meta` records the version in `sqlite_version`.
+    - What may differ: the bytes of `graph.sqlite`, with the `sqlite_version` row, and one header field of `nodes.vec`, the 32 bytes at offset 264 that hold the SHA-256 of `graph.sqlite`. The sizes and hashes that the manifest gives for the two files follow from these.
+    - What may not differ: every other row of `graph.sqlite`, the ids and their order, and every other byte of `nodes.vec`, vectors included.
+    - With the same SQLite version there is no exception: tests rerun the exporter with another hash seed, folder and line-ending setting, and after a stop.
+    - Another type of processor is not covered. It can round some vector values in another way, which the determinism check of the verse indexes allows within a tolerance. So the rerun test and the release build of `nodes.vec` use one computer.
+  - **8. Sizes.** All are estimates until TASK-156 measures the real release.
+
+    | Item | Estimate | Basis |
+    |---|---|---|
+    | `graph.sqlite` | 20 to 30 MB | A throwaway file with these tables, made from P's index on 2027-01-01, had 27.8 MB. A first naive build had 49.6 MB. |
+    | `nodes.vec` | About 40.4 MB | 52,051 rows give 40,401,152 bytes with this layout |
+    | Download | About 60 to 70 MB, or about 90 MB if the naive size holds | The sum of the two files |
+    | Update | About twice the space for a short time | Both releases are on the phone until `current` changes |
+    | Play bundle | Only the manifest, under 2 KB | RSK-018 does not grow |
+
+    If `graph.sqlite` is over 30 MB or the download is over 90 MB, TASK-156 stops and asks the user before the upload.
+  - **9. Decisions of TASK-134 that shape the files.**
+    - The TIPNR descriptions, which an AI model wrote, are used only to find people and places. Their vectors and links are in the release, their text is not, and the app never shows them. The credits say so.
+    - The six wrong references of Nave's (EXO 3:29, 1CH 22:27, 1CH 22:30, MRK 18:42, MRK 18:43, LUK 109:8) are dropped by the exporter, with their claims, and counted in its report. Nothing is guessed.
+    - The graph keeps its English numbering. The app maps it to each Reina Valera version by identity plus a reviewed exception table in `core`, so a correction needs an app update and not a new graph. The other side of an alignment claim is never used to fetch a verse.
+    - Table B (moved verse breaks) is applied only after a person checks it against an English Bible and the check is recorded.
+    - The exporter takes a list of allowed sources. A source that is not on it leaves no claim, edge, label or credit, and the matches made from it go too. So a source whose licence is not confirmed can be left out without a new format. Leaving out Nave's removes its topics, their parent topics and see-also links, its name matches, 29,738 rows of `nodes.vec` and most theme routes.
+  - **10. Evolution.** The app accepts one major version of the schema and of the vector format and rejects any other. A minor version may only add tables or columns, or give meaning to zero bytes, and an older app ignores them. A new or reordered predicate code, another order, or another meaning of a field needs a new major version and a new ADR.
+  - **11. Relation to other ADRs.** None is replaced, and adr-005 is extended.
+    - adr-005: this ADR extends it. adr-005 keeps Python only as a test oracle and a build fallback, and lists "no Python in the toolchain" as a benefit. From this ADR on, one more use is allowed: the graph exporter, a script that runs on the developer's computer with the standard library only. It makes no vector and has no tokenizer. Every vector, with those of `nodes.vec`, is still made in Kotlin by `index-builder`. The text of adr-005 is not edited.
+    - adr-006: the same rule (public Hugging Face dataset, download on demand, no token), applied to a new kind of file. What ships in the install does not change.
+    - adr-010: it stays in force for the topics, people and cross-references that the Reader browses (FR-036, FR-039, FR-041 to FR-044), with its Room tables and its names "Traducido por IA". This graph serves only `Pensamiento profundo`, keeps the English labels and is not in Room. If those features later read this file instead, that needs its own decision.
+    - adr-019: unchanged, and still the only format of the verse indexes. `nodes.vec` copies its rules and is a separate format with its own magic.
+    - adr-020: it gives the model, the 768 dimensions and the model hash. A change of model makes `nodes.vec` invalid, as it does the verse indexes, and needs a new release.
+    - adr-024 covers Buscar en detalle only. What `Pensamiento profundo` sends to a provider is decided in a later ADR (provisionally adr-027), not here.
+- **Consequences (Positive)**: The order of P is kept by construction, with small integer keys. The file is about twenty times smaller than P's index. The user's database is not touched, so there is no migration and a bad graph cannot harm notes or chats. A graph and vectors of different releases cannot be mixed. No new library. The install does not grow.
+- **Consequences (Trade-offs)**:
+  - The mode needs a download of about 60 to 70 MB, or about 90 MB if the naive size holds, and a host that we do not control.
+  - A new graph needs an app update, because the manifest is in the app.
+  - There is a second vector format to maintain, and a second copy of some data when adr-010 is built.
+  - New vectors can change scores and top results against P.
+  - Integer ids are not readable, so a person needs the rebuilt IRI to examine a row.
+  - The time of range and label queries on a 4 GB phone is not measured yet.
+  - Some checks of the sources are still open (TASK-134 report, section 6), and a published release cannot be taken back from phones that already have it:
+    - The licence of Nave's has two contradictory statements, and the question to Brady Stephenson has no answer yet.
+    - The rights statement of CCEL was not read, and the user has not copied the entry `JESUS, THE CHRIST` from it yet. The real build waits for that copy.
+    - The edition of Nave's (1896 or 1897) was not checked against a primary source.
+    - No person has checked table B against an English Bible yet.
+- **Mitigation**: Parity tests against records of P on an invented graph (TASK-178, TASK-136); a test for each rejection of `graph.sqlite` (TASK-136); golden bytes and a test for each rejection of `nodes.vec` (TASK-154); install tests for resume, a wrong hash, a stop before `current` changes and an earlier release (TASK-155); counts of every verse that cannot be mapped (TASK-177); and a real build with sizes, query times and the top-5 overlap with P before the user approves the upload (TASK-156). To go back, an app update names the earlier release.
+- **Rejected Options**:
+  - Option 2, Room tables: about 261,000 claims would be imported into the database of the Reader's notes and chats, with a slow first import, a migration for each new graph and a larger risk for user data. Room schema v3 is already used by adr-025.
+  - Option 3, P's index as it is: 542 MB, most of it repeated text and build data that no query on the phone reads.
+  - Option 4, P's vectors: they come from another ONNX file and another scaling, so a query embedded by the app would be compared with vectors that it cannot reproduce, and the model check of adr-019 would have to be weakened.
+  - Option 5, recursive SQL: P walks the graph with limited queries of one step and decides in code between steps. A recursive query would give other results, and chaining links that are not transitive states relations that no source states.
+  - Option 6, an FTS name table: P's gather finds names through the labels, with a fixed order (exact, prefix, contains, shorter first) that an FTS rank does not give. The table adds size and a dependency on the FTS version of each phone.
+  - Option 7, in the APK: every Reader would download these files for an optional mode, and the install would grow (RSK-018).
+- **Traceability**: `FR-050`, `AC-FR050-01`, `AC-FR050-02`, `AC-FR050-06`, `WI-040`, `TASK-134`, `TASK-135`, `TASK-153`, `TASK-178`, `TASK-136`, `TASK-177`, `TASK-154`, `TASK-155`, `TASK-156`, `RSK-012`, `RSK-018`, `adr-005`, `adr-006`, `adr-010`, `adr-019`, `adr-020`
+- **External Docs**: the WI-040 section of `.sdd/PLAN.md`, with the TASK-134 report; `ontology/README.md`; https://github.com/gamug/bible-ontology
+- **Amendment (2027-01-01)**: the exception is extended to the graph-hash field of `nodes.vec`; adr-005 is extended to the developer-side standard-library exporter; the rejection rules of both files and the generic `User-Agent` value `Android` are added; approved by gamug. The verse-index download keeps `Evangeliza` until a small task in TASK-111 changes it; AI providers keep `Evangeliza` under adr-024, and the later ADR for Pensamiento profundo (provisionally adr-027) decides for that mode.
