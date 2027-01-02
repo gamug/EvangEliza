@@ -338,7 +338,8 @@ class FreshnessTests(unittest.TestCase):
             for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall():
                 rows = db.execute(f'SELECT * FROM "{name}"').fetchall()
                 if name == "meta":
-                    rows = [r for r in rows if r[0] not in ("sqlite_version", "unicode_version")]
+                    # the written index has other bytes with another SQLite, so its hash differs too
+                    rows = [r for r in rows if r[0] not in ("sqlite_version", "unicode_version", "input.index.sha256")]
                 digest = hashlib.sha256()
                 for row in sorted(repr(r) for r in rows):
                     digest.update(row.encode("utf-8"))
@@ -347,10 +348,38 @@ class FreshnessTests(unittest.TestCase):
         finally:
             db.close()
 
+    @classmethod
+    def differing_tables(cls, first, second):
+        one, two = cls.table_hashes(first), cls.table_hashes(second)
+        return sorted(name for name in set(one) | set(two) if one.get(name) != two.get(name))
+
     def test_the_committed_graph_has_the_tables_the_exporter_makes_now(self):
         with tempfile.TemporaryDirectory() as tmp:
-            fresh = self.table_hashes(parity.export_invented_graph(Path(tmp), cases.invented_data()))
-        self.assertEqual(self.table_hashes(COMMITTED / "graph.sqlite"), fresh)
+            fresh = parity.export_invented_graph(Path(tmp), cases.invented_data())
+            self.assertEqual(self.differing_tables(COMMITTED / "graph.sqlite", fresh), [],
+                             "these tables differ from the committed graph: run scripts/record_store_parity.py")
+
+    def changed_copy(self, tmp, sql):
+        copy = Path(tmp) / "copy.sqlite"
+        copy.write_bytes((COMMITTED / "graph.sqlite").read_bytes())
+        db = sqlite3.connect(copy)
+        db.execute(sql)
+        db.commit()
+        db.close()
+        return copy
+
+    def test_the_hash_of_the_input_index_does_not_count_because_it_depends_on_the_sqlite_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = self.changed_copy(tmp, "UPDATE meta SET value = 'x' WHERE key IN "
+                                          "('input.index.sha256', 'sqlite_version', 'unicode_version')")
+            self.assertEqual(self.differing_tables(COMMITTED / "graph.sqlite", copy), [])
+
+    def test_a_changed_row_is_named_by_its_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = self.changed_copy(tmp, "UPDATE label SET text = text || 'x' WHERE rowid = 1")
+            self.assertEqual(self.differing_tables(COMMITTED / "graph.sqlite", copy), ["label"])
+            copy = self.changed_copy(tmp, "UPDATE meta SET value = 'x' WHERE key = 'release'")
+            self.assertEqual(self.differing_tables(COMMITTED / "graph.sqlite", copy), ["meta"])
 
     def test_the_committed_calls_are_the_case_list(self):
         data = json.loads((COMMITTED / "store-records.json").read_text(encoding="utf-8"))
