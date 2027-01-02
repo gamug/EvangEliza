@@ -176,14 +176,14 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-153 — Write the graph exporter
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-135
 - **Acceptance criteria:** AC-FR050-01
 - **Tier:** medium; clear design with listed checks
 - **Trivial:** no; a new format and several files
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first, on invented data: each stop check, the allowed-source list, stop and resume equal to an uninterrupted run, changed inputs refused, `--restart`, and byte identity across hash seed, folder and line endings. The exporter also writes the build-only file `indexes/graph/node-texts.jsonl` (id, class, text, in id order; git-ignored, never committed or uploaded, adr-026); test its content, its order and that it is byte-identical on a rerun. Then write the exporter with the standard library only, and the shared progress helper (the user chose own progress code on 2026-12-28). Set the progress library to `own code` in `config.yaml`, with its `Configuration Decisions` row and a new render. Verify: `python -m unittest discover -s tests`; the gate passes.
+- **Action:** Tests first, on invented data: each stop check, the allowed-source list, stop and resume equal to an uninterrupted run, changed inputs refused, `--restart`, and byte identity across hash seed, folder and line endings. The exporter also writes the build-only file `indexes/graph/node-texts.jsonl` (id, class, text, by class in the `nodes.vec` order, then by id; git-ignored, never committed or uploaded, adr-026); test its content, its order and that it is byte-identical on a rerun. Then write the exporter with the standard library only, and the shared progress helper (the user chose own progress code on 2026-12-28). Set the progress library to `own code` in `config.yaml`, with its `Configuration Decisions` row and a new render. Verify: `python -m unittest discover -s tests`; the gate passes.
 
 ### TASK-178 — Write the parity recorder for the store
 

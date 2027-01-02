@@ -92,7 +92,7 @@ code_git:
 review:
   min_rounds: 2
 long_running:
-  progress_library: none
+  progress_library: own code
 agents:
   enabled: true
   tiers:
