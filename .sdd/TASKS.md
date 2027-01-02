@@ -187,7 +187,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 
 ### TASK-178 — Write the parity recorder for the store
 
-- [ ] **Done**
+- [x] **Done**
 - **Work Item:** WI-040
 - **Depends on:** TASK-153
 - **Acceptance criteria:** AC-FR050-01
@@ -205,7 +205,7 @@ When `.sdd/constitution.md` has an "Agent tiers" section, every task added for `
 - **Tier:** medium; the queries and their order are given by P
 - **Trivial:** no; a new interface other Work Items use
 - **Done when:** its pull request is merged after the review rounds the constitution requires, the last one with no blockers.
-- **Action:** Tests first, from the TASK-178 records, and one test for each rejection reason of `graph.sqlite` in the order adr-026 lists them. Build `GraphStore`, `SqliteGraphStore` with platform SQLite opened read-only, and the label fold. Confirm that no dropped column changes a tool result that P cuts at 4,000 characters. Verify: `connectedDebugAndroidTest` on an API 26 emulator, reported in the pull request; the gate passes.
+- **Action:** Tests first, from the TASK-178 records (`app/src/test/resources/graph-parity/store-records.json` and the fixture `graph.sqlite` beside it, read as a fixture, never regenerated and compared by bytes), and one test for each rejection reason of `graph.sqlite` in the order adr-026 lists them. Build `GraphStore`, `SqliteGraphStore` with platform SQLite opened read-only, and the label fold. Confirm that no dropped column changes a tool result that P cuts at 4,000 characters.  The records speak in P's IRIs and method names while the store speaks in ids: a claim id is its position in `claim_order` plus one (kept claims ranked by IRI bytes, adr-026 Amendment), and node and passage ids are read from the fixture `graph.sqlite`. The design states: how the records reach the emulator tests (`src/test/resources` is not visible to `connectedDebugAndroidTest`; options: a JVM test with Robolectric, copy the two files into androidTest resources, or a shared source set); which recorded cases the typed Kotlin API cannot express (an ordinal below the range of `Long`, `text=None`, non-numeric limits) and are skipped; the tolerance for the float fields (scores, latitudes, confidences); and how fold cases are compared, because the records come from Unicode 15.0.0 and Android's ICU may differ on old API levels. Verify: `connectedDebugAndroidTest` on an API 26 emulator, reported in the pull request; the gate passes.
 
 ### TASK-177 — Map graph verses to the Reina Valera versions
 
