@@ -146,7 +146,6 @@ class Loader:
         self.plan.sources = {key: found[key] for key in effective}
         self.plan.effective = effective
         self.all_keys = set(found)
-        self.source_rows = found
 
     def keeps(self, key, count=1):
         """True when the source counts; otherwise the rows are counted as left out."""
@@ -193,6 +192,8 @@ class Loader:
         ordinals = (first, last)
         if not all(isinstance(o, int) and 1 <= o // 1000000 <= len(schema.BOOKS) for o in ordinals):
             raise ExportError(f"the passage {iri} has an ordinal outside the books of the Bible (rebuilt IRI differs)")
+        if last % 1000 == schema.CHAPTER_END and first % 1000 != 1:
+            raise ExportError(f"the passage {iri} ends at verse 999 (a whole chapter) but does not start at verse 1")
         if first // 1000000 != last // 1000000:
             raise ExportError(f"the passage {iri} crosses from one book to another")
         if first > last:
@@ -227,7 +228,7 @@ class Loader:
         iri, predicate, subject, obj, _, _, _, marker, _, votes, score, source_iri = row[:12]
         name = predicate_name(predicate, f"the claim {iri}")
         if marker is not None:
-            self.plan.dropped["markers"] += 1
+            self.plan.dropped["markers_read"] += 1
         if name in schema.DROPPED_CLAIM_PREDICATES:
             self.plan.dropped[f"claims.{name}"] += 1
             if name == "seeAlso" and obj is None:
@@ -250,7 +251,7 @@ class Loader:
 
     def add_place_match(self, row):
         iri, _, subject, obj, _, _, method, _, _, _, _, source_iri, _, shard = row
-        if method != schema.PLACE_MATCH_METHOD or shard_key(shard) != "place-match":
+        if method != schema.PLACE_MATCH_CLAIM_METHOD or shard_key(shard) != "place-match":
             self.plan.dropped["place_matches_not_used"] += 1
             return
         self.reference(obj, f"the place match {iri}")
@@ -321,6 +322,7 @@ class Loader:
     # -- texts of the vector classes -------------------------------------------------------------------------
 
     def load_texts(self):
+        self.left_out = any(key.startswith("left_out.") for key in self.plan.dropped)
         for name in schema.CLASSES:
             path = self.rows_folder / f"{name}.jsonl"
             if not path.is_file():
@@ -336,8 +338,10 @@ class Loader:
                 elif iri.startswith(schema.PASSAGE_PREFIX):
                     raise ExportError(f"{path.name} line {number}: {iri} is a passage and has a text")
                 elif iri not in self.plan.nodes:
-                    self.plan.dropped["texts_without_node"] += 1
-                    continue
+                    if self.left_out:
+                        self.plan.dropped["texts_of_left_out_sources"] += 1
+                        continue
+                    raise ExportError(f"{path.name} line {number}: the node {iri} has a text but is not in the graph")
                 self.plan.texts[name].append((iri, text))
 
     @staticmethod

@@ -11,6 +11,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -145,6 +146,7 @@ class SchemaAndContent(GraphCase):
         self.assertEqual(meta["release"], "test-release")
         self.assertEqual(meta["base_iri"], BASE)
         self.assertEqual(meta["sqlite_version"], sqlite3.sqlite_version)
+        self.assertEqual(meta["unicode_version"], unicodedata.unidata_version)
         self.assertEqual(meta["sources"], ALL_SOURCES)
         self.assertEqual(meta["input.index.sha256"], sha256(self.index))
         self.assertEqual(meta["input.rows.Topic.sha256"], sha256(self.rows / "Topic.jsonl"))
@@ -154,7 +156,7 @@ class SchemaAndContent(GraphCase):
         self.assertEqual(meta["dropped.claims.seeAlso"], "2")
         self.assertEqual(meta["dropped.seealso_without_target"], "1")
         self.assertEqual(meta["dropped.edges.crossReference"], "1")
-        self.assertEqual(meta["dropped.markers"], "2")
+        self.assertEqual(meta["dropped.markers_read"], "2")
         self.assertEqual(meta["rows.claim"], "10")
         self.assertFalse([key for key in meta if "date" in key or "time" in key])
 
@@ -302,16 +304,22 @@ class NodeTexts(GraphCase):
         self.assertEqual(code, 0)
         self.assertEqual((self.tmp / "other" / "node-texts.jsonl").read_bytes(), first)
 
-    def test_a_text_whose_node_is_not_in_the_graph_is_left_out_and_counted(self):
-        self.data["rows"]["Topic"].append((node("topic", "ORPHAN"), "Orphan"))
+    def test_a_text_whose_node_is_not_in_the_graph_stops_and_names_only_the_iri(self):
+        self.data["rows"]["Topic"].append((node("topic", "ORPHAN"), "Orphan wording"))
+        argv = self.rebuild(self.data)
+        code, out, err = run_cli(argv)
+        self.assertEqual(code, 1)
+        self.assertIn(node("topic", "ORPHAN"), err)
+        self.assertNotIn("Orphan wording", err)
+        self.assertFalse(Path(argv[argv.index("--out") + 1]).exists())
+
+    def test_a_line_separator_inside_a_text_does_not_split_the_row(self):
+        self.data["rows"]["Topic"][0] = (FAITH, "Faith\u2028and more")
         argv = self.rebuild(self.data)
         self.assertEqual(run_cli(argv)[0], 0)
         out = Path(argv[argv.index("--out") + 1])
-        rows = [json.loads(line) for line in (out / "node-texts.jsonl").read_text(encoding="utf-8").splitlines()]
-        self.assertEqual(len(rows), 7)
-        db = sqlite3.connect(out / "graph.sqlite")
-        self.assertEqual(dict(db.execute("SELECT key, value FROM meta"))["dropped.texts_without_node"], "1")
-        db.close()
+        texts = [json.loads(line)["text"] for line in (out / "node-texts.jsonl").read_text("utf-8").split("\n") if line]
+        self.assertIn("Faith\u2028and more", texts)
 
     def test_a_class_file_may_be_missing(self):
         (self.rows / "SearchTopic.jsonl").unlink()
@@ -341,6 +349,11 @@ class StopChecks(GraphCase):
         self.data["passage"].append({"iri": passage("GEN.1.9"), "from_ordinal": 1001008, "to_ordinal": 1001008,
                                      "shard": shard("tipnr", "passage")})
         self.assert_stops(self.data, "rebuilt")
+
+    def test_an_end_verse_of_999_with_a_start_verse_other_than_1_stops(self):
+        self.data["passage"].append({"iri": passage("GEN.1.5-GEN.1.999"), "from_ordinal": 1001005,
+                                     "to_ordinal": 1001999, "shard": shard("tipnr", "passage")})
+        self.assert_stops(self.data, "999")
 
     def test_two_shards_that_give_a_passage_other_ordinals_stop(self):
         self.data["passage"].append({"iri": passage("GEN.1.2"), "from_ordinal": 1001003, "to_ordinal": 1001003,
@@ -442,6 +455,8 @@ class AllowedSources(GraphCase):
         classes = {json.loads(line)["class"] for line in (self.out / "node-texts.jsonl").read_text("utf-8").splitlines()}
         self.assertNotIn("Topic", classes)
         self.assertIn("SearchTopic", classes)
+        self.assertEqual(meta["dropped.texts_of_left_out_sources"], "3")
+        self.assertNotIn("dropped.texts_without_node", meta)
 
     def test_a_match_goes_when_the_source_it_is_made_from_is_left_out(self):
         code, out, err = self.export("--sources", ALL_SOURCES.replace("geocoding,", ""))
@@ -597,6 +612,56 @@ class ResumeAndState(GraphCase):
         code, _, err = run_cli(argv)
         self.assertEqual((code, "release" in err), (2, True))
         self.assertEqual(self.export()[0], 0)
+
+    def test_a_resume_under_another_unicode_version_is_refused(self):
+        run_cli(self.argv(), after_unit=self.interrupt_after("claim"))
+        with mock.patch.object(unicodedata, "unidata_version", "0.0.0"):
+            code, _, err = self.export()
+        self.assertEqual((code, "unicode_version" in err), (2, True))
+        self.assertEqual(self.export()[0], 0)
+
+    def test_a_state_file_that_is_not_a_saved_progress_is_refused(self):
+        self.out.mkdir()
+        for text in ("[]", '{"format": 2}', "not json"):
+            (self.out / "export-state.json").write_text(text, encoding="utf-8")
+            code, _, err = self.export()
+            self.assertEqual((code, "--restart" in err), (2, True), text)
+
+    def test_a_work_file_that_cannot_be_read_is_a_step_failure(self):
+        with mock.patch.object(files, "load_rows", side_effect=ValueError("bad row")):
+            code, _, err = self.export()
+        self.assertEqual(code, 1)
+        self.assertIn("the step 'graph.sqlite' failed", err)
+
+    def test_a_failed_rename_of_each_output_leaves_no_partial_output(self):
+        real = os.replace
+        for name in ("graph.sqlite", "node-texts.jsonl"):
+            out = self.tmp / f"fail-{name}"
+
+            def replace(source, target, name=name):
+                if str(target).endswith(name):
+                    raise OSError("rename refused")
+                real(source, target)
+
+            with mock.patch.object(files.os, "replace", replace):
+                code, _, err = run_cli(self.argv(out))
+            self.assertEqual(code, 1, name)
+            self.assertIn("rename refused", err)
+            self.assertFalse((out / name).exists())
+            self.assertEqual(run_cli(self.argv(out))[0], 0)
+            self.assertTrue((out / name).is_file())
+
+    def test_a_resume_after_the_last_step_gives_the_same_bytes(self):
+        self.assertEqual(run_cli(self.argv(self.tmp / "straight"))[0], 0)
+        out = self.tmp / "late"
+        code, _, err = run_cli(self.argv(out), after_unit=self.interrupt_after("node-texts.jsonl"))
+        self.assertEqual(code, 130, err)
+        code, text, err = run_cli(self.argv(out))
+        self.assertEqual(code, 0, err)
+        self.assertIn("nothing to do", text)
+        self.assertTrue(json.loads((out / "export-state.json").read_text("utf-8"))["complete"])
+        for name in ("graph.sqlite", "node-texts.jsonl"):
+            self.assertEqual((out / name).read_bytes(), (self.tmp / "straight" / name).read_bytes())
 
     def test_restart_removes_the_saved_progress_and_starts_over(self):
         run_cli(self.argv(), after_unit=self.interrupt_after("claim"))

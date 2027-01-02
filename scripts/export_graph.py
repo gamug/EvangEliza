@@ -24,6 +24,7 @@ import os
 import re
 import sqlite3
 import sys
+import unicodedata
 
 from graph_export import assemble, files, plan as planning, schema, units
 from graph_export.plan import ExportError
@@ -65,11 +66,14 @@ def state_path(out):
 def read_state(out):
     try:
         with open(state_path(out), "rb") as file:
-            return json.loads(file.read().decode("utf-8"))
+            state = json.loads(file.read().decode("utf-8"))
+        if isinstance(state, dict) and state.get("format") == 1:
+            return state
     except FileNotFoundError:
         return None
     except ValueError:
-        raise UsageError(f"{state_path(out)} cannot be read; use --restart to start over") from None
+        pass
+    raise UsageError(f"{state_path(out)} is not a saved progress of this exporter; use --restart to start over")
 
 
 def save_state(out, state):
@@ -149,7 +153,8 @@ def hash_inputs(args, bars):
     for number, name in enumerate(present, 1):
         progress.update(number, f"{name}.jsonl")
         hashes["rows"][name] = files.sha256_text_file(os.path.join(args.rows, f"{name}.jsonl"))
-    progress.finish("done")
+    progress.update(progress.total, "done")
+    progress.finish()
     return hashes
 
 
@@ -284,7 +289,8 @@ def run_export(args, after_unit):
     bars = args.bars
     hashes = hash_inputs(args, bars)
     settings = {"exporter": schema.EXPORTER_VERSION, "schema": schema.SCHEMA_VERSION, "release": args.release,
-                "sources": allowed, "sqlite_version": sqlite3.sqlite_version}
+                "sources": allowed, "sqlite_version": sqlite3.sqlite_version,
+                "unicode_version": unicodedata.unidata_version}
     if args.restart:
         remove_outputs(out)
     state = read_state(out)
@@ -302,7 +308,7 @@ def run_export(args, after_unit):
         print(f"stopped at the step '{run.step}'; the finished steps are kept. Run the same command again to resume.",
               file=sys.stderr)
         return 130
-    except (OSError, ExportError, sqlite3.Error) as error:
+    except (OSError, ValueError, ExportError, sqlite3.Error) as error:
         print(f"ERROR: the step '{run.step}' failed: {error}. Run the same command again to resume.", file=sys.stderr)
         return 1
     report(run, nothing_to_do=not run.worked)

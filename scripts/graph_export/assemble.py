@@ -2,14 +2,15 @@
 
 import os
 import sqlite3
+import unicodedata
 
 from . import files, schema
 from .plan import ExportError
 
 CHUNK = 20000
-FIXED_DROPPED = ("claims.partnerOf", "claims.seeAlso", "claims.siblingOf", "edges.crossReference", "markers",
+FIXED_DROPPED = ("claims.partnerOf", "claims.seeAlso", "claims.siblingOf", "edges.crossReference", "markers_read",
                  "nave_wrong_claims", "nave_wrong_passages", "place_matches_not_used", "seealso_without_target",
-                 "texts_without_node")
+                 "texts_of_left_out_sources")
 # Every id column and the table that it must point to: a dangling id in the finished file stops the export.
 REFERENCES = (
     ("claim", "subject", "SELECT id FROM node UNION SELECT id FROM passage"),
@@ -38,7 +39,8 @@ def meta_rows(plan, release, hashes, sizes):
     """The rows of `meta`, sorted by key. It holds no date, time or folder name."""
     meta = {
         "schema_version": schema.SCHEMA_VERSION, "release": release, "base_iri": schema.BASE_IRI,
-        "sqlite_version": sqlite3.sqlite_version, "sources": ",".join(plan.effective),
+        "sqlite_version": sqlite3.sqlite_version, "unicode_version": unicodedata.unidata_version,
+        "sources": ",".join(plan.effective),
         "input.index.sha256": hashes["index"],
     }
     for name, digest in hashes["rows"].items():

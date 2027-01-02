@@ -53,6 +53,7 @@ class Progress:
         self.done = 0
         self.item = ""
         self._open_bar = False
+        self._printed = None
 
     def _isatty(self):
         isatty = getattr(self.stream, "isatty", None)
@@ -73,10 +74,12 @@ class Progress:
     def advance(self, count=1, item=None):
         self.update(self.done + count, self.item if item is None else item)
 
-    def finish(self, item=""):
+    def finish(self, item=None):
         """Print the last state once and end the bar line."""
-        self.item = item
-        self._print(self._clock())
+        item = self.item if item is None else item
+        if (self.done, item) != self._printed:
+            self.item = item
+            self._print(self._clock())
         if self._open_bar:
             self.stream.write("\n")
             self._open_bar = False
@@ -104,6 +107,7 @@ class Progress:
 
     def _print(self, now):
         self._last_print = now
+        self._printed = (self.done, self.item)
         if self.bars:
             self.stream.write("\r" + self.text() + "\x1b[K")
             self._open_bar = True

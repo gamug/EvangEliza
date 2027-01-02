@@ -84,6 +84,12 @@ class Lines(unittest.TestCase):
         progress.finish("done")
         self.assertIn("2/2 (100%)", progress.stream.getvalue().splitlines()[-1])
 
+    def test_finish_does_not_print_the_same_state_twice(self):
+        progress, clock = make(2, bars=False, interval=1000)
+        progress.update(2, "b")
+        progress.finish()
+        self.assertEqual(len(progress.stream.getvalue().splitlines()), 1)
+
     def test_a_zero_total_does_not_divide(self):
         progress, clock = make(0, bars=False)
         progress.update(0)

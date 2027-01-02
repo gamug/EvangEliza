@@ -51,9 +51,10 @@ def load_rows(path):
 
 
 def read_lines(path):
-    """The non-empty lines of a UTF-8 text file, whatever its line ends."""
+    """The non-empty lines of a UTF-8 text file. Only LF and CRLF end a line, so a text may hold U+2028."""
     with open(path, "rb") as file:
-        return [line for line in file.read().decode("utf-8").splitlines() if line.strip()]
+        text = file.read().decode("utf-8").replace("\r\n", "\n")
+    return [line for line in text.split("\n") if line.strip()]
 
 
 def remove_tree(path):

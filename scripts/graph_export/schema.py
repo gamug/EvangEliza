@@ -25,7 +25,7 @@ DEFAULT_SOURCES = ("cross-references", "geocoding", "name-match", "nave", "place
                    "tvtms")
 # A match is made from other sources and is kept only when they are all on the list (adr-026, point 9).
 MADE_FROM = {"name-match": ("nave", "tipnr"), "place-match": ("geocoding", "tipnr")}
-PLACE_MATCH_METHOD = "name-match"
+PLACE_MATCH_CLAIM_METHOD = "name-match"
 PLACE_MATCH_LIMIT = 5  # P's limit for the places that a TIPNR place is matched to
 # The exact words of the OpenBible page, approved in TASK-134 (decision 3); P's own words are "CC BY".
 LICENCE_WORDS = {"cross-references": "Creative Commons Attribution License",
